@@ -383,7 +383,7 @@
     let themeRgb = '';
     function syncThemeRgb() {
       themeRgb = getComputedStyle(document.documentElement)
-        .getPropertyValue('--accent-rgb').trim() || '125, 31, 36';
+        .getPropertyValue('--accent-rgb').trim() || '23, 61, 105';
     }
     syncThemeRgb();
     document.addEventListener('ck:themechange', syncThemeRgb);

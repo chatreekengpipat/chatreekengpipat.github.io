@@ -4,7 +4,7 @@
 
   function syncThemeColor(theme) {
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f4ee' : '#100c0d');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f6f1' : '#0b1525');
   }
 
   function applyTheme(theme, persist) {

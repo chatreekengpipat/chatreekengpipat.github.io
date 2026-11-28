@@ -1,205 +1,197 @@
-/* ============================================================
-   fx-flow.js · ambient smoke / water-flow layer for every page
-   ------------------------------------------------------------
-   A WebGL fragment shader (domain-warped fractal noise) draws slow
-   wisps BEHIND the content: fixed canvas, negative z-index, painted
-   over the page background but under every block. The pointer
-   stirs it — a short trail of swirls follows the mouse or finger —
-   and scrolling drifts it, like dragging a hand through water.
+/* ========================================================================
+   Ambient engineering diagrams · fx-flow.js
+   A quiet, page-aware canvas of circuits, data paths, mechanical geometry
+   and neural connections. The page's own blue and gold tokens supply the
+   palette. Decorative only: no input capture, no content dependencies.
 
-   Readability first: low alpha, calmer in the centre column where
-   text sits, palette anchored to the real page background and read
-   from the page's own engineering-red/champagne tokens. Theme changes are
-   interpolated in the render loop instead of visibly snapping.
-
-   Cheap by design: rendered at ~1/3 resolution and scaled up (the
-   blur is the look), 30 fps while you interact, 15 fps when idle,
-   paused in background tabs, one static frame for
-   prefers-reduced-motion, nothing at all without WebGL or with
-   localStorage fx = "off". Never printed.
-   ============================================================ */
+   Reduced motion draws one still frame. The loop pauses in hidden tabs and
+   the existing localStorage fx="off" preference and FxFlow API are retained.
+   ======================================================================== */
 (function () {
   'use strict';
-  if (window.FxFlow) return;
-  var d = document, root = d.documentElement, w = window;
+  var w = window, d = document, root = d.documentElement;
+  if (w.FxFlow || root.hasAttribute('data-fx-off')) return;
   try { if (localStorage.getItem('fx') === 'off') return; } catch (e) {}
-  if (root.hasAttribute('data-fx-off')) return;
 
-  var mqReduce = w.matchMedia ? w.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var reduce = function () { return !!(mqReduce && mqReduce.matches); };
+  var motion = w.matchMedia ? w.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced() { return !!(motion && motion.matches); }
+
+  function profile() {
+    var path = (w.location.pathname || '').toLowerCase();
+    var key = (d.body.getAttribute('data-page') || '').toLowerCase();
+    var value = path + ' ' + key;
+    if (/muvmi|project5|robot|mechanic/.test(value)) return 'mechanism';
+    if (/senior-project|model|metric|quiz|knowledge|glossary|se16n|tables|information/.test(value)) return 'network';
+    if (/simulator|engine|project[1-4]|tax|finance|account|document|specification|ricefw|architecture|organization|capability|integration|process|traceability|stream|delivery|sit|wricef/.test(value)) return 'flow';
+    return 'system';
+  }
 
   function start() {
-    if (!d.body) return;
-    var c = d.createElement('canvas');
-    c.className = 'fx-flow';
-    c.setAttribute('aria-hidden', 'true');
-    var behind = d.getElementById('techCanvas');                 /* index-style pages already paint a background canvas at -999 */
-    c.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:' + (behind ? -998 : -1) + ';opacity:0;transition:opacity 1.8s cubic-bezier(.2,.7,.2,1)';
-    var gl = null;
-    try { gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); } catch (e) {}
-    if (!gl) return;
-    var st = d.createElement('style');
-    st.textContent = '@media print{.fx-flow{display:none!important}}';
-    d.head.appendChild(st);
-    d.body.insertBefore(c, d.body.firstChild);
+    if (!d.body || d.querySelector('.fx-flow')) return;
+    var canvas = d.createElement('canvas');
+    canvas.className = 'fx-flow';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.setAttribute('role', 'presentation');
+    var behind = d.getElementById('techCanvas');
+    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:' + (behind ? -998 : -1) + ';opacity:0;transition:opacity 1.2s ease';
+    var ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+    var style = d.createElement('style');
+    style.textContent = '@media print{.fx-flow{display:none!important}}@media(prefers-reduced-motion:reduce){.fx-flow{transition:none!important}}';
+    d.head.appendChild(style);
+    d.body.insertBefore(canvas, d.body.firstChild);
 
-    /* ---------- shader ---------- */
-    var VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-    var FS = [
-      'precision mediump float;',
-      'uniform vec2 uR;uniform float uT,uK,uS;uniform vec3 uA,uB,uC;uniform vec4 uP[8];varying vec2 v;',
-      'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
-      'float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),u.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),u.x),u.y);}',
-      'float fbm(vec2 p){float s=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){s+=a*n(p);p=m*p;a*=.5;}return s;}',
-      'void main(){',
-      '  float as=uR.x/uR.y;vec2 uv=v;',
-      '  vec2 p=vec2(uv.x*as,uv.y+uS)*1.95;float t=uT*.024;',
-      /* pointer trail: each point is a small vortex that also pushes outward */
-      '  vec2 sw=vec2(0.);float gw=0.;',
-      '  for(int i=0;i<8;i++){vec2 q=vec2((uv.x-uP[i].x)*as,uv.y-uP[i].y);float k=exp(-dot(q,q)*48.)*uP[i].z;sw+=vec2(-q.y,q.x)*k*3.2+q*k*.8;gw+=k;}',
-      '  vec2 q=vec2(fbm(p+vec2(0.,t)+sw),fbm(p+vec2(5.2,1.3)-t*.8));',
-      '  vec2 r=vec2(fbm(p+3.4*q+vec2(1.7,9.2)+t*.6+sw*1.6),fbm(p+3.4*q+vec2(8.3,2.8)-t*.5));',
-      '  float f=fbm(p+3.*r);',
-      '  vec3 col=mix(uA,uB,clamp(f*f*2.4,0.,1.));',
-      '  col=mix(col,uC,clamp(length(r)-.55,0.,1.)*.55);',
-      '  float a=smoothstep(.44,.98,f+gw*.20);',
-      /* calmer in the reading column, fuller towards the edges */
-      '  float e=smoothstep(.10,.62,abs(uv.x-.5));',
-      '  a=min(a*uK*(.42+.58*e)*(1.+gw*.6),uK*1.25);',
-      '  col+=uB*gw*.08;',
-      '  gl_FragColor=vec4(col*a,a);',
-      '}'
-    ].join('\n');
-    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
-    var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
-    if (!vs || !fs) { c.remove(); return; }
-    var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { c.remove(); return; }
-    gl.useProgram(pr);
-    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ['uR', 'uT', 'uK', 'uS', 'uA', 'uB', 'uC', 'uP'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-    gl.clearColor(0, 0, 0, 0);
+    var kind = profile(), width = 0, height = 0, ratio = 1, raf = 0;
+    var last = 0, started = performance.now(), visible = false, paused = false;
+    var colors = { blue: [87, 137, 189], gold: [212, 182, 113], dark: false };
+    var paletteTimer = 0;
 
-    /* ---------- palette from the page's own tokens ---------- */
-    function rgb(str) {
-      var m = String(str).match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
-      if (m) return [m[1] / 255, m[2] / 255, m[3] / 255];
-      m = String(str).trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-      if (!m) return null;
-      var x = m[1].length === 3 ? m[1].replace(/(.)/g, '$1$1') : m[1];
-      return [parseInt(x.slice(0, 2), 16) / 255, parseInt(x.slice(2, 4), 16) / 255, parseInt(x.slice(4, 6), 16) / 255];
+    function parseColor(value) {
+      var v = String(value || '').trim(), m = v.match(/^#([a-f\d]{3}|[a-f\d]{6})$/i);
+      if (m) {
+        var x = m[1].length === 3 ? m[1].replace(/(.)/g, '$1$1') : m[1];
+        return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)];
+      }
+      m = v.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+      return m ? [+m[1], +m[2], +m[3]] : null;
     }
-    function token(names) { var cs = getComputedStyle(root); for (var i = 0; i < names.length; i++) { var v = rgb(cs.getPropertyValue(names[i])); if (v) return v; } return null; }
-    function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
-    function lum(c3) { return 0.2126 * c3[0] + 0.7152 * c3[1] + 0.0722 * c3[2]; }
-    var P = { a: [0, 0, 0], b: [0, 0, 0], c: [0, 0, 0], k: 0 };
-    var PT = { a: [0, 0, 0], b: [0, 0, 0], c: [0, 0, 0], k: 0 };
-    var paletteReady = false;
-    function copyPalette(to, from) {
-      to.a = from.a.slice(); to.b = from.b.slice(); to.c = from.c.slice(); to.k = from.k;
+    function token(names) {
+      var computed = getComputedStyle(root);
+      for (var i = 0; i < names.length; i++) {
+        var color = parseColor(computed.getPropertyValue(names[i]));
+        if (color) return color;
+      }
+      return null;
     }
     function palette() {
-      /* the background token switches instantly; the body colour itself may still be mid-transition */
-      var bg = token(['--bg', '--paper', '--abyss']) || rgb(getComputedStyle(d.body).backgroundColor) || [1, 1, 1];
-      var dark = lum(bg) < 0.4;
-      var main = token(['--accent', '--petrol', '--gas']) || [0.49, 0.12, 0.14];
-      var deep = token(['--accent-soft', '--petrol-deep']) || mix(main, dark ? [1, 1, 1] : [0, 0, 0], 0.18);
-      var metal = token(['--gold', '--brass', '--flare']) || [0.76, 0.56, 0.27];
-
-      PT.a = mix(main, bg, dark ? 0.72 : 0.76);
-      PT.b = mix(deep, bg, dark ? 0.28 : 0.42);
-      PT.c = mix(metal, bg, dark ? 0.36 : 0.35);
-      PT.k = (dark ? 0.18 : 0.115) * (w.innerWidth < 700 ? 0.62 : 1);
-
-      if (!paletteReady || reduce()) {
-        copyPalette(P, PT);
-        paletteReady = true;
-      }
-      if (paused) frame(performance.now(), true);
+      var bg = token(['--bg', '--paper', '--abyss']) || [245, 247, 250];
+      colors.dark = (bg[0] * .2126 + bg[1] * .7152 + bg[2] * .0722) < 110;
+      colors.blue = token(['--accent', '--petrol', '--gas']) || (colors.dark ? [134, 175, 211] : [33, 72, 112]);
+      colors.gold = token(['--gold', '--brass', '--flare']) || (colors.dark ? [232, 205, 145] : [153, 113, 46]);
+      if (paused || reduced()) draw(performance.now());
     }
-    function blendPalette(dt) {
-      var k = reduce() ? 1 : 1 - Math.exp(-Math.max(0, dt) * 4.8);
-      var keys = ['a', 'b', 'c'];
-      for (var i = 0; i < keys.length; i++) {
-        var key = keys[i];
-        for (var j = 0; j < 3; j++) P[key][j] += (PT[key][j] - P[key][j]) * k;
-      }
-      P.k += (PT.k - P.k) * k;
-      gl.uniform3fv(U.uA, P.a); gl.uniform3fv(U.uB, P.b); gl.uniform3fv(U.uC, P.c); gl.uniform1f(U.uK, P.k);
+    function ink(color, alpha) {
+      return 'rgba(' + color[0] + ',' + color[1] + ',' + color[2] + ',' + alpha + ')';
     }
-
-    /* ---------- size ---------- */
     function size() {
-      var s = (w.innerWidth < 700 ? 0.28 : 0.34) * Math.min(1, w.devicePixelRatio || 1);
-      var cw = Math.max(64, Math.round(w.innerWidth * s)), ch = Math.max(64, Math.round(w.innerHeight * s));
-      if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; gl.viewport(0, 0, cw, ch); gl.uniform2f(U.uR, cw, ch); }
+      width = w.innerWidth; height = w.innerHeight;
+      ratio = Math.min(w.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.round(width * ratio));
+      canvas.height = Math.max(1, Math.round(height * ratio));
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      draw(performance.now());
     }
-
-    /* ---------- pointer trail + scroll drift ---------- */
-    var trail = [], lastX = -1, lastY = -1, lastMove = 0, scrollS = 0, scrollT = 0;
-    for (var i = 0; i < 8; i++) trail.push([0, 0, 0, 0]);
-    var head = 0;
-    function onMove(e) {
-      if (reduce()) return;
-      var x = e.clientX, y = e.clientY, now = performance.now();
-      var dist = lastX < 0 ? 0 : Math.hypot(x - lastX, y - lastY);
-      if (lastX >= 0 && dist < 18) return;
-      var dt = Math.max(16, now - lastMove), speed = dist / dt;          /* px per ms */
-      trail[head] = [x / w.innerWidth, 1 - y / w.innerHeight, Math.min(1, 0.35 + speed * 0.9), 0];
-      head = (head + 1) % trail.length;
-      lastX = x; lastY = y; lastMove = now;
-      if (paused) resume();
+    function line(x1, y1, x2, y2, color, alpha, lineWidth) {
+      ctx.strokeStyle = ink(color, alpha); ctx.lineWidth = lineWidth || 1;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     }
-    w.addEventListener('pointermove', onMove, { passive: true });
-    w.addEventListener('scroll', function () { scrollT = (w.scrollY || 0) / Math.max(1, w.innerHeight) * 0.12; lastMove = performance.now(); if (paused) resume(); }, { passive: true });
-
-    /* ---------- loop ---------- */
-    var t0 = performance.now(), last = 0, raf = 0, paused = false, shown = false;
-    var flat = new Float32Array(32);
-    function frame(now, force) {
-      var dt = Math.min(0.1, (now - (last || now)) / 1000);
-      blendPalette(dt);
-      for (var k = 0; k < trail.length; k++) { trail[k][2] *= Math.pow(0.9, dt * 30); flat.set(trail[k], k * 4); }
-      scrollS += (scrollT - scrollS) * Math.min(1, dt * 3);
-      gl.uniform1f(U.uT, reduce() ? 40 : (now - t0) / 1000);
-      gl.uniform1f(U.uS, scrollS);
-      gl.uniform4fv(U.uP, flat);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      last = now;
-      if (!shown) { shown = true; c.style.opacity = '1'; }
+    function circle(x, y, radius, color, alpha, fill) {
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2);
+      if (fill) { ctx.fillStyle = ink(color, alpha); ctx.fill(); }
+      else { ctx.strokeStyle = ink(color, alpha); ctx.lineWidth = 1; ctx.stroke(); }
     }
-    function loop(now) {
+    function roundedNode(x, y, size, color, alpha) {
+      ctx.strokeStyle = ink(color, alpha); ctx.lineWidth = 1;
+      ctx.strokeRect(x - size / 2, y - size / 2, size, size);
+    }
+    function pulse(a, b, time, offset, color, alpha) {
+      var t = (time * .075 + offset) % 1;
+      var x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+      circle(x, y, 2, color, alpha, true);
+    }
+    function traces(time, side, variant, alpha) {
+      var mirror = side === 'right' ? -1 : 1;
+      var origin = side === 'right' ? width : 0;
+      var scale = Math.min(width * .20, 245);
+      var top = Math.max(78, height * .12), step = Math.min(76, height * .102);
+      for (var row = 0; row < 6; row++) {
+        var y = top + step * row, reach = scale * (.38 + ((row * 37 + variant * 19) % 53) / 100);
+        var bend = origin + mirror * reach * .45, end = origin + mirror * reach;
+        var rise = (row % 2 ? -1 : 1) * Math.min(30, step * .35);
+        var a = [origin, y], b = [bend, y], c = [bend + mirror * 18, y + rise], z = [end, y + rise];
+        line(a[0], a[1], b[0], b[1], colors.blue, alpha);
+        line(b[0], b[1], c[0], c[1], colors.blue, alpha);
+        line(c[0], c[1], z[0], z[1], colors.blue, alpha);
+        circle(z[0], z[1], 3.2, row % 3 ? colors.blue : colors.gold, alpha * 1.3, false);
+        if (!reduced() && row % 2 === 0) pulse(c, z, time, row * .17 + variant * .08, colors.gold, alpha * 2.1);
+      }
+    }
+    function gear(cx, cy, radius, time, alpha) {
+      var angle = reduced() ? 0 : time * .012;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
+      circle(0, 0, radius, colors.gold, alpha, false);
+      circle(0, 0, radius * .72, colors.blue, alpha * 1.15, false);
+      circle(0, 0, radius * .16, colors.gold, alpha * 1.4, false);
+      for (var i = 0; i < 12; i++) {
+        var a = i * Math.PI / 6, co = Math.cos(a), si = Math.sin(a);
+        line(co * radius * 1.04, si * radius * 1.04, co * radius * 1.12, si * radius * 1.12, colors.gold, alpha, 2);
+        if (i % 3 === 0) line(co * radius * .23, si * radius * .23, co * radius * .66, si * radius * .66, colors.blue, alpha);
+      }
+      ctx.restore();
+    }
+    function network(cx, cy, unit, time, alpha) {
+      var points = [[-.95,-.70],[-1.08,0],[-.95,.70],[0,-.98],[0,-.34],[0,.34],[0,.98],[.95,-.70],[1.08,0],[.95,.70]];
+      var edges = [[0,3],[0,4],[1,4],[1,5],[2,5],[2,6],[3,7],[4,7],[4,8],[5,8],[5,9],[6,9]];
+      var p = points.map(function (q) { return [cx + q[0] * unit, cy + q[1] * unit]; });
+      edges.forEach(function (edge, i) {
+        var a = p[edge[0]], b = p[edge[1]];
+        line(a[0], a[1], b[0], b[1], colors.blue, alpha);
+        if (!reduced() && i % 4 === 0) pulse(a, b, time, i * .13, colors.gold, alpha * 2.2);
+      });
+      p.forEach(function (q, i) { circle(q[0], q[1], i % 3 ? 3 : 4, i % 3 ? colors.blue : colors.gold, alpha * 1.5, false); });
+    }
+    function matrix(cx, cy, unit, time, alpha) {
+      for (var row = 0; row < 5; row++) {
+        for (var col = 0; col < 4; col++) {
+          var x = cx + (col - 1.5) * unit, y = cy + (row - 2) * unit;
+          var hi = (row * 7 + col * 3) % 5 === 0;
+          roundedNode(x, y, hi ? 7 : 5, hi ? colors.gold : colors.blue, alpha * (hi ? 1.4 : .8));
+        }
+      }
+      line(cx - 2 * unit, cy + 2.8 * unit, cx + 2 * unit, cy + 2.8 * unit, colors.blue, alpha);
+      if (!reduced()) pulse([cx - 2 * unit, cy + 2.8 * unit], [cx + 2 * unit, cy + 2.8 * unit], time, .2, colors.gold, alpha * 2);
+    }
+    function draw(now) {
+      if (!width || !height) return;
+      var time = reduced() ? 0 : (now - started) / 1000;
+      var alpha = (colors.dark ? .18 : .13) * (width < 700 ? .65 : 1);
+      ctx.clearRect(0, 0, width, height);
+      traces(time, 'left', kind === 'flow' ? 2 : 1, alpha);
+      traces(time, 'right', kind === 'network' ? 3 : 0, alpha * .8);
+      var unit = Math.min(width * .075, height * .14, 105);
+      var x = width - Math.min(width * .12, 155), y = height * .76;
+      if (kind === 'mechanism') gear(x, y, unit * .75, time, alpha * 1.1);
+      else if (kind === 'network') network(x, y, unit * .72, time, alpha);
+      else if (kind === 'flow') matrix(x, y, unit * .28, time, alpha);
+      else {
+        gear(x, y, unit * .68, time, alpha);
+        network(Math.min(width * .13, 150), height * .72, unit * .55, time, alpha * .8);
+      }
+      if (!visible) { visible = true; canvas.style.opacity = '1'; }
+    }
+    function tick(now) {
       raf = 0;
-      if (paused) return;
-      var active = now - lastMove < 8000;
-      if (now - last >= (active ? 33 : 66)) frame(now);
-      raf = requestAnimationFrame(loop);
+      if (paused || d.hidden || reduced()) return;
+      if (now - last >= 50) { draw(now); last = now; }
+      raf = w.requestAnimationFrame(tick);
     }
-    function pause() { paused = true; if (raf) cancelAnimationFrame(raf); raf = 0; }
-    function resume() { if (reduce() || d.hidden) return; paused = false; last = performance.now(); if (!raf) raf = requestAnimationFrame(loop); }
-    d.addEventListener('visibilitychange', function () { d.hidden ? pause() : resume(); });
-    if (mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', function () { if (reduce()) { pause(); frame(performance.now(), true); } else resume(); });
-    c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pause(); c.style.opacity = '0'; });
-
-    /* re-read colours when the theme flips */
-    var pt = 0;
-    new MutationObserver(function () { palette(); clearTimeout(pt); pt = setTimeout(palette, 650); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-    w.addEventListener('resize', function () { size(); if (paused) frame(performance.now(), true); }, { passive: true });
+    function pause() { paused = true; if (raf) w.cancelAnimationFrame(raf); raf = 0; }
+    function resume() { if (d.hidden || reduced()) return; paused = false; if (!raf) raf = w.requestAnimationFrame(tick); }
+    d.addEventListener('visibilitychange', function () { if (d.hidden) pause(); else if (reduced()) draw(performance.now()); else resume(); });
+    function onMotionChange() { if (reduced()) { pause(); draw(performance.now()); } else resume(); }
+    if (motion && motion.addEventListener) motion.addEventListener('change', onMotionChange);
+    else if (motion && motion.addListener) motion.addListener(onMotionChange);
+    w.addEventListener('resize', size, { passive: true });
+    new MutationObserver(function () { palette(); w.clearTimeout(paletteTimer); paletteTimer = w.setTimeout(palette, 600); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 
     size(); palette();
-    if (reduce()) { paused = true; frame(performance.now(), true); }
-    else raf = requestAnimationFrame(loop);
-
+    if (reduced() || d.hidden) pause(); else resume();
     w.FxFlow = {
-      off: function () { try { localStorage.setItem('fx', 'off'); } catch (e) {} pause(); c.remove(); },
-      on: function () { try { localStorage.removeItem('fx'); } catch (e) {} location.reload(); },
-      stats: function () { return { w: c.width, h: c.height, paused: paused, alpha: P.k, z: c.style.zIndex }; }
+      off: function () { try { localStorage.setItem('fx', 'off'); } catch (e) {} pause(); canvas.remove(); },
+      on: function () { try { localStorage.removeItem('fx'); } catch (e) {} w.location.reload(); },
+      stats: function () { return { w: canvas.width, h: canvas.height, paused: paused, alpha: (colors.dark ? .18 : .13) * (width < 700 ? .65 : 1), profile: kind, z: canvas.style.zIndex }; }
     };
   }
-  /* start after the page has loaded and the browser is idle — the shader compile never competes with first paint */
-  function later() { var idle = w.requestIdleCallback || function (f) { return setTimeout(f, 300); }; idle(start, { timeout: 2500 }); }
-  if (d.readyState === 'complete') later(); else w.addEventListener('load', later);
+  function later() { (w.requestIdleCallback || function (fn) { return w.setTimeout(fn, 300); })(start, { timeout: 2500 }); }
+  if (d.readyState === 'complete') later(); else w.addEventListener('load', later, { once: true });
 })();

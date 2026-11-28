@@ -1,25 +1,25 @@
 ---
 name: Chatree Kengpipat — ERP Consultant Portfolio
-description: A private engineering-ledger portfolio for an ERP implementation consultant — Inter + JetBrains Mono, warm neutrals, Engineering Oxblood, and precise champagne details.
+description: A private engineering-ledger portfolio for an ERP implementation consultant — Inter + JetBrains Mono, warm neutrals, Midnight Navy, and precise champagne details.
 colors:
-  engineering-red: "#7d1f24"
-  engineering-red-hover: "#5b1519"
-  engineering-red-soft: "#a3474d"
-  accent-light: "#ead5d2"
-  accent-bg: "#f5e9e6"
-  bg: "#f7f4ee"
-  surface: "#fffcf7"
-  surface-2: "#f0ebe2"
-  surface-3: "#e8e0d4"
-  ink: "#201b1c"
-  ink-strong: "#100c0d"
-  ink-muted: "#62595a"
-  ink-subtle: "#756a6b"
-  border: "#ded6c8"
-  border-strong: "#c9bba7"
+  navy-blue: "#173d69"
+  navy-blue-hover: "#102f54"
+  navy-blue-soft: "#345d87"
+  accent-light: "#d5e1ed"
+  accent-bg: "#eaf0f6"
+  bg: "#f7f6f1"
+  surface: "#fffefa"
+  surface-2: "#eceff1"
+  surface-3: "#dfe6ec"
+  ink: "#17263a"
+  ink-strong: "#0b1525"
+  ink-muted: "#506071"
+  ink-subtle: "#607084"
+  border: "#d5dce2"
+  border-strong: "#aebdca"
   success: "#247464"
   danger: "#b42318"
-  warning: "#94601e"
+  warning: "#80621f"
 typography:
   display:
     fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
@@ -59,12 +59,12 @@ spacing:
   xl: "2rem"
 components:
   button-primary:
-    backgroundColor: "{colors.engineering-red}"
+    backgroundColor: "{colors.navy-blue}"
     textColor: "#ffffff"
     rounded: "{rounded.sm}"
     padding: "0.75rem 1.4rem"
   button-primary-hover:
-    backgroundColor: "{colors.engineering-red-hover}"
+    backgroundColor: "{colors.navy-blue-hover}"
     textColor: "#ffffff"
     rounded: "{rounded.sm}"
     padding: "0.75rem 1.4rem"
@@ -85,7 +85,7 @@ components:
     padding: "0.4rem 0.75rem"
   tag:
     backgroundColor: "{colors.accent-bg}"
-    textColor: "{colors.engineering-red}"
+    textColor: "{colors.navy-blue}"
     rounded: "{rounded.pill}"
     padding: "0.5rem 1rem"
 ---
@@ -98,8 +98,8 @@ components:
 
 This is the portfolio of an engineer-turned-ERP-consultant, and the interface
 reads like the instrument panel of someone who builds systems for a living:
-precise alignment, a restrained parchment/red-black palette, monospace labels
-that frame content like readouts, and a decisive oxblood signal color. The
+precise alignment, a restrained ivory/navy palette, monospace labels
+that frame content like readouts, and a decisive navy signal color. The
 personality is modern, technical, and bold — bold in the
 sense of committed typographic scale and a confident dark mode, never loud or
 noisy. Trust here is earned by specificity (real module names, project phases,
@@ -107,7 +107,7 @@ live dashboards), and the visual system mirrors that: it shows precision rather
 than asserting it.
 
 Depth is conveyed through tonal layering and interaction, not heavy chrome.
-Surfaces sit flat against warm parchment (or red-black in dark mode) and come alive
+Surfaces sit flat against soft ivory (or midnight navy in dark mode) and come alive
 on hover and focus with a soft accent glow. Two type voices carry everything:
 Inter for all prose and headings, JetBrains Mono reserved strictly for labels,
 tags, and metric readouts. The result should feel engineered, not decorated.
@@ -118,7 +118,7 @@ failed. No interchangeable creative-dev scaffolding, no marketing gloss standing
 in for evidence.
 
 **Key Characteristics:**
-- Warm-neutral foundation with one Engineering Oxblood accent
+- Ivory and navy foundation with light-gold details
 - Two-voice typography: Inter (prose) + JetBrains Mono (labels only)
 - Flat-by-default surfaces; accent glow appears on interaction
 - Full light/dark theme parity via a toggle
@@ -126,40 +126,40 @@ in for evidence.
 
 ## 2. Colors
 
-A warm-neutral base carrying a single dark engineering red that does the
+An ivory and midnight-navy base carrying a deep blue that does the
 signaling. Champagne marks precision and hierarchy without competing with the
 brand. The strategy is **Restrained**: neutrals own the surface, one accent
 earns attention.
 
 ### Primary
-- **Engineering Oxblood** (#7d1f24): The single brand signal. Used on primary
+- **Midnight Navy** (#173d69): The single brand signal. Used on primary
   actions, active navigation, links, metric highlights, and focus accents. In
-  dark mode it becomes warm signal red (#e08a81) against red-black surfaces.
-- **Engineering Oxblood Hover** (#5b1519): The pressed/hover state of the primary
+  dark mode it becomes soft blue (#a7c5e8) against midnight-navy surfaces.
+- **Midnight Navy Hover** (#102f54): The pressed/hover state of the primary
   action only.
-- **Engineering Red Soft** (#a3474d): Secondary accent fills and softer
+- **Navy Blue Soft** (#345d87): Secondary accent fills and softer
   highlights where full strength would shout.
 
 ### Neutral
-- **Ink** (#201b1c): Primary body text on light surfaces.
-- **Ink Strong / Red-black** (#100c0d): Headings and the dark-mode canvas.
-- **Ink Muted** (#62595a): Secondary text, pill labels, and captions. It meets
-  WCAG AA on parchment; do not push lighter for body copy.
-- **Ink Subtle** (#756a6b): Tertiary metadata and de-emphasized timestamps only;
+- **Ink** (#17263a): Primary body text on light surfaces.
+- **Ink Strong / Midnight** (#0b1525): Headings and the dark-mode canvas.
+- **Ink Muted** (#506071): Secondary text, pill labels, and captions. It meets
+  WCAG AA on ivory; do not push lighter for body copy.
+- **Ink Subtle** (#607084): Tertiary metadata and de-emphasized timestamps only;
   never body copy.
-- **Background** (#f7f4ee): The warm parchment canvas in light mode.
-- **Surface / Surface-2 / Surface-3** (#fffcf7 / #f0ebe2 / #e8e0d4): Tonal
+- **Background** (#f7f6f1): The soft ivory canvas in light mode.
+- **Surface / Surface-2 / Surface-3** (#fffefa / #eceff1 / #dfe6ec): Tonal
   layering for cards and raised regions. Depth comes from these steps, not from
   shadow.
-- **Border / Border Strong** (#ded6c8 / #c9bba7): Hairline dividers and the
+- **Border / Border Strong** (#d5dce2 / #aebdca): Hairline dividers and the
   outline-button stroke.
 
 ### Tertiary (status, used sparingly)
-- **Success** (#247464), **Danger** (#b42318), **Warning** (#94601e): Reserved
+- **Success** (#247464), **Danger** (#b42318), **Warning** (#80621f): Reserved
   for genuine status; never decorative.
 
 ### Named Rules
-**The One Brand Accent Rule.** Engineering Oxblood is the only brand signal.
+**The One Brand Accent Rule.** Midnight Navy is the only brand signal.
 Champagne is a precision marker; green, danger red, and warning amber are
 semantic only. If a second decorative hue competes for attention, it is wrong.
 
@@ -204,8 +204,8 @@ fakes a code label. Three+ families would read as indecision.
 **Flat-by-default with accent glow.** Surfaces are flat at rest — depth is built
 from the warm tonal ramp (bg → surface → surface-2 → surface-3), not from
 resting shadows. Elevation is a *response to interaction*: on hover and focus,
-cards and buttons lift slightly (`translateY`) and pick up a restrained red
-signal glow. The shadow scale stays neutral-warm in light and red-black in dark.
+cards and buttons lift slightly (`translateY`) and pick up a restrained blue
+signal glow. The shadow scale stays neutral-warm in light and navy in dark.
 
 ### Shadow Vocabulary
 - **shadow-sm** (`0 1px 2px rgba(15,23,42,0.04)`): Hairline lift, resting buttons.
@@ -231,7 +231,7 @@ interaction rather than performing.
 ### Buttons
 - **Shape:** Gently rounded (6px, `--radius-sm`), padding 0.75rem 1.4rem, Inter
   600, letter-spacing -0.01em.
-- **Primary:** Engineering Oxblood fill, white text, resting `--shadow`. On hover:
+- **Primary:** Midnight Navy fill, white text, resting `--shadow`. On hover:
   `translateY(-2px) scale(1.02)` with the accent glow. A subtle radial ripple
   expands from center (`.btn::before`).
 - **Outline:** Transparent with a 1px `--border-strong` stroke and ink text. On
@@ -262,13 +262,13 @@ interaction rather than performing.
 
 ### Signature: The Name Lockup (`.ck-signature`)
 The hero stacks CHATREE / KENGPIPAT in Inter 900 at display scale, the first line
-in ink, the second in Engineering Red. It is the single loudest element and
+in ink, the second in Navy Blue. It is the single loudest element and
 the brand's anchor — one per page, never repeated.
 
 ## 6. Do's and Don'ts
 
 ### Do:
-- **Do** keep Engineering Oxblood (#7d1f24) as the only brand accent; carry
+- **Do** keep Midnight Navy (#173d69) as the only brand accent; carry
   everything else on warm neutrals (The One Brand Accent Rule).
 - **Do** reserve JetBrains Mono for labels, tags, and readouts; set all prose in
   Inter (The Two-Voice Rule).
@@ -296,4 +296,4 @@ the brand's anchor — one per page, never repeated.
 - **Don't** use marketing buzzwords (streamline, empower, leverage, seamless,
   world-class). Use specific ERP nouns and verbs.
 - **Don't** introduce a third type family or a second decorative accent hue.
-  Emphasis comes from weight, scale, and engineering red — not novelty colors.
+  Emphasis comes from weight, scale, and navy blue — not novelty colors.
