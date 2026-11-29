@@ -128,10 +128,10 @@
     d.head.appendChild(sh);
     setTimeout(shellFail, 6000);
   } catch (e) { shellFail(); }
-  /* Page-aware engineering diagrams behind the content (fx-flow.js, async, optional). */
+  /* Live guilloche engraving behind the content (fx-flow.js, async, optional). */
   try {
     var fx = d.createElement("script");
-    fx.src = BASE + "fx-flow.js?v=4"; fx.async = true;
+    fx.src = BASE + "fx-flow.js?v=6"; fx.async = true;
     d.head.appendChild(fx);
   } catch (e) {}
 

@@ -266,6 +266,44 @@
   });
 })();
 
+/* Instant navigation. Same-site pages are fetched just before they are needed.
+   Chromium gets declarative speculation rules (prefetch on hover or touch);
+   other browsers warm the HTTP cache with one low-priority fetch on the same
+   intent. Prefetch only, never prerender: pages record a visit in localStorage
+   when they load, so they must not run before the visitor really opens them.
+   Skipped on Save-Data and 2G connections. */
+(function () {
+  try {
+    if (window.__ckInstant) return; window.__ckInstant = true;
+    var c = navigator.connection || {};
+    if (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')) return;
+    if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      var s = document.createElement('script');
+      s.type = 'speculationrules';
+      s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { selector_matches: '[target=_blank],[download],[rel~=external],[href$=".pdf"],[href$=".zip"]' } }] }, eagerness: 'moderate' }] });
+      document.head.appendChild(s);
+      return;
+    }
+    if (!window.fetch || !window.URL) return;
+    var seen = {}, count = 0, timer = 0;
+    function warm(a) {
+      if (!a || count >= 6) return;
+      var url; try { url = new URL(a.href, location.href); } catch (e) { return; }
+      if (url.origin !== location.origin || a.target === '_blank' || a.hasAttribute('download')) return;
+      if (!/(\/|\.html)$/.test(url.pathname) || url.pathname === location.pathname) return;
+      var key = url.pathname + url.search;
+      if (seen[key]) return; seen[key] = 1; count++;
+      fetch(url.href, { credentials: 'same-origin', priority: 'low' }).catch(function () {});
+    }
+    function link(e) { return e.target && e.target.closest ? e.target.closest('a[href]') : null; }
+    document.addEventListener('touchstart', function (e) { warm(link(e)); }, { passive: true, capture: true });
+    document.addEventListener('mouseover', function (e) {
+      var a = link(e); clearTimeout(timer);
+      if (a) timer = setTimeout(function () { warm(a); }, 80);
+    }, { passive: true, capture: true });
+  } catch (e) {}
+})();
+
 /* Evidence-first experience layer. Loaded after search so every root page gets
    the same visitor lens, proof taxonomy, focus mode and local bookmarks. */
 (function () {

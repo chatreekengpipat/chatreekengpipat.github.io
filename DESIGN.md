@@ -265,6 +265,26 @@ The hero stacks CHATREE / KENGPIPAT in Inter 900 at display scale, the first lin
 in ink, the second in Navy Blue. It is the single loudest element and
 the brand's anchor — one per page, never repeated.
 
+### Signature: The Engraved Ground (`fx-flow.js`)
+One ambient layer sits behind every page: a guilloche, the rose-engine line-work of
+banknotes, bonds and tax stamps, drawn live by a WebGL shader. It is the ledger
+made visible: fine, exact, machine-cut.
+- **Composition:** on the home page an oval medallion frames the portrait card.
+  Everywhere else circular seals sit mostly off the page edge, in the margin, and
+  fade to a quarter strength where they reach the reading column. Each page takes
+  its own plate from a hash of its path, like one engraving per denomination.
+- **Colour:** the page accent carries the lines; gold is only the rings and the
+  light that catches lines facing it. No third hue.
+- **The Legibility Rule:** ink strength is not a constant. The script solves it
+  from the page tokens so secondary text keeps more than 4.5:1 over the darkest
+  line, in both themes. Never raise it by hand; change the tokens instead.
+- **Motion:** cut in once per visit, band by band. After that a slow drift, a
+  turn of the bands with the scroll, and a loupe under a fine pointer that fades
+  when the pointer rests. Reduced motion gets one still plate at the top of the
+  page; forced-colors and high-contrast modes get none.
+- **Page changes:** a 150 ms fade out and a 240 ms fade in between pages
+  (cross-document view transition), off under reduced motion.
+
 ## 6. Do's and Don'ts
 
 ### Do:
@@ -276,8 +296,8 @@ the brand's anchor — one per page, never repeated.
   focus, or scroll (The Flat-By-Default Rule).
 - **Do** define every new color for both light and dark themes and verify body
   text ≥4.5:1, large text ≥3:1 in each.
-- **Do** honor `prefers-reduced-motion`: the animated tech-canvas background and
-  any reveal must have a reduced/instant alternative.
+- **Do** honor `prefers-reduced-motion`: the engraved background and any reveal
+  must have a reduced/instant alternative.
 - **Do** lead with specific ERP evidence (module names, phases, live dashboards),
   matching PRODUCT.md's "show the work, don't claim it."
 

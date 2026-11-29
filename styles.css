@@ -5441,10 +5441,10 @@ nav.scrolled {
   width: 100%;   /* 100vw includes the scrollbar → sideways scroll */
   height: 100%;
   z-index: -999;
-  /* Token-driven so it tracks the theme automatically (deep slate in dark,
-     soft slate-white in light) with no hard-coded values and no flash. */
-  background: radial-gradient(circle at center, var(--bg) 0%, var(--surface-3) 100%);
-  transition: background 0.5s ease;
+  /* Inert layer. fx-flow.js draws the engraving on its own canvas just above
+     this one; the old corner vignette is gone so the line-work keeps its full
+     contrast budget against a flat --bg. */
+  background: none;
 }
 
 /* Cards stay FLAT by default (design-system rule). Depth is built from the
@@ -6814,3 +6814,19 @@ section:hover .section-num {
 ) {
   animation: none !important;
 }
+
+/* ---- Smooth page changes -------------------------------------------------
+   Cross-document view transition: a short cross-fade between pages of this
+   site, the same motion the FI-Tax Lab uses. Progressive enhancement:
+   browsers without it navigate exactly as before. Off under reduced motion. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 150ms cubic-bezier(.4, 0, 1, 1) both ck-vt-out; }
+::view-transition-new(root) { animation: 240ms cubic-bezier(0, 0, .2, 1) 30ms both ck-vt-in; }
+@keyframes ck-vt-out { to { opacity: 0; } }
+@keyframes ck-vt-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* ---- Home hero ------------------------------------------------------------
+   The portrait is framed by the engraved medallion that fx-flow.js draws
+   behind it, so the older floating shapes around the card are retired. */
+.hero-v7 .hero-deco { display: none; }
