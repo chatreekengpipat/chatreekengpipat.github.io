@@ -282,6 +282,11 @@ made visible: fine, exact, machine-cut.
   turn of the bands with the scroll, and a loupe under a fine pointer that fades
   when the pointer rests. Reduced motion gets one still plate at the top of the
   page; forced-colors and high-contrast modes get none.
+- **Equation flight:** short formula labels change with the page family (motion,
+  neural networks, or finance flows) and travel from the side margins offscreen.
+  A few low-energy electric arcs wake along the engraved edge. Their opacity
+  stays below the theme's contrast-safe ceiling; on narrow screens the labels
+  use the lower edge and fade quickly.
 - **Page changes:** a 150 ms fade out and a 240 ms fade in between pages
   (cross-document view transition), off under reduced motion.
 

@@ -348,7 +348,8 @@
     var behind = d.getElementById('techCanvas');
     var coarse = !!(mqCoarse && mqCoarse.matches) && !finePointer();
 
-    var canvas = null, gl = null, ctx2d = null, renderer = 'none', prog = null, loc = {}, buf = null;
+    var canvas = null, gl = null, ctx2d = null, flightCanvas = null, flightCtx = null, flightPx = 1;
+    var renderer = 'none', prog = null, loc = {}, buf = null;
     var software = false, lost = false, glError = '', styleEl = null, mo = null, ro = null;
     var vw = 0, vh = 0, dh = 0, dhW = -1, kpx = 1; /* CSS viewport, stable design height, device px per CSS px */
     var q = 1, gov = { on: true, span: 0, seen: 0, late: 0, trial: null, fails: 0, rest: 0, calm: 0, lifts: 0 };
@@ -375,6 +376,17 @@
         (behind ? -998 : -1) + ';opacity:0;transition:opacity ' + (warm ? '.5s' : '.8s') + ' cubic-bezier(.2,.7,.2,1)';
       return c;
     }
+    function makeFlightCanvas() {
+      var c = d.createElement('canvas');
+      c.className = 'fx-flight';
+      c.setAttribute('aria-hidden', 'true');
+      c.setAttribute('role', 'presentation');
+      c.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;pointer-events:none;z-index:' +
+        (behind ? -998 : -1) + ';opacity:0;transition:opacity ' + (warm ? '.5s' : '.8s') + ' cubic-bezier(.2,.7,.2,1)';
+      try { flightCtx = c.getContext('2d', { alpha: true }); } catch (e) { flightCtx = null; }
+      if (!flightCtx) return null;
+      return c;
+    }
     /* A still plate (reduced motion, or the Canvas 2D fallback) is laid at
        the top of the document, one viewport tall, so it scrolls away with
        the page like a letterhead instead of staying pinned behind every
@@ -384,6 +396,112 @@
       s.position = red ? 'absolute' : 'fixed';
       s.bottom = red ? 'auto' : '0';
       s.height = red ? '100vh' : '100%';
+      if (flightCanvas) {
+        flightCanvas.style.position = s.position;
+        flightCanvas.style.bottom = s.bottom;
+        flightCanvas.style.height = s.height;
+      }
+    }
+    function rgba(rgb, alpha) {
+      return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + Math.max(0, Math.min(1, alpha)) + ')';
+    }
+    function drawArc(c, x, y, time, seed, inkAlpha, goldAlpha, stillFrame) {
+      var pulse = stillFrame ? 0.36 : Math.pow(Math.max(0, Math.sin(time * 0.47 + seed * 1.63)), 2.6);
+      if (pulse < 0.025) return;
+      var angle = seed * 1.91 + Math.sin(time * 0.34 + seed) * 0.13;
+      var length = L.small ? 17 : 26;
+      var ux = Math.cos(angle), uy = Math.sin(angle), px = -uy, py = ux;
+      var x0 = x - ux * length * 0.42, y0 = y - uy * length * 0.42;
+      var x1 = x + ux * length * 0.58, y1 = y + uy * length * 0.58;
+      c.save();
+      c.beginPath();
+      c.moveTo(x0, y0);
+      for (var j = 1; j < 5; j++) {
+        var t = j / 5, n = Math.sin(seed * 4.3 + j * 8.7) * length * 0.19;
+        c.lineTo(x0 + (x1 - x0) * t + px * n, y0 + (y1 - y0) * t + py * n);
+      }
+      c.lineTo(x1, y1);
+      c.strokeStyle = rgba(cur.ink, inkAlpha * pulse * 1.65);
+      c.lineWidth = 1;
+      c.shadowColor = rgba(cur.ink, inkAlpha * pulse);
+      c.shadowBlur = 8 * pulse;
+      c.stroke();
+      if (seed % 2 === 0) {
+        c.beginPath();
+        c.moveTo(x + px * 2, y + py * 2);
+        c.lineTo(x + px * length * 0.4 + ux * length * 0.12, y + py * length * 0.4 + uy * length * 0.12);
+        c.strokeStyle = rgba(cur.gold, goldAlpha * pulse * 0.82);
+        c.lineWidth = 0.8;
+        c.shadowBlur = 5 * pulse;
+        c.stroke();
+      }
+      c.beginPath();
+      c.arc(x, y, 1.2 + pulse * 0.8, 0, TAU);
+      c.fillStyle = rgba(cur.gold, goldAlpha * pulse * 1.8);
+      c.shadowColor = rgba(cur.gold, goldAlpha * pulse);
+      c.shadowBlur = 7 * pulse;
+      c.fill();
+      c.restore();
+    }
+    function drawFlightField(stillFrame) {
+      if (!flightCanvas || !flightCtx || !vw || !vh) return;
+      var c = flightCtx, time = stillFrame ? 0 : clock0 + clock;
+      c.setTransform(flightPx, 0, 0, flightPx, 0, 0);
+      c.clearRect(0, 0, vw, vh);
+      var inkAlpha = cur.aInk * 0.36;
+      var goldAlpha = cur.aGold * 0.36;
+      var equations = {
+        mechanism: ['τ=Iα', 'ω=dθ/dt', 'Στ=0', 'a=Δv/Δt'],
+        network: ['ŷ=fθ(x)', 'P(y|x)', '∂L/∂θ', 'Σwx'],
+        flow: ['ΣDr=ΣCr', 'VATΔ=out−in', 'x′=Ax+Bu', 'f(x)→y'],
+        system: ['F=ma', 'E=mc²', 'ΣF=0', '∇·E=ρ/ε₀']
+      }[kind] || ['F=ma', 'E=mc²', 'ΣF=0'];
+      var count = L.small ? 1 : 2, period = 19, duration = 8.5;
+      for (var i = 0; i < count; i++) {
+        var phase = stillFrame ? 4.3 : (time + i * 9.5) % period;
+        if (phase > duration) continue;
+        var p = phase / duration, side = L.small ? 'right' : (i === 0 ? 'left' : 'right');
+        var dir = side === 'left' ? -1 : 1;
+        var startX, endX, baseY;
+        if (L.small) {
+          startX = vw * 0.62;
+          endX = vw + 130;
+          baseY = vh * 0.78;
+        } else if (side === 'left') {
+          startX = Math.max(L.left + L.gutter, 52);
+          endX = L.left - Math.min(160, L.gutter + 100);
+          baseY = vh * 0.75;
+        } else {
+          startX = Math.min(vw - L.right - L.gutter, vw - 52);
+          endX = vw - L.right + Math.min(160, L.gutter + 100);
+          baseY = vh * 0.25;
+        }
+        var x = startX + (endX - startX) * p;
+        var y = baseY + Math.sin(p * Math.PI * 1.6 + i) * (L.small ? 13 : 22);
+        var fade = Math.max(0, Math.min(1, p / 0.12, (1 - p) / 0.16));
+        var label = equations[(Math.floor((time + i * 9.5) / period) + i * 2) % equations.length];
+        c.save();
+        c.font = (L.small ? '9px' : '11px') + ' "JetBrains Mono", ui-monospace, monospace';
+        c.textAlign = side === 'left' ? 'right' : 'left';
+        c.textBaseline = 'middle';
+        c.fillStyle = rgba(cur.gold, goldAlpha * fade);
+        c.shadowColor = rgba(cur.gold, goldAlpha * fade * 0.7);
+        c.shadowBlur = 6;
+        c.fillText(label, x, y);
+        c.beginPath();
+        c.moveTo(x - dir * 8, y);
+        c.lineTo(x - dir * (24 + (1 - p) * 18), y);
+        c.strokeStyle = rgba(cur.ink, inkAlpha * fade * 0.7);
+        c.lineWidth = 0.8;
+        c.shadowColor = rgba(cur.ink, inkAlpha * fade * 0.6);
+        c.shadowBlur = 5;
+        c.stroke();
+        c.restore();
+      }
+      var edgeL = Math.max(5, L.left + Math.min(24, L.gutter * 0.4));
+      var edgeR = Math.min(vw - 5, vw - L.right - Math.min(24, L.gutter * 0.4));
+      drawArc(c, edgeL, vh * 0.38, time, 1, inkAlpha, goldAlpha, stillFrame);
+      drawArc(c, edgeR, vh * 0.67, time, 4, inkAlpha, goldAlpha, stillFrame);
     }
 
     /* ---- WebGL -------------------------------------------------------- */
@@ -861,6 +979,7 @@
       gl.uniform4fv(loc.uG0, fG0); gl.uniform4fv(loc.uG1, fG1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      drawFlightField(red);
       reveal();
     }
 
@@ -908,10 +1027,17 @@
         for (j = 0; j < P.rings.length; j++) (function (r) { trace(m, function () { return r; }, 240); })(P.rings[j]);
         c.stroke();
       }
+      drawFlightField(true);
       reveal();
     }
 
-    function reveal() { if (!shown) { shown = true; canvas.style.opacity = '1'; } }
+    function reveal() {
+      if (!shown) {
+        shown = true;
+        canvas.style.opacity = '1';
+        if (flightCanvas) flightCanvas.style.opacity = '1';
+      }
+    }
 
     /* ---- sizing ------------------------------------------------------------- */
     /* The tallest viewport this width can have (100lvh). Mobile browsers
@@ -938,6 +1064,13 @@
       var cw = Math.max(1, Math.round(vw * s)), ch = Math.max(1, Math.round(vh * s));
       if (canvas.width !== cw) canvas.width = cw;
       if (canvas.height !== ch) canvas.height = ch;
+      if (flightCanvas && flightCtx) {
+        flightPx = Math.min(w.devicePixelRatio || 1, 1.5);
+        var fw = Math.max(1, Math.round(vw * flightPx)), fh = Math.max(1, Math.round(vh * flightPx));
+        if (flightCanvas.width !== fw) flightCanvas.width = fw;
+        if (flightCanvas.height !== fh) flightCanvas.height = fh;
+        flightCtx.setTransform(flightPx, 0, 0, flightPx, 0, 0);
+      }
       layout();
     }
     function still() {
@@ -1075,6 +1208,8 @@
         canvas.removeEventListener('webglcontextrestored', onRestored, false);
         if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
       }
+      if (flightCanvas && flightCanvas.parentNode) flightCanvas.parentNode.removeChild(flightCanvas);
+      flightCanvas = null; flightCtx = null;
       if (gl) release(gl);
       if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
     }
@@ -1083,11 +1218,13 @@
     function boot() {
       if (api.removed) { if (gl) release(gl); return; }
       styleEl = d.createElement('style');
-      styleEl.textContent = '@media print{.fx-flow{display:none!important}}' +
-        '@media (forced-colors:active),(prefers-contrast:more){.fx-flow{display:none!important}}' +
-        '@media (prefers-reduced-motion:reduce){.fx-flow{transition:none!important}}';
+      styleEl.textContent = '@media print{.fx-flow,.fx-flight{display:none!important}}' +
+        '@media (forced-colors:active),(prefers-contrast:more){.fx-flow,.fx-flight{display:none!important}}' +
+        '@media (prefers-reduced-motion:reduce){.fx-flow,.fx-flight{transition:none!important}}';
       d.head.appendChild(styleEl);
       d.body.insertBefore(canvas, d.body.firstChild);
+      flightCanvas = makeFlightCanvas();
+      if (flightCanvas) d.body.insertBefore(flightCanvas, canvas.nextSibling);
       ptr.wake = wake;
 
       w.addEventListener('scroll', onScroll, { passive: true });
