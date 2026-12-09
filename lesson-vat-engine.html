@@ -996,7 +996,7 @@
           {"k":"tv","l":"LC3: input VAT posted (debit)","f":"round(tax/tt,2)"},
           {"k":"tx3","l":"LC3: exchange-difference line","f":"round(td-tv,2)","cls":"key"},
           {"l":"Local currency: exchange-difference line","f":"tax-tax","unit":"THB"},
-          {"l":"Reading","f":"gx==0 && tx3==0 ? 'Same rate on both dates: the third line is not needed' : 'A positive difference is a debit line, a negative one a credit line'","text":true}],
+          {"l":"Reading","f":"gi==gt && ti==tt ? 'Same rate on both dates: the third line is not needed' : gx==0 && tx3==0 ? 'The rates differ, but at this amount rounding leaves no cent to carry' : 'A positive difference is a debit line, a negative one a credit line'","text":true}],
    "note":"Defaults reproduce the document at the top: 2.14 and 2.13 in the group currency, 2.15 and 2.13 in LC3, differences 0.01 and 0.02. The rates are reconstructed samples, not system rates."}
   </script></div>
 
@@ -1138,6 +1138,7 @@
    "items":["Close the month's postings and check the tax reporting dates","Transfer deferred VAT: test run, then update run","Run the advance return, input and output, by branch","Reconcile the report with the tax ledger and the tax table","Prepare PP30 and PP36","Transfer the net tax to the tax payable account","Pay, and file the reports as evidence"],
    "why":"The transfer comes before the return because the return can only count input tax that has already left the deferred account. Reconciliation comes before the forms because a form built on a total nobody has tied out is a form to redo."}
   </script></div>
+  <p class="xt-p">Now the eight calls. The reasoning opens under each answer, right or wrong.</p>
 
   <div class="kq" data-pass="6"><script type="application/json">
   [{"q":"A key user shows you a document with a line of 0.00 THB on an exchange-difference account and asks you to raise a defect. What do you do first?","a":["Raise it: a zero line is never intended","Read the group and LC3 columns of the same document and add each one up","Reverse the document and post it again"],"ok":1,"why":"A document must balance in every currency it carries. If its two tax lines were translated on different dates, the parallel currencies differ by cents and a third line has to carry them. Its local-currency amount is 0.00 by construction."},

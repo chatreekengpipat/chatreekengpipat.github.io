@@ -682,6 +682,23 @@
     measure();
   }
 
+  /* ---------------- process flow strip (.xt-flow): once it wraps on a narrow column it runs downward ---------------- */
+  function mountFlows(root) {
+    root.querySelectorAll('.xt-flow').forEach(function (f) {
+      if (f._xfl) return; f._xfl = 1;
+      var lastW = -1;
+      function chk() {
+        var w = f.clientWidth; if (w === lastW) return; lastW = w;
+        f.classList.remove('is-stack');
+        if (w >= 600 || getComputedStyle(f).display !== 'flex') return;
+        var it = f.children, t0 = it.length ? it[0].offsetTop : 0;
+        for (var i = 1; i < it.length; i++) if (it[i].offsetTop > t0 + 2) { f.classList.add('is-stack'); return; }
+      }
+      chk();
+      if (window.ResizeObserver) new ResizeObserver(chk).observe(f); else window.addEventListener('resize', chk);
+    });
+  }
+
   /* ---------------- "read" marks on cards that link to pages this visitor has opened ---------------- */
   function markRead(root) {
     var seen = {};
@@ -697,6 +714,7 @@
     root = root || d;
     if (root === d) mountStrip();
     markRead(root);
+    mountFlows(root);
     root.querySelectorAll('.sp').forEach(mountPlayer);
     var figs = [].slice.call(root.querySelectorAll('.sg-fig'));
     if (window.IntersectionObserver) {

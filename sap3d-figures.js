@@ -481,14 +481,14 @@
       gi[G.id] = { G: G, c: [Math.cos(a) * R, 0, Math.sin(a) * R], a: a, count: 0, k: k };
       if (G.center) gi[G.id].c = [0, 0, 0];
     });
-    var drumG = g.cyl(0.46, 0.5, 22), drumS = g.cyl(0.36, 0.42, 18);
+    var drumG = g.cyl(0.46, 0.5, 22), drumS = g.cyl(0.36, 0.42, 18), glabs = [];
     nodes.forEach(function (nd) { if (gi[nd.group]) gi[nd.group].total = (gi[nd.group].total || 0) + 1; });
     groups.forEach(function (G) {
       var c = gi[G.id].c, pr2 = (gi[G.id].total || 1) > 7 ? 3.3 : 2.1;
       view.add(g.ring(pr2, pr2 - 0.06, 0.04, 56), { pos: [c[0], 0.02, c[2]], color: 'steel', edge: 'border' });
-      /* the group name sits just outside its ring, on the side away from the middle, where no drum stands */
-      var gl = Math.hypot(c[0], c[2]), ux = gl > 0.01 ? c[0] / gl : 0, uz = gl > 0.01 ? c[2] / gl : 1, gr = pr2 + 0.5;
-      view.label([c[0] + ux * gr, 0.1, c[2] + uz * gr], G.label, { cls: 'is-plain s3d-glabel', offset: [0, 8] });
+      /* the group name sits under the front of its ring (the side facing the camera), not in the middle where the drums stand */
+      var GL = view.label([c[0], 0.1, c[2]], G.label, { cls: 'is-plain s3d-glabel', offset: [0, 22] });
+      glabs.push({ L: GL, c: c, r: pr2 });
     });
     nodes.forEach(function (nd) {
       var G = gi[nd.group] || { c: [0, 0, 0], count: 0, a: 0, G: {} }, k = G.count++;
@@ -501,6 +501,10 @@
       byId[nd.id] = { d: nd, node: node, lab: lab, p: p, links: [] };
       // a leg down to the floor so height reads as depth, not floating
       view.lines([p[0], 0.05, p[2], p[0], p[1] - 0.25, p[2]], { color: 'border', width: 1, alpha: 0.7 });
+    });
+    view.onFrame(function () {
+      var cy = view.cam ? view.cam.yaw : 0.5, sx = Math.sin(cy), sz = Math.cos(cy);
+      glabs.forEach(function (o) { o.L.at[0] = o.c[0] + sx * o.r; o.L.at[2] = o.c[2] + sz * o.r; });
     });
     var seg = [];
     links.forEach(function (l) {
