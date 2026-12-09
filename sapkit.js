@@ -123,7 +123,7 @@
   function legendHTML(s) {
     if (!s.callouts || !s.callouts.length) return '';
     return '<ol class="sg-legend">' + s.callouts.map(function (c) {
-      return '<li data-for="' + esc(c.n) + '" tabindex="0"><span class="n">' + esc(c.n) + '</span><span class="d"><b>' + rich(c.t || '') + '</b>' + (c.d ? ' — ' + rich(c.d) : '') + '</span>' + (c.w ? '<span class="w">' + rich(c.w) + '</span>' : '') + '</li>';
+      return '<li data-for="' + esc(c.n) + '" tabindex="0"><span class="n">' + esc(c.n) + '</span><span class="d"><b>' + rich(c.t || '') + '</b>' + (c.d ? ': ' + rich(c.d) : '') + '</span>' + (c.w ? '<span class="w">' + rich(c.w) + '</span>' : '') + '</li>';
     }).join('') + '</ol>';
   }
 
@@ -178,7 +178,7 @@
     function next() {
       scr.querySelectorAll('.is-right,.is-wrong').forEach(function (e) { e.classList.remove('is-right', 'is-wrong'); });
       if (at >= order.length) {
-        ask.innerHTML = 'Done — <b>' + right + ' of ' + order.length + '</b> found on the first click.';
+        ask.innerHTML = 'Done: <b>' + right + ' of ' + order.length + '</b> found on the first click.';
         if (scr.contains(d.activeElement)) try { btn.focus({ preventScroll: true }); } catch (e) {}
         return;
       }
@@ -315,7 +315,7 @@
     var done = 0, right = 0;
     var h = qs.map(function (q, i) {
       return '<div class="kq-q" data-i="' + i + '"><h4>' + rich(q.q) + '</h4><div class="kq-opts">' + q.a.map(function (a, k) { return '<button type="button" class="kq-opt" data-k="' + k + '">' + rich(a) + '</button>'; }).join('') + '</div><div class="kq-why" hidden>' + rich(q.why || '') + '</div></div>';
-    }).join('') + '<div class="kq-live" aria-live="polite"></div><div class="kq-score" aria-live="polite">Answer the ' + qs.length + ' questions — the score appears here.</div>';
+    }).join('') + '<div class="kq-live" aria-live="polite"></div><div class="kq-score" aria-live="polite">Answer the ' + qs.length + ' questions; the score appears here.</div>';
     kq.insertAdjacentHTML('beforeend', h);
     var score = kq.querySelector('.kq-score'), live = kq.querySelector('.kq-live');
     kq.addEventListener('click', function (e) {
@@ -333,7 +333,7 @@
       var why = box.querySelector('.kq-why'); if (why.textContent) why.hidden = false;
       live.textContent = (k === q.ok ? 'Correct. ' : 'Not this one. The answer is: ' + okText + '. ') + why.textContent;
       var pass = +kq.getAttribute('data-pass') || 0;
-      score.textContent = done < qs.length ? right + ' right so far · ' + (qs.length - done) + ' to go' : 'Score: ' + right + ' / ' + qs.length + (pass ? (right >= pass ? ' — pass (bar: ' + pass + ')' : ' — below the bar of ' + pass + ', read the lesson again') : '');
+      score.textContent = done < qs.length ? right + ' right so far · ' + (qs.length - done) + ' to go' : 'Score: ' + right + ' / ' + qs.length + (pass ? (right >= pass ? '. Pass (bar: ' + pass + ')' : '. Below the bar of ' + pass + ': read the lesson again') : '');
     });
   }
 
@@ -531,7 +531,7 @@
     var side = d.createElement('div'); side.className = 'xf-side';
     var items = kind === 'document' ? (C.layers || [{ id: 'BKPF' }, { id: 'BSEG' }, { id: 'BSET' }, { id: 'WITH_ITEM' }, { id: 'ACDOCA' }]).map(function (L) { return { id: L.id, t: L.id }; })
       : kind === 'engine' ? (C.outputs || []).map(function (o, i) { return { id: i, t: o.h || o.k, key: o.k }; })
-      : (C.nodes || []).filter(function (n) { return !n.small || info[n.id]; }).map(function (n) { return { id: n.id, t: n.id }; });
+      : (C.nodes || []).filter(function (n) { return !n.small || info[n.id]; }).map(function (n) { return { id: n.id, t: n.chip || n.id }; });
     var h = '';
     if (kind === 'document' && C.explode !== false) h += '<label class="xf-range"><span>stacked</span><input type="range" min="0" max="100" value="100" aria-label="Pull the layers apart"><span>exploded</span></label>';
     if (C.paths && C.paths.length) h += '<div class="xf-paths" role="group" aria-label="Trace a path"><span class="xf-k">Trace</span>' + C.paths.map(function (p2, i) { return '<button type="button" class="xf-chip" data-path="' + i + '" aria-pressed="false">' + rich(p2.t) + '</button>'; }).join('') + '</div>';
@@ -765,6 +765,7 @@
     if (root === d) mountStrip();
     markRead(root);
     mountFlows(root);
+    mountTableHints(root);
     root.querySelectorAll('.sp').forEach(mountPlayer);
     var figs = [].slice.call(root.querySelectorAll('.sg-fig'));
     if (window.IntersectionObserver) {
@@ -781,6 +782,17 @@
     window.addEventListener('beforeprint', function () { figs.forEach(mountFig); });
     if (root === d) deepLink();
   }
+  /* wide .xt-table on a narrow screen: the same 'scroll' hint the screen grids show */
+  function mountTableHints(root) {
+    root.querySelectorAll('.xt-tablewrap').forEach(function (w) {
+      if (w._hint) return; w._hint = 1;
+      var h = d.createElement('div'); h.className = 'xt-over'; h.setAttribute('aria-hidden', 'true'); h.textContent = 'scroll the table \u2192';
+      w.parentNode.insertBefore(h, w.nextSibling);
+      function chk() { w.classList.toggle('is-over', w.scrollWidth > w.clientWidth + 4 && w.scrollLeft + w.clientWidth < w.scrollWidth - 4); }
+      chk(); w.addEventListener('scroll', chk, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(chk).observe(w);
+    });
+  }
   /* a URL with #id: the browser aimed before the screens above it had their height */
   function deepLink() {
     var id = location.hash.slice(1), t = null;
@@ -790,7 +802,7 @@
     var nav = window.performance && performance.getEntriesByType ? (performance.getEntriesByType('navigation')[0] || {}).type : '';
     if (nav === 'reload' || nav === 'back_forward') return;   /* the browser restores the reader's place */
     prepTo(t);
-    function go() { if (location.hash.slice(1) === id) t.scrollIntoView({ block: 'start' }); }
+    function go() { if (location.hash.slice(1) === id) t.scrollIntoView({ block: 'start', behavior: 'instant' }); }
     go();
     if (d.readyState !== 'complete') window.addEventListener('load', function () { setTimeout(go, 0); });
   }

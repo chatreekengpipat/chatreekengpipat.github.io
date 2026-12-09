@@ -95,7 +95,7 @@
   background: color-mix(in srgb, var(--sg-shell-ink) 82%, transparent); color: var(--sg-shell);
 }
 .sg-title { text-align: center; font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sg-sys { font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: .85; white-space: nowrap; }
+.sg-sys { font-family: 'JetBrains Mono', monospace; font-size: 11px; white-space: nowrap; }
 .sg-sys::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
 
 .sg-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; padding: 9px 16px 6px; color: var(--sg-link); font-size: 12.5px; }
@@ -270,7 +270,7 @@
 .sg-stamp {
   margin-left: auto; padding-left: 12px; pointer-events: none; white-space: nowrap;
   font: 600 9px/1 'JetBrains Mono', monospace; letter-spacing: .09em; text-transform: uppercase;
-  color: color-mix(in srgb, var(--sg-status-ink) 62%, transparent);
+  color: color-mix(in srgb, var(--sg-status-ink) 82%, transparent);
 }
 .sg-foot { display: flex; padding: 0 14px 9px; }
 .sg-foot .sg-stamp { color: var(--sg-label); }
@@ -383,7 +383,7 @@
 .s3d-nogl .s3d-canvas, .s3d-nogl .s3d-labels, .s3d-nogl .s3d-tools, .s3d-nogl .s3d-hint { display: none; }
 .s3d-host.s3d-nogl { min-height: 0 !important; height: auto !important; aspect-ratio: auto !important; flex: 0 0 auto !important; }
 .s3d-nogl .s3d-fallback { display: block; padding: 1.05rem 1.25rem 1.15rem; color: var(--text-muted); font-size: .92rem; line-height: 1.6; }
-.s3d-nogl .s3d-fallback::before { content: '3D view unavailable on this device \00b7 text version'; display: block; margin-bottom: .45rem; font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .09em; text-transform: uppercase; color: var(--gold-text); }
+.s3d-nogl .s3d-fallback::before { content: '3D view unavailable on this device \00b7  text version'; display: block; margin-bottom: .45rem; font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .09em; text-transform: uppercase; color: var(--gold-text); }
 .xf:has(.s3d-nogl) { grid-template-columns: minmax(0, 1fr); }
 
 /* ============================================================
@@ -729,9 +729,9 @@ a.xt-card:hover { border-color: var(--accent); transform: translateY(-3px); box-
 }
 
 /* sticky chapter strip (built by the kit from .xt-toc) */
-.xt-strip { position: sticky; top: 62px; z-index: 50; background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; height: 0; overflow: visible; }
+.xt-strip { position: sticky; top: 62px; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--border); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; height: 0; overflow: visible; }
 .xt-strip.is-on { opacity: 1; visibility: visible; }
-.xt-strip ol { list-style: none; margin: 0; padding: 0 max(clamp(1rem, 3vw, 2rem), calc((100% - 1240px) / 2 + clamp(1rem, 3vw, 2rem))); display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; background: color-mix(in srgb, var(--bg) 97%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.xt-strip ol { list-style: none; margin: 0; padding: 0 max(clamp(1rem, 3vw, 2rem), calc((100% - 1240px) / 2 + clamp(1rem, 3vw, 2rem))); display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; background: var(--bg); border-bottom: 1px solid var(--border); }
 .xt-strip ol::-webkit-scrollbar { display: none; }
 .xt-strip li { margin: 0; padding: 0; }
 .xt-strip a { display: block; white-space: nowrap; padding: .72rem .7rem .66rem; font: 500 .72rem/1 'JetBrains Mono', monospace; color: var(--text-muted); border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
@@ -739,7 +739,34 @@ a.xt-card:hover { border-color: var(--accent); transform: translateY(-3px); box-
 .xt-strip a.is-cur { color: var(--accent); border-bottom-color: var(--accent); }
 @media (max-width: 900px) { .xt-strip { display: none; } }
 @media print { .xt-strip { display: none; } }
-@media (min-width: 901px) { .xt-main:has(.xt-strip) .xt-sec { scroll-margin-top: 116px; } .xt-main:has(.xt-strip) .sp-step { scroll-margin-top: 120px; } }
+@media (min-width: 901px) { .xt-main:has(.xt-strip) .sp { scroll-margin-top: 116px; } .xt-main:has(.xt-strip) .xt-sec { scroll-margin-top: 116px; } .xt-main:has(.xt-strip) .sp-step { scroll-margin-top: 120px; } }
 /* visited cards */
 .xt-card { position: relative; }
 .xt-card.is-read::after { content: 'read'; position: absolute; right: .8rem; top: .8rem; font: 600 .58rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--success); }
+
+/* final kit pass: phone tables, popups, step controls, calculator rows, touch targets, journal state */
+.sg-pop-b { grid-template-columns: minmax(0, 1fr); }
+.sg-pop .sg-text { white-space: normal; overflow-wrap: anywhere; }
+.jx-table tbody td:first-child { border-left: 2px solid transparent; }
+.jx-table tbody tr:not(.is-in) td:first-child { border-left: 2px dashed var(--border-strong); }
+@media (max-width: 640px) {
+  .jx-table { font-size: .8rem; }
+  .jx-table th, .jx-table td { padding: .42rem .5rem; }
+  .jx-table td { white-space: normal; overflow-wrap: break-word; }
+  .jx-table td.n, .jx-table td.pk { white-space: nowrap; overflow-wrap: normal; }
+  .jx-table tr.cr td:nth-child(2) { padding-left: 1.1rem; }
+  .xt-table th { white-space: normal; }
+  .xt-table td.m { white-space: normal; }
+  .sp-nav { flex-wrap: wrap; row-gap: .45rem; }
+  .sp-btn, .sp-count { white-space: nowrap; }
+  .sp-all { flex-basis: 100%; margin-left: 0; justify-content: center; }
+}
+@media (max-width: 600px) {
+  .xc-row { flex-wrap: wrap; gap: .2rem 1rem; }
+  .xc-row b { white-space: nowrap; }
+  .xc-row.is-text b { white-space: normal; flex-basis: 100%; text-align: left; }
+}
+@media (pointer: coarse) { .sg-quizbtn { min-height: 40px; padding: .6rem .9rem; } }
+.xt-over { display: none; margin: -.6rem 0 1rem; font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; color: var(--text-muted); text-align: right; }
+.xt-tablewrap.is-over + .xt-over { display: block; }
+@media print { .xt-over { display: none !important; } }
