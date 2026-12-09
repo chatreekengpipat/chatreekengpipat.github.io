@@ -433,11 +433,11 @@
       var mv = false;
       if (t > until) runTo = 0.12;
       run += (runTo - run) * (1 - Math.pow(0.03, dt));
-      th += dt * 1.25 * run;
+      if (!view.reduce) th += dt * 1.25 * run;   /* reduced motion: the gears do not turn */
       if (run > 0.01 && !view.reduce) mv = true;
       sun.rot[2] = th; fly.rot[2] = th;
       outsN.forEach(function (o2, k) {
-        if (S.spring(o2.s, k === cur ? 0 : 1, dt, 70, 11)) mv = true;
+        if (view.reduce) { o2.s.x = k === cur ? 0 : 1; o2.s.v = 0; } else if (S.spring(o2.s, k === cur ? 0 : 1, dt, 70, 11)) mv = true;
         place(o2);
         if (o2.s.x < 0.12) { o2.gear.rot[2] = S.meshAngle(th, sunN, pn, o2.dir); o2.hold = o2.gear.rot[2]; }
         else o2.gear.rot[2] = o2.hold;

@@ -152,7 +152,7 @@
       <span class="xt-chip is-gold">~30 min · 2 labs · 6 checks to play</span>
     </div>
     <h1 class="xt-h1">Every ledger line carries a tax regime. <em>Know where it came from before you trust a return.</em></h1>
-    <p class="xt-lede">In an upstream energy company, different activities fall under different income-tax regimes, and finance tags every ledger line with its regime through the segment. This lesson walks the standard chain from cost object to profit centre to segment, then the substitution an S/4HANA programme added on top of it, then the tests I designed to prove it line by line. I studied that design, built a study deck on it and prepared its tests; the standard screens here are display or simulate only.</p>
+    <p class="xt-lede">In an energy company with several tax regimes, different activities fall under different income-tax regimes, and finance tags every ledger line with its regime through the segment. This lesson walks the standard chain from cost object to profit centre to segment, then the substitution an S/4HANA programme added on top of it, then the tests I designed to prove it line by line. I studied that design, built a study deck on it and prepared its tests; the standard screens here are display or simulate only.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · GL · Tax</dd></div>
       <div><dt>Transactions</dt><dd>KS03 · KO03 · CJ13 · KE53 · FB60 · FB03 · FAGLL03H · ME23N · SE16N</dd></div>
@@ -205,7 +205,7 @@
 <article class="xt-sec" id="why" aria-labelledby="why-h">
   <span class="xt-tag">Why it matters</span>
   <h2 class="xt-h2" id="why-h">The segment on a line decides <em>which tax return the amount ends up in.</em></h2>
-  <p class="xt-p">In standard SAP the segment exists for segment reporting under IFRS 8: a balance sheet and an income statement per business segment. In an upstream energy company the same field carries a second meaning. Different activities are taxed under different regimes, each computed and filed on its own, so finance uses the segment as the tax-regime tag of every ledger line. One wrong segment means one wrong regime, and the error travels.</p>
+  <p class="xt-p">In standard SAP the segment exists for segment reporting under IFRS 8: a balance sheet and an income statement per business segment. In an energy company with several tax regimes the same field carries a second meaning. Different activities are taxed under different regimes, each computed and filed on its own, so finance uses the segment as the tax-regime tag of every ledger line. One wrong segment means one wrong regime, and the error travels.</p>
   <div class="xt-grid">
     <div class="xt-card"><span class="k">Income tax</span><h3>Filed per regime</h3><p>A cost on the wrong segment lowers one regime's taxable profit and raises the other's. Both returns are wrong, and their sum looks fine.</p></div>
     <div class="xt-card"><span class="k">VAT and withholding</span><h3>Reported by segment</h3><p>A listing by regime reads the segment of the posted tax line. If the split was wrong, the report is wrong while the VAT amount itself is right.</p></div>
@@ -251,7 +251,7 @@
      {"t":"Standard derivation","ids":["Cost centre","Profit centre","Segment","BSEG","ACDOCA","Statements"],"d":"The cost centre master names profit centre 1010, the profit centre master names SEG-A, and every line posted to cost centre 101010 inherits it. No code, one place to maintain."},
      {"t":"With the mapping","ids":["Cost centre","Mapping","Substitution","BSEG","ACDOCA","VAT by regime"],"d":"Cost centre 101020 also belongs to profit centre 1010, but the cost-object mapping sends it to SEG-B. The substitution writes SEG-B on the line during posting, so the VAT report by regime sees SEG-B.","f":[["Key read","company code + cost centre (+ order) + posting date"],["Wins over","the profit centre's segment"],["Loses to","a row in the G/L-account mapping"]]},
      {"t":"Tax line through document splitting","ids":["BSEG","Splitting","ACDOCA","VAT by regime"],"d":"The tax line has no cost object, so neither the profit centre nor the mapping can tag it. Document splitting divides it in the proportion of the expense lines after they have their segments: 60:40 gives 4,200.00 and 2,800.00."},
-     {"t":"No mapping found","ids":["Internal order","Mapping","Profit centre","Segment","ACDOCA"],"d":"Internal order 400210 has no row in either mapping. The substitution leaves the line alone, and the segment stays as profit centre 2010 gave it: SEG-B. No message, no error. Not a defect."}],
+     {"t":"No mapping found","ids":["Internal order","Mapping","Profit centre","Segment","BSEG","ACDOCA"],"d":"Internal order 400210 has no row in either mapping. The substitution leaves the line alone, and the segment stays as profit centre 2010 gave it: SEG-B. No message, no error. Not a defect."}],
    "info":{
      "Cost centre":{"h":"Cost centre","sub":"KS03 · CSKS-PRCTR","f":[["Basic data tab","Profit Center field"],["Validity","time-dependent: read the interval of the posting date"],["ACDOCA-ACCASTY","KS when it is the real object"]],"p":"The commonest cost object on an expense line. Its master record names one profit centre; that is the first link of the standard chain."},
      "Internal order":{"h":"Internal order","sub":"KO03 · AUFK-PRCTR","f":[["Assignments tab","Profit Center field"],["ACDOCA-ACCASTY","OR when it is the real object"]],"p":"An order carries its own profit centre. The responsible cost centre on the order is information, not a derivation source."},
@@ -263,7 +263,7 @@
      "Substitution":{"h":"FI substitution","sub":"GGB1 maintain · OBBH activate per company code","f":[["Call-up point","line item"],["Prerequisite","a Boolean condition, for example on the company code"],["Step","a user exit that reads the mapping and writes SEGMENT"]],"p":"Standard tooling, custom exit. It runs as each line is processed, so the entry screen can still show the profit centre's segment before it fires."},
      "Splitting":{"h":"Document splitting","sub":"general ledger view · zero balance per segment","p":"Gives the vendor and tax lines, which have no cost object, the segments of the expense lines, in proportion to their amounts. It works on segments the substitution has already written."},
      "BSEG":{"h":"BSEG · entry view","sub":"one row per entered line","f":[["SEGMENT · PRCTR","on lines with a cost object"],["KTOSL WRX","the GR/IR clearing line of a logistics invoice"]],"p":"Shows the tax line once and the vendor line once. Good for what was typed; not enough to answer which regime holds the tax."},
-     "ACDOCA":{"h":"ACDOCA · universal journal","sub":"RLDNR · RBUKRS · BELNR · DOCLN","f":[["SEGMENT · PRCTR","on every line, split lines included"],["ACCASTY","which object was real: KS, OR, PR, NV"],["RLDNR","read the leading ledger, 0L"]],"p":"The evidence I quote in a test result. One row per split line, so the tax line appears once per segment."},
+     "ACDOCA":{"h":"ACDOCA · universal journal","sub":"RLDNR · RBUKRS · GJAHR · BELNR · DOCLN","f":[["SEGMENT · PRCTR","on every line, split lines included"],["ACCASTY","which object was real: KS, OR, PR, NV"],["RLDNR","read the leading ledger, 0L"]],"p":"The evidence I quote in a test result. One row per split line, so the tax line appears once per segment."},
      "BSET":{"h":"BSET · tax data","sub":"one row per tax code and account key","p":"Holds the tax base and amount per tax code. For the segment of a tax amount I read the split tax line in ACDOCA, not BSET."},
      "VAT by regime":{"h":"VAT reporting by regime","sub":"reads the posted tax lines","p":"The listing that first showed the symptom. It is right only if the split tax lines carry the right segments."},
      "WHT reporting":{"h":"Withholding reporting","sub":"by regime","p":"Withholding lines follow the same logic: their regime comes from the lines they belong to, not from the vendor."},
@@ -430,10 +430,10 @@
          "menu":["Table Entry","Edit","Goto","System","Help"],
          "body":[
            {"form":[{"l":"Search in Table","v":"CEPC","ro":1},{"l":"Number of Hits","v":"2","ro":1},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
-           {"grid":{"dense":1,"bar":["Details"],"cols":["PRCTR",{"t":"DATBI","co":"1"},"KOKRS","DATAB","KTEXT",{"t":"SEGMENT","co":"2"}],
+           {"grid":{"dense":1,"bar":["Details"],"cols":["PRCTR",{"t":"DATBI","co":"1"},"KOKRS","DATAB","KHINR",{"t":"SEGMENT","co":"2"}],
             "rows":[
-              ["1010","31.12.9999","A000","01.01.2026","Operations A","SEG-A"],
-              ["2010","31.12.9999","A000","01.01.2026","Operations B","SEG-B"]
+              ["1010","31.12.9999","A000","01.01.2026","TH-ALL","SEG-A"],
+              ["2010","31.12.9999","A000","01.01.2026","TH-ALL","SEG-B"]
             ]}}
          ],
          "status":false,
@@ -489,14 +489,14 @@
    "inputs":[
      {"k":"lt","l":"Line type","opts":[["Expense line (carries the cost object)","exp"],["Input VAT line","tax"],["Vendor line","ven"]]},
      {"k":"co","l":"Cost object on the expense line","opts":[["Cost centre 101010","1010"],["Cost centre 201010","2010"],["Cost centre 101020","1010"],["Internal order 400210","2010"],["WBS element P-2010-01","2010"]],"sel":2},
-     {"k":"gl","l":"Its G/L account in the G/L-account mapping?","opts":[["No row","none"],["Row to SEG-A, valid on the posting date","SEG-A"],["Row to SEG-B, valid on the posting date","SEG-B"]]},
-     {"k":"cm","l":"Its cost object in the cost-object mapping?","opts":[["No row","none"],["Row to SEG-A, valid on the posting date","SEG-A"],["Row to SEG-B, valid on the posting date","SEG-B"],["Row exists, posting date outside its validity","out"]],"sel":2},
+     {"k":"gl","l":"The expense line's G/L account in the G/L-account mapping?","opts":[["No row","none"],["Row to SEG-A, valid on the posting date","SEG-A"],["Row to SEG-B, valid on the posting date","SEG-B"]]},
+     {"k":"cm","l":"The expense line's cost object in the cost-object mapping?","opts":[["No row","none"],["Row to SEG-A, valid on the posting date","SEG-A"],["Row to SEG-B, valid on the posting date","SEG-B"],["Row exists, posting date outside its validity","out"]],"sel":2},
      {"k":"mix","l":"Segments the expense lines of this document ended with","opts":[["All SEG-A","SEG-A"],["All SEG-B","SEG-B"],["SEG-A and SEG-B","mixed"]],"sel":2}],
    "out":[
      {"k":"pc","l":"Profit centre (from the cost object's master)","f":"lt=='exp' ? co : 'none on this line'","text":true},
      {"k":"pcs","l":"Segment on that profit centre (KE53)","f":"lt=='exp' ? (co=='1010' ? 'SEG-A' : 'SEG-B') : 'not read'","text":true},
      {"k":"seg","l":"Segment on this line","f":"lt!='exp' ? (mix=='mixed' ? 'split: one part SEG-A, one part SEG-B' : mix) : (gl!='none' ? gl : ((cm=='SEG-A' || cm=='SEG-B') ? cm : pcs))","text":true,"cls":"key"},
-     {"l":"What decided it","f":"lt!='exp' ? (mix=='mixed' ? 'No cost object on this line, so neither mapping applies. Document splitting divides it in proportion to the expense lines, one part per segment.' : 'No cost object on this line, so neither mapping applies. Document splitting gives it the segment of the expense lines.') : (gl!='none' ? 'Step 1, the G/L-account mapping. It wins even when the cost object has its own row.' : ((cm=='SEG-A' || cm=='SEG-B') ? 'Step 2, the cost-object mapping. It overrides the profit centre.' : (cm=='out' ? 'Step 3, standard. The row exists, but the posting date is outside its validity, so the profit centre decides. Not a defect.' : 'Step 3, standard. Neither mapping has a row, so the segment stays as the profit centre gave it. Not a defect.')))","text":true}],
+     {"l":"What decided it","f":"lt!='exp' ? (mix=='mixed' ? 'No cost object, so the cost-object mapping has nothing to read, and the input VAT and payables accounts have no G/L-mapping row in this example. Document splitting divides the line in proportion to the expense lines, one part per segment.' : 'No cost object, so the cost-object mapping has nothing to read, and the input VAT and payables accounts have no G/L-mapping row in this example. Document splitting gives the line the segment of the expense lines.') : (gl!='none' ? 'Step 1, the G/L-account mapping. It wins even when the cost object has its own row.' : ((cm=='SEG-A' || cm=='SEG-B') ? 'Step 2, the cost-object mapping. It overrides the profit centre.' : (cm=='out' ? 'Step 3, standard. The row exists, but the posting date is outside its validity, so the profit centre decides. Not a defect.' : 'Step 3, standard. Neither mapping has a row, so the segment stays as the profit centre gave it. Not a defect.')))","text":true}],
    "note":"Master data as in Lab 1: profit centre 1010 carries SEG-A, 2010 carries SEG-B. The default is the case of chapter 7: cost centre 101020, mapped to SEG-B."}
   </script></div>
 
@@ -530,7 +530,7 @@
      {"n":"4","t":"The invoice came first","d":"Posted 12.11.2026, so it decided. MIRO has no typed cost-object line, so the ladder read the PO account assignment (EKKN): cost centre 101020, mapped to SEG-B."}
    ]}
   </script></figure>
-  <p class="xt-p">The lookup behind callout 3 uses only standard tables, which is why I could test it with <code class="tk">SE16N</code>: <code class="tk is-t">EKBE</code> for invoices on the item (VGABE 2), then <code class="tk is-t">RBKP</code> to drop any invoice that was reversed (<code class="tk is-t">RBKP-STBLG</code> filled), then <code class="tk is-t">BSEG</code> for the surviving invoice's GR/IR line (<code class="tk is-t">KTOSL</code> WRX), reached through the reference key <code class="tk is-t">BKPF-AWKEY</code>. If no valid invoice is found, the receipt falls back to the ladder.</p>
+  <p class="xt-p">The lookup behind callout 3 uses only standard tables, which is why it can be checked with <code class="tk">SE16N</code>: <code class="tk is-t">EKBE</code> for invoices on the item (VGABE 2), then <code class="tk is-t">RBKP</code> to drop any invoice that was reversed (<code class="tk is-t">RBKP-STBLG</code> filled), then <code class="tk is-t">BSEG</code> for the surviving invoice's GR/IR line (<code class="tk is-t">KTOSL</code> WRX), reached through the reference key <code class="tk is-t">BKPF-AWKEY</code>. If no valid invoice is found, the receipt falls back to the ladder.</p>
 </article>
 
 <!-- ================= 6 · SPLITTING ================= -->
@@ -587,7 +587,7 @@
 <article class="xt-sec" id="lab-post" aria-labelledby="lab-post-h">
   <span class="xt-tag">Lab 2 · FB60</span>
   <h2 class="xt-h2" id="lab-post-h">Simulate, then read the ledger view. <em>The entry screen is not evidence.</em></h2>
-  <p class="xt-p">The opening invoice again, with one change: the second expense line goes to cost centre 101020. Its profit centre is 1010, which carries SEG-A, but the cost-object mapping sends it to SEG-B from 1 July 2026, and the posting date is 12 November. Steps 1 and 2 stop at simulation. Steps 3 to 5 read the same document after the test posted it, which is how I read every document in integration test.</p>
+  <p class="xt-p">The opening invoice again, with one change: the second expense line goes to cost centre 101020. Its profit centre is 1010, which carries SEG-A, but the cost-object mapping sends it to SEG-B from 1 July 2026, and the posting date is 12 November. Steps 1 and 2 stop at simulation. Steps 3 to 5 show the same document as it reads once a test run has posted it in the test system: that posted document, not the entry screen, is the evidence a test result needs.</p>
 
   <div class="sp" data-label="Post and check" data-next="Next screen" data-all="Show all five">
     <div class="sp-stage">
@@ -649,7 +649,7 @@
 
       <div class="sp-step" id="post-fb03" data-k="3" data-t="FB03 · G/L view">
         <h3 class="sp-title">After posting, read the general ledger view</h3>
-        <p class="sp-note">The test posted the invoice (Ctrl+S): <i>Document 1900000442 was posted in company code TH01</i>. <code class="tk">FB03</code>, that number, then General Ledger View. This screen, not the simulation, is the evidence.</p>
+        <p class="sp-note">Once a test run has posted the invoice (Ctrl+S), SAP answers <i>Document 1900000442 was posted in company code TH01</i>. <code class="tk">FB03</code>, that number, then General Ledger View. This screen, not the simulation, is the evidence.</p>
         <figure class="sg-fig"><script type="application/json">
         {"tcode":"FB03","title":"Display Document: General Ledger View",
          "menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
@@ -724,7 +724,7 @@
          "status":false,
          "cap":"Six rows of the universal journal for one document. HSL is the amount in company-code currency. Sample data.",
          "callouts":[
-           {"n":"1","t":"RLDNR 0L","d":"Filter on the leading ledger, or every row appears once per ledger and the totals double."},
+           {"n":"1","t":"RLDNR 0L","d":"Filter on the leading ledger, or every row appears once per ledger and the totals count each line more than once."},
            {"n":"2","t":"ACCASTY KS","d":"The real cost object on lines 3 and 4 is a cost centre. This is where the substitution had something to read."},
            {"n":"3","t":"SEGMENT","d":"Line 4 says SEG-B with PRCTR 1010. Only a mapping row explains that pair, and the row is there."},
            {"n":"4","t":"No object, still a segment","d":"Blank ACCASTY on the vendor and tax rows: no cost object, so their segments came from splitting."}
@@ -796,7 +796,7 @@
   <p class="xt-p">The commonest false alarm is the first one below. In the unit-test cycle I studied it had its own test step, and I still expect someone to raise it in integration test.</p>
 
   <figure class="sg-fig"><script type="application/json">
-  {"tcode":"FB01","title":"Enter G/L account document: Add G/L account item",
+  {"tcode":"FB01","title":"Post Document: Add G/L account item",
    "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
    "tools":["Other data","Account model","Fast Data Entry",{"t":"More","emph":1,"co":"1"}],
    "body":[
@@ -828,8 +828,8 @@
 
   <h3 class="xt-h3">Worth a question before integration test</h3>
   <ul class="sd-list">
-    <li><b>Overwriting a segment someone else set.</b> Treasury postings, bank-statement postings, asset reorganisation and data uploads can bring their own segment. The design said the substitution must not overwrite them but named no exclusion rule, so I asked what the exit checks. That is where a regression would hide.</li>
-    <li><b>The reference key order.</b> For an invoice from logistics invoice verification, <code class="tk is-t">BKPF-AWKEY</code> is the invoice number (10 characters) followed by the fiscal year (4). The design wrote it the other way round. Built that way, the lookup of the invoice's GR/IR line finds nothing. I asked for it to be checked in <code class="tk">SE16N</code> on BKPF before anyone tested.</li>
+    <li><b>Overwriting a segment someone else set.</b> Treasury postings, bank-statement postings, asset reorganisation and data uploads can bring their own segment. The design said the substitution must not overwrite them but named no exclusion rule, so what the exit checks is my first question. That is where a regression would hide.</li>
+    <li><b>The reference key order.</b> For an invoice from logistics invoice verification, <code class="tk is-t">BKPF-AWKEY</code> is the invoice number (10 characters) followed by the fiscal year (4). The design wrote it the other way round. Built that way, the lookup of the invoice's GR/IR line finds nothing. My proposal: check it in <code class="tk">SE16N</code> on BKPF before anyone tests.</li>
     <li><b>Several account-assignment rows.</b> A PO item can carry several <code class="tk is-t">EKKN</code> rows. Which one feeds the ladder was not defined, and network or WBS POs were not covered.</li>
     <li><b>Mapping rows out of date.</b> The test prerequisites said it plainly: the rows must be current and their dates right, or a test fails for a reason that is not the code.</li>
   </ul>

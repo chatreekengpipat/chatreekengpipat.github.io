@@ -322,6 +322,7 @@
       var b = e.target.closest('.kq-opt'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
       var box = b.closest('.kq-q'), q = qs[+box.getAttribute('data-i')], k = +b.getAttribute('data-k');
       /* aria-disabled keeps focus on the chosen answer; the marks say in words what the colours say */
+      var okText = box.querySelectorAll('.kq-opt')[q.ok].textContent;
       box.querySelectorAll('.kq-opt').forEach(function (o, n) {
         o.setAttribute('aria-disabled', 'true');
         if (n === q.ok) { o.classList.add('is-right'); o.insertAdjacentHTML('beforeend', '<span class="kq-mark">\u2713 ' + (n === k ? 'Your answer · correct' : 'Correct answer') + '</span>'); }
@@ -330,7 +331,7 @@
       if (k !== q.ok) b.classList.add('is-wrong'); else right++;
       done++;
       var why = box.querySelector('.kq-why'); if (why.textContent) why.hidden = false;
-      live.textContent = (k === q.ok ? 'Correct. ' : 'Not this one. The answer is: ' + box.querySelectorAll('.kq-opt')[q.ok].firstChild.textContent + '. ') + why.textContent;
+      live.textContent = (k === q.ok ? 'Correct. ' : 'Not this one. The answer is: ' + okText + '. ') + why.textContent;
       var pass = +kq.getAttribute('data-pass') || 0;
       score.textContent = done < qs.length ? right + ' right so far · ' + (qs.length - done) + ' to go' : 'Score: ' + right + ' / ' + qs.length + (pass ? (right >= pass ? ' — pass (bar: ' + pass + ')' : ' — below the bar of ' + pass + ', read the lesson again') : '');
     });
@@ -651,7 +652,7 @@
     function draw(focus) {
       list.innerHTML = order.map(function (id, pos) {
         var st = checked ? (id === pos ? ' is-right' : ' is-wrong') : '';
-        return '<li class="xo-item' + st + '"><span class="xo-t">' + rich(C.items[id]) + '</span>' + (checked ? '<span class="xo-mark">' + (id === pos ? '\u2713 right' : '\u2717 wrong') + '<span class="kq-live"> place</span></span>' : '') + '<span class="xo-mv"><button type="button" data-mv="-1" data-pos="' + pos + '" aria-label="Move up"' + (pos === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-mv="1" data-pos="' + pos + '" aria-label="Move down"' + (pos === n - 1 ? ' disabled' : '') + '>↓</button></span></li>';
+        return '<li class="xo-item' + st + '"><span class="xo-t">' + rich(C.items[id]) + '</span>' + (checked ? '<span class="xo-mark">' + (id === pos ? '\u2713 right' : '\u2717 wrong') + '<span class="sk-sr"> place</span></span>' : '') + '<span class="xo-mv"><button type="button" data-mv="-1" data-pos="' + pos + '" aria-label="Move up"' + (pos === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-mv="1" data-pos="' + pos + '" aria-label="Move down"' + (pos === n - 1 ? ' disabled' : '') + '>↓</button></span></li>';
       }).join('');
       if (focus) { var b = list.querySelector('[data-pos="' + focus[0] + '"][data-mv="' + focus[1] + '"]'); if (b && !b.disabled) b.focus(); else { var alt = list.querySelector('[data-pos="' + focus[0] + '"]:not([disabled])'); if (alt) alt.focus(); } }
     }
