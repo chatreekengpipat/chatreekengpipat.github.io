@@ -229,6 +229,7 @@
 .sg-pop-f { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 12px; background: var(--sg-status); }
 .sg-pop-f .sg-tb { background: transparent; border-color: color-mix(in srgb, var(--sg-status-ink) 45%, transparent); color: var(--sg-status-ink); }
 .sg-pop-f .sg-tb.is-emph { background: var(--sg-link); border-color: var(--sg-link); color: #fff; }
+[data-theme="dark"] .sg-pop-f .sg-tb.is-emph { color: #0b1525; }
 .sg-body.has-pop { min-height: 240px; }
 
 /* ---------- numbered red callouts (the marked-up capture look) ---------- */
@@ -244,6 +245,7 @@
   background: var(--sg-red); color: #fff; font: 700 10.5px/1 'Inter', sans-serif; letter-spacing: 0;
   box-shadow: 0 0 0 2px var(--sg-bg); pointer-events: none;
 }
+[data-theme="dark"] .sg-n { color: #0b1525; }   /* white on the light dark-theme red is 3.3:1 */
 .sg td > .sg-n, .sg th > .sg-n { left: 1px; top: -9px; }
 .sg tr:first-child > th > .sg-n { top: 1px; left: auto; right: 1px; }
 .sg tr:first-child > th[data-co] { padding-right: 24px; }
@@ -277,6 +279,7 @@
 .sg-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 0 2rem; }
 .sg-legend li { display: grid; grid-template-columns: 26px 1fr; gap: .2rem .6rem; padding: .55rem .2rem; border-bottom: 1px dotted var(--border-strong); border-radius: 6px; transition: background .2s; cursor: default; }
 .sg-legend li.is-hot { background: var(--accent-bg); }
+.sg-legend[hidden], .xf-range[hidden] { display: none; }   /* quiz mode hides the answer key; no-WebGL hides the slider */
 .sg-legend .n { grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--danger); color: #fff; font: 700 .72rem/1 'Inter', sans-serif; }
 [data-theme="dark"] .sg-legend .n { color: #0b1525; }
 .sg-legend b { color: var(--text-strong); font-weight: 700; }
@@ -585,8 +588,10 @@ a.xt-card:hover { border-color: var(--accent); transform: translateY(-3px); box-
 .jx-table .n { text-align: right; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 .jx-table .pk { font: 600 .74rem/1 'JetBrains Mono', monospace; color: var(--text-muted); }
 .jx-table tr.cr td:nth-child(2) { padding-left: 1.9rem; }
-.jx-table tbody tr { opacity: .28; transition: opacity .3s, background .5s; }
-.jx-table tbody tr.is-in { opacity: 1; }
+.jx-table tbody tr { transition: background .5s; }
+.jx-table tbody td, .jx-table tbody td small { transition: color .3s; }
+/* lines not posted yet: greyed, but still readable (4.5:1 or better in both themes) */
+.jx-table tbody tr:not(.is-in) td, .jx-table tbody tr:not(.is-in) td small { color: color-mix(in srgb, var(--text-muted) 85%, var(--surface)); }
 .jx-state { padding: .6rem .9rem; border-top: 1px solid var(--border); font-size: .84rem; color: var(--text-muted); background: var(--surface-2); }
 .jx-state b { color: var(--text-strong); }
 .jx.is-bal .jx-state { color: var(--success); }

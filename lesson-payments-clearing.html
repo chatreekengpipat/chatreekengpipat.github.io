@@ -61,6 +61,9 @@
 
 /* on screens whose callouts sit on checkboxes, put the number after the label so the tick stays visible */
 .pc-dotr .sg-chk > .sg-n { left: auto; right: -26px; top: 1px; }
+
+/* table caption above the F-04 comparison */
+.pc-cap { caption-side: top; text-align: left; padding: .7rem 1rem; font-weight: 600; font-size: .9rem; line-height: 1.4; color: var(--text-strong); border-bottom: 1px solid var(--border); }
 </style>
 </head>
 <body data-page="lesson">
@@ -148,7 +151,7 @@
       <span class="xt-chip is-gold">~35 min · 4 labs</span>
     </div>
     <h1 class="xt-h1">Pay an open item, clear it, and undo it, <em>in the order the system will accept.</em></h1>
-    <p class="xt-lede">What happens after the invoice. I worked through six transactions in a practice client under one rule, <b>display or simulate only</b>, and wrote down every message I met. Two things stayed with me: clearing is arithmetic plus state, and undoing has an order.</p>
+    <p class="xt-lede">What happens after the invoice. I worked through six transactions in a practice client under one rule, <b>display or simulate only</b>, and kept every message I met, from "216 items were selected" to "Account type K is not defined for document type SA". Two things stayed with me: clearing is arithmetic plus state, and a paid invoice is undone in one order only, the clearing reset in FBRA before the reversal in FB08.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · Accounts payable</dd></div>
       <div><dt>Transactions</dt><dd>F-53 · F110 · F-04 · FBR2 · FB08 · FBRA</dd></div>
@@ -156,7 +159,7 @@
       <div><dt>You will</dt><dd>match a payment to its items, read a payment run, choose how to undo</dd></div>
     </dl>
     <div class="xt-toc" role="navigation" aria-label="On this page">
-      <a href="#hook">Five million out</a><a href="#life">Life of an open item</a><a href="#lab-f53">Lab 1 · F-53</a><a href="#lab-f110">Lab 2 · F110</a><a href="#lab-f04">Lab 3 · F-04</a><a href="#lab-fbr2">Lab 4 · FBR2</a><a href="#undo">Undo in order</a><a href="#traps">Traps and open questions</a><a href="#check">Self-check</a>
+      <a href="#hook">Five million out</a><a href="#life">The model</a><a href="#lab-f53">Lab · F-53</a><a href="#lab-f110">Lab · F110</a><a href="#lab-f04">Lab · F-04</a><a href="#lab-fbr2">Lab · FBR2</a><a href="#undo">Undo</a><a href="#traps">Traps</a><a href="#check">Self-check</a>
     </div>
   </div>
 </header>
@@ -448,10 +451,10 @@
            {"form":[{"l":"Document Number","v":"1500000207","ro":1},{"l":"Company Code","v":"TH01","ro":1,"w":4},{"l":"Fiscal Year","v":"2026","ro":1,"w":4},{"l":"Posting Date","v":"16.11.2026","ro":1},{"l":"Type","v":"KZ","ro":1,"w":3},{"l":"Currency","v":"THB","ro":1,"w":5}],"cols":3,"lw":124},
            {"grid":{"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Crcy","Clrng doc."],
             "rows":[
-              {"co":"1","c":["1","50","1110100","Bank, current account",{"v":"104,000.00-","r":1},"THB",""]},
-              {"co":"2","c":["2","25","1000241","Sample Engineering Co., Ltd.",{"v":"107,000.00","r":1},"THB","1500000207"]},
-              {"co":"3","c":["3","50","2160100","WHT payable",{"v":"3,000.00-","r":1},"THB",""]},
-              {"total":1,"co":"4","c":["","","","Balance",{"v":"0.00","r":1},"THB",""]}
+              {"co":"1","cop":"r","c":["1","50","1110100","Bank, current account",{"v":"104,000.00-","r":1},"THB",""]},
+              {"co":"2","cop":"r","c":["2","25","1000241","Sample Engineering Co., Ltd.",{"v":"107,000.00","r":1},"THB","1500000207"]},
+              {"co":"3","cop":"r","c":["3","50","2160100","WHT payable",{"v":"3,000.00-","r":1},"THB",""]},
+              {"total":1,"co":"4","cop":"r","c":["","","","Balance",{"v":"0.00","r":1},"THB",""]}
             ]}}
          ],
          "status":false,
@@ -469,7 +472,7 @@
   </div>
 
   <h3 class="xt-h3 pc-gap">Post it line by line</h3>
-  <p class="xt-p">The same payment on a balance. The tax line is the difference between vendor and bank, and it is owed to the tax office.</p>
+  <p class="xt-p">The payment from step 5, posted on a balance one line at a time. The vendor is debited the gross, the bank is credited the net, and the tax line is the difference: money the company now owes the tax office.</p>
   <div class="jx"><script type="application/json">
   {"title":"F-53 · payment with withholding tax deducted at payment","cur":"THB","dec":2,"tx":false,
    "lines":[
@@ -485,7 +488,7 @@
   <div class="pc-brief">
     <div><span>Scenario</span>TH01 pays vendor 1000241 for invoice 1900000412: a service of 100,000.00 THB plus 7% VAT, gross 107,000.00. The payment must clear the invoice.</div>
     <div><span>Withholding</span>Type W2, deducted at payment, code S3: 3% of the amount before VAT.</div>
-    <div><span>Rule to remember</span>On a clearing payment the vendor line shows the clearing document: the payment's own number. The bank and tax lines here are not cleared.</div>
+    <div><span>What is fine</span>The bank and tax lines are not cleared by this payment, so an empty Clrng doc. on them is correct. Judge the vendor line and the withholding data.</div>
   </div>
   <figure class="sg-fig">
     <script type="application/json">
@@ -669,6 +672,8 @@
    "note":"The cut-off is Docs entered up to. By this run means due on or before its posting date; next run means the next posting date. Built only from the rules in the table above: a real run has more reasons to leave an item out, missing bank details among them."}
   </script></div>
 
+  <h3 class="xt-h3">The run in six moves</h3>
+  <p class="xt-p">Every reason above is read at the proposal, which is why the proposal sits in the middle of the run and not at its end. Put the six moves in the order the system enforces.</p>
   <div class="xo"><script type="application/json">
   {"title":"Put the payment run in order",
    "items":["Enter the run date and an identification","Maintain the parameters and the additional log, then save","Schedule the proposal","Read the proposal and the exception list; block or release items","Schedule the payment run","Create the payment medium and the payment advice"],
@@ -841,6 +846,17 @@
       </div>
     </div>
   </div>
+
+  <div class="xt-tablewrap pc-gap"><table class="xt-table">
+    <caption class="pc-cap">What F-53 had been choosing for me, and what F-04 asked me to choose</caption>
+    <thead><tr><th>Setting</th><th>F-53 proposes</th><th>F-04 opened with</th><th>What it decides</th></tr></thead>
+    <tbody>
+      <tr class="is-hl"><td>Document type</td><td class="m">KZ</td><td class="m">SA</td><td>Which account types may be posted: SA stopped the vendor account</td></tr>
+      <tr><td>Transaction to be processed</td><td>Outgoing payment, fixed</td><td>The last one chosen</td><td>Which kind of clearing it is: payment out, payment in, credit memo or transfer</td></tr>
+      <tr><td>Bank line</td><td>Bank data box</td><td>First line item, key 50 typed by me</td><td>Where the money leaves, and the amount the bank statement must show</td></tr>
+      <tr><td>Account type</td><td class="m">K</td><td class="m">S</td><td>Which sub-ledger the open items come from</td></tr>
+    </tbody>
+  </table></div>
 </article>
 
 <!-- ================= 6 · LAB FBR2 ================= -->
@@ -947,7 +963,9 @@
     </div>
   </div>
 
-  <div class="xt-tablewrap pc-gap"><table class="xt-table">
+  <h3 class="xt-h3 pc-gap">What the copy brings, and what I do with it</h3>
+  <p class="xt-p">Before any save of an FBR2 copy I read the header against this list. Two rows are the ones that produce a wrong document without a single error message.</p>
+  <div class="xt-tablewrap"><table class="xt-table">
     <thead><tr><th>Field</th><th>After the copy</th><th>What I do with it</th></tr></thead>
     <tbody>
       <tr><td>Document date, posting date, period</td><td>The template's</td><td>Change, every time</td></tr>
@@ -1140,6 +1158,7 @@
 <article class="xt-sec" id="next" aria-labelledby="next-h">
   <span class="xt-tag">Where to go next</span>
   <h2 class="xt-h2" id="next-h">Every proof on this page ended in a table field. <em>The next lesson opens the tables.</em></h2>
+  <p class="xt-p">BSEG-AUGBL said cleared, BKPF-STBLG said reversed, BKPF-CPUDT decided the payment run. The next lesson reads those tables on purpose, and the tax lessons explain why one vendor's payment carries a tax line and another's does not.</p>
   <div class="xt-grid">
     <a class="xt-card" href="lesson-essential-tables.html"><span class="k">Lesson 4 · data model</span><h3>The tables behind a document</h3><p>BKPF, BSEG, WITH_ITEM and the keys that join an invoice to its payment.</p></a>
     <a class="xt-card" href="lesson-tax-foundations.html"><span class="k">Lesson 5 · tax</span><h3>Tax codes, withholding codes, business places</h3><p>Why one vendor is taxed on the invoice and another at payment.</p></a>
