@@ -724,7 +724,7 @@
       gl.depthMask(true);
 
       // labels (widths are read once per canvas width, before any write, so this does not force layout every frame)
-      for (i = 0; i < view.labels.length; i++) { var L0 = view.labels[i]; if (L0.visible && L0._wk !== view._cssW) { L0._w = L0.el.offsetWidth; L0._h = L0.el.offsetHeight; L0._wk = view._cssW; } }
+      for (i = 0; i < view.labels.length; i++) { var L0 = view.labels[i]; if (L0.visible && L0._wk !== view._cssW) { L0._w = L0.el.offsetWidth; L0._h = L0.el.offsetHeight; if (L0._w) L0._wk = view._cssW; } }
       for (i = 0; i < view.labels.length; i++) {
         var L = view.labels[i];
         if (!L.visible) continue;

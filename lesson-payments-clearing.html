@@ -212,7 +212,7 @@
     </tbody>
   </table></div>
 
-  <div class="xt-box is-tip"><b>From practice</b>The cure is not on this screen. <code class="tk">FB00</code>, Editing Options, tab Open items has a switch called <i>Selected items initially inactive</i>: a user setting, not configuration. In a shared practice client I asked before changing it.</div>
+  <div class="xt-box is-tip"><b>From practice</b>The lasting cure is a user setting, not configuration: <code class="tk">FB00</code>, Editing Options, tab Open items, switch <i>Selected items initially inactive</i>. In a shared practice client I asked before changing it.</div>
 
   <h3 class="xt-h3">Try it at a size you can count</h3>
   <p class="xt-p">Five open items in place of 216, all active on entry: 9,630.00 assigned against a payment of 1,070.00, so 8,560.00 not assigned. Switch items off until the key row reads 0.00. Two routes get there, and only one pays the invoice you meant.</p>
@@ -356,7 +356,7 @@
            ],"cols":2,"lw":140}
          ],
          "status":{"type":"S","text":"216 items were selected","co":"5"},
-         "cap":"The first three of 216 rows. Days counts from the document date to the payment date of 16.11.2026.",
+         "cap":"The first three of 216 rows. Days is the days in arrears on 16.11.2026, the payment date; with terms due at once it counts from the document date.",
          "callouts":[
            {"n":"1","t":"Standard, Partial Pmt, Res.Items","d":"Standard pays an item in full. A partial payment leaves invoice and payment both open, linked to each other. A residual item clears the original and opens a new item for the remainder."},
            {"n":"2","t":"WH Tax","d":"Withholding tax deducted at payment is shown here before posting. For a vendor whose tax was withheld on the invoice there is nothing to show."},
@@ -438,31 +438,29 @@
       </div>
 
       <div class="sp-step" id="f53-5" data-k="5" data-t="Tax at payment">
-        <h3 class="sp-title">The same step when tax is withheld at payment</h3>
-        <p class="sp-note">My practice vendor is taxed at invoice, so its payments carry no tax line. With the at-payment type <code class="tk">W2</code> the simulation grows a third line. From my integration-test work: invoice 100,000.00 plus 7% VAT, code <code class="tk">S3</code> at 3%.</p>
+        <h3 class="sp-title">The same payment when tax is withheld at payment</h3>
+        <p class="sp-note">My practice vendor is taxed at invoice, so its payments carry no tax line. For a vendor with the at-payment type <code class="tk">W2</code> the payment document grows a third line. From my integration-test work, read in <code class="tk">FB03</code>: vendor 1000241, invoice 100,000.00 plus 7% VAT, code <code class="tk">S3</code> at 3%.</p>
         <figure class="sg-fig"><script type="application/json">
-        {"tcode":"F-53","title":"Post Outgoing Payments Display Overview",
-         "menu":["Document","Edit","Goto","Extras","Settings","System","Help"],
-         "tools":["Supplement","Display Currency","Taxes","Reset"],
+        {"tcode":"FB03","title":"Display Document: Data Entry View",
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["Display Currency","General Ledger View","Withholding Tax"],
          "body":[
-           {"form":[{"l":"Document Date","v":"16.11.2026","ro":1},{"l":"Type","v":"KZ","ro":1,"w":3},{"l":"Company Code","v":"TH01","ro":1,"w":4},{"l":"Posting Date","v":"16.11.2026","ro":1},{"l":"Period","v":"11","ro":1,"w":3},{"l":"Currency","v":"THB","ro":1,"w":5}],"cols":3,"lw":112},
-           {"h":"Items in document currency"},
-           {"list":[
-             {"h":"         PK  Account   Description                  THB Amount"},
-             {"v":"{{1|    001  50  1110100   Bank, current account       104,000.00-}}"},
-             {"v":"{{2|    002  25  1000234   Sample Supplier Co., Ltd.   107,000.00 }}"},
-             {"v":"{{3|    003  50  2160100   WHT payable                   3,000.00-}}"},
-             {"v":""},
-             {"v":"{{4|    D: 107,000.00   C: 107,000.00   0.00}}    *: 3 Line items"}
-           ]}
+           {"form":[{"l":"Document Number","v":"1500000207","ro":1},{"l":"Company Code","v":"TH01","ro":1,"w":4},{"l":"Fiscal Year","v":"2026","ro":1,"w":4},{"l":"Posting Date","v":"16.11.2026","ro":1},{"l":"Type","v":"KZ","ro":1,"w":3},{"l":"Currency","v":"THB","ro":1,"w":5}],"cols":3,"lw":124},
+           {"grid":{"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Crcy","Clrng doc."],
+            "rows":[
+              {"co":"1","c":["1","50","1110100","Bank, current account",{"v":"104,000.00-","r":1},"THB",""]},
+              {"co":"2","c":["2","25","1000241","Sample Engineering Co., Ltd.",{"v":"107,000.00","r":1},"THB","1500000207"]},
+              {"co":"3","c":["3","50","2160100","WHT payable",{"v":"3,000.00-","r":1},"THB",""]},
+              {"total":1,"co":"4","c":["","","","Balance",{"v":"0.00","r":1},"THB",""]}
+            ]}}
          ],
          "status":false,
-         "cap":"A payment with withholding tax deducted at payment, simulated. Sample data.",
+         "cap":"A payment with withholding tax deducted at payment, posted in a test system and displayed in FB03. Sample data.",
          "callouts":[
            {"n":"1","t":"Bank, 104,000.00-","d":"What the vendor receives and what the bank statement will show: the gross less the tax."},
-           {"n":"2","t":"Vendor, posting key 25, 107,000.00","d":"The debit that clears the invoice in full. The vendor is settled for the gross even though less cash moved."},
+           {"n":"2","t":"Vendor, posting key 25, 107,000.00","d":"The debit that clears the invoice in full, so its clearing document is the payment's own number. The vendor is settled for the gross even though less cash moved."},
            {"n":"3","t":"WHT payable, 3,000.00-","d":"3% of the 100,000.00 base, not of the 107,000.00 gross. This line did not exist on the invoice. It is born here."},
-           {"n":"4","t":"Totals","d":"107,000.00 on each side. If the tax line were 3,210.00 the document would still balance, so balance alone proves nothing about the base."}
+           {"n":"4","t":"Balance 0.00","d":"107,000.00 on each side. If the tax line were 3,210.00 and the bank 103,790.00 the document would still balance, so balance alone proves nothing about the base."}
          ]}
         </script></figure>
         <div class="xt-box is-tip"><b>From practice</b>When withholding tax is the thing under test, I pay with F-53 and not with the payment run: each invoice is paid alone, so the tax can be checked per document.</div>
@@ -475,7 +473,7 @@
   <div class="jx"><script type="application/json">
   {"title":"F-53 · payment with withholding tax deducted at payment","cur":"THB","dec":2,"tx":false,
    "lines":[
-     {"pk":"25","acct":"1000234 Vendor","dr":107000,"note":"the gross: clears invoice 1900000412 in full"},
+     {"pk":"25","acct":"1000241 Vendor","dr":107000,"note":"the gross: clears invoice 1900000412 in full"},
      {"pk":"50","acct":"1110100 Bank","cr":104000,"note":"what leaves the bank"},
      {"pk":"50","acct":"2160100 WHT payable","cr":3000,"note":"3% of the 100,000.00 base, not of the gross"}],
    "note":"Base 100,000.00 × 3% = 3,000.00. Gross 107,000.00 − 3,000.00 = 104,000.00 to the bank.",
@@ -485,7 +483,7 @@
   <h3 class="xt-h3">Your turn: sign off a payment document</h3>
   <p class="xt-p">A payment was posted for the scenario below and sent to you for the tax check. Two things are wrong with it. Flag each where it starts.</p>
   <div class="pc-brief">
-    <div><span>Scenario</span>TH01 pays vendor 1000234 for invoice 1900000412: a service of 100,000.00 THB plus 7% VAT, gross 107,000.00. The payment must clear the invoice.</div>
+    <div><span>Scenario</span>TH01 pays vendor 1000241 for invoice 1900000412: a service of 100,000.00 THB plus 7% VAT, gross 107,000.00. The payment must clear the invoice.</div>
     <div><span>Withholding</span>Type W2, deducted at payment, code S3: 3% of the amount before VAT.</div>
     <div><span>Rule to remember</span>On a clearing payment the vendor line shows the clearing document: the payment's own number. The bank and tax lines here are not cleared.</div>
   </div>
@@ -499,7 +497,7 @@
        {"grid":{"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Crcy","Clrng doc."],
         "rows":[
           ["1","50","1110100","Bank, current account",{"v":"103,790.00-","r":1,"dep":1},"THB",""],
-          ["2","25","1000234","Sample Supplier Co., Ltd.",{"v":"107,000.00","r":1},"THB",{"v":"","bug":"The vendor line carries no clearing document. This was posted as a payment on account: invoice 1900000412 is still open.","fix":"1500000212"}],
+          ["2","25","1000241","Sample Engineering Co., Ltd.",{"v":"107,000.00","r":1},"THB",{"v":"","bug":"The vendor line carries no clearing document. This was posted as a payment on account: invoice 1900000412 is still open.","fix":"1500000212"}],
           ["3","50","2160100","WHT payable",{"v":"3,210.00-","r":1,"dep":1},"THB",""]
         ]}},
        {"box":"Withholding tax data, item 2","body":[
@@ -507,7 +505,7 @@
           "rows":[["W2","S3",{"v":"107,000.00","r":1,"bug":"The base includes the 7% VAT. Withholding is calculated on the amount before VAT.","fix":"100,000.00"},{"v":"3,210.00","r":1,"dep":1}]]}}
        ]}
      ],
-     "status":{"type":"S","text":"Document 1500000212 TH01 2026 displayed"}}
+     "status":false}
     </script>
   </figure>
 </article>
@@ -734,7 +732,7 @@
          "callouts":[
            {"n":"1","t":"Choose Open Items","d":"Pressed once the first line is in. It leads to the screen that names the account to clear."},
            {"n":"2","t":"Type SA","d":"The default: a general G/L document. I did not question it. Remember it for the next screen."},
-           {"n":"3","t":"Transaction to be processed","d":"Opens on Incoming payment, and afterwards remembers whatever was chosen last. For a vendor payment it has to be Outgoing payment. Transfer posting with clearing is the one that nets a payable against a receivable without cash."},
+           {"n":"3","t":"Transaction to be processed","d":"In my session it opened on Incoming payment, and it remembers whatever was chosen last. For a vendor payment it has to be Outgoing payment. Transfer posting with clearing is the one that nets a payable against a receivable without cash."},
            {"n":"4","t":"First line item","d":"There is no bank data box. I have to know that posting key 50 is a credit on a G/L account, and name the bank account myself."}
          ]}
         </script></figure>
@@ -941,7 +939,7 @@
            {"n":"1","t":"Park Document","d":"Sits among the display buttons and creates a real parked document. Not pressed."},
            {"n":"2","t":"Dates and period","d":"All from the template. Unchanged, this posts into period 6, and fails if period 6 is closed."},
            {"n":"3","t":"INTERNAL","d":"No number yet. The system assigns one on save, which is how I know I have not saved."},
-           {"n":"4","t":"Reference","d":"Empty. It is the one header field that is not copied, so an invoice number cannot be reused by accident. It has to be typed every time."},
+           {"n":"4","t":"Reference","d":"Empty: the reference is not copied, so an invoice number cannot be reused by accident. It has to be typed every time."},
            {"n":"5","t":"Tax Reporting Date","d":"A date more than a year after the document date arrived with the copy. Saved like this, the VAT of the document would be reported in the wrong period. Where the value came from is an open question; overwriting it before saving is not."}
          ]}
         </script></figure>
@@ -1054,7 +1052,7 @@
 
   <div class="pc-two">
     <div class="xt-box"><b>Reset, or reset and reverse</b>Resetting removes the clearing data, and both items are open again. If the clearing document is a payment, that leaves the cash posted and the invoice unpaid. <b>Reset and reverse</b> takes the payment document back in the same step. Then FB08 can reverse the invoice.</div>
-    <div class="xt-box is-trap"><b>Three limits I check first</b>From SAP's notes, not my own screen: I never pressed the button. If the clearing posted an exchange-rate difference, a reset alone is not offered. A clearing document without line items of its own can only be reset. And withholding tax lines can restrict the reset, so that case gets tested before I promise anything.</div>
+    <div class="xt-box is-trap"><b>Three limits I check first</b>From SAP's notes, not my own screen: I never pressed the button. If the clearing posted an exchange-rate difference, a reset alone is not allowed: the clearing has to be reset and reversed. A clearing document without line items of its own can only be reset. And withholding tax lines can restrict the reset, so that case gets tested before I promise anything.</div>
   </div>
 
   <h3 class="xt-h3">Which transaction undoes this?</h3>
@@ -1062,14 +1060,14 @@
   <div class="xc"><script type="application/json">
   {"title":"Which transaction undoes this?",
    "inputs":[
-     {"k":"st","l":"Status of the document","opts":[["Posted",1],["Parked or held",0]]},
+     {"k":"st","l":"Status of the document","opts":[["Posted",1],["Parked or held, not posted",0]]},
      {"k":"chg","l":"What has to change","opts":[["Amount or account",1],["Only a text field",0]]},
      {"k":"clr","l":"Is a line already cleared?","opts":[["No",0],["Yes, by a payment",1],["Yes, without cash",2]]},
      {"k":"per","l":"Original posting period","opts":[["Still open",1],["Closed",0]]}],
    "out":[
-     {"l":"Route","f":"!st ? 'FBV2 to change it, FBV0 to post it' : !chg ? 'FB02: change the field, reverse nothing' : clr === 1 ? 'FBRA with reset and reverse, then FB08' : clr === 2 ? 'FBRA with reset only, then FB08' : 'FB08 directly'","text":true,"cls":"key"},
+     {"l":"Route","f":"!st ? 'Parked: FBV2 to change, FBV0 to post. Held: reopen it in the entry transaction' : !chg ? 'FB02: change the field, reverse nothing' : clr === 1 ? 'FBRA with reset and reverse, then FB08' : clr === 2 ? 'FBRA with reset only, then FB08' : 'FB08 directly'","text":true,"cls":"key"},
      {"l":"Reversal reason","f":"!st || !chg ? 'None: nothing is reversed' : per ? '01, or 03 as a negative posting' : '02, or 04 as a negative posting, with a posting date in an open period'","text":true},
-     {"l":"Why","f":"!st ? 'A parked or held entry has not updated any balance. It is corrected where it sits.' : !chg ? 'After posting, FB02 opens only the fields the system allows. Amounts and accounts are not among them.' : clr === 1 ? 'FB08 refuses an entry with a cleared line. The clearing is a payment, so a reset alone would leave the cash posted and the invoice open again.' : clr === 2 ? 'FB08 refuses an entry with a cleared line. No cash moved, so the reset is enough before the reversal.' : 'No line is cleared, so the reversal can be posted at once.'","text":true},
+     {"l":"Why","f":"!st ? 'A parked or held entry has not updated any balance. It is corrected before it is posted, and nothing is reversed.' : !chg ? 'After posting, FB02 opens only the fields the system allows. Amounts and accounts are not among them.' : clr === 1 ? 'FB08 refuses an entry with a cleared line. The clearing is a payment, so a reset alone would leave the cash posted and the invoice open again.' : clr === 2 ? 'FB08 refuses an entry with a cleared line. No cash moved, so the reset is enough before the reversal.' : 'No line is cleared, so the reversal can be posted at once.'","text":true},
      {"l":"Afterwards","f":"!st ? 'Post it once it is right.' : !chg ? 'Nothing else. The original stays.' : 'Post the correct entry: FB60 or FB70 again, or FBR2 to copy and edit.'","text":true}],
    "note":"Amount or account stands for anything the ledger has already used: amounts, accounts, tax code, dates. A text field also covers the assignment and a payment block. FBR2 with Generate Inverse Posting is not on this list on purpose: it creates a new document that is not linked to the original. Documents that came from purchasing or sales are reversed in the module that created them."}
   </script></div>
@@ -1127,7 +1125,7 @@
     "why":"The document type lists the account types it may post to, and it sits on a header that can no longer be reached. Changing the account type to S would make the error disappear and select G/L items in place of the vendor's."},
    {"q":"After FBR2 has copied a vendor invoice, which header field is empty and has to be typed every time?",
     "a":["Reference","Posting date","Document type"],"ok":0,
-    "why":"Dates, period and type are copied, which is why the dates must be changed. Reference is not copied: it holds the vendor's invoice number, and it is what the duplicate check compares."},
+    "why":"Dates, period and type are copied, which is why the dates must be changed. Reference is not copied: it holds the vendor's invoice number, and it is one of the fields the duplicate check compares."},
    {"q":"A vendor invoice was paid yesterday through F-53. Today its amount turns out to be wrong. The period is open. Which order works?",
     "a":["FB08 on the invoice, then FBRA on the payment","FBRA on the clearing document with reset and reverse, then FB08 on the invoice","FBR2 with Generate Inverse Posting for both documents"],"ok":1,
     "why":"FB08 refuses a document with a cleared line, so the clearing goes first. Because the clearing document is a payment, reset and reverse takes the cash posting back as well. An inverse posting from FBR2 is a new, unlinked document and leaves the clearing untouched."},

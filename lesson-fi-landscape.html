@@ -137,7 +137,7 @@
       <span class="xt-chip is-gold">~30 min · 2 labs</span>
     </div>
     <h1 class="xt-h1">Know what every box of S/4HANA Finance posts, <em>and where tax listens in each flow.</em></h1>
-    <p class="xt-lede">I joined an energy-sector S/4HANA migration while the build was already running, so I had to learn the whole finance design fast. I read the design documents end to end, wrote myself a 92-page study guide and checked what I could on the system, in display or simulate mode only. This lesson is the standard-SAP part of that guide: the organisational units, the universal journal, the five flows that post into it, and where a tax consultant has to look in each.</p>
+    <p class="xt-lede">I joined an energy-sector S/4HANA migration while the build was already running, so I had to learn the whole finance design fast. I read the design documents end to end, wrote myself a study guide and checked what I could on the system, in display or simulate mode only. This lesson is the standard-SAP part of that guide: the organisational units, the universal journal, the five flows that post into it, and where a tax consultant has to look in each.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · MM · SD · CO · AA · JVA</dd></div>
       <div><dt>Transactions</dt><dd>ME23N · MIGO · MIR4 · FB03 · F-53 · OBY6 · OB52</dd></div>
@@ -193,8 +193,8 @@
       <div class="xt-card"><span class="k">Cost centre · CSKS</span><h3>Who consumed the cost?</h3><p>A time-dependent master record. It names the profit centre that every cost posted to it inherits.</p></div>
       <div class="xt-card"><span class="k">Profit centre · CEPC</span><h3>Whose profit and loss is this?</h3><p>An internal responsibility unit. It names exactly one segment.</p></div>
       <div class="xt-card"><span class="k">Segment · FAGL_SEGM</span><h3>Which part of the business reports this?</h3><p>Nobody types it. SAP derives it from the profit centre at posting. Where one company reports under more than one tax regime, the segment keeps them apart.</p></div>
-      <div class="xt-card"><span class="k">Business place · J_1BBRANCH</span><h3>Which registered branch is this tax document for?</h3><p>A Thai VAT concept. Four digits on the line, turned into the five-digit branch number on tax reports.</p></div>
-      <div class="xt-card"><span class="k">Ledger · FINSC_LEDGER</span><h3>Under which rules is this valued?</h3><p>The leading ledger is <code class="tk is-t">0L</code>. Each further ledger keeps its own copy of the document.</p></div>
+      <div class="xt-card"><span class="k">Business place · J_1BBRANCH</span><h3>Which registered branch is this tax document for?</h3><p>A localisation object that Thailand uses for VAT branches. A four-character code on the line; the tax reports print the five-digit branch number registered for it.</p></div>
+      <div class="xt-card"><span class="k">Ledger · FINSC_LEDGER</span><h3>Under which rules is this valued?</h3><p>The leading ledger is <code class="tk is-t">0L</code>. Each further standard ledger keeps its own copy of the document.</p></div>
     </div>
 
     <h3 class="xt-h3">The chain a tax reviewer follows</h3>
@@ -212,7 +212,7 @@
     {"title":"Which organisational unit answers this question?",
      "inputs":[{"k":"q","l":"The question on the table","opts":[
        ["Who owes this VAT return?","Company code|<code>BKPF-BUKRS</code>, master record in <code>T001</code>|The legal entity registers for VAT and files the return, so every tax report selects by company code first."],
-       ["Which branch number prints on the tax invoice?","Business place|<code>BSEG-BUPLA</code>, master record in <code>J_1BBRANCH</code>|A Thai company code can have several registered branches. The four-digit business place on the line becomes the five-digit branch number on the VAT and withholding reports."],
+       ["Which branch number prints on the tax invoice?","Business place|<code>BSEG-BUPLA</code>, master record in <code>J_1BBRANCH</code>|A Thai company code can have several registered branches. The VAT and withholding reports print the five-digit branch number registered for the business place on the line."],
        ["Whose profit and loss is this?","Profit centre|<code>ACDOCA-PRCTR</code>, master record in <code>CEPC</code>|Cost lines inherit it from their cost object. Payable, receivable and tax lines get it from document splitting."],
        ["Which tax regime does this cost belong to?","Segment|<code>ACDOCA-SEGMENT</code>, taken from <code>CEPC-SEGMENT</code>|SAP derives it from the profit centre when the line is posted. A wrong segment is a master-data or derivation finding, never a typing error."],
        ["In which currency is the statutory ledger kept?","Company code currency|<code>T001-WAERS</code>, amount in <code>ACDOCA-HSL</code>|The company code currency is the first local currency. Group currency and any further currency are settings of the ledger, per company code."],
@@ -270,24 +270,24 @@
             <script type="application/json">
             {"tcode":"FB03","title":"Display Document: General Ledger View",
              "menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
-             "tools":["Display Currency","Entry View",{"t":"Other Ledger","co":"1"}],
+             "tools":["Display Currency","Entry View"],
              "body":[
                {"form":[{"l":"Document Number","v":"1900000412","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1,"co":"1"}],"cols":4,"lw":118},
                {"grid":{"dense":1,"cols":["Itm",{"t":"G/L Account","co":"2"},"Description","Tx","Cost Ctr",{"t":"Profit Ctr","co":"3"},{"t":"Segment","co":"3"},{"t":"LC1 Amount","r":1,"co":"4"},{"t":"LC2 Amount","r":1,"co":"4"},{"t":"LC3 Amount","r":1,"co":"4"}],
                  "rows":[
-                   ["1","2100100","Trade payables, domestic","","","1010","SEG-A",{"v":"107,000.00-","r":1},{"v":"2,931.51-","r":1},{"v":"2,937.94-","r":1}],
-                   ["2","6100100","Consulting fees","V7","101010","1010","SEG-A",{"v":"100,000.00","r":1},{"v":"2,739.73","r":1},{"v":"2,745.74","r":1}],
-                   ["3","1540100","Input VAT","V7","","1010","SEG-A",{"v":"7,000.00","r":1},{"v":"191.78","r":1},{"v":"192.20","r":1}],
+                   ["1","2100100","Trade payables, domestic","","","1010","SEG-A",{"v":"107,000.00-","r":1},{"v":"2,931.51-","r":1},{"v":"2,955.80-","r":1}],
+                   ["2","6100100","Consulting fees","V7","101010","1010","SEG-A",{"v":"100,000.00","r":1},{"v":"2,739.73","r":1},{"v":"2,762.43","r":1}],
+                   ["3","1540100","Input VAT","V7","","1010","SEG-A",{"v":"7,000.00","r":1},{"v":"191.78","r":1},{"v":"193.37","r":1}],
                    {"total":1,"c":["","","","","","","",{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}]}
                  ]}}
              ],
-             "status":{"type":"S","text":"Document 1900000412 TH01 2026 displayed in ledger 0L"},
-             "cap":"General ledger view, leading ledger. Sample rates: 36.50 THB per USD for the group currency, 36.42 for the third currency.",
+             "status":false,
+             "cap":"General ledger view, leading ledger. Sample rates, THB per USD: 36.50 for the group currency, 36.20 for the third currency (its own rate type).",
              "callouts":[
-               {"n":"1","t":"Which ledger","d":"0L, the leading ledger. Other Ledger shows the same document in the second ledger, 2L."},
+               {"n":"1","t":"Which ledger","d":"0L, the leading ledger. Choosing the second ledger, 2L, here shows the same document as that ledger stores it."},
                {"n":"2","t":"Account, not vendor","d":"The vendor line has become its reconciliation account, 2100100."},
                {"n":"3","t":"Profit centre and segment on every line","d":"Document splitting gave the payable and the tax line the profit centre and segment of the expense they belong to. Each segment can now show a balance sheet that balances."},
-               {"n":"4","t":"Three currencies on one row","d":"Company code currency, group currency and a third currency. Every column adds up to zero on its own: 2,739.73 + 191.78 = 2,931.51."}
+               {"n":"4","t":"Three currencies on one row","d":"Company code currency, group currency and a third currency. Every column adds up to zero on its own: 2,739.73 + 191.78 = 2,931.51 and 2,762.43 + 193.37 = 2,955.80."}
              ]}
             </script>
           </figure>
@@ -563,8 +563,7 @@
                {"form":[{"l":"Transaction","v":"1 Invoice","ro":1},{"l":"Balance","v":"0.00","v2":"THB","ro":1,"num":1,"co":"2"}],"cols":2,"lw":96},
                {"cols":[[
                  {"tabs":["Basic data","Payment","Details","Tax","Withholding tax","Note"],"on":3,"co":[null,null,null,"3","4",null]},
-                 {"grid":{"cols":[{"t":"Tax Amount","r":1},{"t":"Tax Code","co":"3"},"Description"],"rows":[[{"v":"7,000.00","r":1},"V7","Input VAT 7%"]]}},
-                 {"form":[{"chk":"Calculate tax","on":1}]}
+                 {"grid":{"cols":[{"t":"Tax Amount","r":1},{"t":"Tax Code","co":"3"},"Description"],"rows":[[{"v":"7,000.00","r":1},"V7","Input VAT 7%"]]}}
                ],[
                  {"box":"Vendor 1000234","body":[{"text":"Sample Consulting Co., Ltd."},{"text":"Bangkok","muted":1}]}
                ]]},
@@ -577,7 +576,7 @@
                {"n":"1","t":"Follow-On Documents","d":"Lists the accounting document this invoice created. The step I skipped in week one."},
                {"n":"2","t":"Balance 0.00","d":"Gross 107,000.00 less the item 100,000.00 less the tax 7,000.00. An invoice with any other balance cannot be posted."},
                {"n":"3","t":"Tax","d":"7,000.00 with code V7, calculated from the 100,000.00 base. The code was proposed from the order item."},
-               {"n":"4","t":"Withholding tax","d":"Type and code come from the vendor master record. A type that deducts at payment shows a base here and no tax amount yet."},
+               {"n":"4","t":"Withholding tax","d":"Type and code are proposed from the vendor master record. For a type that deducts at payment, no withholding amount is posted with this invoice."},
                {"n":"5","t":"PO Reference","d":"The invoice line is the order item itself, matched against the goods receipt."}
              ]}
             </script>
@@ -622,7 +621,7 @@
              "tools":["Display Currency","General Ledger View","|","Taxes"],
              "body":[
                {"form":[{"l":"Document Number","v":"5100000041","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Period","v":"11","ro":1}],"cols":4,"lw":118},
-               {"pop":{"title":"Document Header: TH01 Company Code","w":640,"body":[
+               {"pop":{"title":"Document Header","w":640,"body":[
                  {"form":[{"l":"Document Type","v":"RE","ro":1,"d":"Invoice - Gross","co":"1"},{"l":"Reference","v":"INV-2026-058","ro":1},{"l":"Document Date","v":"10.11.2026","ro":1},{"l":"Posting Date","v":"12.11.2026","ro":1},{"l":"Currency","v":"THB","ro":1},{"l":"Entered By","v":"CONSULTANT","ro":1},{"l":"Ref. Transactn","v":"RMRP","ro":1,"d":"Invoice receipt","co":"2"},{"l":"Reference Key","v":"51056001232026","ro":1,"co":"3"},{"l":"Entry Date","v":"12.11.2026","ro":1},{"l":"TCode","v":"MIRO","ro":1}],"cols":2,"lw":112}
                ],"btns":[{"t":"Continue","emph":1}]}}
              ],
@@ -767,7 +766,7 @@
                  {"form":[{"l":"Ledger","v":"0L","ro":1,"d":"Leading Ledger","co":"2"},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year Variant","v":"K4","ro":1},{"l":"Pstng Period Variant","v":"TH01","ro":1}],"lw":140},
                  {"box":"Local Currency","body":[{"form":[{"l":"Currency Type","v":"10","ro":1,"d":"Company Code Currency","co":"3"},{"l":"Currency","v":"THB","ro":1}],"lw":120}]},
                  {"box":"Global Currency","body":[{"form":[{"l":"Currency Type","v":"30","ro":1,"d":"Group Currency","co":"4"},{"l":"Currency","v":"USD","ro":1}],"lw":120}]},
-                 {"box":"Freely Defined Currency 1","body":[{"form":[{"l":"Currency Type","v":"Y1","ro":1,"d":"Tax currency (sample)","co":"5"},{"l":"Currency","v":"USD","ro":1}],"lw":120}]}
+                 {"box":"Freely Defined Currency 1","body":[{"form":[{"l":"Currency Type","v":"40","ro":1,"d":"Hard Currency","co":"5"},{"l":"Currency","v":"USD","ro":1}],"lw":120}]}
                ]]}
              ],
              "cap":"Ledger settings of the sample company code, simplified. The real view has more fields and up to eight freely defined currencies.",
@@ -776,7 +775,7 @@
                {"n":"2","t":"0L","d":"The leading ledger. I repeat the lookup for the second ledger, 2L, because fiscal year variant and currencies may differ there."},
                {"n":"3","t":"Local currency","d":"Currency type 10: the LC1 column, field HSL."},
                {"n":"4","t":"Global currency","d":"Currency type 30, the group currency: the LC2 column, field KSL."},
-               {"n":"5","t":"A freely defined currency","d":"The LC3 column, field OSL. Here a sample tax currency: USD again, translated with its own exchange rate type. Not every company code has one."}
+               {"n":"5","t":"A freely defined currency","d":"The LC3 column, field OSL. Here the standard currency type 40 is used as a tax currency: USD again, translated with its own exchange rate type. Not every company code has one."}
              ]}
             </script>
           </figure>
@@ -805,7 +804,7 @@
              "callouts":[
                {"n":"1","t":"Variant","d":"From the company code's global data. One variant can serve several company codes."},
                {"n":"2","t":"Account type","d":"+ is the master row for all types. A is assets, D customers, K vendors, M materials, S G/L accounts. A posting needs the + row and the row of its own account type open."},
-               {"n":"3","t":"Interval 1","d":"Vendors are open from period 12 only. A vendor invoice dated in November is refused with \"Posting period 011 2026 is not open\", while a G/L journal for the same date still posts."},
+               {"n":"3","t":"Interval 1","d":"Vendors are open from period 12 only. A vendor invoice with a November posting date is refused with \"Posting period 011 2026 is not open\", while a G/L journal for the same date still posts."},
                {"n":"4","t":"Interval 2","d":"The special periods 13 to 16, for year-end adjustments."}
              ]}
             </script>
@@ -865,7 +864,7 @@
     </div>
 
     <h3 class="xt-h3">Try it: is the period open?</h3>
-    <p class="xt-p">The intervals in <code class="tk">OB52</code> are posting periods of the fiscal year variant, not calendar months. With the snapshot above, a vendor invoice dated in November 2026 gets period 11 and the answer "Posting period 011 2026 is not open". Change the account type or the variant and watch the answer move.</p>
+    <p class="xt-p">The intervals in <code class="tk">OB52</code> are posting periods of the fiscal year variant, not calendar months. With the snapshot above, a vendor invoice posted in November 2026 gets period 11 and the answer "Posting period 011 2026 is not open". Change the account type or the variant and watch the answer move.</p>
     <div class="xc"><script type="application/json">
     {"title":"Which posting period is this date, and is it open?",
      "inputs":[{"k":"m","l":"Month of the posting date","opts":[["January",1],["February",2],["March",3],["April",4],["May",5],["June",6],["July",7],["August",8],["September",9],["October",10],["November",11],["December",12]],"sel":10},
@@ -907,7 +906,7 @@
     <div class="xt-grid">
       <div class="xt-box is-trap"><b>Trap</b>Deferred tax first. Where input VAT becomes claimable only on payment, a transfer program (<code class="tk">RFUMSV25</code>) moves it from the deferred account to the normal one. Run the VAT return before that transfer and the month's claim is short.</div>
       <div class="xt-box is-tip"><b>From practice</b>Valuation mirrors itself. Foreign currency valuation at month end is normally reversed on the first day of the next period. Two documents that mirror each other are not a duplicate posting.</div>
-      <div class="xt-box is-trap"><b>Trap</b>Closed is per account type. If a tax account allows posting without a tax code, a manual journal can still land on it: no tax code, no <code class="tk is-t">BSET</code> row, so the return does not show the amount and the account balance does. I reconcile the return total with the tax account balance before anything else.</div>
+      <div class="xt-box is-trap"><b>Trap</b>If a tax account allows posting without a tax code, a manual journal can still land on it: no tax code, no <code class="tk is-t">BSET</code> row, so the return does not show the amount and the account balance does. I reconcile the return total with the tax account balance before anything else.</div>
     </div>
   </article>
 
@@ -946,17 +945,17 @@
           <figure class="sg-fig">
             <script type="application/json">
             {"tcode":"FB03","title":"Display Document: General Ledger View",
-             "review":{"ask":"Document 1 of 3. Click every value you would not sign off, then submit.","note":"One cause, three findings. The profit centre followed the cost centre and the segment did not, and document splitting then copied the wrong segment from the expense line to the payable and the tax line. SAP derives the segment from the profit centre, so a pair that contradicts the master record means the derivation was overridden or the master data changed after posting. The finding names the lines, both fields and the master record."},
+             "review":{"ask":"Document 1 of 3. Click every value you would not sign off, then submit. Where one wrong value was copied to other lines, flag it where it starts.","note":"One cause, three lines. The profit centre followed the cost centre and the segment did not, and document splitting then copied the wrong segment from the expense line to the payable and the tax line. SAP derives the segment from the profit centre, so a pair that contradicts the master record means the derivation was overridden or the master data changed after posting. The finding names the lines, both fields and the master record."},
              "body":[
                {"form":[{"l":"Document Number","v":"1900000441","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1}],"cols":4,"lw":118},
                {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Tx","BusPl","Cost Ctr","Profit Ctr","Segment"],
                  "rows":[
-                   ["1","31","2100100","Trade payables, domestic",{"v":"107,000.00-","r":1},"","0001","","2010",{"v":"SEG-A","bug":"Profit centre 2010 carries SEG-B. This line inherited the wrong segment from the expense line through document splitting.","fix":"SEG-B"}],
+                   ["1","31","2100100","Trade payables, domestic",{"v":"107,000.00-","r":1},"","0001","","2010",{"v":"SEG-A","dep":1}],
                    ["2","40","6100100","Consulting fees",{"v":"100,000.00","r":1},"V7","0001","201010","2010",{"v":"SEG-A","bug":"Cost centre 201010 belongs to profit centre 2010, and profit centre 2010 carries SEG-B. A profit centre has exactly one segment, so 2010 with SEG-A cannot be right.","fix":"SEG-B"}],
-                   ["3","40","1540100","Input VAT",{"v":"7,000.00","r":1},"V7","0001","","2010",{"v":"SEG-A","bug":"Same cause as line 2: the tax line follows its expense line, so the wrong segment spread here as well.","fix":"SEG-B"}]
+                   ["3","40","1540100","Input VAT",{"v":"7,000.00","r":1},"V7","0001","","2010",{"v":"SEG-A","dep":1}]
                  ]}}
              ],
-             "status":{"type":"S","text":"Document 1900000441 TH01 2026 displayed in ledger 0L"}}
+             "status":false}
             </script>
           </figure>
         </div>
@@ -966,7 +965,7 @@
           <figure class="sg-fig">
             <script type="application/json">
             {"tcode":"FB03","title":"Display Document: General Ledger View",
-             "review":{"ask":"Document 2 of 3. Click every value you would not sign off, then submit.","clean":"Nothing to flag. Six lines for a three-line entry is document splitting doing its job: the payable and the tax were divided 70 to 30 so that each segment balances on its own. SEG-A: 70,000.00 + 4,900.00 less 74,900.00. SEG-B: 30,000.00 + 2,100.00 less 32,100.00. Reporting the two payable lines as a duplicate would be a false defect."},
+             "review":{"ask":"Document 2 of 3. Click every value you would not sign off, then submit.","clean":"Nothing to flag. Six ledger lines for a four-line entry (vendor, two expenses, one tax line) is document splitting doing its job: the payable and the tax were divided 70 to 30 so that each segment balances on its own. SEG-A: 70,000.00 + 4,900.00 less 74,900.00. SEG-B: 30,000.00 + 2,100.00 less 32,100.00. Reporting the two payable lines as a duplicate would be a false defect."},
              "body":[
                {"form":[{"l":"Document Number","v":"1900000442","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1}],"cols":4,"lw":118},
                {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Tx","BusPl","Cost Ctr","Profit Ctr","Segment"],
@@ -979,7 +978,7 @@
                    ["6","40","1540100","Input VAT",{"v":"2,100.00","r":1},"V7","0001","","2010","SEG-B"]
                  ]}}
              ],
-             "status":{"type":"S","text":"Document 1900000442 TH01 2026 displayed in ledger 0L"}}
+             "status":false}
             </script>
           </figure>
         </div>
@@ -999,7 +998,7 @@
                    ["3","40","1540100","Input VAT",{"v":"3,500.00","r":1},"V7",{"v":"0002","bug":"A Thai tax document carries one business place. The other lines and the master data say 0001.","fix":"0001"},"","1010","SEG-A"]
                  ]}}
              ],
-             "status":{"type":"S","text":"Document 1900000443 TH01 2026 displayed in ledger 2L"}}
+             "status":false}
             </script>
           </figure>
         </div>
@@ -1033,7 +1032,7 @@
      {"q":"The specification of a migrated report says \"no change from the legacy program\". What is your first step as a tester?",
       "a":["Accept it: no change means there is nothing to test","Run the old and the new report and compare the totals","Ask which tables the legacy program read and what replaces each of them in S/4HANA"],
       "ok":2,"why":"The sentence makes the legacy data sources part of the requirement. Comparing totals comes later and only proves something once the sources are known to be equivalent."},
-     {"q":"Early December. A vendor invoice dated 28.11.2026 is refused with \"Posting period 011 2026 is not open\", yet a G/L journal with the same date posts. Why?",
+     {"q":"Early December. A vendor invoice with posting date 28.11.2026 is refused with \"Posting period 011 2026 is not open\", yet a G/L journal with the same posting date posts. Why?",
       "a":["Periods are opened per account type: vendors are already closed for November, G/L accounts are still open","The fiscal year variant of the company code is wrong","The vendor is blocked for posting"],
       "ok":0,"why":"OB52 keeps one row per account type. Closing K before S is how the sub-ledgers freeze while the period-end journals are still being posted."}]
     </script></div>

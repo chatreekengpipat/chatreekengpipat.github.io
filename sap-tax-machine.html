@@ -56,6 +56,8 @@
   .tm-sx { --tm-top: 112px; }
   .tm-sx .sx-stage { top: var(--tm-top); height: calc(100vh - var(--tm-top) - 22px); }
   @media (max-width: 900px) { .tm-strip { display: none; } .tm-sx .sx-stage { top: 56px; height: 46vh; } .tm-sec { scroll-margin-top: 70px; } }
+  /* no WebGL: the stage holds only the text fallback and the HUD, so it should not keep a tall empty sticky box */
+  .tm-sx .sx-stage:has(.s3d-nogl) { height: auto; }
 
   /* the seat: timeline */
   .tm-time { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 1.4rem; margin-top: 1.4rem; align-items: start; }
@@ -109,6 +111,7 @@
   .tm-doc-side { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
   .tm-range { display: grid; grid-template-columns: auto 1fr auto; gap: .7rem; align-items: center; font: 500 .7rem/1 'JetBrains Mono', monospace; color: var(--text-muted); padding: .7rem .9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
   .tm-range input { width: 100%; accent-color: var(--accent); }
+  .tm-range[hidden] { display: none; }
   .tm-layers { display: flex; flex-wrap: wrap; gap: .3rem; }
   .tm-layer { font: 600 .7rem/1 'JetBrains Mono', monospace; padding: .48rem .6rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
   .tm-layer:hover { border-color: var(--accent); }
@@ -208,7 +211,7 @@
   .tm-lib .xt-card.ckread::after { content: 'read'; position: absolute; right: .8rem; top: .8rem; font: 600 .58rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--success); }
 
   /* method + mistakes */
-  .tm-princ { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-top: 1.2rem; }
+  .tm-princ { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-top: 1.2rem; }
   .tm-princ > div { background: var(--surface); padding: 1.05rem 1.15rem; }
   .tm-princ b { display: block; color: var(--text-strong); font-size: .96rem; margin-bottom: .3rem; }
   .tm-princ p { margin: 0; font-size: .88rem; line-height: 1.58; color: var(--text-muted); }
