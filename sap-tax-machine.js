@@ -124,38 +124,38 @@
   })();
 
   /* ============================================================
-     1 · THE SEAT — month by month
+     1 · THE SEAT — stage by stage
      ============================================================ */
   var MONTHS = [
-    { m: 'July', s: 'late Realize', ph: 'July 2026 · late Realize', h: 'Roll-in during unit-test defect fixing', li: [
+    { m: 'Joining', s: 'defect fixing', ph: 'Joining · the build phase, during unit test', h: 'Joining during unit-test defect fixing', li: [
       'First object: a custom Oman VAT return that also has to show joint-venture cash calls. Runs with JV splitting off and on showed the report had two independent data paths; a one-day run isolated the cash-call path.',
       'Listed every Oman tax code from the tax-code configuration before trusting any report total.',
       'Learned the defect format the programme uses: description, current result, steps to reproduce, expected result, proposed fix.'] },
-    { m: 'Aug – Sep', s: 'unit test', ph: 'August – September 2026 · functional unit test', h: 'The primary report: exchange rates, evidence, nine test cases', li: [
-      'Separated the two exchange-rate columns of the PND54 ↔ VAT36 reconciliation report and drove the design to a close in early September, with expected values computed by hand first.',
+    { m: 'Unit test', s: 'primary report', ph: 'Unit test · the primary report', h: 'The primary report: exchange rates, evidence, nine test cases', li: [
+      'Kept the two exchange-rate columns of the PND54 ↔ VAT36 reconciliation report apart in the analysis, with expected values computed by hand first, until the open design question was decided.',
       'Proved that one currency defect sat in the posting, not in the report: on a third-currency invoice paid in USD with a withholding line, the bank line was converted at the invoice-date rate.',
       'Wrote nine unit-test cases. The filter case uses four runs: baseline, a filter that should match, a filter that should match nothing, and a second filter field.',
-      'The report passed review in mid-September.'] },
-    { m: 'Late Sep', s: 'edge cases', ph: 'Late September 2026 · edge cases', h: 'The specimens that standard cases never reach', li: [
-      'One payment clearing several invoices: the report resolved a single voucher per payment and stamped its invoice columns on every row. Logged with two specimens and a fix direction.',
-      'One payment across several profit centres: specified the split-line display and delivered an expected-result workbook to the developer.',
-      'Oman report: with a profit-centre filter, line items and totals were filtered by two different rules.',
+      'The report passed its unit-test review.'] },
+    { m: 'Edge cases', s: 'end of unit test', ph: 'End of unit test · edge cases', h: 'The specimens that standard cases never reach', li: [
+      'One payment clearing several invoices: the report resolved a single voucher per payment and stamped its invoice columns on every row. Logged with two specimens and a fix direction, and seven more test cases drafted for it.',
+      'One payment across several profit centres: once the split-line display was confirmed, delivered an expected-result workbook to the developer and one more test case. Seventeen in all.',
+      'Oman report: reproduced on a single document a defect my lead had spotted. With a profit-centre filter, line items and totals were filtered by two different rules.',
       'Mapped the FI-Tax authorisation matrix (104 rows, 50 transaction codes) to roles and training courses, and started a twice-daily status tracker.'] },
-    { m: 'October', s: 'SIT starts', ph: 'October 2026 · system integration test begins', h: 'Tax reviewer for every other workstream', li: [
+    { m: 'Integration test', s: 'tax reviewer', ph: 'Integration test begins · a new seat', h: 'Tax reviewer on other workstreams’ scripts', li: [
       'New seat: after each posting in another team’s script, check the tax posting and write the evidence.',
       'Wrote unit-test scripts for two e-tax objects owned by a colleague: 22 and 24 test cases, taken one-to-one from the functional design.',
       'Tested how a profit-centre filter behaves on the e-filing text files and attachments; rule confirmed with the seniors: a matching item appears at its full amount.',
-      'End of month: asked to work out how the tax team should write its own integration scripts.'] },
-    { m: 'November', s: 'scripts · training', ph: 'November 2026 · scripts, test data, training', h: 'Three jobs at once', li: [
+      'Then asked to work out how the tax team should write its own integration scripts.'] },
+    { m: 'Scripts', s: 'data · training', ph: 'Integration test · scripts, test data, training', h: 'Three jobs at once', li: [
       'Tax integration scenarios scripted for Thailand, Malaysia, Myanmar, Oman and the overseas report.',
       'A two-day test-data session: 11 vendors, about 79 invoices and 56 payments, then three pairs reversed on purpose.',
-      'Six key-user training decks and five quizzes; three sessions delivered mid-month, two of them with my own objects presented live.',
+      'Six key-user training decks and five quizzes; three sessions delivered, two of them with my own objects presented live.',
       'Two impact analyses: a transport that fixed one report but would have broken another, and a change of decimal places for one currency across four objects.'] },
-    { m: 'December', s: 'now', now: 1, ph: 'December 2026 · now', h: 'Execution, retests, and the long study track', li: [
-      'Integration test continues: 297 of 531 tax validation steps done in the team tracker; every open step waits for another team’s posting.',
+    { m: 'Now', s: 'five months in', now: 1, ph: 'Now · five months in', h: 'Execution, retests, and the long study track', li: [
+      'Integration test continues. The tax steps still open are waiting for another team’s posting.',
       'Three defects from the PP36 scenario fixed and retested; the scenario is ready for review.',
       'A new amount rule proposed for split lines after proving the first version dropped the FX adjustment.',
-      'Two more training sessions mid-month. Started the SAP Expert Track: eight modules of self-study, standard SAP first.'] }
+      'Two more training sessions scheduled. Started the SAP Expert Track: eight modules of self-study, standard SAP first.'] }
   ];
   (function () {
     var box = $('#tmTime'); if (!box) return;
@@ -345,10 +345,10 @@
   var CASES = [
     { v: 'Fixed · retest passed', c: 'is-fixed', t: 'A VAT liability posted at the wrong currency step', html: function () {
       return '<p>An invoice in GBP was paid in USD. The program that posts the self-assessed VAT liability after payment converted the GBP amount straight to THB with the USD rate. The step from GBP to USD was missing.</p>' +
-        '<h4>The arithmetic</h4><div class="tm-math"><span class="dim">posted&nbsp;&nbsp;&nbsp;</span> 140.00 × 34.04110 = <span class="bad">4,765.75 THB</span><br><span class="dim">expected&nbsp;</span> 140.00 × 1.35122 = 189.17 USD → 189.17 × 34.04110 = <span class="good">6,439.55 THB</span><br><span class="dim">short by&nbsp;</span> 1,673.80 THB of VAT liability</div>' +
-        '<h4>Try it</h4><div class="tm-calc" id="tmCalc1"><div class="tm-calc-row"><label>VAT in invoice currency <input type="number" step="0.01" value="140.00" data-k="amt" aria-label="VAT amount in invoice currency"></label><label>invoice currency → USD <input type="number" step="0.00001" value="1.35122" data-k="x" aria-label="Rate from invoice currency to USD"></label><label>USD → THB <input type="number" step="0.00001" value="34.04110" data-k="r" aria-label="Rate from USD to THB"></label></div><div class="tm-math" data-out aria-live="polite"></div></div>' +
+        '<h4>The arithmetic</h4><div class="tm-math"><span class="dim">posted&nbsp;&nbsp;&nbsp;</span> 140.00 × 36.50000 = <span class="bad">5,110.00 THB</span><br><span class="dim">expected&nbsp;</span> 140.00 × 1.25000 = 175.00 USD → 175.00 × 36.50000 = <span class="good">6,387.50 THB</span><br><span class="dim">short by&nbsp;</span> 1,277.50 THB of VAT liability</div>' +
+        '<h4>Try it</h4><div class="tm-calc" id="tmCalc1"><div class="tm-calc-row"><label>VAT in invoice currency <input type="number" step="0.01" value="140.00" data-k="amt" aria-label="VAT amount in invoice currency"></label><label>invoice currency → USD <input type="number" step="0.00001" value="1.25000" data-k="x" aria-label="Rate from invoice currency to USD"></label><label>USD → THB <input type="number" step="0.00001" value="36.50000" data-k="r" aria-label="Rate from USD to THB"></label></div><div class="tm-math" data-out aria-live="polite"></div></div>' +
         '<h4>Why it took a third currency</h4><p>Set the first rate to 1.00000, a USD invoice, and both routes agree. Test data in the company’s two everyday currencies could never have shown this. The scenario carried a GBP invoice on purpose.</p>' +
-        '<h4>Outcome</h4><p>Raised with the single document, both calculations and the rate table entry. Fixed by the developer and retested on a fresh invoice and payment: passed, early December 2026.</p>';
+        '<h4>Outcome</h4><p>Raised with the single document, both calculations and the rate table entry. Fixed by the developer and retested on a fresh invoice and payment: passed.</p>';
     }, after: function (root) {
       var box = $('#tmCalc1', root); if (!box) return;
       var out = $('[data-out]', box);
@@ -363,22 +363,22 @@
       $$('input', box).forEach(function (i) { i.addEventListener('input', calc); });
       calc();
     } },
-    { v: 'Accepted · not supported', c: 'is-design', t: 'Twenty-seven hundredths that would not go away', html: function () {
-      return '<p>After the withholding-tax FX adjustment ran on THB payments, one document kept a gain/loss of 0.27- in the group and tax currencies where 0.00 was expected. Every affected line used a withholding code with automatic gross-up.</p>' +
-        '<h4>The arithmetic</h4><div class="tm-math"><span class="dim">gross-up&nbsp;</span> tax = base × rate ÷ (100 − rate)<br><span class="dim">posted&nbsp;&nbsp;&nbsp;</span> 10,000.00 × 3 ÷ 97 = 309.28 THB → 309.28 ÷ 34.01780 = <span class="good">9.09 USD</span><br><span class="dim">program&nbsp;&nbsp;</span> 10,000.00 × 3% = 300.00 THB → 300.00 ÷ 34.01780 = <span class="bad">8.82 USD</span><br><span class="dim">residual&nbsp;</span> 9.09 − 8.82 = 0.27</div>' +
+    { v: 'Accepted · not supported', c: 'is-design', t: 'Twenty-five hundredths that would not go away', html: function () {
+      return '<p>After the withholding-tax FX adjustment ran on THB payments, one document kept a gain/loss of 0.25- in the group and tax currencies where 0.00 was expected. Every affected line used a withholding code with automatic gross-up.</p>' +
+        '<h4>The arithmetic</h4><div class="tm-math"><span class="dim">gross-up&nbsp;</span> tax = base × rate ÷ (100 − rate)<br><span class="dim">posted&nbsp;&nbsp;&nbsp;</span> 10,000.00 × 3 ÷ 97 = 309.28 THB → 309.28 ÷ 36.50000 = <span class="good">8.47 USD</span><br><span class="dim">program&nbsp;&nbsp;</span> 10,000.00 × 3% = 300.00 THB → 300.00 ÷ 36.50000 = <span class="bad">8.22 USD</span><br><span class="dim">residual&nbsp;</span> 8.47 − 8.22 = 0.25</div>' +
         '<p>The adjustment program recomputes the tax as base times rate. For a grossed-up code that is not how the posting computed it, so the two never meet.</p>' +
         '<h4>The question that decided it</h4><p>Before raising a defect I read the same program in the legacy system. The logic was identical there. That makes it existing behaviour, not something the migration broke.</p>' +
-        '<h4>Outcome</h4><p>Recorded with the calculation and the legacy comparison. The team accepted it in December 2026 as “gross-up is not supported by this program”, and the test step now uses documents without gross-up codes.</p>';
+        '<h4>Outcome</h4><p>Recorded with the calculation and the legacy comparison. The team accepted it as “gross-up is not supported by this program”, and the test step now uses documents without gross-up codes.</p>';
     } },
     { v: 'Fixed · four retests passed', c: 'is-fixed', t: 'A total that was filtered, but by a different rule', html: function () {
-      return '<p>The Oman VAT return report takes a profit-centre filter. With a filter set, the line items were filtered per split tax line, but the totals included the whole document as soon as any one of its lines matched. The precise wording mattered: the total <i>was</i> filtered, by a different criterion.</p>' +
+      return '<p>My functional lead spotted this one. My part was the one-document reproduction, the exact wording and checking each round of the fix.</p><p>The Oman VAT return report takes a profit-centre filter. With a filter set, the line items were filtered per split tax line, but the totals included the whole document as soon as any one of its lines matched. The precise wording mattered: the total <i>was</i> filtered, by a different criterion.</p>' +
         '<h4>One document is enough</h4><p>A single invoice with its tax split across two profit centres reproduces it. Pick a filter and compare.</p>' +
         '<div class="tm-calc" id="tmCalc3"><div class="tm-calc-row"><span>Profit-centre filter</span><span class="tm-seg" role="group" aria-label="Profit-centre filter"><button type="button" class="tm-thread" data-f="none" aria-pressed="true">none</button><button type="button" class="tm-thread" data-f="A" aria-pressed="false">centre A</button><button type="button" class="tm-thread" data-f="B" aria-pressed="false">centre B</button></span></div><div data-out aria-live="polite"></div></div>' +
         '<h4>Why it was worth three rounds</h4><p>A sister report uses the same total to post the net-VAT clearing, so a wrong total there becomes a wrong posting. The fix had to be identical in both. I checked each round against the standard program and a legacy baseline, and agreed the rule for the group-currency columns: tax amount from the journal per split line, tax base shared by each line’s ratio, the last line takes the rounding.</p>' +
-        '<h4>Outcome</h4><p>Three fix rounds, 44 evidence captures mapped to their runs, and all four final profit-centre retests passed by November 2026.</p>';
+        '<h4>Outcome</h4><p>Three fix rounds, 44 evidence captures mapped to their runs, and all four final profit-centre retests passed.</p>';
     }, after: function (root) {
       var box = $('#tmCalc3', root); if (!box) return;
-      var out = $('[data-out]', box), rows = [['A', 952.379, 47.619], ['B', 1142.859, 57.143]];
+      var out = $('[data-out]', box), rows = [['A', 1000.000, 50.000], ['B', 1200.000, 60.000]];
       function draw(f) {
         var vis = rows.filter(function (r) { return f === 'none' || r[0] === f; });
         var tb = 0, tt = 0, ab = 0, at = 0;
@@ -396,15 +396,15 @@
     { v: 'Fixed · verified', c: 'is-fixed', t: 'The right amount on the wrong profit centre', html: function () {
       return '<p>The Myanmar withholding-tax report shows each payment with its profit centre and joint-venture recovery indicator. It was taking both from the wrong G/L line of the payment instead of the withholding line, so a payment was reported under an indicator it did not belong to.</p>' +
         '<div class="tm-pair"><div class="is-bad"><small>Before</small>Amounts correct. Profit centre and recovery indicator read from another line of the same document.</div><div class="is-good"><small>After</small>Both read from the withholding line of the payment. Verified on five invoices across two profit centres, two indicators and two ventures.</div></div>' +
-        '<h4>The part that needed judgement</h4><p>The fix travelled in the same transport as a new split-line version of my Thai reconciliation report, and that version had two regressions I had already proven: it read the withholding amount from the journal and so dropped the FX adjustment (6,619.11 in the withholding table, 6,595.71 on the report; 16 of 37 adjusted payments differed), and it stamped one withholding code on every row of a payment.</p>' +
+        '<h4>The part that needed judgement</h4><p>The fix travelled in the same transport as a new split-line version of my Thai reconciliation report, and that version had two regressions I had already proven: it read the withholding amount from the journal and so dropped the FX adjustment (on one payment 6,620.00 in the withholding table against 6,596.00 on the report; 16 of 37 adjusted payments differed), and it stamped one withholding code on every row of a payment.</p>' +
         '<p>Importing the transport as it stood would have fixed Myanmar and broken evidence already signed off for Thailand. I listed the test steps at risk and raised the option that was taken: switch the new logic on for the Myanmar output only, and keep the Thai output on the old version until its regressions are fixed.</p>' +
-        '<h4>Outcome</h4><p>Myanmar fix verified in early December 2026 and the step recaptured. For the Thai report I proposed a new amount rule: amounts from the withholding table, shared out by each split line’s ratio in the journal.</p>';
+        '<h4>Outcome</h4><p>Myanmar fix verified and the step recaptured. For the Thai report I proposed a new amount rule, still being confirmed: amounts from the withholding table, shared out by each split line’s ratio in the journal.</p>';
     } },
     { v: 'My error · retracted', c: 'is-mine', t: 'An empty report that was my own test set-up', html: function () {
       return '<p>Two runs of the Oman report came back empty. I read that as a program fault in the venture selection and said so.</p>' +
         '<h4>What it was</h4><p>Placeholder text was sitting in two selection fields from an earlier variant. The program was doing exactly what it was asked: selecting ventures that do not exist.</p>' +
-        '<h4>What I did</h4><p>Withdrew the statement the same day, in the same channel where I had made it, and reran with clean fields. The two real findings from that investigation survived because they were anchored to documents, not to an impression.</p>' +
-        '<h4>What changed</h4><p>Every run now starts from the selection screen: clear the variant, read each field, then execute. The same pattern came back months later, when extra pages in a certificate run turned out to be leftover values in a multiple selection. That time it took ten minutes, not an afternoon.</p>';
+        '<h4>What I did</h4><p>Withdrew the statement as soon as I saw the cause, and reran with clean fields. The real findings from that investigation survived because they were anchored to documents, not to an impression.</p>' +
+        '<h4>What changed</h4><p>Every run now starts from the selection screen: clear the variant, read each field, then execute. The same pattern came back months later, when extra pages in a certificate run turned out to be leftover values in a multiple selection. That time the selection screen was the first place I looked.</p>';
     } }
   ];
   (function () {
@@ -426,7 +426,7 @@
      ============================================================ */
   var OUTS = [
     { k: 'Reconciliation', s: 'PND54 ↔ VAT36', own: 'owned', h: 'Reconciliation report',
-      p: 'For each payment to an overseas payee: the withholding tax (PND54) and the self-assessed VAT (PP36) side by side, with profit centre and recovery indicator, so two returns can be tied to one payment. My primary object: the exchange-rate design, 17 unit-test cases, the bundle-payment finding and the split-line rule.' },
+      p: 'For each payment to an overseas payee: the withholding tax (PND54) and the self-assessed VAT (PP36) side by side, with profit centre and recovery indicator, so two returns can be tied to one payment. My primary object: I checked its exchange-rate logic against values computed by hand, wrote or ran 17 unit-test cases, logged the bundle-payment finding and proposed the split-line amount rule.' },
     { k: 'WHT report', s: 'all Thai forms', h: 'Withholding tax report',
       p: 'The monthly list behind every Thai withholding return. Not my object, but my month-end scenario runs it for every form and ties it back to the ledger, which is where two display findings came from.' },
     { k: 'Certificate', s: '50 Tawi · form', h: 'Certificate and PND54 form',
@@ -434,7 +434,7 @@
     { k: 'Annual forms', s: 'PND1 Kor · 2 Kor', h: 'Annual summary forms',
       p: 'The year-end summaries for salary and interest withholding. Same read, a different output group and layout.' },
     { k: 'Attachments', s: 'PDF · text files', own: 'owned', h: 'Attachments and e-filing text files',
-      p: 'The attachment pages for PND3, 53 and 54 as PDF, and the fixed-width text files the Revenue Department accepts. Rule confirmed in test: with a profit-centre filter, a matching item appears at its full amount, never prorated. Items remitted through the bank are excluded from the files by design. PND54 has no text file.' },
+      p: 'The attachment pages for PND3, 53 and 54 as PDF, and the text files in the format the Revenue Department accepts. Rule confirmed in test: with a profit-centre filter, a matching item appears at its full amount, never prorated. Items remitted through the bank are excluded from the files by design. PND54 has no text file.' },
     { k: 'Myanmar report', s: 'by profit centre', h: 'Myanmar withholding report',
       p: 'The same engine with a Myanmar output group. This is where the wrong-line defect in case file 4 was found, fixed and verified.' },
     { k: 'Myanmar certificate', s: 'per payment', own: 'assigned', h: 'Myanmar withholding certificate',

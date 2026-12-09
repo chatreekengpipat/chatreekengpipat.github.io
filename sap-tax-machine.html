@@ -118,13 +118,7 @@
   .tm-brief span { font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--gold-text); display: block; margin-bottom: .2rem; }
   .tm-score { margin-top: 1rem; padding: .9rem 1.1rem; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); background: var(--accent-bg); font-size: .92rem; line-height: 1.55; color: var(--text); }
   .tm-score b { color: var(--text-strong); }
-  .tm-scale { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin: 1rem 0 .5rem; }
-  .tm-scale > div { background: var(--surface); padding: .95rem 1rem; }
-  .tm-scale b { display: block; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; color: var(--text-strong); font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .tm-scale span { font-size: .78rem; color: var(--text-muted); line-height: 1.4; }
-  .tm-bar { height: 8px; border-radius: 100px; background: var(--surface-3); overflow: hidden; margin: .2rem 0 .4rem; }
-  .tm-bar i { display: block; height: 100%; width: 0; background: var(--accent-fill); border-radius: inherit; transition: width 1.2s cubic-bezier(.2,.7,.2,1); }
-  @media (max-width: 700px) { .tm-scale { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tm-reach { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1rem 0 .6rem; }
   .tm-fine { font-size: .78rem; color: var(--text-subtle); line-height: 1.5; max-width: 80ch; }
 
   /* case files */
@@ -156,11 +150,8 @@
   .tm-math .bad { color: var(--danger); font-weight: 600; }
   .tm-math .good { color: var(--success); font-weight: 600; }
   .tm-math .dim { color: var(--text-muted); }
+  @media (max-width: 640px) { .tm-math { white-space: normal; font-size: .78rem; line-height: 1.65; } .tm-math br { display: block; content: ''; margin-top: .3rem; } }
   @media (max-width: 900px) { .tm-cases { grid-template-columns: minmax(0, 1fr); } .tm-case-tabs { grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); overflow-x: auto; padding-bottom: .3rem; } .tm-pair { grid-template-columns: minmax(0, 1fr); } }
-  .tm-mix { display: flex; height: 12px; border-radius: 100px; overflow: hidden; margin: 1.4rem 0 .6rem; background: var(--surface-3); }
-  .tm-mix i { display: block; height: 100%; }
-  .tm-mix-key { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .8rem; color: var(--text-muted); }
-  .tm-mix-key span::before { content: ''; display: inline-block; width: .6rem; height: .6rem; border-radius: 2px; margin-right: .4rem; background: var(--c); }
 
   /* engine */
   .tm-eng { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.4rem; margin-top: 1.4rem; align-items: stretch; }
@@ -311,11 +302,11 @@
       <span class="xt-chip">Recreated screens · sample data</span>
     </div>
     <h1 class="xt-h1">How one tax line travels from an invoice to a filed return, <em>and how I prove each step.</em></h1>
-    <p class="xt-lede">Since July 2026 I have worked as an <b>SAP FI-Tax consultant</b> on an energy-sector S/4HANA programme: unit-testing custom tax reports, checking the tax posting in several hundred integration-test steps across Thailand, Oman, Myanmar and Malaysia, and training key users. This page walks the whole line in order. The machine below is the map.</p>
+    <p class="xt-lede">Since July 2026 I have worked as an <b>SAP FI-Tax consultant</b> on an energy-sector S/4HANA programme: unit-testing custom tax reports, checking the tax posting on other workstreams' integration-test scripts across Thailand, Oman, Myanmar and Malaysia, and training key users. This page walks the whole line in order. The machine below is the map.</p>
     <dl class="xt-meta">
       <div><dt>Seat</dt><dd>SAP FI-Tax consultant · Accenture</dd></div>
       <div><dt>Programme</dt><dd>ECC to S/4HANA migration · energy sector</dd></div>
-      <div><dt>Phase now</dt><dd>System integration test, since Oct 2026</dd></div>
+      <div><dt>Phase now</dt><dd>Integration test · unit test done, acceptance test next</dd></div>
       <div><dt>Countries</dt><dd>Thailand · Oman · Myanmar · Malaysia</dd></div>
     </dl>
     <div class="s3d-host tm-hero-fig" id="tmHero" role="img" aria-label="A six-station machine on one bed: program drum, posting press, gear train, report gearbox, print rollers and a filing dial. A gold block, the document, rides a rail past each station.">
@@ -358,10 +349,10 @@
     <span class="is-done">Realize · build</span><span class="is-done">Unit test (FUT)</span><span class="is-on">Integration test (SIT)</span><span>User acceptance</span><span>Cutover · go-live</span>
   </div>
   <div class="tm-time" id="tmTime">
-    <div class="tm-time-tabs" role="tablist" aria-label="Months on the programme"></div>
+    <div class="tm-time-tabs" role="tablist" aria-label="Stages of the work so far"></div>
     <div class="tm-time-panel" role="tabpanel" id="tmTimePanel" tabindex="0">
-      <span class="ph">July 2026 · late Realize</span>
-      <h3>Roll-in during unit-test defect fixing</h3>
+      <span class="ph">Joining · the build phase, during unit test</span>
+      <h3>Joining during unit-test defect fixing</h3>
       <ul>
         <li>First object: a custom Oman VAT return that also has to show joint-venture cash calls. Runs with JV splitting off and on showed the report had two independent data paths; a one-day run isolated the cash-call path.</li>
         <li>Listed every Oman tax code from the tax-code configuration before trusting any report total.</li>
@@ -439,9 +430,9 @@
       <div class="sx-step" data-stage="4">
         <span class="sx-k">Output · forms and files</span>
         <h3>The rollers: paper the tax office recognises</h3>
-        <p>The same data leaves in the statutory shapes: the withholding certificate handed to the vendor (50 Tawi), the PND cover form and its attachment, the fixed-width text file for e-filing, the PP30 and PP36 returns.</p>
+        <p>The same data leaves in the statutory shapes: the withholding certificate handed to the vendor (50 Tawi), the PND cover form and its attachment, the text file for e-filing, the PP30 and PP36 returns.</p>
         <ul class="sx-facts">
-          <li><span>Mine</span><span><span class="tm-own">★ owned</span> PND3 / 53 / 54 attachment (PDF) · Revenue Department e-filing text files · Myanmar WHT certificate</span></li>
+          <li><span>Mine</span><span><span class="tm-own">★ owned</span> PND3 / 53 / 54 attachment (PDF) · Revenue Department e-filing text files · <span class="tm-own">★ assigned</span> Myanmar WHT certificate, scope being confirmed</span></li>
           <li><span>Checks</span><span>Payee name and tax ID source, page counts, sequence numbers, and whether a profit-centre filter changes what prints.</span></li>
           <li><span>My part</span><span>Print, save the PDF, compare line by line against the report that fed it.</span></li>
         </ul>
@@ -486,8 +477,8 @@
 <!-- ================= 4 · THE REVIEW ================= -->
 <article class="xt-sec tm-sec" id="review" aria-labelledby="rev-h">
   <span class="xt-tag">The review</span>
-  <h2 class="xt-h2" id="rev-h">“Validate Tax Posting”: <em>the check I ran several hundred times.</em></h2>
-  <p class="xt-p tm-lead">In integration test, other workstreams post the business documents: a goods receipt, a supplier invoice, a billing document, a payment. After each posting the script stops for three checks in a fixed order: joint venture, then tax, then accounting. The tax check is mine. It is the same four moves every time.</p>
+  <h2 class="xt-h2" id="rev-h">“Validate Tax Posting”: <em>one check, repeated on every posting.</em></h2>
+  <p class="xt-p tm-lead">In integration test, other workstreams post the business documents: a goods receipt, a supplier invoice, a billing document, a payment. After each posting the script stops for three checks in a fixed order: joint venture, then tax, then accounting. The tax check belongs to my team, and doing it is my main seat in this phase. It is the same four moves every time.</p>
   <ol class="tm-method">
     <li><b>Find the FI document</b>Start from the source document, not from a number someone typed into chat. Confirm it is the same document the other two teams checked.</li>
     <li><b>Open the ledger view</b><code class="tk">FB03</code>, general ledger view, leading ledger. The entry view hides document splitting and two of the three currencies.</li>
@@ -498,11 +489,11 @@
   <figure class="sg-fig" data-rv>
     <script type="application/json">
     {"tcode":"FB03","title":"Display Document: General Ledger View","menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
-     "tools":[{"t":"Display Currency","co":"6"},{"t":"Entry View"},{"t":"Other Ledger","co":"2"},"|",{"t":"Withholding Tax","co":"4"}],
+     "tools":[{"t":"Display Currency"},{"t":"Entry View"},{"t":"Other Ledger"},"|",{"t":"Withholding Tax","co":"4"}],
      "body":[
        {"form":[{"l":"Document Number","v":"1900000412","ro":1,"co":"1"},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1,"co":"2"},{"l":"Document Date","v":"10.11.2026","ro":1},{"l":"Posting Date","v":"12.11.2026","ro":1},{"l":"Reference","v":"INV-2026-041","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":118},
        {"grid":{"dense":1,
-         "cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy",{"t":"Tx","co":"3"},{"t":"BusPl","co":"5"},"Cost Ctr",{"t":"Segment","co":"5"},{"t":"LC1 Amount","r":1,"co":"6"},{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
+         "cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy",{"t":"Tx","co":"3"},{"t":"BusPl","co":"5"},"Cost Ctr",{"t":"Segment","co":"6"},{"t":"LC1 Amount","r":1,"co":"7"},{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
          "rows":[
            ["1","31","2100100","Trade payables, domestic",{"v":"107,000.00-","r":1},"THB","","0001","","SEG-A",{"v":"107,000.00-","r":1},{"v":"2,931.51-","r":1},{"v":"2,937.94-","r":1}],
            ["2","40","6100100","Consulting fees",{"v":"100,000.00","r":1},"THB","V7","0001","101010","SEG-A",{"v":"100,000.00","r":1},{"v":"2,739.73","r":1},{"v":"2,745.74","r":1}],
@@ -517,8 +508,9 @@
        {"n":"2","t":"General ledger view, leading ledger","d":"Ledger 0L. A second ledger exists for tax valuation; a capture from the wrong ledger is not evidence."},
        {"n":"3","t":"Tax code on every relevant line","d":"The base line and its tax line carry the same code. Base times rate must equal the tax amount."},
        {"n":"4","t":"Withholding tax data","d":"Type and code sit behind the vendor line. At-invoice types post a line now; at-payment types wait for the payment document."},
-       {"n":"5","t":"Business place and segment","d":"One business place per Thai tax document. The segment must follow the line's real cost object."},
-       {"n":"6","t":"LC1, LC2, LC3","d":"Company-code currency, group currency and the tax currency. Each column must sum to zero on its own."}
+       {"n":"5","t":"Business place","d":"One business place per Thai tax document, the same on every line."},
+       {"n":"6","t":"Segment","d":"The segment must follow the line's real cost object, not the vendor and not a default."},
+       {"n":"7","t":"LC1, LC2, LC3","d":"Company-code currency, group currency and the tax currency. Each column must sum to zero on its own."}
      ],
      "tip":"Try <b>Quiz me on this screen</b>: the labels disappear and you point at each thing a reviewer has to find."}
     </script>
@@ -536,14 +528,14 @@
         </div>
         <figure class="sg-fig">
           <script type="application/json">
-          {"tcode":"FB03","title":"Display Document: General Ledger View","review":{"ask":"Document 1 of 3. Click every value you would not sign off, then submit.","note":"Two different stations made these errors. The tax amount is a posting error: someone overtyped the calculated tax. The segment is a derivation error: the line did not follow its real cost object."},
+          {"tcode":"FB03","title":"Display Document: General Ledger View","review":{"ask":"Document 1 of 3. Click every value you would not sign off, then submit. A wrong amount repeats in its currency columns and in the vendor total: flag it where it starts.","note":"Two different stations made these errors. The tax amount is a posting error: someone overtyped the calculated tax. The segment is a derivation error: the line did not follow its real cost object."},
            "body":[
              {"form":[{"l":"Document Number","v":"1900000431","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Ledger","v":"0L","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":118},
              {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy","Tx","BusPl","Cost Ctr","Segment",{"t":"LC1 Amount","r":1},{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
               "rows":[
-               ["1","31","2100100","Trade payables, domestic",{"v":"107,100.00-","r":1},"THB","","0001","","SEG-B",{"v":"107,100.00-","r":1},{"v":"2,934.25-","r":1},{"v":"2,940.69-","r":1}],
+               ["1","31","2100100","Trade payables, domestic",{"v":"107,100.00-","r":1,"dep":1},"THB","","0001","","SEG-B",{"v":"107,100.00-","r":1,"dep":1},{"v":"2,934.25-","r":1,"dep":1},{"v":"2,940.69-","r":1,"dep":1}],
                ["2","40","6100100","Consulting fees",{"v":"100,000.00","r":1},"THB","V7","0001","201010",{"v":"SEG-A","bug":"Cost centre 201010 belongs to SEG-B. The segment must follow the line's real cost object.","fix":"SEG-B"},{"v":"100,000.00","r":1},{"v":"2,739.73","r":1},{"v":"2,745.74","r":1}],
-               ["3","40","1540100","Input VAT",{"v":"7,100.00","r":1,"bug":"7% of 100,000.00 is 7,000.00. The tax amount does not equal base times rate.","fix":"7,000.00"},"THB","V7","0001","","SEG-B",{"v":"7,100.00","r":1},{"v":"194.52","r":1},{"v":"194.95","r":1}]
+               ["3","40","1540100","Input VAT",{"v":"7,100.00","r":1,"bug":"7% of 100,000.00 is 7,000.00. The tax amount does not equal base times rate.","fix":"7,000.00"},"THB","V7","0001","","SEG-B",{"v":"7,100.00","r":1,"dep":1},{"v":"194.52","r":1,"dep":1},{"v":"194.95","r":1,"dep":1}]
               ]}}
            ],
            "status":{"type":"S","text":"Document 1900000431 TH01 2026 displayed in ledger 0L"}}
@@ -574,7 +566,7 @@
       <div class="sp-step" id="review-3" data-k="3" data-t="Myanmar invoice">
         <div class="tm-brief">
           <div><span>Scenario</span>Myanmar company code MM01. Local purchase, 1,000,000 MMK plus 5% commercial tax (code I1). Group rate 2,100 MMK per USD.</div>
-          <div><span>Country rules</span>Business place and the third currency exist for Thailand only.</div>
+          <div><span>Country rules</span>Of the four countries here, only Thailand uses a business place and a third currency.</div>
         </div>
         <figure class="sg-fig">
           <script type="application/json">
@@ -584,8 +576,8 @@
              {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy","Tx","BusPl","Cost Ctr","Segment",{"t":"LC1 Amount","r":1},{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
               "rows":[
                ["1","31","2100100","Trade payables, domestic",{"v":"1,050,000.00-","r":1},"MMK","","","","SEG-M",{"v":"1,050,000.00-","r":1},{"v":"500.00-","r":1},""],
-               ["2","40","6200100","Materials consumed",{"v":"1,000,000.00","r":1},"MMK","I1",{"v":"0001","bug":"Business place is a Thai concept. On a Myanmar document it stays blank even when a tax code is present.","fix":"(blank)"},"301010","SEG-M",{"v":"1,000,000.00","r":1},{"v":"476.19","r":1},""],
-               ["3","40","1540100","Input commercial tax",{"v":"50,000.00","r":1},"MMK","I1","","","SEG-M",{"v":"50,000.00","r":1},{"v":"23.81","r":1},{"v":"23.81","r":1,"bug":"The third currency is kept for Thai company codes only. Outside Thailand the LC3 column is empty.","fix":"(blank)"}]
+               ["2","40","6200100","Materials consumed",{"v":"1,000,000.00","r":1},"MMK","I1",{"v":"0001","bug":"Of the four countries here, only the Thai company codes use a business place. On a Myanmar document it stays blank even when a tax code is present.","fix":"(blank)"},"301010","SEG-M",{"v":"1,000,000.00","r":1},{"v":"476.19","r":1},""],
+               ["3","40","1540100","Input commercial tax",{"v":"50,000.00","r":1},"MMK","I1","","","SEG-M",{"v":"50,000.00","r":1},{"v":"23.81","r":1},{"v":"23.81","r":1,"bug":"Here the third currency is kept for Thai company codes only. On a Myanmar document the LC3 column is empty.","fix":"(blank)"}]
               ]}}
            ],
            "status":{"type":"S","text":"Document 1900000007 MM01 2026 displayed in ledger 0L"}}
@@ -598,13 +590,10 @@
 
   <h3 class="xt-h3">At scale</h3>
   <p class="xt-p">The same check, across procurement, inventory, warehouse, maintenance, asset accounting, payables, receivables, sales, bank communication, joint venture and project scripts, plus the integrated end-to-end scenarios for three countries.</p>
-  <div class="tm-scale" id="tmScale">
-    <div><b data-count="189">189</b><span>scenarios carrying tax steps</span></div>
-    <div><b data-count="531">531</b><span>tax validation steps in scope</span></div>
-    <div><b data-count="297">297</b><span>steps completed</span></div>
-    <div><b data-count="57" data-suffix="%">57%</b><span>done; the rest follow postings that had not happened yet</span><div class="tm-bar" aria-hidden="true"><i data-w="57"></i></div></div>
+  <div class="tm-reach" aria-label="Workstreams whose scripts carry a tax check">
+    <span class="xt-chip">Procurement</span><span class="xt-chip">Inventory</span><span class="xt-chip">Warehouse</span><span class="xt-chip">Maintenance</span><span class="xt-chip">Asset accounting</span><span class="xt-chip">Payables</span><span class="xt-chip">Receivables</span><span class="xt-chip">Sales</span><span class="xt-chip">Bank communication</span><span class="xt-chip">Joint venture</span><span class="xt-chip">Projects</span><span class="xt-chip is-accent">End to end · three countries</span>
   </div>
-  <p class="tm-fine">Team tracker snapshot, early December 2026. These are the tax workstream's figures, not mine alone; I maintain the tracker and carry a large share of the steps. Where a script had no tax step on a posting that needed one, I raised the missing step with its test-management entry.</p>
+  <p class="tm-fine">The tax workstream keeps every one of these steps in one shared tracker, which I maintain. A step still open is nearly always waiting for another team's posting. Where a script had no tax step on a posting that needed one, I raised the missing step with its test-management entry.</p>
 
   <div class="tm-two">
     <div class="xt-box"><b>Three document patterns</b>Most postings fall into one of three shapes, and the shape tells you what to expect before you open the document. <b>No tax, no withholding</b> (goods receipt, goods issue, plain payment): nothing in the tax tables, but segment and currencies still have to be right. <b>Tax code, maybe withholding data</b> (supplier invoice, customer billing): the full check. <b>A payment where tax moves</b> (withholding at payment, deferred tax transfer): tax appears on a document that has no invoice lines.</div>
@@ -617,24 +606,16 @@
 <article class="xt-sec tm-sec" id="cases" aria-labelledby="case-h">
   <span class="xt-tag">Case files</span>
   <h2 class="xt-h2" id="case-h">A finding is three answers: <em>what is wrong, what is right, and can I see it.</em></h2>
-  <p class="xt-p tm-lead">My team lead asks the same three questions of every finding. What is the problem? What is the correct amount and how is it calculated? Can I see it, sharp, with the value boxed in red? The cases below are written to that standard. Amounts are test values; document numbers and object names are left out.</p>
+  <p class="xt-p tm-lead">My team lead asks the same three questions of every finding. What is the problem? What is the correct amount and how is it calculated? Can I see it, sharp, with the value boxed in red? The cases below are written to that standard. Amounts and rates are sample values that keep the arithmetic of each finding; document numbers and object names are left out.</p>
   <div class="tm-cases" id="tmCases">
     <div class="tm-case-tabs" role="tablist" aria-label="Case files"></div>
     <div class="tm-case" role="tabpanel" id="tmCasePanel" tabindex="0">
       <span class="tm-verdict is-fixed">Fixed · retest passed</span>
       <h3>A VAT liability posted at the wrong currency step</h3>
-      <p>An invoice in GBP was paid in USD. The program that posts the self-assessed VAT liability converted the GBP amount to THB with the USD rate, skipping the GBP to USD step. Posted: 140.00 × 34.04110 = 4,765.75 THB. Expected: 140.00 × 1.35122 = 189.17 USD, then 189.17 × 34.04110 = 6,439.55 THB.</p>
+      <p>An invoice in GBP was paid in USD. The program that posts the self-assessed VAT liability converted the GBP amount to THB with the USD rate, skipping the GBP to USD step. Posted: 140.00 × 36.50000 = 5,110.00 THB. Expected: 140.00 × 1.25000 = 175.00 USD, then 175.00 × 36.50000 = 6,387.50 THB.</p>
     </div>
   </div>
-  <div class="tm-mix" aria-hidden="true"><i style="width:25%;background:var(--success)"></i><i style="width:6.25%;background:var(--accent-fill)"></i><i style="width:6.25%;background:var(--gold)"></i><i style="width:6.25%;background:var(--text-muted)"></i><i style="width:56.25%;background:var(--surface-3)"></i></div>
-  <div class="tm-mix-key">
-    <span style="--c:var(--success)">4 fixed and retested</span>
-    <span style="--c:var(--accent-fill)">1 accepted as not supported, same in the legacy system</span>
-    <span style="--c:var(--gold)">1 design gap routed to a change request</span>
-    <span style="--c:var(--text-muted)">1 traced to test set-up, not a defect</span>
-    <span style="--c:var(--border-strong)">9 open with their owners</span>
-  </div>
-  <p class="tm-fine" style="margin-top:.7rem">The 16 findings in the integration-test register as of early December 2026.</p>
+  <p class="tm-fine" style="margin-top:.9rem">Sixteen findings logged in integration test so far, each with its arithmetic. Three self-assessed-VAT defects among them were found, fixed and retested. Case files 1, 2 and 4 come from that register; 3 and 5 are from unit test.</p>
   <p class="xt-p" style="margin-top:1rem"><a class="tm-more" href="oman-vat-report-case-study.html">The full forensic write-up of one report →</a></p>
 </article>
 
@@ -653,8 +634,8 @@
     </div>
   </div>
   <div class="tm-two">
-    <div class="xt-box"><b>Two exchange-rate columns, never mixed</b>The reconciliation report shows two rates side by side because two taxes read the same payment. Withholding tax (PND54) follows the rate of the payment document itself, date T. Self-assessed VAT (PP36) follows a table rate from the day before, T-1. Much of the early design work was keeping those two apart, in the code and in every conversation about them.</div>
-    <div class="xt-box"><b>Split lines for more than one profit centre</b>One payment can belong to several profit centres. The agreed display is one report row per split line. Amounts come from the withholding table, shared out by each line's ratio in the journal; the last line takes the rounding, so the rows always add back to the posted total: before the FX adjustment, after it, and after a reversal.</div>
+    <div class="xt-box"><b>Two exchange-rate columns, never mixed</b>The reconciliation report shows two rates side by side because two taxes read the same payment. Withholding tax (PND54) follows the rate of the payment document itself, date T. Self-assessed VAT (PP36) follows a table rate from the day before, T-1. Much of my early work on this report was keeping those two apart: in the expected values, in the defect notes and in every conversation about them.</div>
+    <div class="xt-box"><b>Split lines for more than one profit centre</b>One payment can belong to several profit centres. The agreed display is one report row per split line. The amount rule is my proposal and is still being confirmed: take amounts from the withholding table, share them out by each line's ratio in the journal, and let the last line take the rounding, so that the rows add back to the posted total before the FX adjustment, after it, and after a reversal.</div>
   </div>
   <p class="xt-p" style="margin-top:1rem"><a class="tm-more" href="fi-tax-lab/wht-engine-xray.html">X-ray of the engine, in the FI-Tax Lab →</a></p>
 </article>
@@ -663,11 +644,12 @@
 <article class="xt-sec tm-sec" id="tests" aria-labelledby="tests-h">
   <span class="xt-tag">Building tests</span>
   <h2 class="xt-h2" id="tests-h">Reviewing other teams' scripts was half of it. <em>The other half was writing ours.</em></h2>
-  <p class="xt-p tm-lead">At the end of October I was asked to work out how the tax team should write its own integration scripts, using the supply-chain and sales scripts as the model. The result was a script guideline, a pilot scenario for the Oman report, and then a catalogue.</p>
+  <p class="xt-p tm-lead">Part-way through integration test I was asked to work out how the tax team should write its own integration scripts, using the supply-chain and sales scripts as the model. The result was a script guideline, a pilot scenario for the Oman report, and then a catalogue.</p>
   <div class="tm-two">
     <div class="xt-box"><b>The script guideline</b>One 48-column template shared with the other workstreams. One action per step. One owning team per step. Concrete test data, not “a vendor”. Numbered expected results. One evidence sheet per test case.</div>
     <div class="xt-box"><b>The test-data factory</b>A scenario is only as good as its documents. In one two-day session: 11 vendor business partners, about 79 invoices and 56 payments, covering single and multiple profit centres, withholding at invoice and at payment, and every Thai form. Later, three pairs were reversed on purpose to prove the report rows dropped from 44 to 41.</div>
   </div>
+  <p class="tm-fine" style="margin:1.2rem 0 .2rem">Sixteen cards for more than twenty scripted scenarios: where scenarios share one flow, they share a card.</p>
   <div class="tm-filter" role="group" aria-label="Filter scenarios by country" id="tmFilter">
     <button type="button" class="tm-thread" aria-pressed="true" data-c="all">All</button>
     <button type="button" class="tm-thread" aria-pressed="false" data-c="TH">Thailand</button>
@@ -696,21 +678,21 @@
   </div>
 
   <h3 class="xt-h3">Posting facts worth keeping</h3>
-  <p class="xt-p">Test data teaches things no specification mentions. The one below cost an afternoon.</p>
+  <p class="xt-p">Test data teaches things no specification mentions. The one below is the one I wish I had known first.</p>
   <figure class="sg-fig" data-rv>
     <script type="application/json">
     {"tcode":"F-53","title":"Post Outgoing Payments: Header Data","menu":["Document","Edit","Goto","Settings","System","Help"],
      "tools":[{"t":"Process Open Items","emph":1},"Choose Open Items","Account Model"],
      "body":[
-       {"form":[{"l":"Document Date","v":"15.11.2026","req":1},{"l":"Type","v":"KZ","w":3},{"l":"Company Code","v":"TH01","w":4},{"l":"Posting Date","v":"15.11.2026","req":1,"co":"1"},{"l":"Period","v":"11","w":3},{"l":"Currency/Rate","v":"USD","v2":"","w":5},{"l":"Document Number","v":""},{"l":"Translation dte","v":"12.11.2026","co":"2"},{"l":"Reference","v":"PAY-2026-118"},{"l":"Doc.Header Text","v":"Service fee Oct"}],"cols":3,"lw":118},
-       {"box":"Bank data","body":[{"form":[{"l":"Account","v":"1110100","req":1},{"l":"Business Area","v":""},{"l":"Amount","v":"970.00","num":1,"req":1},{"l":"Amt.in loc.cur.","v":""},{"l":"Value Date","v":"15.11.2026"},{"l":"Profit Center","v":""}],"cols":2,"lw":118}]},
+       {"form":[{"l":"Document Date","v":"17.11.2026","req":1},{"l":"Type","v":"KZ","w":3},{"l":"Company Code","v":"TH01","w":4},{"l":"Posting Date","v":"17.11.2026","req":1,"co":"1"},{"l":"Period","v":"11","w":3},{"l":"Currency/Rate","v":"USD","v2":"","w":5},{"l":"Document Number","v":""},{"l":"Translation dte","v":"12.11.2026","co":"2"},{"l":"Reference","v":"PAY-2026-118"},{"l":"Doc.Header Text","v":"Service fee Oct"}],"cols":3,"lw":118},
+       {"box":"Bank data","body":[{"form":[{"l":"Account","v":"1110100","req":1},{"l":"Business Area","v":""},{"l":"Amount","v":"970.00","num":1,"req":1},{"l":"Amt.in loc.cur.","v":""},{"l":"Value Date","v":"17.11.2026"},{"l":"Profit Center","v":""}],"cols":2,"lw":118}]},
        {"box":"Open item selection","body":[{"form":[{"l":"Account","v":"1000234","req":1},{"l":"Account type","v":"K","w":2},{"chk":"Standard OIs","on":1}],"cols":2,"lw":118}]}
      ],
      "status":{"type":"E","text":"Balance in local currency too large","co":"3"},
      "cap":"A payment with withholding tax deducted at payment, in a Thai company code. Sample data.",
      "callouts":[
        {"n":"1","t":"Posting date","d":"The date the payment hits the ledger."},
-       {"n":"2","t":"Translation date","d":"Left on an earlier date, the header converts the bank and vendor lines at one day's rate while the withholding line is converted from the day before posting. The three currencies no longer balance."},
+       {"n":"2","t":"Translation date","d":"Left on an earlier date, the header converts the bank and vendor lines at that date's rate, while the withholding line is converted separately at a rate tied to the posting date. Two dates, two rates: the local-currency amounts no longer balance."},
        {"n":"3","t":"The message that follows","d":"The fix is not a tolerance setting. Set the translation date equal to the posting date and post again."}
      ]}
     </script>
@@ -728,19 +710,19 @@
 <article class="xt-sec tm-sec" id="teaching" aria-labelledby="teach-h">
   <span class="xt-tag">Teaching it</span>
   <h2 class="xt-h2" id="teach-h">If I can explain it to the people who will run it, <em>I understand it.</em></h2>
-  <p class="xt-p tm-lead">Key-user training ran alongside integration test. The tax curriculum has nine process courses. I built six of the decks and five quizzes, co-trained, and presented my own objects live in two of the three sessions delivered in November 2026. Two more sessions are scheduled for mid-December.</p>
+  <p class="xt-p tm-lead">Key-user training ran alongside integration test. The tax curriculum has nine process courses. I built six of the decks and five quizzes, co-trained, and presented my own objects live in two of the three sessions delivered so far. Two more sessions are scheduled.</p>
   <div class="xt-tablewrap">
     <table class="xt-table tm-courses">
       <thead><tr><th>Course</th><th>What it teaches</th><th>My part</th></tr></thead>
       <tbody>
         <tr><td><b>Direct tax</b></td><td>Corporate income tax basics in the new system</td><td><span class="tm-part">Reviewed</span></td></tr>
-        <tr><td><b>Indirect tax · Thailand</b></td><td>Deferred VAT transfer, VAT36 liability, PP36 form, input tax listing, VAT report, Oman VAT return, PP30</td><td><span class="tm-part is-built">Deck + quiz</span> <span class="tm-part is-live">Presented · Nov 2026</span></td></tr>
-        <tr><td><b>Indirect tax · Myanmar</b></td><td>Standard deferred tax transfer for the Myanmar input codes</td><td><span class="tm-part is-built">Deck + quiz</span> <span class="tm-part">Scheduled · mid-Dec</span></td></tr>
+        <tr><td><b>Indirect tax · Thailand</b></td><td>Deferred VAT transfer, VAT36 liability, PP36 form, input tax listing, VAT report, Oman VAT return, PP30</td><td><span class="tm-part is-built">Deck + quiz</span> <span class="tm-part is-live">Presented</span></td></tr>
+        <tr><td><b>Indirect tax · Myanmar</b></td><td>Standard deferred tax transfer for the Myanmar input codes</td><td><span class="tm-part is-built">Deck + quiz</span> <span class="tm-part">Scheduled</span></td></tr>
         <tr><td><b>Indirect tax · Malaysia</b></td><td>Service tax, sales tax and e-invoicing, payables and receivables views</td><td><span class="tm-part is-built">Deck rebuilt + quiz</span></td></tr>
-        <tr><td><b>Withholding tax · Thailand</b></td><td>FX adjustment, reports, certificate, attachments, reconciliation</td><td><span class="tm-part is-built">Deck + quiz</span> <span class="tm-part is-live">Presented · Nov 2026</span></td></tr>
+        <tr><td><b>Withholding tax · Thailand</b></td><td>FX adjustment, reports, certificate, attachments, reconciliation</td><td><span class="tm-part is-built">Deck + quiz</span> <span class="tm-part is-live">Presented</span></td></tr>
         <tr><td><b>Withholding tax · Myanmar</b></td><td>Report and certificate</td><td><span class="tm-part">Reviewed</span></td></tr>
-        <tr><td><b>Withholding tax · Malaysia</b></td><td>Process, business-partner set-up, the WHT report app</td><td><span class="tm-part is-built">Deck migrated, comments resolved</span> <span class="tm-part">Delivered · Nov 2026</span></td></tr>
-        <tr><td><b>Period-end · current tax</b></td><td>Segment substitution, current-tax reports and upload, loss carried forward, overseas reports</td><td><span class="tm-part is-built">Deck + captures + quiz</span> <span class="tm-part">Scheduled · mid-Dec</span></td></tr>
+        <tr><td><b>Withholding tax · Malaysia</b></td><td>Process, business-partner set-up, the WHT report app</td><td><span class="tm-part is-built">Deck migrated, comments resolved</span> <span class="tm-part">Delivered</span></td></tr>
+        <tr><td><b>Period-end · current tax</b></td><td>Segment substitution, current-tax reports and upload, loss carried forward, overseas reports</td><td><span class="tm-part is-built">Deck + captures + quiz</span> <span class="tm-part">Scheduled</span></td></tr>
         <tr><td><b>Period-end · deferred tax</b></td><td>Deferred income tax</td><td><span class="tm-part">Not started: its objects were still in unit test</span></td></tr>
       </tbody>
     </table>
@@ -750,7 +732,7 @@
     <div><b>Explain the object before the screen</b><p>Each custom object gets its business reason and its scenario first. The SAP screens come after the audience knows why they are looking.</p></div>
     <div><b>Numbered red boxes on every capture</b><p>No duplicate numbers, no box without a label. The recreated screens on this site follow the same rule for the same reason.</p></div>
     <div><b>Two minutes a slide, at most</b><p>A rule from my lead. It forced one idea per slide and a cue sheet I could read at a glance while presenting.</p></div>
-    <div><b>Never show the system on a slide</b><p>Client and system identifiers are cropped out of every capture. That habit is why nothing on this page shows one.</p></div>
+    <div><b>Never show the system on a slide</b><p>Client and system identifiers are cropped out of every capture. That habit is why nothing on this page shows a real one.</p></div>
     <div><b>Facts corrected by re-testing</b><p>Three statements in one deck came from the specification and were wrong in the system. I only found them because I ran each step again before writing the slide.</p></div>
   </div>
 </article>
@@ -759,7 +741,7 @@
 <article class="xt-sec tm-sec" id="library" aria-labelledby="lib-h">
   <span class="xt-tag">Lessons</span>
   <h2 class="xt-h2" id="lib-h">The study track behind the work: <em>standard SAP first, custom objects after.</em></h2>
-  <p class="xt-p tm-lead">In December 2026 I started a long self-study track: eight modules in the order TAX → GL → AP → AR → JVA → CO → AA → MM, each as a lab manual prepared from my own practice sessions in a development client, display or simulate only. The lessons here are those manuals rebuilt for the web: every screen recreated with sample data, every step playable, each ending in a self-check.</p>
+  <p class="xt-p tm-lead">In December 2026 I started a long self-study track: eight modules in the order TAX → GL → AP → AR → JVA → CO → AA → MM, each as a lab manual prepared from my own practice sessions, display or simulate only. Four of the lessons here are those manuals rebuilt for the web; the other six come from the working guides and study notes I wrote for myself during integration test. Every screen is recreated with sample data, every step is playable, and each lesson ends in a self-check.</p>
   <div class="tm-lib" id="tmLib">
     <a class="xt-card" href="lesson-fi-landscape.html"><span class="k">Ground · the map</span><h3>The finance landscape</h3><p>Company codes, ledgers, the universal journal, the flows that post into it, and where tax listens.</p></a>
     <a class="xt-card" href="lesson-ap-ar-invoices.html"><span class="k">Ground · AP and AR</span><h3>Invoices and credit memos, both sides</h3><p>BP, FB60, FB65, FB70, FB75: every field, every tab, simulate before post.</p></a>
@@ -798,7 +780,7 @@
         <tr><td>Reported that only one tax code could post a certain document.</td><td>The run had stopped at a warning. Test one more save before calling it a blocker.</td></tr>
         <tr><td>Treated an empty report as a program defect.</td><td>Placeholder text was sitting in two selection fields. Check the test set-up before the program.</td></tr>
         <tr><td>Said only the foreign-currency invoice needed an FX adjustment.</td><td>Local-currency payments are adjusted in the other two ledger currencies. Check the design document.</td></tr>
-        <tr><td>Advised taking a split withholding amount from the journal.</td><td>An adjustment program rewrites the withholding table afterwards. Advice withdrawn, rule redesigned around the table that stays true.</td></tr>
+        <tr><td>Advised taking a split withholding amount from the journal.</td><td>An adjustment program rewrites the withholding table afterwards. Advice withdrawn, and a new rule proposed around the table that stays true.</td></tr>
         <tr><td>Wrote a test result without the accounting document number.</td><td>It is now the mandatory first line, read back after typing.</td></tr>
         <tr><td>First training demo transferred all deferred-tax invoices in one run.</td><td>Demo data has to show the workflow: one alone, then the rest.</td></tr>
         <tr><td>Put a transaction code on a slide because it fitted a naming pattern.</td><td>Verify every code and app name in the system. Patterns lie.</td></tr>

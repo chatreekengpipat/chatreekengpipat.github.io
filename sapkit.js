@@ -23,7 +23,7 @@
   function co(n) { return n ? ' data-co="' + esc(n) + '"' : ''; }
   function dot(n) { return n ? '<span class="sg-n" aria-hidden="true">' + esc(n) + '</span>' : ''; }
   /* a planted defect for review mode: bug = why it is wrong, fix = the right value */
-  function bug(c) { return c && c.bug ? ' data-bug="' + esc(c.bug) + '"' + (c.fix != null ? ' data-fix="' + esc(c.fix) + '"' : '') : ''; }
+  function bug(c) { return !c ? '' : (c.bug ? ' data-bug="' + esc(c.bug) + '"' + (c.fix != null ? ' data-fix="' + esc(c.fix) + '"' : '') : '') + (c.dep && !c.bug ? ' data-dep="1"' : ''); }
 
   /* ---------------- screen → HTML ---------------- */
   function field(f) {
@@ -107,7 +107,7 @@
     var st = s.status, h = '';
     if (typeof st === 'string') st = st ? { text: st } : null;
     h += '<div class="sg' + (st === false ? ' no-status' : '') + '" role="img" aria-label="' + esc('Recreated SAP screen: ' + (s.title || '') + (s.tcode ? ' (' + s.tcode + ')' : '')) + '">';
-    h += '<div class="sg-shellbar"><span class="sg-back"></span><span class="sg-mark">SAP</span><span class="sg-title">' + esc(s.title || '') + '</span><span class="sg-sys">' + esc(s.sys || 'S4H (100)') + '</span></div>';
+    h += '<div class="sg-shellbar"><span class="sg-back"></span><span class="sg-mark">SAP</span><span class="sg-title">' + esc(s.title || '') + '</span><span class="sg-sys">' + esc(s.sys || 'S4H \u00b7 sample') + '</span></div>';
     if (s.menu) h += '<div class="sg-menu">' + s.menu.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + (s.exit === false ? '' : '<span class="sg-exit">Exit</span>') + '</div>';
     if (s.tools) h += '<div class="sg-tools">' + s.tools.map(button).join('') + '</div>';
     h += '<div class="sg-body' + (s.tight ? ' is-tight' : '') + (hasPop(s.body) ? ' has-pop' : '') + '">' + blocks(s.body) + '</div>';
@@ -319,24 +319,25 @@
     go.addEventListener('click', function () {
       if (done) return;
       done = true; scr.classList.add('is-reviewed');
-      var hits = 0, miss = 0, fa = 0, lines = [];
+      var hits = 0, miss = 0, fa = 0, deps = 0, lines = [];
       cells.forEach(function (c) {
         var b = c.getAttribute('data-bug'), f = c.classList.contains('is-flag');
         if (b && f) { hits++; c.classList.add('is-hit'); }
         else if (b) { miss++; c.classList.add('is-miss'); }
+        else if (c.hasAttribute('data-dep')) { c.classList.add('is-dep'); if (f) deps++; }
         else if (f) { fa++; c.classList.add('is-false'); }
         if (b) lines.push('<li class="' + (f ? 'is-hit' : 'is-miss') + '"><b>' + esc(c.textContent.trim() || '(blank)') + '</b> ' + rich(b) + (c.getAttribute('data-fix') ? ' <span class="sg-rev-fix">Expected: ' + esc(c.getAttribute('data-fix')) + '</span>' : '') + '</li>');
       });
       var total = hits + miss, h;
       if (!total) h = '<p class="sg-rev-verdict ' + (fa ? 'is-warn' : 'is-ok') + '">' + (fa ? 'This document was clean. ' + fa + ' value' + (fa > 1 ? 's were' : ' was') + ' flagged that would have passed.' : 'Correct: nothing to flag. This document passes.') + '</p>' + (s.review.clean ? '<p class="sg-rev-note">' + rich(s.review.clean) + '</p>' : '');
-      else h = '<p class="sg-rev-verdict ' + (miss || fa ? 'is-warn' : 'is-ok') + '">' + hits + ' of ' + total + ' defect' + (total > 1 ? 's' : '') + ' found' + (fa ? ' · ' + fa + ' false alarm' + (fa > 1 ? 's' : '') : '') + '</p><ul class="sg-rev-list">' + lines.join('') + '</ul>' + (s.review.note ? '<p class="sg-rev-note">' + rich(s.review.note) + '</p>' : '');
+      else h = '<p class="sg-rev-verdict ' + (miss || fa ? 'is-warn' : 'is-ok') + '">' + hits + ' of ' + total + ' defect' + (total > 1 ? 's' : '') + ' found' + (fa ? ' · ' + fa + ' false alarm' + (fa > 1 ? 's' : '') : '') + '</p><ul class="sg-rev-list">' + lines.join('') + '</ul>' + (scr.querySelector('.is-dep') ? '<p class="sg-rev-dep">Values with a dashed outline only repeat or follow from a defect above (the same amount in another currency column, a total built from it). Flagging them is not scored either way.</p>' : '') + (s.review.note ? '<p class="sg-rev-note">' + rich(s.review.note) + '</p>' : '');
       out.innerHTML = h;
       go.hidden = true; again.hidden = false; nEl.textContent = '';
-      try { fig.dispatchEvent(new CustomEvent('sg:review', { bubbles: true, detail: { hits: hits, miss: miss, falses: fa, total: total } })); } catch (e) {}
+      try { fig.dispatchEvent(new CustomEvent('sg:review', { bubbles: true, detail: { hits: hits, miss: miss, falses: fa, deps: deps, total: total } })); } catch (e) {}
     });
     again.addEventListener('click', function () {
       done = false; scr.classList.remove('is-reviewed');
-      cells.forEach(function (c) { c.classList.remove('is-flag', 'is-hit', 'is-miss', 'is-false'); c.setAttribute('aria-pressed', 'false'); });
+      cells.forEach(function (c) { c.classList.remove('is-flag', 'is-hit', 'is-miss', 'is-false', 'is-dep'); c.setAttribute('aria-pressed', 'false'); });
       out.innerHTML = ''; go.hidden = false; again.hidden = true; count();
     });
   }
