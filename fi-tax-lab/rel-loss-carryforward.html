@@ -97,7 +97,7 @@
 <link rel="stylesheet" href="theme.css?v=4">
 <script src="theme.js?v=6"></script>
 </head>
-<body data-page="tax-r022">
+<body data-page="tax-rpt5">
 <div class="wrap">
 
   <a class="crumb" href="index.html">← หน้ารวม (Hub)</a>
@@ -137,18 +137,18 @@
     <a href="rel-current-tax-th.html" style="color:var(--petrol);font-weight:600">TAX-RPT-3 (ไทย)</a> ·
     <a href="rel-current-tax-intl.html" style="color:var(--petrol);font-weight:600">TAX-RPT-4 (ต่างประเทศ)</a> ·
     <b>TAX-RPT-5 (LCF · หน้านี้)</b> ·
-    <a href="se16n.html" style="color:var(--petrol);font-weight:600">SE16N (ตรวจ ZTAXB_T03/003 ด้วยตัวเอง)</a>
+    <a href="se16n.html" style="color:var(--petrol);font-weight:600">SE16N (ตรวจ ZTAXB_T03 / ZTAXB_T01 ด้วยตัวเอง)</a>
   </div>
 
   <nav class="pagenav" aria-label="ข้ามไปยังหัวข้อ">
     <a href="#overview">1 · ภาพรวม</a>
     <a href="#button">2 · ปุ่ม Update LCF</a>
-    <a href="#t002">3 · ZTAXB_T03</a>
-    <a href="#t003">4 · ZTAXB_T01</a>
+    <a href="#rate-type">3 · ZTAXB_T03</a>
+    <a href="#lcf-table">4 · ZTAXB_T01</a>
     <a href="#screen">5 · Selection screen</a>
     <a href="#output">6 · Output layouts</a>
     <a href="#malaysia">7 · มาเลเซีย</a>
-    <a href="#ibc">8 · IBCTC / IBCSVCS</a>
+    <a href="#ibc">8 · IBC-T / IBC-S</a>
     <a href="#test">9 · Test</a>
     <a href="#expert">10 · Expert notes</a>
     <a href="#selfcheck">Self-check</a>
@@ -162,7 +162,7 @@
       <li>กดซ้ำ = <b>เขียนทับ (overwrite)</b> ค่าเดิม → จึงต้องเปิด <b>change log</b> ของตาราง</li>
       <li><code>ZTAXB_T03</code> = ตารางบอกว่า “บริษัทไหนต้องแปลง LC1→LC2 ด้วย exchange rate type อะไร”</li>
       <li><b>LC2 Conversion Balance = LC1 balance ÷ FX rate</b> (rate สิ้นเดือนจาก <code>TCURR</code>)</li>
-      <li><b>IBCTC / IBCSVCS เก็บ LCF ตาม “อัตราภาษี” ไม่ใช่ตาม company-segment</b></li>
+      <li><b>IBC-T / IBC-S เก็บ LCF ตาม “อัตราภาษี” ไม่ใช่ตาม company-segment</b></li>
       <li>มาเลเซียมี 2 ประเภทให้เลือก: <b>Loss carried forward</b> และ <b>Unabsorbed capital allowances</b></li>
     </ul>
   </div>
@@ -222,7 +222,7 @@
       <li>ถ้าเป็น <b>ยอดเดบิต = ขาดทุนสุทธิของ company segment → เก็บลง field LCF ใน <code>ZTAXB_T01</code></b></li>
       <li>เมื่อเก็บผลขาดทุน <b>ผลของทุก profit center ใน company segment นั้นจะถูกเก็บด้วย</b> ไม่ว่าแต่ละ profit center จะกำไรหรือขาดทุน</li>
       <li>ถ้ามีการปรับปรุง → กดปุ่มซ้ำ · <b>ข้อมูลใหม่จะเขียนทับของเดิม</b></li>
-      <li>กรณี <b>IBCTC และ IBCSVCS</b> → เช็คขาดทุน <b>ตามอัตราภาษี (tax rate)</b> · แต่ละอัตราถ้าเป็นเดบิตถือเป็นขาดทุนและเก็บ · ถ้าเครดิตถือเป็นกำไรไม่เก็บ</li>
+      <li>กรณี <b>IBC-T และ IBC-S</b> → เช็คขาดทุน <b>ตามอัตราภาษี (tax rate)</b> · แต่ละอัตราถ้าเป็นเดบิตถือเป็นขาดทุนและเก็บ · ถ้าเครดิตถือเป็นกำไรไม่เก็บ</li>
     </ol>
 
     <div class="trap"><b>⚠ ข้อ 7 คือความเสี่ยงหลักของ object นี้:</b> การเขียนทับหมายความว่า
@@ -241,14 +241,14 @@
     <div class="fx"><b>Report for Current Tax</b>                    [ <b>Update table for LCF</b> ]
 
   Company Code   : TH01-Client
-  Date           : 19.12.2025 - 10:18:49
+  Date           : DD.MM.YYYY - hh:mm:ss
   Reporting Year : 2024
   Reporting Period: 01 - 12 (JAN.2024 - DEC.2024)
   Ledger         : 0L / LC2
   Report         : CIT_RC
   Depreciation area: 13
 
-  ICON  Topic                                C_PC11  C_PC12  P534B00000     Total
+  ICON  Topic                                C_PC11  C_PC12  P_PC57         Total
         ANNUAL (PROFIT) / LOSS               32,220,825.43   5,347.72-      0.00   9,727,147.28
         LESS: ALLOWANCES                              0.00        0.00      0.00           0.00
         LOSS CARRIED FORWARD                          0.00        0.00      0.00           0.00
@@ -257,7 +257,7 @@
   </section>
 
   <!-- 3 -->
-  <section id="t002">
+  <section id="rate-type">
     <div class="sec-head"><span class="sec-num">3</span><h2><code>ZTAXB_T03</code> — ตารางกำหนด exchange rate type</h2></div>
     <p class="sec-sub">ตารางเล็กที่สุดในโปรเจกต์ (2 field) แต่เป็นตัวตัดสินว่าจะแปลงสกุลเงินหรือไม่</p>
 
@@ -273,9 +273,9 @@
     <div class="tw"><table>
       <thead><tr><th>Company code</th><th>Exchange rate type</th></tr></thead>
       <tbody>
-        <tr><td><code>1088</code></td><td><code>ZMY</code></td></tr>
-        <tr><td><code>1102</code></td><td><code>ZMY</code></td></tr>
-        <tr><td><code>1xxx</code></td><td><code>Zxx</code></td></tr>
+        <tr><td><code>MY03</code></td><td><code>ZMY</code></td></tr>
+        <tr><td><code>MY02</code></td><td><code>ZMY</code></td></tr>
+        <tr><td>(บริษัทอื่น)</td><td><code>Zxx</code></td></tr>
       </tbody>
     </table></div>
 
@@ -304,7 +304,7 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
   </section>
 
   <!-- 4 -->
-  <section id="t003">
+  <section id="lcf-table">
     <div class="sec-head"><span class="sec-num">4</span><h2><code>ZTAXB_T01</code> — โครงสร้างตาราง LCF</h2></div>
     <p class="sec-sub">แบ่งเป็น 3 กลุ่มคอลัมน์: key ฝั่ง main · key ฝั่ง branch · ยอดเงิน</p>
 
@@ -330,7 +330,7 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
       <b>อ่านโครงสร้างนี้ให้เป็น — 4 ข้อสังเกต</b>
       <ul>
         <li><b>Key ครอบคลุมทุกมิติของ selection screen</b> → เพราะ LCF ต้องผูกกับ “ชุดเงื่อนไขที่รัน” ไม่ใช่แค่บริษัท</li>
-        <li><b>มี Tax rate เป็น key</b> → รองรับ IBCTC/IBCSVCS ที่เก็บแยกตามอัตรา</li>
+        <li><b>มี Tax rate เป็น key</b> → รองรับ IBC-T/IBC-S ที่เก็บแยกตามอัตรา</li>
         <li><b>มี TAX_INFO เป็น key</b> → แยกไทย/ต่างประเทศเมื่อ company+PC+segment ซ้ำกัน</li>
         <li><b>มี 3 ยอดต่อประเภท</b> — Original · Conversion · Movement → รองรับทั้งการแสดงยอดคงเหลือและการเคลื่อนไหว</li>
       </ul>
@@ -367,7 +367,7 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
         <tr><td>Depreciation area</td><td><b>Mandatory</b></td><td>—</td><td>N/A</td></tr>
         <tr><td>Ledger</td><td><b>Mandatory</b></td><td>—</td><td>N/A</td></tr>
         <tr><td>Segment (Main)</td><td><b>Mandatory</b></td><td>—</td><td>N/A</td></tr>
-        <tr style="background:rgba(180,83,9,.10)"><td><b>TAX_INFO</b></td><td>Input</td><td>—</td><td><b>ใช้ระบุประเทศ</b> เมื่อ LCF มาจาก company + profit center + segment เดียวกันทั้งไทยและต่างประเทศ · เช่น <code>MTJDA_MY</code>, <code>CITTH_MM</code></td></tr>
+        <tr style="background:rgba(180,83,9,.10)"><td><b>TAX_INFO</b></td><td>Input</td><td>—</td><td><b>ใช้ระบุประเทศ</b> เมื่อ LCF มาจาก company + profit center + segment เดียวกันทั้งไทยและต่างประเทศ · เช่น <code>SEG-J_MY</code>, <code>CIT_TH_MM</code></td></tr>
         <tr><td>IBC (checkbox)</td><td>Input</td><td>—</td><td>N/A</td></tr>
         <tr><td>BOI (checkbox)</td><td>Input</td><td>—</td><td>N/A</td></tr>
         <tr><td>Company code (Branch)</td><td>Input</td><td>—</td><td>validation เดียวกับ main</td></tr>
@@ -388,7 +388,7 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
     </table></div>
 
     <div class="callout"><b>TAX_INFO อธิบายซ้ำอีกครั้งเพราะสำคัญ:</b>
-      “<code>MTJDA_MY</code> — <b>MTJDA</b> คือ segment · <b>MY</b> คือมาเลเซีย → โปรแกรมคำนวณ LCF ตามกฎหมายมาเลเซีย”
+      “<code>SEG-J_MY</code> — <b>SEG-J</b> คือ segment · <b>MY</b> คือมาเลเซีย → โปรแกรมคำนวณ LCF ตามกฎหมายมาเลเซีย”
       ผู้ใช้ <b>ต้องกรอก TAX_INFO ตอนรัน current tax report ต่างประเทศ</b> เพื่อให้ข้อมูลถูกส่งมาที่ LCF report ถูกช่อง —
       ถ้าลืม ค่า LCF ของสองประเทศจะปนกันโดยไม่มี error</div>
   </section>
@@ -494,7 +494,7 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
     </table></div>
 
     <div class="chain">
-      <span class="node">RPT-4 · MTJDA_MY / PSC_MY<br><span style="font-weight:400">ACL10 · ACL15</span></span>
+      <span class="node">RPT-4 · SEG-J_MY / PSC_MY<br><span style="font-weight:400">ACL10 · ACL15</span></span>
       <span class="sep">→</span>
       <span class="node">ZTAXB_T01<br><span style="font-weight:400">2 คู่ field แยกกัน</span></span>
       <span class="sep">→</span>
@@ -516,10 +516,10 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
 
   <!-- 8 -->
   <section id="ibc">
-    <div class="sec-head"><span class="sec-num">8</span><h2>IBCTC / IBCSVCS — LCF ตามอัตราภาษี</h2></div>
+    <div class="sec-head"><span class="sec-num">8</span><h2>IBC-T / IBC-S — LCF ตามอัตราภาษี</h2></div>
 
     <p class="body">
-      สำหรับ <b>IBCTC</b> และ <b>IBCSVCS</b> ค่า LCF <b>ไม่ได้เก็บที่ระดับ company segment</b>
+      สำหรับ <b>IBC-T</b> และ <b>IBC-S</b> ค่า LCF <b>ไม่ได้เก็บที่ระดับ company segment</b>
       แต่เก็บ <b>ตามอัตราภาษี</b> — เพราะบริษัทเดียวมีรายได้ 2 อัตรา (3% intercompany / 20% non-intercompany)
       ที่ต้องคำนวณภาษีแยกกันตามกฎหมาย
     </p>
@@ -537,12 +537,12 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
     </table></div>
 
     <div class="fx">กติกา:
-   สำหรับ IBCTC และ IBCSVCS  →  ตรวจ “ขาดทุนสุทธิ” <b>ต่ออัตราภาษี</b>
+   สำหรับ IBC-T และ IBC-S  →  ตรวจ “ขาดทุนสุทธิ” <b>ต่ออัตราภาษี</b>
    ถ้า total ของอัตรานั้นเป็น <b>ยอดเดบิต</b>  →  ถือเป็นขาดทุน  →  <b>เก็บลง ZTAXB_T01</b>
    ถ้าเป็น <b>ยอดเครดิต</b>                 →  ถือเป็นกำไร   →  <b>ไม่เก็บ</b></div>
 
     <div class="callout"><b>เชื่อมกับ <a href="rel-current-tax-th.html" style="color:var(--petrol);font-weight:600">TAX-RPT-3</a>:</b>
-      คอลัมน์ 3% / 20% ของ IBCTC ถูกกำหนดโดย <b>trading partner (<code>VBUND</code>)</b> ที่ validate กับ <code>ZTAXA_T04</code>
+      คอลัมน์ 3% / 20% ของ IBC-T ถูกกำหนดโดย <b>trading partner (<code>VBUND</code>)</b> ที่ validate กับ <code>ZTAXA_T04</code>
       → นั่นคือเหตุผลที่ <code>ZTAXB_T01</code> ต้องมี <b>Tax rate เป็นหนึ่งใน key</b></div>
   </section>
 
@@ -559,14 +559,14 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
         <tr><td class="n">TC-004</td><td><b>Unabsorbed capital allowances</b> (มาเลเซีย)</td><td>แสดงถูกต้องตาม current tax report</td></tr>
         <tr><td class="n">TC-005</td><td><b>LC2 Conversion</b></td><td>สำหรับมาเลเซียและบริษัทอื่นที่ต้องแปลงในอนาคต — การคำนวณต้องแม่นยำ</td></tr>
         <tr><td class="n">TC-006</td><td>การบันทึกค่า LCF ลงตาราง</td><td>ค่าของ LC1, LC2, LC3 ถูกอัปเดตในตาราง custom</td></tr>
-        <tr><td class="n">TC-007</td><td><b>IBCTC และ IBCSVCS layout</b></td><td>คำนวณและพิจารณา LCF <b>ตามอัตราภาษี</b></td></tr>
+        <tr><td class="n">TC-007</td><td><b>IBC-T และ IBC-S layout</b></td><td>คำนวณและพิจารณา LCF <b>ตามอัตราภาษี</b></td></tr>
         <tr><td class="n">TC-008</td><td>Detailed vs Summary output</td><td>แสดงตาม radio ที่เลือก</td></tr>
       </tbody>
     </table></div>
 
     <div class="callout"><b>Test ที่ควรเพิ่มเอง (FD ไม่ได้ครอบ):</b>
       <b>(ก) กดปุ่ม Update ซ้ำ 2 ครั้งด้วยค่าต่างกัน</b> → ต้องเขียนทับ และ change log ต้องบันทึก ·
-      <b>(ข) รันด้วย TAX_INFO ว่าง ในเคส MTJDA</b> → ดูว่าค่าปนกันหรือไม่ ·
+      <b>(ข) รันด้วย TAX_INFO ว่าง ในเคส SEG-J</b> → ดูว่าค่าปนกันหรือไม่ ·
       <b>(ค) company code ที่ไม่มีใน <code>ZTAXB_T03</code></b> → ต้องไม่แปลง ใช้ LC2 original</div>
   </section>
 
@@ -594,8 +594,8 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
                                 │
    flat file ──► ZTAXA_T03 ────┤
                                 ├──► <b>TAX-RPT-3</b> (ไทย)   ──┐
-   TAX-RPT-9 ──► ZTAXB_T07/018 ┤                          │  ปุ่ม
-   SAC-RPT-1 ──► ZTAXB_T06/014 ┴──► <b>TAX-RPT-4</b> (ตปท.) ──┤  "Update table for LCF"
+   TAX-RPT-9 ──► ZTAXB_T07/T09 ┤                          │  ปุ่ม
+   SAC-RPT-1 ──► ZTAXB_T06/T08 ┴──► <b>TAX-RPT-4</b> (ตปท.) ──┤  "Update table for LCF"
                                                            ▼
                                                   <b>ZTAXB_T01</b> (LCF store)
                                                      │        │
@@ -614,7 +614,7 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
           (2) Balance = ITD ปีก่อน + ผลรวม movement ของปีนี้ ·
           (3) LC2 Conversion = LC1 ÷ FX rate (คำนวณมือ 1 บรรทัด) ·
           (4) บริษัทที่ไม่อยู่ใน <code>ZTAXB_T03</code> ต้องไม่มีค่า conversion ·
-          (5) IBCTC/IBCSVCS — ยอดแยกตามอัตราครบทั้ง 3% และ 20%
+          (5) IBC-T/IBC-S — ยอดแยกตามอัตราครบทั้ง 3% และ 20%
         </div>
       </div>
     </div>
@@ -662,7 +662,7 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
         </div></details>
       </div>
       <div class="selfq">
-        <p>4. ทำไม IBCTC/IBCSVCS ต้องเก็บ LCF ตามอัตราภาษี?</p>
+        <p>4. ทำไม IBC-T/IBC-S ต้องเก็บ LCF ตามอัตราภาษี?</p>
         <details class="ans"><summary></summary><div class="a">
           เพราะบริษัทเดียวมีรายได้ 2 อัตรา (<b>3% intercompany · 20% non-intercompany</b>)
           ซึ่งกฎหมายให้คำนวณแยกกัน → ขาดทุนของอัตราหนึ่งใช้หักกำไรของอีกอัตราไม่ได้
@@ -680,7 +680,7 @@ rate type ←  ZTAXB_T03-KURST  ตาม company code</div>
         <p>6. TAX_INFO ใช้ตอนไหน ยกตัวอย่าง 2 ค่า</p>
         <details class="ans"><summary></summary><div class="a">
           ใช้เมื่อ <b>LCF มาจาก company code + profit center + segment เดียวกัน</b> ทั้งไทยและต่างประเทศ
-          · ตัวอย่าง: <b><code>MTJDA_MY</code></b> (segment MTJDA · มาเลเซีย) และ <b><code>CITTH_MM</code></b>
+          · ตัวอย่าง: <b><code>SEG-J_MY</code></b> (segment SEG-J · มาเลเซีย) และ <b><code>CIT_TH_MM</code></b>
           · ผู้ใช้ต้องกรอกตอนรัน current tax report ต่างประเทศ ไม่งั้นค่าจะปนกัน
         </div></details>
       </div>

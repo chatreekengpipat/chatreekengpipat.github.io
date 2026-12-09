@@ -397,7 +397,7 @@
       </div>
     </div>
     <ul class="clean">
-      <li><b>Certificate ZTAXA_F02</b> <span class="ev sys">SYS</span> ถูกแก้แล้ว (8-Jul): เลขภาษีผู้ถูกหัก = <code>BSEC-STCD3</code> → <code>STCD1</code> → blank · test vendor <code>VTEST0001</code> (“payee in document” = X) · specimens 2004325075 / 3641 / 3642 / 3643</li>
+      <li><b>Certificate ZTAXA_F02</b> <span class="ev sys">SYS</span> ถูกแก้แล้ว (8-Jul): เลขภาษีผู้ถูกหัก = <code>BSEC-STCD3</code> → <code>STCD1</code> → blank · test vendor <code>VTEST0001</code> (“payee in document” = X) · specimens 2004325075 / 5628 / 5629 / 5630</li>
       <li><b>FRM-1 ตอนนี้</b> <span class="ev sys">SYS</span>: พิมพ์ชื่อ / ที่อยู่ / Tax ID จาก BP master (<code>DFKKBPTAXNUM</code>, category TH1) แทน payee บนเอกสาร — raise พร้อม specimens · <b>expected</b> = ใช้กฎเดียวกับ certificate <span class="ev infer">INFER</span> ให้ 50 ทวิ = ใบแนบ</li>
       <li>ENH-1 (RD text file) อ่าน payee จากไหน <span class="ev tbc">TBC</span> — รัน specimens ชุดเดียวกันผ่าน ENH-1 · defect แยก: เลขลำดับ attachment 070002 vs certificate 070000 (doc 2004325629) · <a href="frm1-wht-attachment.html#fut">FRM-1 §7.5</a></li>
     </ul>
@@ -412,8 +412,8 @@
       <div class="lab-b">
         <div class="step"><i>1</i>Scenario</div>
         <div class="presets" data-preset="m3"><span>Preset</span>
-          <button type="button" data-p="p650" aria-pressed="true">รูปแบบ 8084322637 · USD · 1 vendor · 6 invoices · 2 WHT sets</button>
-          <button type="button" data-p="p649">รูปแบบ 8084322636 · THB · 3 vendors</button>
+          <button type="button" data-p="p637" aria-pressed="true">รูปแบบ 8084322637 · USD · 1 vendor · 6 invoices · 2 WHT sets</button>
+          <button type="button" data-p="p636">รูปแบบ 8084322636 · THB · 3 vendors</button>
         </div>
         <div class="ctl">
           <div class="fld"><span class="lbl">มุมมอง</span><div class="seg" data-g="view"><button type="button" data-v="fix" aria-pressed="true">หลังแก้ (loop match)</button><button type="button" data-v="bug" aria-pressed="false">defect 14-Sep</button></div></div>
@@ -458,7 +458,7 @@
         <div class="ctl">
           <div class="fld"><span class="lbl">Invoice currency</span><div class="seg" data-g="cur"><button type="button" data-v="EUR" aria-pressed="true">EUR</button><button type="button" data-v="USD" aria-pressed="false">USD</button><button type="button" data-v="THB" aria-pressed="false">THB</button></div></div>
           <div class="fld"><span class="lbl">Payment currency</span><div class="seg" data-g="pay"><button type="button" data-v="same" aria-pressed="true">เท่ากับ invoice</button><button type="button" data-v="USD" aria-pressed="false">USD</button><button type="button" data-v="THB" aria-pressed="false">THB</button></div></div>
-          <div class="fld"><span class="lbl">Segment (ตัดสิน LC3)</span><div class="seg" data-g="seg"><button type="button" data-v="CIT" aria-pressed="true">CIT_TH</button><button type="button" data-v="PITA" aria-pressed="false">PITA / PSC / MTJDA</button></div></div>
+          <div class="fld"><span class="lbl">Segment (ตัดสิน LC3)</span><div class="seg" data-g="seg"><button type="button" data-v="CIT" aria-pressed="true">CIT_TH</button><button type="button" data-v="PITA" aria-pressed="false">PITA / PSC / SEG-J</button></div></div>
           <div class="fld"><span class="lbl">Net amount (doc currency)</span><input class="n" id="m4amt" aria-label="Net amount (document currency)" inputmode="decimal"></div>
           <div class="fld"><span class="lbl">Input VAT / VAT36</span><div class="seg" data-g="vat"><button type="button" data-v="0" aria-pressed="true">ไม่มี</button><button type="button" data-v="7" aria-pressed="false">7%</button></div></div>
           <div class="fld"><span class="lbl">WHT at payment</span><div class="seg" data-g="wht"><button type="button" data-v="0" aria-pressed="true">ไม่มี</button><button type="button" data-v="paper" aria-pressed="false">paper · T-1</button><button type="button" data-v="ewht" aria-pressed="false">e-WHT · T-2</button></div></div>
@@ -472,7 +472,7 @@
         <div class="step"><i>3</i>Payment (F110 / F-53) · clearing</div>
         <div class="sapdoc"><div class="sap-hd"><span>Payment · <b id="m4pc"></b></span><span class="t">clearing line = historical · KDF = realized</span></div>
           <div class="tblwrap"><table class="sap"><thead><tr><th>Line</th><th>KTOSL / GL</th><th>rate</th><th class="n">DC</th><th class="n">LC1 THB</th><th class="n">LC2 USD</th><th class="n">LC3 USDTH</th></tr></thead><tbody id="m4pay"></tbody></table></div></div>
-        <div id="m4e032"></div>
+        <div id="m4enh2"></div>
         <div class="outs" id="m4sum"></div>
         <div id="m4ins"></div>
         <div class="step"><i>4</i>Checks</div>
@@ -481,7 +481,7 @@
     </div>
     <ul class="clean">
       <li><b>กฎ 1 — สกุลเอกสาร</b> <span class="ev bp">BP</span>: THB doc → LC1 = doc amount · USD doc → LC2 = LC3 = doc amount · FC อื่น → แปลงทั้งสามชั้น โดย LC2/LC3 เป็น cross rate ผ่าน THB = <code>DC × ZTH(FC:THB) ÷ ZTH(USD:THB)</code></li>
-      <li><b>กฎ 2 — segment ตัดสิน LC3</b> <span class="ev bp">BP</span>: CIT_TH → LC3 = LC2 · PITA / PSC / MTJDA → PITB (ฝั่งซื้อ) รายเดือน · ตัวหาร PITM แม้ฝั่งซื้อ <span class="ev tbc">TBC</span> · <b>กฎ 3 — ประเภทบรรทัด</b>: expense / AP = M @ posting date · input VAT = B @ document date −1 · WHT at payment = M @ posting date · clearing = historical</li>
+      <li><b>กฎ 2 — segment ตัดสิน LC3</b> <span class="ev bp">BP</span>: CIT_TH → LC3 = LC2 · PITA / PSC / SEG-J → PITB (ฝั่งซื้อ) รายเดือน · ตัวหาร PITM แม้ฝั่งซื้อ <span class="ev tbc">TBC</span> · <b>กฎ 3 — ประเภทบรรทัด</b>: expense / AP = M @ posting date · input VAT = B @ document date −1 · WHT at payment = M @ posting date · clearing = historical</li>
       <li><b>Realized FX ตอน clear</b> <span class="ev std">STD</span>: บรรทัด vendor ใน payment ใช้ค่า LC เดิม (historical) ส่วน bank / WHT ใช้ rate วันจ่าย → ส่วนต่างโพสต์เป็นบรรทัด <code>KDF</code> แยกต่อสกุล (DC = 0) · บัญชี AP realized FX ของ Client (OBA1) <span class="ev tbc">TBC</span> · rate ของบรรทัด bank <span class="ev infer">INFER</span></li>
       <li><b>Realized FX (from VAT)</b> <span class="ev bp">BP</span>: LC1 เท่านั้น = DC × rate(doc date −1) − DC × rate(posting date) → <code>A490X035</code> (Option 1, non-operating) · error F5A49 ผ่าน FB60/FB70 ยังเปิดกับ SAP · <b>ENH-2</b>: GL post WHT ด้วย M @ T แต่สรรพากรใช้ BOT ของวันทำการก่อนหน้า (paper T-1 · e-WHT T-2) → เอกสาร SW ปรับ <code>A212X021</code> · realized FX ฝั่ง direct tax <code>A490X034</code> (ทิศ Dr/Cr <span class="ev infer">INFER</span>) · ดู <a href="doc-verification.html#lc">LC rules</a> · <a href="wht.html#fx">ENH-2</a></li>
     </ul>
@@ -534,7 +534,7 @@
       <tbody>
         <tr><td>Split lines (TKT-01)</td><td>1 · 5</td><td>RPT-1 → FRM-1 → ENH-1 ด้วย variant เดียวกัน</td><td>WHT ต่อ PC เท่ากันทุก output · Σ แถว = ยอดยื่น</td></tr>
         <tr><td>Multi-invoice fix + D3</td><td>3</td><td>TC-010..016 บน RPT-1, FRM-1, ENH-1</td><td>AP voucher ต่อแถว · Σ WHT ต่อ set = WITH_ITEM payment</td></tr>
-        <tr><td>Alternative payee บน FRM-1</td><td>2</td><td>FRM-1 + ZTAXA_F02 + ENH-1 · specimens 2004325075 / 3641 / 3642 / 3643</td><td>ชื่อ / Tax ID บนใบแนบ = 50 ทวิ</td></tr>
+        <tr><td>Alternative payee บน FRM-1</td><td>2</td><td>FRM-1 + ZTAXA_F02 + ENH-1 · specimens 2004325075 / 5628 / 5629 / 5630</td><td>ชื่อ / Tax ID บนใบแนบ = 50 ทวิ</td></tr>
         <tr><td>LC rules / ENH-2 / GL-ENH-1</td><td>4</td><td>ENH-2 ก่อน แล้ว RPT-1 (TC-006/007) · SE16N layout /LC_CHECK</td><td>LC1/LC2/LC3 ต่อบรรทัด · WITH_ITEM = GL (8084322568)</td></tr>
         <tr><td>PC / RI filter (i01) · Total logic</td><td>5</td><td>RPT-1, FRM-1, ENH-1, FRM-3 · RPT-2 + RPT-6 คู่กัน</td><td>Σ(buckets) = unfiltered total · Total = Σ บรรทัดที่แสดง</td></tr>
       </tbody>
@@ -700,7 +700,7 @@
   (function(){
     var root=$("m2"); if(!root) return;
     var BP={n:"Vendor VTEST0001 — ชื่อตาม BP master",a:"ที่อยู่ตาม BP master (sample)",t:"9-9999-99999-12-3"};
-    var BS={n:"Payee A — ผู้รับเงินตามเอกสาร (sample)",a:"ที่อยู่ผู้รับเงินบนเอกสาร (sample)",s3:"1-TH01-00001-01-1",s1:"1-TH01-00001-01-9"};
+    var BS={n:"Payee A — ผู้รับเงินตามเอกสาร (sample)",a:"ที่อยู่ผู้รับเงินบนเอกสาร (sample)",s3:"1-0000-00001-01-1",s1:"1-0000-00001-01-9"};
     var S={bsec:"y",cat:"TH1",bp:{},bs:{}};
     function fill(){ $("m2bpn").value=S.bp.n; $("m2bpa").value=S.bp.a; $("m2bpt").value=S.bp.t; $("m2bn").value=S.bs.n; $("m2ba").value=S.bs.a; $("m2s3").value=S.bs.s3; $("m2s1").value=S.bs.s1; }
     function load(k){
@@ -739,7 +739,7 @@
         card(nowMis?"w":"","ใบแนบ · FRM-1 ตอนนี้",'R03 · FUT 21-Sep <span class="ev sys">SYS</span>',now,cert)+
         card("b","ใบแนบ · FRM-1 expected",'กฎเดียวกับ certificate <span class="ev infer">INFER</span>',exp,cert);
       var c=[];
-      c.push(li(nowMis?"no":"ok",nowMis?"FRM-1 ตอนนี้ ≠ 50 ทวิ — ชื่อ / Tax ID ในแบบยื่นไม่ใช่คนที่ได้ certificate → raise พร้อม specimens 2004325075 / 3641 / 3642 / 3643":"FRM-1 ตอนนี้ = 50 ทวิ (ไม่มี payee บนเอกสาร defect นี้ไม่แสดงอาการ)"));
+      c.push(li(nowMis?"no":"ok",nowMis?"FRM-1 ตอนนี้ ≠ 50 ทวิ — ชื่อ / Tax ID ในแบบยื่นไม่ใช่คนที่ได้ certificate → raise พร้อม specimens 2004325075 / 5628 / 5629 / 5630":"FRM-1 ตอนนี้ = 50 ทวิ (ไม่มี payee บนเอกสาร defect นี้ไม่แสดงอาการ)"));
       c.push(li("ok","FRM-1 expected = 50 ทวิ ทุก field (ใช้ BSEC เมื่อเอกสารมี payee)"));
       if(useB&&!tax[0]) c.push(li("no","Tax ID ของผู้ถูกหัก <b>ว่าง</b> ทั้ง STCD3 และ STCD1 — ต้องตามข้อมูลก่อนยื่น (แบบยื่น WHT ต้องมีเลขผู้เสียภาษี)"));
       else if(useB&&tax[2]===1) c.push(li("info","STCD3 ว่าง → ใช้ <b>STCD1</b> ตามลำดับของ certificate"));
@@ -761,10 +761,10 @@
   (function(){
     var root=$("m3"); if(!root) return;
     var PRE={
-      p650:{pay:"8084322637",cur:"USD",inv:[
+      p637:{pay:"8084322637",cur:"USD",inv:[
         ["5104322588","F-100","5A","W1",1000.03,15],["5104322589","F-100","5A","W1",2000.03,15],["5104322590","F-100","5A","W1",3000.03,15],
         ["5104322591","F-100","5D","W2",1250.05,10],["5104322592","F-100","5D","W2",1250.05,10],["5104322593","F-100","5D","W2",2500.05,10]]},
-      p649:{pay:"8084322636",cur:"THB",inv:[
+      p636:{pay:"8084322636",cur:"THB",inv:[
         ["5104322688","F-201","5A","W1",120000.03,15],["5104322689","F-201","5A","W1",80000.03,15],
         ["5104322690","F-202","5A","W1",45000.05,15],["5104322691","F-203","5A","W1",33333.33,15],["5104322692","F-203","5A","W1",66666.67,15]]}
     };
@@ -857,7 +857,7 @@
     });
     root.addEventListener("change",function(e){ var t=e.target; if(t.classList.contains("n")&&t.getAttribute("data-f")!=="rate") t.value=fmt(num(t.value)); });
     wire(root,S,render,load);
-    load("p650");
+    load("p637");
   })();
 
   /* =========================================================
@@ -935,7 +935,7 @@
     function render(){
       $("m4whtr").disabled=S.wht==="0";
       var cur=S.cur, amt=rnd(S.amt), R=S.R, pc=S.pay==="same"?cur:S.pay, c=[], ins=[];
-      $("m4ic").textContent=cur+" · "+(S.seg==="CIT"?"CIT_TH":"PITA / PSC / MTJDA");
+      $("m4ic").textContent=cur+" · "+(S.seg==="CIT"?"CIT_TH":"PITA / PSC / SEG-J");
       $("m4pc").textContent=pc+(pc!==cur?" (ข้ามสกุลจาก "+cur+")":"");
       /* ---- invoice ---- */
       var vatDC=S.vat==="0"?0:rnd(amt*num(S.vat)/100);
@@ -978,11 +978,11 @@
       var adj=0;
       if(whtDC&&pc!=="THB"){
         adj=rnd(whtDC*(R.pay.RD[pc]-R.pay.M[pc]));
-        $("m4e032").innerHTML='<div class="step"><i>3b</i>ENH-2 · WHT FX adjustment (doc type SW, batch ทุกเช้า)</div>'+
+        $("m4enh2").innerHTML='<div class="step"><i>3b</i>ENH-2 · WHT FX adjustment (doc type SW, batch ทุกเช้า)</div>'+
           '<div class="sapdoc"><div class="sap-hd"><span>Doc type <b>SW</b></span><span>'+(S.wht==="ewht"?"e-WHT · BOT T-2":"paper · BOT T-1")+'</span><span class="t">LC1 · ทิศ Dr/Cr INFER</span></div><div class="tblwrap"><table class="sap"><thead><tr><th>Line</th><th>GL</th><th>คำนวณ</th><th class="n">LC1 THB</th></tr></thead><tbody>'+
           '<tr><td>WHT payable</td><td>A212X021</td><td>'+fmt(whtDC)+" "+pc+" × ("+R.pay.RD[pc].toFixed(4)+" − "+R.pay.M[pc].toFixed(4)+')</td><td class="n">'+sap(-adj)+"</td></tr>"+
           '<tr class="fx"><td>Realized FX · direct tax</td><td>A490X034</td><td>cost object TBC</td><td class="n">'+sap(adj)+"</td></tr></tbody></table></div></div>";
-      } else $("m4e032").innerHTML="";
+      } else $("m4enh2").innerHTML="";
       /* ---- summary ---- */
       var tot1=rnd(kdf[0]+fxv[0]+adj);
       $("m4sum").innerHTML=

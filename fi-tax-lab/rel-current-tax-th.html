@@ -97,7 +97,7 @@
 <link rel="stylesheet" href="theme.css?v=4">
 <script src="theme.js?v=6"></script>
 </head>
-<body data-page="tax-r028">
+<body data-page="tax-rpt3">
 <div class="wrap">
 
   <a class="crumb" href="index.html">← หน้ารวม (Hub)</a>
@@ -137,7 +137,7 @@
     <b>TAX-RPT-3</b> (ไทย · หน้านี้) ·
     <a href="rel-current-tax-intl.html" style="color:var(--petrol);font-weight:600">TAX-RPT-4 (ต่างประเทศ)</a> ·
     <a href="rel-loss-carryforward.html" style="color:var(--petrol);font-weight:600">TAX-RPT-5 (Loss Carried Forward)</a>
-    — ทั้งสามใช้ตารางชุดเดียวกัน (<code>ZTAXA_T05–037</code>) และส่งค่าให้กันผ่าน <code>ZTAXB_T01</code>
+    — ทั้งสามใช้ตารางชุดเดียวกัน (ชุด <code>ZTAXA_T*</code>) และส่งค่าให้กันผ่าน <code>ZTAXB_T01</code>
   </div>
 
   <nav class="pagenav" aria-label="ข้ามไปยังหัวข้อ">
@@ -147,9 +147,9 @@
     <a href="#screen">4 · Selection screen</a>
     <a href="#currency">5 · LC1/LC2/LC3</a>
     <a href="#manual">6 · Manual adj จากระบบ</a>
-    <a href="#ibcsvcs">7 · IBCSVCS (1013)</a>
-    <a href="#ibctc">8 · IBCTC (1086)</a>
-    <a href="#boi">9 · BOI (1126)</a>
+    <a href="#ibc-s">7 · IBC-S (TH03)</a>
+    <a href="#ibc-t">8 · IBC-T (TH06)</a>
+    <a href="#boi">9 · BOI (TH07)</a>
     <a href="#test">10 · Test</a>
     <a href="#expert">11 · Expert notes</a>
     <a href="#selfcheck">Self-check</a>
@@ -159,8 +159,8 @@
     <b>Key Takeaways — 8 ข้อที่ตอบได้ = เข้าใจ object นี้</b>
     <ul>
       <li>โครงข้อมูล = <b>GL node</b> (จาก ACDOCA) + <b>UP node</b> (flat file → <code>ZTAXA_T03</code>) + <b>CL node</b> (สูตร)</li>
-      <li>Segment เปลี่ยนชื่อ: <code>CIT_RC→CIT_TH</code> · <code>PITA1→PITA1_TH</code> · <code>PITA3→PITA3_TH</code> · <code>PITA4→PSC_TH</code> · <code>MTJDA</code> เท่าเดิม</li>
-      <li>Layout เพิ่ม <b>BOI (ใหม่)</b> และเปลี่ยน <code>IHQ → IBC-TC</code> → รวมเป็น <b>8 layouts</b></li>
+      <li>Segment เปลี่ยนชื่อ: <code>CIT_RC→CIT_TH</code> · <code>PITA1→PITA1_TH</code> · <code>PITA3→PITA3_TH</code> · <code>PITA4→PSC_TH</code> · <code>SEG-J</code> เท่าเดิม</li>
+      <li>Layout เพิ่ม <b>BOI (ใหม่)</b> และเปลี่ยน <code>IHQ → IBC-T</code> → รวมเป็น <b>8 layouts</b></li>
       <li>สูตรกลาง: <b>ANNUAL (P/L) AFTER LCF = ANNUAL (P/L) − ALLOWANCES − LCF − LCF adjustment</b> ใช้กับ <b>ทุก layout</b></li>
       <li><b>เลิกใช้ “Exclude profit center O*”</b> ของ ECC — S/4 ต้องรวม profit center O* ด้วย</li>
       <li>Default ใหม่: <b>Depreciation area 32</b> · <b>Ledger T1</b> (สาขาใช้ <b>02</b> / <b>0L</b>)</li>
@@ -232,14 +232,14 @@
         <tr><td class="n">2</td><td><code>PITA1</code></td><td><b><code>PITA1_TH</code></b></td><td>Petroleum Income Tax Act — ระบบสัมปทาน (ชุดที่ 1)</td></tr>
         <tr><td class="n">3</td><td><code>PITA3</code></td><td><b><code>PITA3_TH</code></b></td><td>PITA ชุดที่ 3</td></tr>
         <tr><td class="n">4</td><td><code>PITA4</code></td><td><b><code>PSC_TH</code></b></td><td><b>เปลี่ยนความหมายชัดเจนขึ้น</b> — Production Sharing Contract</td></tr>
-        <tr><td class="n">5</td><td><code>MTJDA</code></td><td><code>MTJDA</code></td><td>Malaysia–Thailand Joint Development Area (ไม่เปลี่ยน)</td></tr>
+        <tr><td class="n">5</td><td><code>SEG-J</code></td><td><code>SEG-J</code></td><td>segment ของพื้นที่พัฒนาร่วม (joint development area) — ไม่เปลี่ยน · ชื่อในหน้านี้เป็นชื่อกลาง</td></tr>
       </tbody>
     </table></div>
 
     <div class="callout"><b>ทำไม PITA4 → PSC_TH ถึงสำคัญกว่าที่คิด:</b> ชื่อเดิมสื่อว่าเป็น “PITA ตัวที่ 4”
       แต่จริง ๆ เป็น <b>ระบบภาษีคนละแบบ</b> (แบ่งปันผลผลิต ไม่ใช่สัมปทาน) การเปลี่ยนชื่อทำให้
       คนอ่านรายงานเข้าใจถูกทันที และสอดคล้องกับ segment ต่างประเทศที่ใช้ <code>PSC_*</code> เหมือนกัน
-      (<a href="rel-current-tax-intl.html" style="color:var(--petrol);font-weight:600">ดู TAX-RPT-4</a> — <code>PSC_DZ</code>, <code>PSC_MM</code>, <code>PSC_VN</code>, <code>PSC_OM</code>, <code>PSC_MY</code>)</div>
+      (<a href="rel-current-tax-intl.html" style="color:var(--petrol);font-weight:600">ดู TAX-RPT-4</a> — <code>PSC_X1</code>, <code>PSC_MM</code>, <code>PSC_X6</code>, <code>PSC_OM</code>, <code>PSC_MY</code>)</div>
 
     <h3>Report layout ทั้งหมดใน S/4HANA</h3>
     <div class="tw"><table>
@@ -249,10 +249,10 @@
         <tr><td class="n">2</td><td>PITA1</td><td><code>PITA1_TH</code></td><td>—</td></tr>
         <tr><td class="n">3</td><td>PITA3</td><td><code>PITA3_TH</code></td><td>—</td></tr>
         <tr><td class="n">4</td><td>PITA4</td><td><code>PSC_TH</code></td><td>—</td></tr>
-        <tr><td class="n">5</td><td>IBC-SVCS</td><td><code>IBC-SVCS</code></td><td><b>1013</b> Client SERVICES</td></tr>
-        <tr><td class="n">6</td><td><b>IHQ</b></td><td><b><code>IBC-TC</code></b> <span style="color:var(--warn)">(เปลี่ยน)</span></td><td><b>1086</b> Client TC</td></tr>
-        <tr><td class="n">7</td><td>—</td><td><b><code>BOI</code></b> <span style="color:var(--warn)">(ใหม่)</span></td><td><b>1126</b> FST</td></tr>
-        <tr><td class="n">8</td><td>MTJDA</td><td><code>MTJDA</code></td><td>—</td></tr>
+        <tr><td class="n">5</td><td>IBC-S</td><td><code>IBC-S</code></td><td><b>TH03</b> บริษัทบริการในกลุ่ม (services entity)</td></tr>
+        <tr><td class="n">6</td><td><b>IHQ</b></td><td><b><code>IBC-T</code></b> <span style="color:var(--warn)">(เปลี่ยน)</span></td><td><b>TH06</b> บริษัทศูนย์บริหารเงินในกลุ่ม (treasury entity)</td></tr>
+        <tr><td class="n">7</td><td>—</td><td><b><code>BOI</code></b> <span style="color:var(--warn)">(ใหม่)</span></td><td><b>TH07</b> บริษัทที่ได้รับส่งเสริม BOI</td></tr>
+        <tr><td class="n">8</td><td>SEG-J</td><td><code>SEG-J</code></td><td>—</td></tr>
       </tbody>
     </table></div>
 
@@ -265,7 +265,7 @@
   <!-- 3 -->
   <section id="tables">
     <div class="sec-head"><span class="sec-num">3</span><h2>ตาราง custom 13 ตัว — อะไรเปลี่ยน อะไรไม่เปลี่ยน</h2></div>
-    <p class="sec-sub">ตารางชุดนี้คือ “สมอง” ของรายงาน · ถูกใช้ร่วมกับ ZTAXA_R06/038/039 และ interface ไป BI</p>
+    <p class="sec-sub">ตารางชุดนี้คือ “สมอง” ของรายงาน · ถูกใช้ร่วมกับ ZTAXA_R06 / ZTAXA_R07 / ZTAXA_R08 และ interface ไป BI</p>
 
     <div class="tw"><table>
       <thead><tr><th style="width:110px">Table</th><th>หน้าที่</th><th>Delta ใน S/4HANA</th><th>Field type</th></tr></thead>
@@ -273,14 +273,14 @@
         <tr><td><code>ZTAXA_T05</code></td><td>Node master</td><td>ไม่เปลี่ยนโครงสร้าง (ข้อมูล node เปลี่ยนได้)</td><td class="n">—</td></tr>
         <tr><td><code>ZTAXA_T06</code></td><td>Define node + description</td><td>เพิ่ม <b>Proportion/Fixed</b> และ <b>Fixed Rate</b></td><td class="n">CHAR 1 · CHAR 5</td></tr>
         <tr><td><code>ZTAXA_T01</code></td><td><b>GL account mapping</b></td><td>เพิ่ม <b>Valid From / Valid To</b></td><td class="n">DATS 8</td></tr>
-        <tr><td><code>ZTAXA_T07</code></td><td>Define report layout</td><td>เพิ่ม <b>Valid From / Valid To / Proportion-Fixed</b> + layout <b>BOI</b> + layout <b>IBCTC</b></td><td class="n">DATS 8 · DATS 8 · CHAR 1</td></tr>
+        <tr><td><code>ZTAXA_T07</code></td><td>Define report layout</td><td>เพิ่ม <b>Valid From / Valid To / Proportion-Fixed</b> + layout <b>BOI</b> + layout <b>IBC-T</b></td><td class="n">DATS 8 · DATS 8 · CHAR 1</td></tr>
         <tr><td><code>ZTAXA_T03</code></td><td>Upload data (flat file)</td><td>เพิ่ม <b>RLDNR (Ledger)</b> · check table = <code>FINSC_LD_CMP</code></td><td class="n">CHAR 2</td></tr>
-        <tr><td><code>ZTAXA_T08</code></td><td>Exclude asset class</td><td><b>รวม 029+030+031+032 เป็นตารางเดียว</b> · เพิ่ม <b>Segment (custom)</b> + <b>Include/Exclude</b></td><td class="n">CHAR 10 · CHAR 1 · CHAR 1</td></tr>
-        <tr><td><code>ZTAXA_T14</code></td><td>(เดิม: exclude asset class PITA1/PITA3)</td><td><b>ยุบเข้า T029</b></td><td class="n">—</td></tr>
-        <tr><td><code>ZTAXA_T15</code></td><td>(เดิม: exclude asset class MTJDA)</td><td><b>ยุบเข้า T029</b></td><td class="n">—</td></tr>
-        <tr><td><code>ZTAXA_T16</code></td><td>(เดิม: asset class Pre-OP)</td><td><b>ยุบเข้า T029</b></td><td class="n">—</td></tr>
+        <tr><td><code>ZTAXA_T08</code></td><td>Exclude asset class</td><td><b>รวม ZTAXA_T08 + T14 + T15 + T16 เป็นตารางเดียว</b> · เพิ่ม <b>Segment (custom)</b> + <b>Include/Exclude</b></td><td class="n">CHAR 10 · CHAR 1 · CHAR 1</td></tr>
+        <tr><td><code>ZTAXA_T14</code></td><td>(เดิม: exclude asset class PITA1/PITA3)</td><td><b>ยุบเข้า ZTAXA_T08</b></td><td class="n">—</td></tr>
+        <tr><td><code>ZTAXA_T15</code></td><td>(เดิม: exclude asset class SEG-J)</td><td><b>ยุบเข้า ZTAXA_T08</b></td><td class="n">—</td></tr>
+        <tr><td><code>ZTAXA_T16</code></td><td>(เดิม: asset class Pre-OP)</td><td><b>ยุบเข้า ZTAXA_T08</b></td><td class="n">—</td></tr>
         <tr><td><code>ZTAXA_T11</code></td><td>Tax rate for tax filing</td><td>ไม่เปลี่ยน</td><td class="n">—</td></tr>
-        <tr><td><code>ZTAXA_T04</code></td><td>Trading partner ต่อ tax rate (IBC-TC)</td><td>เพิ่ม <b>Valid From / Valid To</b> · เปลี่ยนชื่อ field <b>Partner PC → Trading Partner</b></td><td class="n">DATS 8</td></tr>
+        <tr><td><code>ZTAXA_T04</code></td><td>Trading partner ต่อ tax rate (IBC-T)</td><td>เพิ่ม <b>Valid From / Valid To</b> · เปลี่ยนชื่อ field <b>Partner PC → Trading Partner</b></td><td class="n">DATS 8</td></tr>
         <tr><td><code>ZTAXA_T02</code></td><td>Company code สำหรับ IBC/BOI</td><td>โครงสร้างไม่เปลี่ยน · <b>เปลี่ยนชื่อตาราง IHQ → IBC/BOI</b></td><td class="n">—</td></tr>
         <tr><td><code>ZTAXA_T10</code></td><td>IBC tax rate + trading partner จาก customers</td><td>โครงสร้างไม่เปลี่ยน · <b>เปลี่ยนชื่อ IHQ → IBC</b></td><td class="n">—</td></tr>
       </tbody>
@@ -334,7 +334,7 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
         <tr><td>Ledger (Main)</td><td>เปลี่ยน default</td><td><b>T1</b></td><td>แก้ไขได้</td></tr>
         <tr><td>Segment (Main)</td><td>ไม่เปลี่ยน</td><td>—</td><td>—</td></tr>
         <tr><td><b>BOI</b> (checkbox)</td><td><b>ใหม่</b> — มาแทน IHQ</td><td>Blank</td><td>validate กับ <code>ZTAXA_T02</code> — ถ้า company code ผูก BOI อยู่ต้องติ๊ก มิฉะนั้น error “please select BOI checkbox”</td></tr>
-        <tr><td><b>IBC</b> (checkbox)</td><td>ไม่เปลี่ยนโครง · เพิ่ม validation</td><td>—</td><td>ติ๊กแต่ไม่มีใน T035 → error “Please do not select IBC” · มีใน T035 แต่ไม่ติ๊ก → error “Please select IBC”</td></tr>
+        <tr><td><b>IBC</b> (checkbox)</td><td>ไม่เปลี่ยนโครง · เพิ่ม validation</td><td>—</td><td>ติ๊กแต่ไม่มีใน ZTAXA_T02 → error “Please do not select IBC” · มีใน ZTAXA_T02 แต่ไม่ติ๊ก → error “Please select IBC”</td></tr>
         <tr><td><b>Company code (Branch)</b></td><td><b>ใหม่</b></td><td>None</td><td>optional · multiple · <b>ไม่มี validation กับ main</b> · ถ้า main ใส่หลายตัว → field นี้ถูก <b>grey out</b></td></tr>
         <tr><td>Profit Center (Branch)</td><td><b>ใหม่</b></td><td>None</td><td>multiple selection</td></tr>
         <tr><td>Recovery Indicator (Branch)</td><td><b>ใหม่</b></td><td>None</td><td>validate <code>T8JJ</code> คู่กับ <b>branch</b> company code</td></tr>
@@ -357,7 +357,7 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
 
     <div class="trap"><b>⚠ Authorization ที่ FD สั่งไว้ตรง ๆ:</b>
       “Must add authorization to company code <b>XB01 Client (overseas branch)</b> which is a branch of registered company in Thailand.”
-      → XB01 <b>อยู่ที่แอลจีเรีย แต่ทางภาษีเป็นสาขาของบริษัทไทย</b> จึงต้องรวมยอดในรายงานไทย (TC-004)
+      → XB01 <b>อยู่ต่างประเทศ (ประเทศ X1) แต่ทางภาษีเป็นสาขาของบริษัทไทย</b> จึงต้องรวมยอดในรายงานไทย (TC-004)
       นี่คือเหตุผลที่ต้องมี block “Branch” ทั้งชุด</div>
   </section>
 
@@ -411,7 +411,7 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
    −  <b>Loss carried forward</b>        (ดึงจาก custom table ZTAXB_T01)
    −  <b>Loss carried forward adjustment</b>  (ปรับด้วย flat file)
 
-ใช้กับ: CIT_TH · PITA1_TH · PITA3_TH · PSC_TH · MTJDA · IBCSVCS · IBC-TC · BOI</div>
+ใช้กับ: CIT_TH · PITA1_TH · PITA3_TH · PSC_TH · SEG-J · IBC-S · IBC-T · BOI</div>
 
     <div class="chain">
       <span class="node">ปีก่อน<br><span style="font-weight:400">ANNUAL (P/L) AFTER LCF</span></span>
@@ -434,8 +434,8 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
   </section>
 
   <!-- 7 -->
-  <section id="ibcsvcs">
-    <div class="sec-head"><span class="sec-num">7</span><h2>IBCSVCS — company code 1013 (Client SERVICES)</h2></div>
+  <section id="ibc-s">
+    <div class="sec-head"><span class="sec-num">7</span><h2>IBC-S — company code TH03 (บริษัทบริการในกลุ่ม)</h2></div>
     <p class="sec-sub">การเปลี่ยน 2 รายการจาก “proportion” เป็น “fixed rate”</p>
 
     <h3>หลักการพื้นฐานของ IBC</h3>
@@ -458,7 +458,7 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
     <div class="fx">ZTAXA_T06 / ZTAXA_T07  →  field  <b>Proportion/Fixed</b>
    ค่า  <b>F</b>      = Fixed rate  → ต้องกรอก <b>Fixed Rate</b> ด้วย (เช่น 20% / 3%)
    ค่า  <b>P</b>      = Proportion  → คำนวณตามสัดส่วน
-   ค่า  <b>Blank</b>  = ใช้กับ layout อื่น (MTJDA / CIT / PITA)
+   ค่า  <b>Blank</b>  = ใช้กับ layout อื่น (SEG-J / CIT / PITA)
 
 ตัวอย่างแถวจริง:
    Node = TCL1 · Type = TG21 · Description = ACTUAL PAYMENT FOR PENSION FUND
@@ -479,11 +479,11 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
   </section>
 
   <!-- 8 -->
-  <section id="ibctc">
-    <div class="sec-head"><span class="sec-num">8</span><h2>IBCTC — company code 1086 (Client TC · Treasury Centre)</h2></div>
+  <section id="ibc-t">
+    <div class="sec-head"><span class="sec-num">8</span><h2>IBC-T — company code TH06 (บริษัทศูนย์บริหารเงินในกลุ่ม)</h2></div>
     <p class="sec-sub">ธุรกิจการเงิน — รายได้ 4 ประเภท และการปันสัดส่วน 3% / 20%</p>
 
-    <h3>รายได้ของ Client TC</h3>
+    <h3>รายได้ของบริษัทศูนย์บริหารเงิน (TH06)</h3>
     <ul class="clean">
       <li>Interest Income (ดอกเบี้ยรับ)</li>
       <li>Service income (ค่าบริการ)</li>
@@ -497,7 +497,7 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
       <tbody>
         <tr><td>0%</td><td>มี</td><td><b>ลบออก</b></td><td>ไม่ใช้แล้ว</td></tr>
         <tr><td>10%</td><td>มี</td><td><b>ลบออก</b></td><td>ไม่ใช้แล้ว</td></tr>
-        <tr><td><b>A — IBC 3%</b></td><td>มี</td><td>มี</td><td>ธุรกรรม <b>intercompany</b> · ระบุด้วย <code>R001</code> ใน <code>ZTAXA_T04</code> ผ่าน trading partner</td></tr>
+        <tr><td><b>A — IBC 3%</b></td><td>มี</td><td>มี</td><td>ธุรกรรม <b>intercompany</b> · ระบุด้วยรหัส trading partner ของบริษัทในกลุ่ม ใน <code>ZTAXA_T04</code></td></tr>
         <tr><td><b>B — Non-IBC 20%</b></td><td>มี</td><td>มี</td><td>ธุรกรรม <b>ไม่ใช่ intercompany</b></td></tr>
         <tr><td><b>C — Total</b></td><td>—</td><td><b>เพิ่มใหม่</b></td><td><b>C = A + B</b></td></tr>
         <tr><td><b>D — ยอดต่อ Profit Center</b></td><td>มี</td><td>มี (ขยายได้หลายคอลัมน์)</td><td>ยอด G/L จาก <code>ZTAXA_T01</code> ราย profit center</td></tr>
@@ -564,7 +564,7 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
 
   <!-- 9 -->
   <section id="boi">
-    <div class="sec-head"><span class="sec-num">9</span><h2>BOI — layout ใหม่ · company code 1126 (FST)</h2></div>
+    <div class="sec-head"><span class="sec-num">9</span><h2>BOI — layout ใหม่ · company code TH07 (บริษัทที่ได้รับส่งเสริม BOI)</h2></div>
     <p class="sec-sub">สิทธิประโยชน์ BOI แยกด้วย profit center · มีเพดาน 2% ที่ต้องคำนวณเอง</p>
 
     <h3>โครงสร้าง profit center ที่ใช้แยก BOI / Non-BOI</h3>
@@ -674,13 +674,13 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
     <div class="tw"><table>
       <thead><tr><th style="width:74px">Test ID</th><th>Condition</th><th>Expected result</th></tr></thead>
       <tbody>
-        <tr><td class="n">TC-001</td><td>เลือก segment CIT_TH / PITA1_TH / PITA3_TH / PSC_TH / MTJDA</td><td>แสดง layout ตาม segment ที่เลือก</td></tr>
-        <tr><td class="n">TC-002</td><td>Layout <b>IBCSVCS</b> ของ 1013</td><td>ค่าออกตาม calculation logic ใหม่ (fixed 20% / 3%)</td></tr>
-        <tr><td class="n">TC-003</td><td>Layout <b>IBCTC</b> ของ 1086</td><td>แสดงคอลัมน์ <b>3% และ 20% เท่านั้น</b> — 0% และ 10% ต้องหายไป</td></tr>
+        <tr><td class="n">TC-001</td><td>เลือก segment CIT_TH / PITA1_TH / PITA3_TH / PSC_TH / SEG-J</td><td>แสดง layout ตาม segment ที่เลือก</td></tr>
+        <tr><td class="n">TC-002</td><td>Layout <b>IBC-S</b> ของ TH03</td><td>ค่าออกตาม calculation logic ใหม่ (fixed 20% / 3%)</td></tr>
+        <tr><td class="n">TC-003</td><td>Layout <b>IBC-T</b> ของ TH06</td><td>แสดงคอลัมน์ <b>3% และ 20% เท่านั้น</b> — 0% และ 10% ต้องหายไป</td></tr>
         <tr><td class="n">TC-004</td><td>เลือกหลาย company code — <b>XB01 (สาขาต่างประเทศ) + TH01 Client</b> segment CIT_TH</td><td>แสดงข้อมูลรวมของทั้งสอง</td></tr>
         <tr><td class="n">TC-005</td><td>ใส่เงื่อนไขบน selection screen</td><td>รายงานตรงกับเงื่อนไขที่ใส่</td></tr>
         <tr><td class="n">TC-006</td><td>Branch company code</td><td>มี field สำหรับ branch ให้กรอกครบ</td></tr>
-        <tr><td class="n">TC-007</td><td><b>BOI checkbox</b></td><td>มี checkbox บนหน้าจอ · ดึง layout BOI ให้ company code <b>1126</b></td></tr>
+        <tr><td class="n">TC-007</td><td><b>BOI checkbox</b></td><td>มี checkbox บนหน้าจอ · ดึง layout BOI ให้ company code <b>TH07</b></td></tr>
         <tr><td class="n">TC-008</td><td>BOI Layout</td><td>รายงานแสดง layout BOI ถูกต้อง</td></tr>
         <tr><td class="n">TC-009</td><td><b>BOI report logic</b></td><td>ค่าฝั่ง Tax closing (BOI / Non-BOI) คำนวณถูก</td></tr>
         <tr><td class="n">TC-010</td><td><code>ZTAXA_T10</code> logic</td><td>cost center ที่ไม่ได้ระบุในตาราง → ใช้อัตรา default (ปัจจุบัน 3%) · ที่ระบุไว้ → ใช้อัตราในตาราง</td></tr>
@@ -699,9 +699,9 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
 
     <h3>1) “Retrofit with change” + “delta document” = ต้องอ่าน 2 เอกสาร</h3>
     <p class="body">
-      FD นี้เขียนเฉพาะสิ่งที่เปลี่ยน — logic เดิมทั้งหมดอยู่ใน <code>FS ZTAXA_R05 Current Tax V0.1.docx</code> ของ ECC
+      FD นี้เขียนเฉพาะสิ่งที่เปลี่ยน — logic เดิมทั้งหมดอยู่ใน FS ฉบับ ECC ของ <code>ZTAXA_R05</code> (Current Tax)
       <b>เวลาทำ FUT ห้ามเทสต์แค่ delta</b> เพราะ regression มักเกิดที่ส่วนที่ “ไม่ได้เปลี่ยน”
-      แต่ถูกกระทบจากการยุบตาราง T029–T032 และการเพิ่ม Valid From/To
+      แต่ถูกกระทบจากการยุบตาราง ZTAXA_T08 / T14–T16 และการเพิ่ม Valid From/To
     </p>
 
     <h3>2) ความสัมพันธ์ 3 objects ในชุด Current Tax</h3>
@@ -715,10 +715,10 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
     <ul class="clean">
       <li>RPT-3 และ RPT-4 ต่างมีปุ่ม <b>“Update table for LCF”</b> บนหน้า output → เขียนค่าลง <code>ZTAXB_T01</code></li>
       <li>RPT-5 คือ <b>รายงานอ่านค่าจากตารางนั้น</b> + จัดการ conversion LC1→LC2</li>
-      <li>RPT-4 <b>ยืมตาราง <code>ZTAXA_T05/025/027/028/029/035</code> ของ RPT-3</b> โดยเพิ่ม flag <b>“Overseas”</b> เพื่อแยกข้อมูล</li>
+      <li>RPT-4 <b>ยืมตาราง <code>ZTAXA_T05 / T06 / T07 / T03 / T08 / T02</code> ของ RPT-3</b> โดยเพิ่ม flag <b>“Overseas”</b> เพื่อแยกข้อมูล</li>
     </ul>
 
-    <h3>3) การยุบตาราง T029–T032 กระทบอะไร</h3>
+    <h3>3) การยุบตาราง ZTAXA_T08 / T14–T16 กระทบอะไร</h3>
     <p class="body">
       FD เตือนไว้ตรง ๆ ว่า “<b>As we combine these tables, logic in the backend also need to be adjusted accordingly</b>”
       กติกาใหม่คือ: asset class ที่เหมือนกันทั้ง <code>PITA1_TH</code>/<code>PITA3_TH</code>/<code>PSC_TH</code>
@@ -739,7 +739,7 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
       <div class="selfq"><p>5 จุดที่ต้องดูก่อนส่งตัวเลขให้ทีมภาษี</p>
         <div class="a" style="font-size:13.5px;color:var(--ink-soft)">
           (1) node CL ทุกตัวมีต้นทางครบไหม (ไม่มีศูนย์ที่ไม่ควรเป็นศูนย์) ·
-          (2) IBCTC — <b>Check difference = 0</b> ทุกบรรทัด ·
+          (2) IBC-T — <b>Check difference = 0</b> ทุกบรรทัด ·
           (3) BOI — ยอดรวมฝั่ง TB = ยอดรวมฝั่ง Tax closing ·
           (4) LCF ที่ดึงมาตรงกับที่ <a href="rel-loss-carryforward.html" style="color:var(--petrol);font-weight:600">RPT-5</a> แสดง ·
           (5) manual adjustment 5 รายการ — เครื่องหมายถูกทิศไหม
@@ -756,14 +756,14 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
         <p>1. Segment <code>PITA4</code> ใน ECC กลายเป็นอะไรใน S/4HANA และทำไม?</p>
         <details class="ans"><summary></summary><div class="a">
           กลายเป็น <b><code>PSC_TH</code></b> — เพราะจริง ๆ แล้วเป็นระบบ <b>Production Sharing Contract</b>
-          ไม่ใช่ PITA ตัวที่ 4 · ชื่อใหม่สอดคล้องกับ segment ต่างประเทศ (<code>PSC_DZ</code>, <code>PSC_MM</code>, <code>PSC_VN</code>, <code>PSC_OM</code>, <code>PSC_MY</code>)
+          ไม่ใช่ PITA ตัวที่ 4 · ชื่อใหม่สอดคล้องกับ segment ต่างประเทศ (<code>PSC_X1</code>, <code>PSC_MM</code>, <code>PSC_X6</code>, <code>PSC_OM</code>, <code>PSC_MY</code>)
         </div></details>
       </div>
       <div class="selfq">
         <p>2. เขียนสูตร ANNUAL (PROFIT)/LOSS AFTER LCF</p>
         <details class="ans"><summary></summary><div class="a">
           <b>= ANNUAL (PROFIT)/LOSS − ALLOWANCES − Loss carried forward (จาก custom table) − Loss carried forward adjustment</b>
-          · ใช้กับทุก layout: CIT_TH, PITA1_TH, PITA3_TH, PSC_TH, MTJDA, IBCSVCS, IBC-TC, BOI
+          · ใช้กับทุก layout: CIT_TH, PITA1_TH, PITA3_TH, PSC_TH, SEG-J, IBC-S, IBC-T, BOI
         </div></details>
       </div>
       <div class="selfq">
@@ -775,10 +775,10 @@ maintain ใน ZTAXA_T01 เป็น   <b>*999999999</b>   (1 แถว แท
         </div></details>
       </div>
       <div class="selfq">
-        <p>4. IBCTC ตัดสินว่ารายการไหนเป็น 3% จากอะไร?</p>
+        <p>4. IBC-T ตัดสินว่ารายการไหนเป็น 3% จากอะไร?</p>
         <details class="ans"><summary></summary><div class="a">
           จาก <b>trading partner</b> — field <code>VBUND</code> ใน <code>ACDOCA</code> ที่ระดับ line item
-          แล้ว validate กับ <code>ZTAXA_T04</code> (intercompany = <code>R001</code>)
+          แล้ว validate กับ <code>ZTAXA_T04</code> (intercompany = รหัส trading partner ของบริษัทในกลุ่ม)
           intercompany → คอลัมน์ <b>3%</b> · ไม่ใช่ → คอลัมน์ <b>20%</b>
         </div></details>
       </div>

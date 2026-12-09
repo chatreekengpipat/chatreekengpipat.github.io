@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en" data-fx-off>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The tables behind a document: where every number lives · Chatree Kengpipat</title>
+<link rel="canonical" href="https://chatreekengpipat.github.io/lesson-essential-tables.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Chatree Kengpipat (Cee)">
+<meta property="og:title" content="The tables behind a document: where every number lives — Chatree Kengpipat">
+<meta property="og:description" content="BKPF, BSEG, BSET, WITH_ITEM and ACDOCA, the master data and configuration tables around them, and twelve ways to trace a number on a tax report back to its source.">
+<meta property="og:url" content="https://chatreekengpipat.github.io/lesson-essential-tables.html">
+<meta property="og:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The tables behind a document: where every number lives">
+<meta name="twitter:description" content="BKPF, BSEG, BSET, WITH_ITEM and ACDOCA, the master data and configuration tables around them, and twelve ways to trace a number on a tax report back to its source.">
+<meta name="twitter:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="description" content="BKPF, BSEG, BSET, WITH_ITEM and ACDOCA, the master data and configuration tables around them, and twelve ways to trace a number on a tax report back to its source.">
+<meta name="theme-color" content="#0b1525">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="sapkit.css?v=1">
+<script src="theme.js?v=19"></script>
+<script src="animation.js?v=8" defer></script>
+<style>
+  /* The tables behind a document: page-scoped touches (prefix et-). Tokens only. */
+  .et-lead { font-size: 1.06rem; }
+  .et-fine { font-size: .84rem; line-height: 1.55; color: var(--text-muted); max-width: 78ch; margin: .6rem 0 0; }
+
+  /* two boxes side by side on a wide screen */
+  .et-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin: 1rem 0; }
+  .et-two > .xt-box { margin: 0; max-width: none; }
+  @media (max-width: 820px) { .et-two { grid-template-columns: 1fr; } }
+
+  /* German roots: technical name, German word, meaning */
+  .et-roots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 228px), 1fr)); gap: .5rem; margin: 1rem 0 1.2rem; padding: 0; list-style: none; }
+  .et-roots li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: .1rem .7rem; align-items: baseline; padding: .55rem .8rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); min-width: 0; }
+  .et-roots code { grid-row: span 2; align-self: center; font: 600 .8rem/1.2 'JetBrains Mono', monospace; color: var(--accent); }
+  .et-roots i { font-style: normal; font-size: .86rem; font-weight: 600; color: var(--text-strong); overflow-wrap: anywhere; }
+  .et-roots span { font-size: .78rem; line-height: 1.35; color: var(--text-muted); }
+
+  /* row counter: one tile per table */
+  .et-count { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin: 1rem 0; }
+  .et-count > div { background: var(--surface); padding: .8rem .9rem; display: grid; gap: .25rem; align-content: start; min-width: 0; }
+  .et-count span { font: 600 .68rem/1.3 'JetBrains Mono', monospace; letter-spacing: .04em; color: var(--gold-text); }
+  .et-count b { font: 700 1.55rem/1 'JetBrains Mono', monospace; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+  .et-count small { font-size: .76rem; line-height: 1.4; color: var(--text-muted); }
+  .et-count > .is-sum { background: var(--accent-bg); }
+
+  /* a drawer card: where a tax number lives */
+  .et-drawer code { font: 600 .78rem/1.3 'JetBrains Mono', monospace; color: var(--accent); overflow-wrap: anywhere; }
+</style>
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main-content">Skip to main content</a>
+<nav>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="primary-nav">
+    <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
+    <li><a href="index.html">Home</a></li>
+    <li class="nav-dd">
+      <button type="button" class="nav-dd-btn" aria-haspopup="true">Projects <span class="nav-dd-caret" aria-hidden="true">▾</span></button>
+      <div class="nav-dd-panel">
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">ERP Cloud · Learn Balance</div>
+          <a href="project1.html">Inventory &amp; Procurement (P2P)</a>
+          <a href="project2.html">Strategic Pricing &amp; AR</a>
+          <a href="project3.html">CRM Star Reward Loyalty</a>
+          <a href="project4.html">STEM Portfolio Financial Tracking</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Business Architecture · Accenture</div>
+          <a href="business-architecture.html">Business Architecture Hub</a>
+          <a href="capability-map.html">Capability Map</a>
+          <a href="value-streams.html">Value Streams</a>
+          <a href="information-map.html">Information Map</a>
+          <a href="organization-map.html">Organization Map</a>
+          <a href="traceability.html">Traceability Explorer</a>
+          <a href="operating-model.html">Target Operating Model</a>
+          <a href="ba-glossary.html">BIZBOK Glossary</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">My SAP Specification Design</div>
+          <a href="sap-design.html">Technical Coding &amp; Business Flow</a>
+          <a href="fico-config-simulator.html">FI/CO Configuration Simulator</a>
+          <a href="functional-specification.html">Functional Specification (FD)</a>
+          <a href="business-process-map.html">Business Process Master List</a>
+          <a href="data-migration-cutover.html">Data Migration &amp; Cutover</a>
+          <a href="integration-architecture.html">Integration Architecture</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP Reference &amp; Knowledge</div>
+          <a href="knowledge-hub.html">SAP Knowledge Hub</a>
+          <a href="knowledge-data.html">Reference Data &amp; API</a>
+          <a href="glossary.html">Glossary &amp; T-codes</a>
+          <a href="ricefw-register.html">RICEFW Register</a>
+          <a href="metrics.html">Metrics, Audited</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP FI · General Ledger &amp; Tax · Accenture</div>
+          <a href="sap-tax-machine.html">The Tax Machine — FI-Tax, end to end</a>
+          <a href="sap-expert-track.html" class="active" aria-current="page">SAP Expert Track — lessons &amp; labs</a>
+          <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a>
+          <a href="fi-document-simulator.html">FI Document Simulator — tables &amp; columns</a>
+          <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a>
+          <a href="oman-vat-report-case-study.html">Oman VAT Report — Forensic FUT Case Study</a>
+          <a href="fi-tax-lab/index.html">FI-Tax Knowledge Lab — 27 interactive pages</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">AI Deep Learning · Chula × CU Smartmobility</div>
+          <a href="senior-project.html">LiDAR Autonomous Driving (DDPG)</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">EV Software &amp; Hardware · Chula × MUVMI</div>
+          <a href="muvmi.html">Regen-Brake Software &amp; Ergonomics</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Engineering Design &amp; SAP · MMTh</div>
+          <a href="project5.html">FPDU Assist Device · PHEV</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="index.html#contact">Contact</a></li>
+    <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
+  </ul>
+</nav>
+<canvas id="techCanvas"></canvas>
+<main id="main-content" tabindex="-1" class="xt-main">
+<header class="xt-hero">
+  <div class="xt-wrap">
+    <div class="xt-crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="sap-expert-track.html">SAP Expert Track</a><span>/</span><span>The tables behind a document</span></div>
+    <div class="xt-kicker">
+      <span class="xt-chip is-accent">Lesson 4 · Data model</span>
+      <span class="xt-chip">Standard SAP · illustrative data</span>
+      <span class="xt-chip is-gold">~30 min · 3 labs</span>
+    </div>
+    <h1 class="xt-h1">Trace any number on a tax report back to the row that produced it, <em>with display access and nothing else.</em></h1>
+    <p class="xt-lede">When a tax report disagrees with the ledger, I do not start with the program. I ask which table the report reads, work out what that table should hold, then read it myself in <code class="tk">SE16N</code>. This lesson is the data model I work from: my own field guide to the tables behind an FI document, rebuilt as labs. Everything in it is display only, which is all a functional tester is allowed and all the method needs.</p>
+    <dl class="xt-meta">
+      <div><dt>Module</dt><dd>FI · Tax · data model</dd></div>
+      <div><dt>Transactions</dt><dd>SE16N · FB03 · F1 Technical Information</dd></div>
+      <div><dt>Tables</dt><dd>BKPF · BSEG · BSET · WITH_ITEM · ACDOCA</dd></div>
+      <div><dt>You will</dt><dd>name the table, predict the row, read it</dd></div>
+    </dl>
+    <div class="xt-toc" role="navigation" aria-label="On this page">
+      <a href="#rows">The symptom</a><a href="#names">Names</a><a href="#map">The map</a><a href="#labs">Labs</a><a href="#vat">VAT chain</a><a href="#wht">Withholding</a><a href="#taxno">Tax numbers</a><a href="#storage">Raw storage</a><a href="#evidence">Evidence</a><a href="#check">Self-check</a>
+    </div>
+  </div>
+</header>
+
+<div class="xt-wrap">
+
+<!-- ================= 1 · THE SYMPTOM ================= -->
+<article class="xt-sec" id="rows" aria-labelledby="rows-h">
+  <span class="xt-tag">The symptom</span>
+  <h2 class="xt-h2" id="rows-h">A withholding row with a base and no tax looked like a defect. <em>I was reading the right table and the wrong document.</em></h2>
+  <p class="xt-p et-lead">My first specimen hunt in <code class="tk is-t">WITH_ITEM</code> returned a vendor invoice with a withholding base of 100,000.00 and a withholding tax of 0.00. I had the defect half written before I checked the withholding type. It deducts at payment, so the invoice records only the base. The 3,000.00 sits on the payment, under a different document number, joined to the invoice by the clearing fields.</p>
+  <p class="xt-p">An FI document is not one record. That invoice and its payment wrote 24 rows into five tables, and every tax report reads a different subset of them. So when a number looks wrong, I ask three questions, in this order.</p>
+  <ol class="xt-flow">
+    <li><div class="st"><b>Which table does the report read?</b><small>specification · F1 · SQL trace</small></div></li>
+    <li><div class="st is-own"><b>What should that row hold?</b><small>computed before I look</small></div></li>
+    <li><div class="st"><b>What does the row hold?</b><small>SE16N · display only</small></div></li>
+  </ol>
+
+  <h3 class="xt-h3">One screen, five tables</h3>
+  <p class="xt-p">Here is that invoice in <code class="tk">FB03</code>: 100,000.00 THB of consulting fees plus 7% input VAT, from a vendor liable to 3% withholding at payment. Each numbered area is stored in a different table.</p>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FB03","title":"Display Document: Data Entry View",
+     "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+     "tools":[{"t":"Taxes","co":"3"},"Display Currency",{"t":"General Ledger View","co":"5"}],
+     "body":[
+       {"box":"Data Entry View","co":"1","body":[
+         {"form":[
+           {"l":"Document Number","v":"1900000412","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},
+           {"l":"Document Date","v":"10.11.2026","ro":1},{"l":"Posting Date","v":"12.11.2026","ro":1},{"l":"Period","v":"11","ro":1},
+           {"l":"Reference","v":"INV-2026-041","ro":1},{"l":"Cross-Comp.No.","v":"","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":3,"lw":124}]},
+       {"grid":{"dense":1,
+         "cols":["CoCd",{"t":"Itm","co":"2"},"PK","Account","Description",{"t":"Amount","r":1},"Curr.",{"t":"Tx","co":"3"},{"t":"WT","co":"4"},"Cost Center","Profit Center"],
+         "rows":[
+           ["TH01","1","31","1000234","Sample Consulting Co., Ltd.",{"v":"107,000.00-","r":1},"THB","","XX","",""],
+           ["TH01","2","40","6100100","Consulting fees",{"v":"100,000.00","r":1},"THB","V7","","101010","1010"],
+           ["TH01","3","40","1540100","Input VAT",{"v":"7,000.00","r":1},"THB","V7","","",""]
+         ]}}
+     ],
+     "status":false,
+     "cap":"FB03, entry view of vendor invoice 1900000412. Nothing on this screen says that five tables are being read to draw it.",
+     "callouts":[
+       {"n":"1","t":"Header: one row in BKPF","d":"Key BUKRS, BELNR, GJAHR: TH01, 1900000412, 2026. Dates, document type KR, currency and the exchange rate used live here. Every other table repeats this key."},
+       {"n":"2","t":"Items: three rows in BSEG","d":"The key gains BUZEI. I typed lines 1 and 2. Line 3 was generated from the tax code, and BSEG-KTOSL = VST records that."},
+       {"n":"3","t":"Tx and the Taxes button: one row in BSET","d":"Base 100,000.00 and tax 7,000.00 for V7, stored once per tax code and account key. The VAT return reads this row, not the G/L line."},
+       {"n":"4","t":"WT = XX: rows in WITH_ITEM","d":"The vendor line carries more than one withholding type, so one column cannot name them. The detail hangs off line 1, one row per type."},
+       {"n":"5","t":"General Ledger View: rows in ACDOCA","d":"The same three lines again, once per ledger. Here the vendor and tax lines show no profit centre. In the ledger every row has one, inherited through document splitting."}
+     ]}
+    </script>
+  </figure>
+
+  <h3 class="xt-h3">Every row that gets written</h3>
+  <p class="xt-p">Two weeks later the invoice is paid with <code class="tk">F-53</code>: 107,000.00 less 3,000.00 withholding, so 104,000.00 leaves the bank. Counted table by table:</p>
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Table</th><th class="n">Invoice 1900000412</th><th class="n">Payment 1500000231</th><th>What the rows are</th></tr></thead>
+    <tbody>
+      <tr><td class="m">BKPF</td><td class="n">1</td><td class="n">1</td><td>The header: type KR or KZ, dates, currency, rate.</td></tr>
+      <tr><td class="m">BSEG</td><td class="n">3</td><td class="n">3</td><td>Invoice: vendor, expense, input tax (generated, <code>KTOSL</code> = VST). Payment: vendor, bank, withholding payable (generated, <code>KTOSL</code> = WIT, no vendor number).</td></tr>
+      <tr><td class="m">BSET</td><td class="n">1</td><td class="n">0</td><td>V7 with base 100,000.00 and tax 7,000.00. A normal payment has no tax code, so no row.</td></tr>
+      <tr class="is-hl"><td class="m">WITH_ITEM</td><td class="n">2</td><td class="n">1</td><td>Invoice: one row per type the vendor is liable for. W1 has no code and stays empty; W2 with code S3 holds the base and <b>tax 0.00</b>. Payment: W2 / S3 with the 3,000.00.</td></tr>
+      <tr><td class="m">ACDOCA</td><td class="n">6</td><td class="n">6</td><td>Three lines in each of two ledgers: 0L and 2L, a second ledger for tax valuation.</td></tr>
+      <tr><td><b>Rows</b></td><td class="n"><b>13</b></td><td class="n"><b>11</b></td><td><b>24 rows</b> for one invoice and one payment.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="xt-box is-tip"><b>From practice</b>Clearing adds no row. A payment does not point at its invoice: the invoice's vendor line receives the payment's number in <code>AUGBL</code>, with <code>AUGDT</code> and <code>AUGGJ</code>, and moves from the open items (<code>BSIK</code>) to the cleared items (<code>BSAK</code>). That one update is the only bridge between the two documents.</div>
+
+  <div class="xc"><script type="application/json">
+  {"title":"Rows written by one vendor invoice",
+   "inputs":[
+     {"k":"t","l":"Withholding is deducted","opts":[["at payment (type W2)",0],["at invoice (type W1)",1]]},
+     {"k":"types","l":"Withholding types on the vendor","opts":[["1",1],["2",2],["3",3]],"sel":1},
+     {"k":"pc","l":"Profit centres on the expense lines","opts":[["1",1],["2",2],["3",3]]},
+     {"k":"led","l":"Ledgers","opts":[["1 · 0L only",1],["2 · 0L and 2L",2],["3",3]],"sel":1}],
+   "out":[
+     {"k":"bkpf","l":"BKPF · header","f":"1","dec":0},
+     {"k":"bseg","l":"BSEG · vendor, expense, input tax, withholding","f":"1 + pc + 1 + t","dec":0},
+     {"k":"bset","l":"BSET · one tax code","f":"1","dec":0},
+     {"k":"wi","l":"WITH_ITEM · one per liable type","f":"types","dec":0},
+     {"k":"per","l":"ACDOCA · lines in one ledger","f":"(3 + t) * pc","dec":0},
+     {"k":"acd","l":"ACDOCA · all ledgers","f":"per * led","dec":0},
+     {"l":"Rows written by the invoice","f":"bkpf + bseg + bset + wi + acd","dec":0,"cls":"key"},
+     {"l":"Where the withheld amount sits","f":"t ? 'On the invoice itself: its WITH_ITEM row holds base and tax, and BSEG gains a WIT line.' : 'On the payment. The invoice row shows the base and a tax of 0.00.'","text":true}],
+   "note":"A counting model of the example, not a guarantee: one expense line per profit centre, one tax code, document splitting by profit centre active. Real documents add zero-amount split lines."}
+  </script></div>
+</article>
+
+<!-- ================= 2 · NAMES ================= -->
+<article class="xt-sec" id="names" aria-labelledby="names-h">
+  <span class="xt-tag">Reading the names</span>
+  <h2 class="xt-h2" id="names-h">Table names look like noise until you see the pattern. <em>Then BSAK reads like a sentence.</em></h2>
+  <p class="xt-p">SAP ships far more tables than anyone can learn. I need roughly 150 of them, and more than their names I need to know how they join. Every table answers one of three questions, and a report is a join across the three layers.</p>
+  <div class="xt-grid">
+    <div class="xt-card"><span class="k">Who or what</span><h3>Master data</h3><p><code class="tk is-t">LFA1</code> <code class="tk is-t">LFBW</code> <code class="tk is-t">BUT000</code> <code class="tk is-t">CSKS</code>. The vendor, the account, the cost centre. A wrong value here repeats on every document.</p></div>
+    <div class="xt-card"><span class="k">What happened</span><h3>Transaction data</h3><p><code class="tk is-t">BKPF</code> <code class="tk is-t">BSEG</code> <code class="tk is-t">BSET</code> <code class="tk is-t">WITH_ITEM</code> <code class="tk is-t">ACDOCA</code>. Written by a posting, one document at a time.</p></div>
+    <div class="xt-card"><span class="k">How the system should behave</span><h3>Customizing</h3><p><code class="tk is-t">T001</code> <code class="tk is-t">T007A</code> <code class="tk is-t">T030K</code> <code class="tk is-t">T059P</code>. Transported, not posted. A wrong number is often a wrong T-table entry, not a program bug.</p></div>
+  </div>
+
+  <h3 class="xt-h3">Four patterns that repeat everywhere</h3>
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Pattern</th><th>Examples</th><th>How I use it</th></tr></thead>
+    <tbody>
+      <tr><td>Header and item</td><td class="m">BKPF / BSEG · RBKP / RSEG</td><td>Item key = header key + item number. Join on the full header key.</td></tr>
+      <tr><td>General, then organisation</td><td class="m">LFA1 → LFB1 → LFBW</td><td>Each level adds one key: the company code, then the withholding type.</td></tr>
+      <tr><td>Text table</td><td class="m">SKAT · T007S · T059ZT</td><td>Same key plus <code>SPRAS</code>, the language. Descriptions are never in the main table.</td></tr>
+      <tr><td>Customizing</td><td class="m">T001 · T003 · T030 · T059P</td><td>Starts with T. Small, stable, and the first suspect when every document is wrong the same way.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="xt-h3">Open and cleared items decode letter by letter</h3>
+  <p class="xt-p"><b>BS</b>, then <b>I</b> for open or <b>A</b> for cleared (<i>ausgeglichen</i>), then <b>D</b> customer, <b>K</b> vendor or <b>S</b> G/L account. Try the six combinations.</p>
+  <div class="xc"><script type="application/json">
+  {"title":"Table-name decoder",
+   "inputs":[
+     {"k":"st","l":"Third letter","opts":[["I · open","I"],["A · cleared (ausgeglichen)","A"]],"sel":1},
+     {"k":"ty","l":"Fourth letter","opts":[["D · customer (Debitor)","D"],["K · vendor (Kreditor)","K"],["S · G/L account (Sachkonto)","S"]],"sel":1}],
+   "out":[
+     {"k":"name","l":"Table","f":"'BS' + st + ty","text":true,"cls":"key"},
+     {"l":"Holds","f":"(st == 'I' ? 'Open ' : 'Cleared ') + (ty == 'D' ? 'customer items' : ty == 'K' ? 'vendor items' : 'G/L items')","text":true},
+     {"l":"I open it when","f":"st == 'I' ? (ty == 'D' ? 'A customer invoice is still waiting to be collected.' : ty == 'K' ? 'An invoice is unpaid and I want everything still open on the vendor.' : 'A clearing account holds items nobody has matched yet.') : (ty == 'D' ? 'I need the invoices behind an incoming payment. Same AUGBL rule as BSAK.' : ty == 'K' ? 'I need the invoices behind a payment: AUGBL = payment number, then drop the row where BELNR = AUGBL.' : 'A G/L item was cleared and I need its partner. These are large, so I prefer ACDOCA.')","text":true},
+     {"l":"In S/4HANA","f":"'Compatibility view. SE16N reads ' + name + ' as before, but nothing can be written to it.'","text":true}]}
+  </script></div>
+
+  <h3 class="xt-h3">Decode a field name once, read it forever</h3>
+  <p class="xt-p">Field names are abbreviated German. Twelve roots cover most of what a tax trace touches.</p>
+  <ul class="et-roots">
+    <li><code>BUKRS</code><i>Buchungskreis</i><span>company code</span></li>
+    <li><code>BELNR</code><i>Belegnummer</i><span>document number</span></li>
+    <li><code>GJAHR</code><i>Geschäftsjahr</i><span>fiscal year</span></li>
+    <li><code>BUZEI</code><i>Buchungszeile</i><span>line item</span></li>
+    <li><code>BUDAT</code><i>Buchungsdatum</i><span>posting date</span></li>
+    <li><code>LIFNR</code><i>Lieferant</i><span>supplier</span></li>
+    <li><code>HKONT</code><i>Hauptbuchkonto</i><span>G/L account</span></li>
+    <li><code>MWSKZ</code><i>Mehrwertsteuer-Kennzeichen</i><span>tax code</span></li>
+    <li><code>KTOSL</code><i>Kontoschlüssel</i><span>account (transaction) key</span></li>
+    <li><code>AUGBL</code><i>Ausgleichsbeleg</i><span>clearing document</span></li>
+    <li><code>SHKZG</code><i>Soll / Haben</i><span>S debit, H credit</span></li>
+    <li><code>DMBTR</code><i>Betrag Hauswährung</i><span>amount, local currency</span></li>
+  </ul>
+  <div class="et-two">
+    <div class="xt-box"><b>S/4HANA</b><code>BSIK</code>, <code>BSAK</code>, <code>BSID</code>, <code>BSAD</code>, <code>BSIS</code> and <code>BSAS</code> are now compatibility views over the universal journal. SE16N on <code>BSAK</code> works, but there is no BSAK table any more. Reading works; writing does not.</div>
+    <div class="xt-box is-tip"><b>From practice</b>When a specification says "no change from the legacy program", the legacy program's data sources are part of the specification. I ask which tables it read before the migration and map each one. A silent difference between the two is where retrofit defects come from.</div>
+  </div>
+</article>
+
+<!-- ================= 3 · THE MAP ================= -->
+<article class="xt-sec" id="map" aria-labelledby="map-h">
+  <span class="xt-tag">The model</span>
+  <h2 class="xt-h2" id="map-h">Twenty-four tables, six neighbourhoods. <em>Every tax report is a walk across this map.</em></h2>
+  <p class="xt-p"><code class="tk is-t">BKPF</code> is the envelope, <code class="tk is-t">BSEG</code> the letter inside, <code class="tk is-t">ACDOCA</code> the certified ledger copy kept once per ledger. Tax and withholding never sit on the line itself: they hang off it in satellite tables that share the document key. Configuration decides the rate and the account; master data says who. Pick a table to see its key and what I read there, or run a trace and follow the join fields hop by hop.</p>
+
+  <div class="xf" data-fig="graph"><script type="application/json">
+  {"label":"The tables behind an FI document and the keys that join them",
+   "fallback":"Six groups of tables. Document: BKPF, BSEG, BSAK, BSEC. Tax: BSET, WITH_ITEM. Ledger: ACDOCA, CSKS, CEPC. Master data: BUT000, CVI_VEND_LINK, DFKKBPTAXNUM, LFA1, LFBW. Configuration: T007A, A003, KONP, T030K, T030, T059P, T059Z. Organisation and currency: T001, TCURR, TCURX. The buttons beside this figure show each table and the six traces.",
+   "itemsLabel":"Choose a table",
+   "groups":[
+     {"id":"doc","label":"Document","center":true,"color":"navy"},
+     {"id":"tax","label":"Tax","color":"gold"},
+     {"id":"led","label":"Ledger","color":"danger"},
+     {"id":"md","label":"Master data","color":"success"},
+     {"id":"cfg","label":"Configuration","color":"brass"},
+     {"id":"org","label":"Org and currency","color":"steel"}],
+   "nodes":[
+     {"id":"BKPF","group":"doc","s":"header"},
+     {"id":"BSEG","group":"doc","s":"line items"},
+     {"id":"BSAK","group":"doc","s":"cleared vendor items"},
+     {"id":"BSEC","group":"doc","s":"payee in document","small":true},
+     {"id":"BSET","group":"tax","s":"tax lines"},
+     {"id":"WITH_ITEM","group":"tax","s":"withholding rows"},
+     {"id":"ACDOCA","group":"led","s":"universal journal"},
+     {"id":"CSKS","group":"led","s":"cost centre","small":true},
+     {"id":"CEPC","group":"led","s":"profit centre","small":true},
+     {"id":"LFA1","group":"md","s":"supplier"},
+     {"id":"LFBW","group":"md","s":"WHT liability"},
+     {"id":"CVI_VEND_LINK","group":"md","s":"BP to supplier","small":true},
+     {"id":"BUT000","group":"md","s":"business partner"},
+     {"id":"DFKKBPTAXNUM","group":"md","s":"BP tax numbers","small":true},
+     {"id":"T007A","group":"cfg","s":"tax codes"},
+     {"id":"A003","group":"cfg","s":"rate finder","small":true},
+     {"id":"KONP","group":"cfg","s":"rate record","small":true},
+     {"id":"T030K","group":"cfg","s":"tax accounts"},
+     {"id":"T030","group":"cfg","s":"other accounts","small":true},
+     {"id":"T059P","group":"cfg","s":"WHT types"},
+     {"id":"T059Z","group":"cfg","s":"WHT codes"},
+     {"id":"T001","group":"org","s":"company code"},
+     {"id":"TCURR","group":"org","s":"exchange rates"},
+     {"id":"TCURX","group":"org","s":"decimals","small":true}],
+   "links":[
+     ["BKPF","BSEG"],["BSEG","BSAK"],["BSAK","BKPF"],["BSEG","BSEC"],
+     ["BSEG","BSET"],["BSEG","WITH_ITEM"],
+     ["BKPF","ACDOCA"],["BSEG","ACDOCA"],["ACDOCA","CSKS"],["ACDOCA","CEPC"],["CSKS","CEPC"],
+     ["BSEG","T007A"],["T007A","A003"],["A003","KONP"],["BSET","T030K"],["BSEG","T030"],
+     ["T059P","T059Z"],["WITH_ITEM","T059Z"],["LFBW","T059P"],
+     ["BSEG","LFA1"],["WITH_ITEM","LFA1"],["LFA1","LFBW"],["LFBW","WITH_ITEM"],
+     ["LFA1","CVI_VEND_LINK"],["CVI_VEND_LINK","BUT000"],["BUT000","DFKKBPTAXNUM"],
+     ["T001","BKPF"],["BSEG","T001"],["T001","T030K"],["BKPF","TCURR"],["TCURR","TCURX"]],
+   "paths":[
+     {"t":"Invoice to its payment","ids":["BSEG","BSAK","BKPF"],
+      "d":"A payment never points at its invoice. The invoice's vendor line receives the payment's number, so I walk from the line to the cleared item and from there to the payment header.",
+      "f":[["BSEG → BSAK","BUKRS · BELNR · GJAHR · BUZEI of the invoice's vendor line"],["BSAK → BKPF","AUGBL is the payment's BELNR, with BUKRS and AUGGJ"],["Turned round","BSAK with AUGBL = payment, then drop BELNR = AUGBL"]]},
+     {"t":"Tax code to its rate","ids":["BSEG","T007A","A003","KONP"],
+      "d":"The tax code on the line is only a label. The rate is a condition record two tables away.",
+      "f":[["BSEG → T007A","MWSKZ, within the country's procedure (KALSM)"],["T007A → A003","KAPPL = TX · ALAND · MWSKZ"],["A003 → KONP","KNUMH"],["Read","KBETR ÷ 10 is the rate; LOEVM_KO must be blank"]]},
+     {"t":"Tax line to its G/L account","ids":["BSEG","T001","T030K"],
+      "d":"Why was this account posted? The generated line says which rule made it.",
+      "f":[["BSEG","KTOSL and MWSKZ of the tax line"],["BSEG → T001","BUKRS gives KTOPL, the chart of accounts"],["T001 → T030K","KTOPL · KTOSL · MWSKZ"],["Check","HKONT of the line equals KONTS or KONTH"]]},
+     {"t":"Withholding line to the vendor's tax number","ids":["BSEG","WITH_ITEM","LFA1","CVI_VEND_LINK","BUT000","DFKKBPTAXNUM"],
+      "d":"The withholding payable line is a G/L line with no vendor on it. The vendor is on the WITH_ITEM row of the same document, and from there the tax number has two homes.",
+      "f":[["BSEG → WITH_ITEM","BUKRS · BELNR · GJAHR. Not BUZEI: that is the vendor line"],["WITH_ITEM → LFA1","WT_ACCO = LIFNR; read STCD1 to STCD5"],["LFA1 → CVI","LIFNR = VENDOR; take PARTNER_GUID"],["CVI → BUT000","PARTNER_GUID; take PARTNER"],["→ tax number","PARTNER · TAXTYPE; read TAXNUM"]]},
+     {"t":"Report line back to the ledger line","ids":["WITH_ITEM","BSEG","ACDOCA","CEPC"],
+      "d":"A withholding report shows one amount per document. The ledger may hold it as several lines, one per profit centre.",
+      "f":[["WITH_ITEM → BSEG","document key; the line with KTOSL = WIT"],["BSEG → ACDOCA","RBUKRS · BELNR · GJAHR · BUZEI, with RLDNR = 0L"],["Filter","skip the rows where HSL = 0"],["ACDOCA → CEPC","PRCTR; read SEGMENT"]]},
+     {"t":"Amount to its exchange rate","ids":["ACDOCA","BKPF","TCURR","TCURX"],
+      "d":"Three rates exist: the one maintained, the one the document used and the one a report looks up again. I prove the second before I look at the first.",
+      "f":[["ACDOCA → BKPF","RBUKRS · BELNR · GJAHR; read KURSF and WWERT"],["BKPF → TCURR","KURST · FCURR · TCURR; newest GDATU on or before WWERT"],["TCURR → TCURX","currency key; shift the decimals if it is listed"]]}],
+   "info":{
+     "BKPF":{"h":"BKPF · document header","sub":"Key: BUKRS · BELNR · GJAHR","f":[["BLART","document type"],["BUDAT · BLDAT","posting and document date"],["WAERS · KURSF","currency and the rate the document used"],["AWTYP · AWKEY","where the document came from"],["STBLG","reversal partner"]],"p":"The envelope. I read it first on every trace: the dates decide the period and the rate, and the origin tells me whether the invoice was entered in FI or came from logistics."},
+     "BSEG":{"h":"BSEG · line items","sub":"Key: document key + BUZEI","f":[["KOART","K vendor, D customer, S G/L"],["SHKZG · DMBTR","debit or credit, local amount"],["MWSKZ","tax code"],["KTOSL","why the system made the line: VST, WIT, KDF"],["AUGBL · AUGDT","clearing document and date"]],"p":"The letter inside the envelope: one row per line as FB03 shows it. A generated line always carries a transaction key in KTOSL, and that key is how I find the rule that picked its account."},
+     "BSAK":{"h":"BSAK · cleared vendor items","sub":"Same fields as the BSEG vendor line","f":[["AUGBL","the payment that cleared the line"],["BELNR","the invoice, or the payment itself"],["BUDAT · BLART","header fields repeated here"]],"p":"The bridge between a payment and its invoices. I select AUGBL = payment number and drop the row where BELNR = AUGBL, which is the payment's own vendor line. In S/4HANA it is a compatibility view: reading works unchanged."},
+     "BSEC":{"h":"BSEC · payee typed into the document","sub":"Key: document key + BUZEI of the vendor line","f":[["NAME1 · ORT01","name and city as typed"],["STCD1 · STCD2","tax numbers as typed"]],"p":"Exists only when the vendor is a one-time account (LFA1-XCPDK) or allows a payee in the document (LFA1-XZEMP). For that one document it overrides the master data, so a form that reads LFA1 prints the account holder, not the person paid."},
+     "BSET":{"h":"BSET · tax lines","sub":"Key: document key + BUZEI","f":[["MWSKZ · KTOSL","tax code and account key"],["HWBAS · FWBAS","base, local and document currency"],["HWSTE · FWSTE","tax, local and document currency"],["SHKZG","the sign: amounts are stored unsigned"],["HKONT","tax G/L account"]],"p":"What was actually posted, one row per tax code and account key. The VAT return is built from here, so a posting with no tax code never reaches it. I apply SHKZG before I add anything up."},
+     "WITH_ITEM":{"h":"WITH_ITEM · withholding rows","sub":"Key: document key + BUZEI + WITHT","f":[["WT_WITHCD","code; blank if none was chosen"],["WT_QSSHH · WT_QSSHB","base, local and document currency"],["WT_QBSHH · WT_QBSHB","tax, local and document currency"],["WT_ACCO","the vendor or customer"],["CTNUMBER","certificate number, filled by the certificate run"]],"p":"One row per vendor line and liable type. BUZEI is the vendor line, never the withholding G/L line. For an at-payment type the invoice row has a base and zero tax; the tax is on the payment's row."},
+     "ACDOCA":{"h":"ACDOCA · universal journal","sub":"Key: RLDNR · RBUKRS · GJAHR · BELNR · DOCLN","f":[["RLDNR","ledger: always filter it, normally 0L"],["RACCT","G/L account"],["HSL · KSL","amount in local and group currency"],["PRCTR · SEGMENT","profit centre and segment on every row"],["KTOSL · BUZEI","transaction key, and the link back to BSEG"]],"p":"The certified ledger copy, kept once per ledger with every reporting dimension on the row. It is not row-for-row the same as BSEG: splitting and extra ledgers add rows, some of them zero."},
+     "CSKS":{"h":"CSKS · cost centre master","sub":"Key: KOKRS · KOSTL · DATBI","f":[["PRCTR","profit centre of the cost centre"],["BUKRS","company code"],["DATAB · DATBI","validity"]],"p":"Where an expense line gets its profit centre. If a segment looks wrong on a tax line, I start here, with the cost centre of the expense line in the same document."},
+     "CEPC":{"h":"CEPC · profit centre master","sub":"Key: PRCTR · DATBI · KOKRS","f":[["SEGMENT","segment of the profit centre"],["DATAB · DATBI","validity"]],"p":"The last hop from a ledger line to its segment: ACDOCA-PRCTR leads here, and SEGMENT must agree with what the line carries.","more":{"href":"lesson-segment-derivation.html","t":"Lesson: how a line gets its segment"}},
+     "LFA1":{"h":"LFA1 · supplier, general data","sub":"Key: LIFNR","f":[["NAME1","name"],["STCD1 to STCD5","tax numbers: the synchronised copy"],["XCPDK","one-time account"],["XZEMP","payee in document allowed"]],"p":"Still what FI and most reports read. Two flags tell me whether the name on a document can differ from the master: XCPDK and XZEMP."},
+     "LFBW":{"h":"LFBW · supplier withholding liability","sub":"Key: LIFNR · BUKRS · WITHT","f":[["WT_SUBJCT","liable to this type"],["WT_WITHCD","default code"],["QSREC","recipient type"],["WT_EXNR · WT_EXRT","exemption number and rate"]],"p":"At posting, the system copies every liable type from here into WITH_ITEM against the vendor line. That is why a vendor with two types writes two rows, even when one of them has no code."},
+     "CVI_VEND_LINK":{"h":"CVI_VEND_LINK · partner to supplier","sub":"Key: PARTNER_GUID · VENDOR","f":[["PARTNER_GUID","business partner side"],["VENDOR","supplier number, LFA1-LIFNR"]],"p":"The partner number and the supplier number are often equal, but only this table proves it. It is the reliable way from LIFNR to PARTNER when the number ranges differ."},
+     "BUT000":{"h":"BUT000 · business partner","sub":"Key: PARTNER","f":[["TYPE","1 person, 2 organisation, 3 group"],["NAME_ORG1","organisation name"],["PARTNER_GUID","the key the link tables use"]],"p":"In S/4HANA the business partner is the person or organisation; supplier and customer are roles it plays. It is maintained in BP and synchronised into LFA1."},
+     "DFKKBPTAXNUM":{"h":"DFKKBPTAXNUM · partner tax numbers","sub":"Key: PARTNER · TAXTYPE","f":[["TAXTYPE","category, prefixed with the country"],["TAXNUM","the number, up to 20 characters"]],"p":"The tax number where it is maintained. A number here can fail to reach LFA1, so before I judge a form I ask which side it is designed to read."},
+     "T007A":{"h":"T007A · tax codes","sub":"Key: KALSM · MWSKZ","f":[["MWART","A output tax, V input tax"],["ZMWSK","target code for deferred tax"]],"p":"The tax code is only a label for a recipe. This row says which procedure it belongs to and whether it is input or output. The rate and the account live elsewhere.","more":{"href":"lesson-vat-engine.html","t":"Lesson: the standard VAT engine"}},
+     "A003":{"h":"A003 · finds the rate record","sub":"Key: KAPPL · KSCHL · ALAND · MWSKZ","f":[["KAPPL","TX for tax"],["KSCHL","condition type"],["KNUMH","pointer to the rate record"]],"p":"One row per active condition type of the tax code. A self-assessed code returns two rows, the first hint that it will post two tax lines."},
+     "KONP":{"h":"KONP · the rate","sub":"Key: KNUMH · KOPOS","f":[["KBETR","rate stored times ten: 70.00 is 7%"],["KONWA","% for a percentage"],["LOEVM_KO","deletion flag"]],"p":"The number the calculation uses. I divide KBETR by ten and check the deletion flag before I trust it."},
+     "T030K":{"h":"T030K · tax accounts","sub":"Key: KTOPL · KTOSL · MWSKZ","f":[["KONTS","account for debit postings"],["KONTH","account for credit postings"]],"p":"The account on a tax line must equal KONTS or KONTH for its chart of accounts, key and tax code. If it does, the program is innocent and the question becomes a configuration question."},
+     "T030":{"h":"T030 · accounts for other generated lines","sub":"Key: KTOPL · KTOSL · modifiers","f":[["KTOSL","WIT withholding, KDF exchange difference"],["KONTS · KONTH","debit and credit account"]],"p":"Every generated line except VAT. The withholding payable line carries KTOSL = WIT and its account comes from here."},
+     "T059P":{"h":"T059P · withholding types","sub":"Key: LAND1 · WITHT","f":[["WT_POSTM","posting time: at invoice or at payment"]],"p":"The type answers two questions: which return the amount belongs to, and when the tax is withheld. This one field decides which document carries the tax.","more":{"href":"lesson-tax-foundations.html","t":"Lesson: tax codes, withholding codes, business places"}},
+     "T059Z":{"h":"T059Z · withholding codes","sub":"Key: LAND1 · WITHT · WT_WITHCD","f":[["QSATZ","rate"],["QPROZ","share of the base that is taxable"],["WT_POSIN","posting indicator: standard or grossing up"]],"p":"A rate line inside a type. Selecting with the full key must return exactly one row. If it returns none, the code was never configured for that type."},
+     "T001":{"h":"T001 · company code","sub":"Key: BUKRS","f":[["WAERS","local currency"],["KTOPL","chart of accounts"],["LAND1","country"]],"p":"Small, stable, and needed on almost every trace: the chart of accounts opens T030K, the country opens the withholding tables, the currency tells me how to read every local amount."},
+     "TCURR":{"h":"TCURR · exchange rates","sub":"Key: KURST · FCURR · TCURR · GDATU","f":[["GDATU","valid-from date, stored inverted"],["UKURS","rate; negative means indirect quotation"],["FFACT · TFACT","ratios"]],"p":"The rate that was maintained, which is not always the rate a document used. I read BKPF-KURSF first and come here second."},
+     "TCURX":{"h":"TCURX · decimal places","sub":"Key: CURRKEY","f":[["CURRDEC","decimals; no entry means two"]],"p":"Only currencies that do not have two decimals are listed. Amount fields are stored as if every currency had two, so a raw extract in a three-decimal currency is ten times too large."}},
+   "home":{"h":"Pick a table","p":"Each one shows its key, the fields I actually use and what I read there. Or run one of the six traces: the panel then lists the join fields hop by hop."}}
+  </script></div>
+  <p class="et-fine">Drag to orbit. The map is a reading aid, not a complete data model: it holds the tables one vendor invoice and its payment touch on the way to a tax report.</p>
+</article>
+
+<!-- ================= 4 · LABS ================= -->
+<article class="xt-sec" id="labs" aria-labelledby="labs-h">
+  <span class="xt-tag">Labs · display only</span>
+  <h2 class="xt-h2" id="labs-h">SE16N answers what is in the table. F1 answers which table. <em>Neither can change a thing.</em></h2>
+  <p class="xt-p">Two routines carry most of my table work. The first hunts a specimen document in a table instead of asking someone for one. The second goes from any screen field to the table behind it. Both labs follow the invoice from the first chapter.</p>
+
+  <h3 class="xt-h3" id="lab-se16n">Lab 1 · Hunt the withholding rows, then find the tax</h3>
+  <div class="sp" data-label="SE16N steps" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+      <div class="sp-step" id="se16n-1" data-k="1" data-t="Table">
+        <h3 class="sp-title">Name the table</h3>
+        <p class="sp-note">I enter <code class="tk">SE16N</code>, type the table name and press Enter. Before any selection I look at two things: the hit ceiling and the greyed-out maintenance box.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"SE16N","title":"General Table Display",
+         "menu":["Table Display","Edit","Goto","Extras","System","Help"],
+         "tools":[{"t":"Execute","emph":1},"Background","Number of Entries","|","All Entries"],
+         "body":[
+           {"form":[
+             {"l":"Table","v":"WITH_ITEM","f4":1,"focus":1,"co":"1"},
+             {"l":"Text Table","v":"","ro":1},
+             {"l":"Displ. Variant","v":""},
+             {"l":"Max. Number of Hits","v":"500","num":1,"co":"2"},
+             {"chk":"Maintain Entries","on":0,"co":"3"}],"cols":1,"lw":160},
+           {"h":"Selection Criteria"},
+           {"grid":{"dense":1,"cols":["Fld Name","O…","Frm-Val.","To-Value","More","Output","Technical Name"],
+             "rows":[
+               ["Client","","","","","✓","MANDT"],
+               ["Company Code","",{"v":"","in":1},{"v":"","in":1},"","✓","BUKRS"],
+               ["Document Number","",{"v":"","in":1},{"v":"","in":1},"","✓","BELNR"],
+               ["Fiscal Year","",{"v":"","in":1},{"v":"","in":1},"","✓","GJAHR"]]}}],
+         "status":false,
+         "cap":"SE16N after Enter on the table name: the selection grid fills with the table's own fields.",
+         "callouts":[
+           {"n":"1","t":"Table","d":"WITH_ITEM, the withholding rows of every document. I start from the table, not from a report, so nothing a program does can colour what I see."},
+           {"n":"2","t":"Max. Number of Hits","d":"A ceiling on the rows fetched. If the hit count later equals 500 exactly, the result may be cut off: raise the ceiling before concluding anything."},
+           {"n":"3","t":"Maintain Entries is greyed out","d":"Unless this box is ticked, SE16N cannot change data, and a tester's role does not offer it. Everything in this lesson is a read."}]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="se16n-2" data-k="2" data-t="Selection">
+        <h3 class="sp-title">Select by technical name, count before reading</h3>
+        <p class="sp-note">Company code, year, the at-payment type W2 with code S3, and the invoice number range. I predict the answer first: three such invoices exist. Then <b>Number of Entries</b> counts without fetching a row.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"SE16N","title":"General Table Display",
+         "menu":["Table Display","Edit","Goto","Extras","System","Help"],
+         "tools":[{"t":"Execute","emph":1,"co":"4"},"Background",{"t":"Number of Entries","co":"3"},"|","All Entries"],
+         "body":[
+           {"form":[{"l":"Table","v":"WITH_ITEM","ro":1},{"l":"Max. Number of Hits","v":"500","num":1}],"cols":2,"lw":150},
+           {"h":"Selection Criteria"},
+           {"grid":{"dense":1,"cols":["Fld Name","O…","Frm-Val.","To-Value","More",{"t":"Output","co":"2"},{"t":"Technical Name","co":"1"}],
+             "rows":[
+               ["Client","","","","","✓","MANDT"],
+               ["Company Code","",{"v":"TH01","in":1},{"v":"","in":1},"","✓","BUKRS"],
+               ["Document Number","",{"v":"1900000400","in":1},{"v":"1900000499","in":1},"","✓","BELNR"],
+               ["Fiscal Year","",{"v":"2026","in":1},{"v":"","in":1},"","✓","GJAHR"],
+               ["Line Item","",{"v":"","in":1},{"v":"","in":1},"","✓","BUZEI"],
+               ["WTax Type","",{"v":"W2","in":1},{"v":"","in":1},"","✓","WITHT"],
+               ["W/Tax Code","",{"v":"S3","in":1},{"v":"","in":1},"","✓","WT_WITHCD"]]}}],
+         "status":false,
+         "cap":"The selection, ready for F8. The count came back as 3, the number I predicted.",
+         "callouts":[
+           {"n":"1","t":"Technical Name","d":"The real field behind each label. These are the names I select on and quote in a defect, because WT_WITHCD cannot be misread and a screen label can."},
+           {"n":"2","t":"Output","d":"I tick only the fields I need. A narrow result fits on one screenshot, and with the selection criteria displayed above it the picture explains itself."},
+           {"n":"3","t":"Number of Entries","d":"A count that surprises me is a finding before I have seen one row. Three invoices expected, three counted: now the rows are worth reading."},
+           {"n":"4","t":"Execute (F8)","d":"Only now. I also set the result list to show technical names as column headings, a user setting, so the list and my notes use the same words."}]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="se16n-3" data-k="3" data-t="Hit list">
+        <h3 class="sp-title">Read the hit list: base, but no tax</h3>
+        <p class="sp-note">Three rows, each with a base and a tax of 0.00. This is the moment from the first chapter. Zero is the right value for an at-payment type on an invoice.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"SE16N","title":"WITH_ITEM: Display of Entries Found",
+         "menu":["Table Entry","Edit","Goto","System","Help"],
+         "body":[
+           {"form":[{"l":"Search in Table","v":"WITH_ITEM","ro":1},{"l":"Number of Hits","v":"3","ro":1,"co":"1"},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
+           {"grid":{"dense":1,"bar":["Details"],
+             "cols":["BUKRS","BELNR","GJAHR",{"t":"BUZEI","co":"2"},"WITHT","WT_WITHCD",{"t":"WT_QSSHH","r":1,"co":"3"},{"t":"WT_QSSHB","r":1},{"t":"WT_QBSHH","r":1,"co":"4"},{"t":"WT_QBSHB","r":1}],
+             "rows":[
+               {"sel":1,"c":["TH01","1900000412","2026","1","W2","S3",{"v":"100,000.00-","r":1},{"v":"100,000.00-","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}]},
+               ["TH01","1900000418","2026","1","W2","S3",{"v":"40,000.00-","r":1},{"v":"40,000.00-","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}],
+               ["TH01","1900000425","2026","1","W2","S3",{"v":"25,000.00-","r":1},{"v":"25,000.00-","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}]]}}],
+         "status":false,
+         "cap":"WITH_ITEM for type W2, code S3, company code TH01, 2026. Column headings switched to technical names.",
+         "callouts":[
+           {"n":"1","t":"Number of Hits: 3","d":"Below the ceiling of 500, so the list is complete, and equal to the count I predicted."},
+           {"n":"2","t":"BUZEI = 1","d":"The vendor line of each invoice. WITH_ITEM never points at the withholding G/L line."},
+           {"n":"3","t":"WT_QSSHH, the base","d":"Base in local currency, with WT_QSSHB in document currency beside it. Equal here because the documents are in THB. The trailing minus follows the vendor line, a credit."},
+           {"n":"4","t":"WT_QBSHH = 0.00","d":"Not a defect. W2 deducts at payment, so the invoice row keeps the base and waits. The tax is on the payment's row, under another document number."}]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="se16n-4" data-k="4" data-t="Details">
+        <h3 class="sp-title">Open Details to learn the row</h3>
+        <p class="sp-note">I select the row of 1900000412 and press <b>Details</b>. It is the fastest way to learn every field of a table without opening the dictionary.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"SE16N","title":"WITH_ITEM: Display of Entries Found",
+         "menu":["Table Entry","Edit","Goto","System","Help"],
+         "body":[
+           {"form":[{"l":"Search in Table","v":"WITH_ITEM","ro":1},{"l":"Number of Hits","v":"3","ro":1}],"cols":2,"lw":150},
+           {"grid":{"dense":1,"bar":["Details"],"cols":["BUKRS","BELNR","GJAHR","BUZEI","WITHT","WT_WITHCD"],
+             "rows":[{"sel":1,"c":["TH01","1900000412","2026","1","W2","S3"]},["TH01","1900000418","2026","1","W2","S3"],["TH01","1900000425","2026","1","W2","S3"]]}},
+           {"pop":{"title":"Detailed Display","w":600,"body":[
+             {"grid":{"dense":1,"cols":["Fld Name","Value",{"t":"Value Unconverted","co":"2"},{"t":"Technical Field Name","co":"1"}],
+               "rows":[
+                 ["Client","100","100","MANDT"],
+                 ["Company Code","TH01","TH01","BUKRS"],
+                 ["Document Number","1900000412","1900000412","BELNR"],
+                 ["Fiscal Year","2026","2026","GJAHR"],
+                 ["Item","001","001","BUZEI"],
+                 ["Withholding Tax Type","W2","W2","WITHT"],
+                 ["Withholding Tax Code","S3","S3","WT_WITHCD"],
+                 {"co":"3","c":["W/Tax Base Amnt in LC","100,000.00-","100000.00-","WT_QSSHH"]},
+                 ["W/Tax Base Amt in DC","100,000.00-","100000.00-","WT_QSSHB"]]}}],
+             "btns":[{"t":"Continue","emph":1}]}}],
+         "status":false,
+         "cap":"Detailed Display of one WITH_ITEM row: label, value, raw value and technical name side by side.",
+         "callouts":[
+           {"n":"1","t":"Technical Field Name","d":"Label and technical name in one list. The first five rows after the client are the key: document key, vendor line, withholding type."},
+           {"n":"2","t":"Value Unconverted","d":"What the database holds before the screen formats it. Here only the separator differs. For dates and some currencies the difference is the whole story: see Raw storage."},
+           {"n":"3","t":"The base, once more","d":"The withheld amounts and the certificate number are further down the same list. On this invoice they are zero and blank, and that is correct."}]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="se16n-5" data-k="5" data-t="BSAK">
+        <h3 class="sp-title">Cross to the payment through AUGBL</h3>
+        <p class="sp-note">The invoice's vendor line carries clearing document 1500000231. I turn the selection round and read <code class="tk is-t">BSAK</code> with <code>AUGBL</code> = 1500000231 to see everything that payment cleared.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"SE16N","title":"BSAK: Display of Entries Found",
+         "menu":["Table Entry","Edit","Goto","System","Help"],
+         "body":[
+           {"form":[{"l":"Search in Table","v":"BSAK","ro":1},{"l":"Number of Hits","v":"2","ro":1,"co":"1"},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
+           {"grid":{"dense":1,"bar":["Details"],
+             "cols":["BUKRS","LIFNR",{"t":"AUGBL","co":"2"},"AUGDT","GJAHR",{"t":"BELNR","co":"3"},"BUZEI","BLART","SHKZG",{"t":"DMBTR","r":1}],
+             "rows":[
+               ["TH01","1000234","1500000231","26.11.2026","2026","1500000231","1","KZ","S",{"v":"107,000.00","r":1}],
+               {"sel":1,"c":["TH01","1000234","1500000231","26.11.2026","2026","1900000412","1","KR","H",{"v":"107,000.00","r":1}]}]}}],
+         "status":false,
+         "cap":"BSAK, cleared vendor items, selected with BUKRS = TH01 and AUGBL = 1500000231.",
+         "callouts":[
+           {"n":"1","t":"Two hits for one invoice","d":"The payment's own vendor line is cleared too, by itself. The rule: AUGBL = payment number, then drop the row where BELNR = AUGBL."},
+           {"n":"2","t":"AUGBL","d":"The invoice line received the payment's number, with the clearing date beside it. Nothing on the payment points back."},
+           {"n":"3","t":"BELNR 1900000412, type KR","d":"The invoice this payment cleared. One payment can clear many invoices, and partial payments add documents of their own, so a report that assumes one invoice per payment goes wrong."}]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="se16n-6" data-k="6" data-t="Payment">
+        <h3 class="sp-title">Read the payment's withholding</h3>
+        <p class="sp-note">In <code class="tk">FB03</code> I open payment 1500000231, double-click the vendor line and press <b>Withholding Tax Data</b>. Here is the amount the invoice row did not have.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB03","title":"Display Document: Line Item 001",
+         "menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
+         "tools":["Additional Data",{"t":"Withholding Tax Data","co":"1"}],
+         "body":[
+           {"form":[{"l":"Vendor","v":"1000234","ro":1,"d":"Sample Consulting Co., Ltd."},{"l":"Company Code","v":"TH01","ro":1},{"l":"Doc. No.","v":"1500000231","ro":1},{"l":"Amount","v":"107,000.00","v2":"THB","ro":1}],"cols":2,"lw":120},
+           {"pop":{"title":"Display Withholding Tax Information","w":680,"body":[
+             {"grid":{"dense":1,"cols":["Name of WTax Type","WTax Code",{"t":"W/Tax Base","r":1,"co":"2"},{"t":"W/Tax Amt","r":1,"co":"3"},{"t":"W/Tax Base LC","r":1},{"t":"W/Tax Amnt LC","r":1}],
+               "rows":[["W2 Deduct at payment","S3",{"v":"100,000.00","r":1},{"v":"3,000.00","r":1},{"v":"100,000.00","r":1},{"v":"3,000.00","r":1}]]}}],
+             "btns":[{"t":"Continue","emph":1}]}}],
+         "status":false,
+         "cap":"The vendor line of payment 1500000231 and the withholding data behind it.",
+         "callouts":[
+           {"n":"1","t":"Withholding Tax Data","d":"Reached from the vendor line. The withholding payable line of the same document is a plain G/L line: the data hangs off line 1, which is what WITH_ITEM-BUZEI says."},
+           {"n":"2","t":"Base 100,000.00","d":"The same base as the invoice row, same type and code. Invoice base and payment tax are the pair a withholding report has to bring together."},
+           {"n":"3","t":"Tax 3,000.00","d":"3% of the 100,000.00 base, not of the 107,000.00 gross. The bank line is 104,000.00 and the withholding payable line 3,000.00."}]}
+        </script></figure>
+        <div class="xt-box is-ok"><b>Check</b>Three independent reads, one conclusion. Invoice row: base 100,000.00, tax 0.00. Cleared by 1500000231. Payment: 100,000.00 × 3% = 3,000.00. Nothing is wrong, and I can show why.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="xt-h3" id="lab-f1">Lab 2 · From a screen field to its table</h3>
+  <div class="sp" data-label="F1 steps" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+      <div class="sp-step" id="f1-1" data-k="1" data-t="Field">
+        <h3 class="sp-title">Put the cursor on the field</h3>
+        <p class="sp-note">A Thai tax document needs one business place. To check it in a table I first need its real name. In <code class="tk">FB03</code>, on the vendor line of the invoice, I click the field and press F1.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB03","title":"Display Document: Line Item 001",
+         "menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
+         "tools":["Additional Data","Withholding Tax Data"],
+         "body":[
+           {"form":[{"l":"Vendor","v":"1000234","ro":1,"d":"Sample Consulting Co., Ltd."},{"l":"G/L Acct","v":"2100100","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Doc. No.","v":"1900000412","ro":1}],"cols":2,"lw":120},
+           {"box":"Item 1 / Invoice / 31","body":[
+             {"form":[{"l":"Amount","v":"107,000.00","v2":"THB","ro":1},{"l":"Bus.Place/Sectn","v":"0001","v2":"","ro":1,"focus":1,"co":"1"}],"cols":2,"lw":130}]}],
+         "status":false,
+         "cap":"The vendor line of invoice 1900000412, cursor on the business place.",
+         "callouts":[
+           {"n":"1","t":"The label is not the name","d":"Bus.Place/Sectn is two fields on one row, and a label never says which table it belongs to. F1 opens the field help, and its Technical Information button answers the question."}]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="f1-2" data-k="2" data-t="Technical info">
+        <h3 class="sp-title">Read table and field</h3>
+        <p class="sp-note">Technical Information names the program, the table and the field. One line goes into my notes: <code class="tk is-t">BSEG-BUPLA</code>.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB03","title":"Display Document: Line Item 001",
+         "menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
+         "body":[
+           {"form":[{"l":"Vendor","v":"1000234","ro":1},{"l":"Doc. No.","v":"1900000412","ro":1},{"l":"Bus.Place/Sectn","v":"0001","ro":1,"focus":1}],"cols":2,"lw":130},
+           {"pop":{"title":"Technical Information","w":460,"body":[
+             {"h":"Screen Data"},
+             {"form":[{"l":"Program Name","v":"SAPMF05L","ro":1}],"lw":150},
+             {"h":"Field Data"},
+             {"form":[{"l":"Table Name","v":"BSEG","ro":1,"co":"1"},{"l":"Field Name","v":"BUPLA","ro":1,"co":"2"},{"l":"Data Element","v":"BUPLA","ro":1}],"lw":150},
+             {"h":"Field Description for Batch Input"},
+             {"form":[{"l":"Screen Field","v":"BSEG-BUPLA","ro":1,"co":"3"}],"lw":150}],
+             "btns":[{"t":"Close","emph":1}]}}],
+         "status":false,
+         "cap":"Technical Information for the business place field (the part of the dialog I read).",
+         "callouts":[
+           {"n":"1","t":"Table Name: BSEG","d":"A real table, so SE16N can open it. The business place of this line is stored on the BSEG row of line 1."},
+           {"n":"2","t":"Field Name: BUPLA","d":"The name to select on. BSET carries a field of the same name, so the tax row can be checked against the vendor line."},
+           {"n":"3","t":"Screen Field","d":"Table and field in one string. This is the line I copy into a test note or a defect."}]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="f1-3" data-k="3" data-t="Structure">
+        <h3 class="sp-title">When F1 names a structure</h3>
+        <p class="sp-note">The same keys on the Amount field of <code class="tk">FB60</code> give a different kind of answer. <code>INVFO</code> will not open in SE16N.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB60","title":"Enter Vendor Invoice: Company Code TH01",
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["Simulate","Park","Hold"],
+         "body":[
+           {"form":[{"l":"Vendor","v":"1000234","req":1},{"l":"Invoice date","v":"10.11.2026","req":1},{"l":"Amount","v":"107,000.00","v2":"THB","focus":1}],"cols":2,"lw":120},
+           {"pop":{"title":"Technical Information","w":460,"body":[
+             {"h":"Field Data"},
+             {"form":[{"l":"Table Name","v":"INVFO","ro":1,"co":"1"},{"l":"Field Name","v":"WRBTR","ro":1,"co":"2"},{"l":"Data Element","v":"WRBTR","ro":1}],"lw":150},
+             {"h":"Field Description for Batch Input"},
+             {"form":[{"l":"Screen Field","v":"INVFO-WRBTR","ro":1}],"lw":150}],
+             "btns":[{"t":"Close","emph":1}]}}],
+         "status":false,
+         "cap":"Technical Information on the Amount field of the invoice entry screen.",
+         "callouts":[
+           {"n":"1","t":"INVFO is a structure","d":"A work area the entry screen fills while I type. Nothing is ever stored under that name, so there is nothing for SE16N to read. The real table is one step behind."},
+           {"n":"2","t":"The field name still helps","d":"WRBTR is the amount in document currency, and BSEG has a field of the same name. After posting, that is where the value lives."}]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="f1-4" data-k="4" data-t="DD02L">
+        <h3 class="sp-title">Ask the dictionary what kind of object it is</h3>
+        <p class="sp-note">Tables that describe tables are tables too. <code class="tk is-t">DD02L</code> tells me, in one read, why <code>BSEG</code> opens, why <code>BSAK</code> opens and why <code>INVFO</code> never will.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"SE16N","title":"DD02L: Display of Entries Found",
+         "menu":["Table Entry","Edit","Goto","System","Help"],
+         "body":[
+           {"form":[{"l":"Search in Table","v":"DD02L","ro":1},{"l":"Number of Hits","v":"3","ro":1},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
+           {"grid":{"dense":1,"bar":["Details"],"cols":["TABNAME","AS4LOCAL","TABCLASS"],
+             "rows":[
+               ["BSAK","A",{"v":"VIEW","co":"1"}],
+               ["BSEG","A",{"v":"TRANSP","co":"2"}],
+               ["INVFO","A",{"v":"INTTAB","co":"3"}]]}}],
+         "status":false,
+         "cap":"DD02L for three names from this lesson.",
+         "callouts":[
+           {"n":"1","t":"VIEW","d":"BSAK answers like a table but stores nothing itself: the compatibility view from the names chapter, seen from the dictionary."},
+           {"n":"2","t":"TRANSP","d":"A transparent table. Rows exist and SE16N reads them."},
+           {"n":"3","t":"INTTAB","d":"A structure: no rows, ever. When F1 lands on one, I search the field name in DD03L, or an SQL trace of one run lists every table actually read."}]}
+        </script></figure>
+        <div class="xt-box is-tip"><b>From practice</b><code>DD03L</code> holds every field of every table. <code>TABNAME</code> = WITH_ITEM with <code>KEYFLAG</code> = X returns the primary key without opening the dictionary. <code>FIELDNAME</code> = PRCTR lists every table that carries a profit centre.</div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ================= 5 · VAT CHAIN ================= -->
+<article class="xt-sec" id="vat" aria-labelledby="vat-h">
+  <span class="xt-tag">The VAT chain</span>
+  <h2 class="xt-h2" id="vat-h">The tax code is only a label. <em>The rate, the account and the posted result live in three other places.</em></h2>
+  <p class="xt-p">A tax code on a line says "use this recipe". The rate is a condition record. The account comes from the account key of the procedure step (<code class="tk is-t">T683S-KVSL1</code>, which becomes <code>KTOSL</code> on the tax line) and <code class="tk is-t">T030K</code>. The result of each posting is written to <code class="tk is-t">BSET</code>, and the return is built from BSET.</p>
+  <ol class="xt-flow">
+    <li><div class="st"><b>Tax code on the line</b><small>BSEG-MWSKZ</small></div></li>
+    <li><div class="st"><b>Procedure, input or output</b><small>T007A</small></div></li>
+    <li><div class="st"><b>Rate</b><small>A003 → KONP</small></div></li>
+    <li><div class="st"><b>Account</b><small>KTOSL + MWSKZ → T030K</small></div></li>
+    <li><div class="st is-own"><b>What was posted</b><small>BSET</small></div></li>
+    <li><div class="st"><b>The return</b><small>RFUMSV00 · BKPF + BSET</small></div></li>
+  </ol>
+
+  <h3 class="xt-h3" id="lab-rate">Lab 3 · Prove the rate of V7 in three reads</h3>
+  <div class="sp" data-label="Rate lookup steps" data-next="Next read" data-all="Show all three reads">
+    <div class="sp-stage">
+      <div class="sp-step" id="vat-1" data-k="1" data-t="T007A">
+        <h3 class="sp-title">The tax code: procedure and type</h3>
+        <p class="sp-note">I select <code>KALSM</code> = TAXTH. Six codes come back, and two of them point at another code.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"SE16N","title":"T007A: Display of Entries Found",
+         "menu":["Table Entry","Edit","Goto","System","Help"],
+         "body":[
+           {"form":[{"l":"Search in Table","v":"T007A","ro":1},{"l":"Number of Hits","v":"6","ro":1},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
+           {"grid":{"dense":1,"bar":["Details"],"cols":[{"t":"KALSM","co":"1"},"MWSKZ",{"t":"MWART","co":"2"},{"t":"ZMWSK","co":"3"}],
+             "rows":[["TAXTH","D7","V","V7"],["TAXTH","DO","A","O7"],["TAXTH","O7","A",""],["TAXTH","S7","V",""],["TAXTH","V0","V",""],{"sel":1,"c":["TAXTH","V7","V",""]}]}}],
+         "status":false,
+         "cap":"T007A for one calculation procedure (sample codes).",
+         "callouts":[
+           {"n":"1","t":"KALSM","d":"A tax code belongs to a procedure, not to a company code. T007A alone cannot tell me which company uses V7."},
+           {"n":"2","t":"MWART","d":"V input tax, A output tax. It decides which side of the return the base lands on."},
+           {"n":"3","t":"ZMWSK","d":"The target code for deferred tax. D7 becomes V7 when the transfer runs, and the transfer writes new BSET rows. A report run before it sees only D7."}]}
+        </script></figure>
+      </div>
+      <div class="sp-step" id="vat-2" data-k="2" data-t="A003">
+        <h3 class="sp-title">The condition table: find the record</h3>
+        <p class="sp-note">Application TX, country TH, tax code V7. The answer is a pointer, not a rate.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"SE16N","title":"A003: Display of Entries Found",
+         "menu":["Table Entry","Edit","Goto","System","Help"],
+         "body":[
+           {"form":[{"l":"Search in Table","v":"A003","ro":1},{"l":"Number of Hits","v":"1","ro":1,"co":"2"},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
+           {"grid":{"dense":1,"bar":["Details"],"cols":[{"t":"KAPPL","co":"1"},"KSCHL","ALAND","MWSKZ",{"t":"KNUMH","co":"3"}],
+             "rows":[{"sel":1,"c":["TX","MWVS","TH","V7","0000004711"]}]}}],
+         "status":false,
+         "cap":"A003 for tax code V7 in Thailand (sample record number).",
+         "callouts":[
+           {"n":"1","t":"KAPPL = TX","d":"Tax conditions use the pricing tables with application TX. The country comes from the company code."},
+           {"n":"2","t":"One hit","d":"One row per active condition type of the tax code. V7 has one, the input tax condition. A self-assessed code such as S7 returns two, and posts two tax lines."},
+           {"n":"3","t":"KNUMH","d":"The condition record number. Meaningless alone: it is the key of the next table."}]}
+        </script></figure>
+      </div>
+      <div class="sp-step" id="vat-3" data-k="3" data-t="KONP">
+        <h3 class="sp-title">The condition record: the rate itself</h3>
+        <p class="sp-note">One more read with <code>KNUMH</code>. The value needs dividing before it means anything.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"SE16N","title":"KONP: Display of Entries Found",
+         "menu":["Table Entry","Edit","Goto","System","Help"],
+         "body":[
+           {"form":[{"l":"Search in Table","v":"KONP","ro":1},{"l":"Number of Hits","v":"1","ro":1},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
+           {"grid":{"dense":1,"bar":["Details"],"cols":["KNUMH","KOPOS","KAPPL","KSCHL",{"t":"KBETR","r":1,"co":"1"},{"t":"KONWA","co":"2"},{"t":"LOEVM_KO","co":"3"}],
+             "rows":[{"sel":1,"c":["0000004711","01","TX","MWVS",{"v":"70.00","r":1},"%",""]}]}}],
+         "status":false,
+         "cap":"KONP, the item of condition record 0000004711.",
+         "callouts":[
+           {"n":"1","t":"KBETR = 70.00","d":"Rates are stored times ten: 70.00 ÷ 10 = 7%. So the invoice must show 100,000.00 × 7% = 7,000.00 in BSET-HWSTE. Now I have an expected value I did not copy from the report."},
+           {"n":"2","t":"KONWA = %","d":"A percentage, not an amount in a currency."},
+           {"n":"3","t":"LOEVM_KO is blank","d":"The deletion flag. A flagged record is still a row in the table, and a tax code can have several records, so I check the flag before I trust the rate."}]}
+        </script></figure>
+        <div class="xt-box is-ok"><b>Check</b>The account is one read more: <code>BSEG-KTOSL</code> and <code>MWSKZ</code> of the tax line, with the chart of accounts, in <code>T030K</code>. The account on the line must equal <code>KONTS</code> or <code>KONTH</code>. If it does, the program is innocent and the question becomes a configuration question.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="xt-h3">BSET holds the result, and it does not sign its amounts</h3>
+  <p class="xt-p">Three documents: the invoice from the first chapter, a credit memo, and a foreign service posted with the self-assessed code S7 on a base of 36,500.00.</p>
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"SE16N","title":"BSET: Display of Entries Found",
+     "menu":["Table Entry","Edit","Goto","System","Help"],
+     "body":[
+       {"form":[{"l":"Search in Table","v":"BSET","ro":1},{"l":"Number of Hits","v":"4","ro":1},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
+       {"grid":{"dense":1,"bar":["Details"],
+         "cols":["BUKRS","BELNR","GJAHR","BUZEI","MWSKZ","KTOSL",{"t":"SHKZG","co":"1"},"HKONT",{"t":"HWBAS","r":1},{"t":"HWSTE","r":1,"co":"4"}],
+         "rows":[
+           ["TH01","1900000412","2026","1","V7","VST","S","1540100",{"v":"100,000.00","r":1},{"v":"7,000.00","r":1}],
+           {"co":"2","c":["TH01","1900000419","2026","1","V7","VST","H","1540100",{"v":"20,000.00","r":1},{"v":"1,400.00","r":1}]},
+           {"co":"3","c":["TH01","1900000433","2026","1","S7","VST","S","1540300",{"v":"36,500.00","r":1},{"v":"2,555.00","r":1}]},
+           ["TH01","1900000433","2026","2","S7","MWS","H","2150300",{"v":"36,500.00","r":1},{"v":"2,555.00","r":1}]]}}],
+     "status":false,
+     "cap":"BSET for three documents. Accounts 1540300 and 2150300 are sample accounts for self-assessed input and output VAT.",
+     "callouts":[
+       {"n":"1","t":"SHKZG carries the sign","d":"HWBAS and HWSTE are stored unsigned. S adds, H subtracts. A sum that ignores this column is wrong the first time a credit memo appears."},
+       {"n":"2","t":"The credit memo","d":"Same code, same key, same account as the invoice above. Only the H tells me it reduces input VAT."},
+       {"n":"3","t":"One code, two rows","d":"A self-assessed code posts an input row and an output row with opposite signs and different keys (here VST and MWS; the keys depend on the procedure). Summed by tax code alone, S7 is zero."},
+       {"n":"4","t":"Two totals","d":"Unsigned, the tax column adds up to 13,510.00. With the sign applied it is 5,600.00, the claimable input VAT: 7,000.00 less 1,400.00, while the two S7 rows cancel."}]}
+    </script>
+  </figure>
+  <div class="et-two">
+    <div class="xt-box is-trap"><b>Trap · in BSET, not in BSEG</b>Non-deductible input tax is usually not a separate G/L line. It is added to the expense line. BSET still shows it; BSEG does not.</div>
+    <div class="xt-box is-trap"><b>Trap · in the G/L, not in BSET</b>A manual posting straight to a tax account, with no tax code, writes no BSET row. The account balance moves and the return does not. Reconciling BSET to the tax accounts is my first check before I trust a return.</div>
+  </div>
+
+  <h3 class="xt-h3" id="review">Your turn: seven BSET rows, three wrong values</h3>
+  <div class="xt-box is-tip"><b>Scenario</b>Company code TH01, 2026, every document in THB, every base as invoiced. <b>V7</b> is input VAT 7%: key VST, account 1540100. <b>V0</b> is input VAT 0%. <b>S7</b> is self-assessed VAT 7% on a foreign service: one input row (VST, debit, 1540300) and one output row (MWS, credit, 2150300) with the same base and tax. Documents 1900000451 to 1900000455 are vendor invoices; 1900000456 is a vendor credit memo.</div>
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"SE16N","title":"BSET: Display of Entries Found",
+     "menu":["Table Entry","Edit","Goto","System","Help"],
+     "review":{"ask":"Seven BSET rows from six documents. Click every value you would not sign off, then submit.",
+       "note":"Three causes, three different owners. A tax that is not 7% of its base was overtyped at entry: a posting question. An output leg posted as a debit breaks the netting of the self-assessed code. A V7 row on the output account is a T030K question, and no report can repair it. The 0% row and the credit memo are fine: a zero rate still records its base, and a credit shows as H because the amounts are unsigned."},
+     "body":[
+       {"form":[{"l":"Search in Table","v":"BSET","ro":1},{"l":"Number of Hits","v":"7","ro":1}],"cols":2,"lw":150},
+       {"grid":{"dense":1,
+         "cols":["BUKRS","BELNR","GJAHR","BUZEI","MWSKZ","KTOSL","SHKZG","HKONT",{"t":"HWBAS","r":1},{"t":"HWSTE","r":1}],
+         "rows":[
+           ["TH01","1900000451","2026","1","V7","VST","S","1540100",{"v":"50,000.00","r":1},{"v":"3,500.00","r":1}],
+           ["TH01","1900000452","2026","1","V0","VST","S","1540100",{"v":"12,000.00","r":1},{"v":"0.00","r":1}],
+           ["TH01","1900000453","2026","1","V7","VST","S","1540100",{"v":"80,000.00","r":1},{"v":"5,650.00","r":1,"bug":"7% of 80,000.00 is 5,600.00. The stored tax is 50.00 too high: someone overtyped the calculated amount.","fix":"5,600.00"}],
+           ["TH01","1900000454","2026","1","S7","VST","S","1540300",{"v":"73,000.00","r":1},{"v":"5,110.00","r":1}],
+           ["TH01","1900000454","2026","2","S7","MWS",{"v":"S","bug":"The output leg of a self-assessed code must be a credit. With two debits the code no longer nets to zero.","fix":"H"},"2150300",{"v":"73,000.00","r":1},{"v":"5,110.00","r":1}],
+           ["TH01","1900000455","2026","1","V7","VST","S",{"v":"2150100","bug":"Key VST with code V7 must post to the input VAT account. 2150100 is the output VAT account: read the T030K row.","fix":"1540100"},{"v":"30,000.00","r":1},{"v":"2,100.00","r":1}],
+           ["TH01","1900000456","2026","1","V7","VST","H","1540100",{"v":"20,000.00","r":1},{"v":"1,400.00","r":1}]]}}],
+     "status":false}
+    </script>
+  </figure>
+</article>
+
+<!-- ================= 6 · WITHHOLDING CHAIN ================= -->
+<article class="xt-sec" id="wht" aria-labelledby="wht-h">
+  <span class="xt-tag">The withholding chain</span>
+  <h2 class="xt-h2" id="wht-h">The type says which return and when. The code says how much. <em>WITH_ITEM says what happened.</em></h2>
+  <p class="xt-p">A supplier is made liable per company code and type in <code class="tk is-t">LFBW</code>. At posting, the system copies every liable type into <code class="tk is-t">WITH_ITEM</code> against the vendor line and generates the tax payable line with transaction key WIT. Which document carries the tax depends on one field of the type: <code class="tk is-t">T059P-WT_POSTM</code>.</p>
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Posting time of the type</th><th>WITH_ITEM row of the invoice</th><th>WITH_ITEM row of the payment</th></tr></thead>
+    <tbody>
+      <tr><td>At invoice, like W1</td><td>base <b>and</b> tax</td><td>none</td></tr>
+      <tr class="is-hl"><td>At payment, like W2</td><td>base, but <b>zero tax</b></td><td>the tax</td></tr>
+    </tbody>
+  </table></div>
+  <p class="xt-p">So a report has to decide which document it starts from, then cross to the other through <code>AUGBL</code>. A program that forgets half of that sentence shows a base without its tax, or a tax without its base.</p>
+
+  <h3 class="xt-h3">Post the payment, then look at what its third line is missing</h3>
+  <div class="jx"><script type="application/json">
+  {"title":"Payment 1500000231, withholding deducted at payment","cur":"THB","dec":2,"tx":false,
+   "lines":[
+     {"pk":"25","acct":"1000234 Vendor, clearing invoice 1900000412","dr":107000,"note":"Line 1. WITH_ITEM-BUZEI points here."},
+     {"pk":"50","acct":"1110100 Bank","cr":104000,"note":"What leaves the bank: 107,000.00 less 3,000.00."},
+     {"pk":"50","acct":"2160100 WHT payable","cr":3000,"note":"Generated, KTOSL = WIT. 3% of the 100,000.00 base. A G/L line with no vendor number."}],
+   "note":"Post the three lines. The beam only settles when the generated line is in.",
+   "done":"Dr 107,000.00 = Cr 104,000.00 + 3,000.00. Three BSEG rows, one WITH_ITEM row against line 1, no BSET row."}
+  </script></div>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"SE16N","title":"BSEG: Display of Entries Found",
+     "menu":["Table Entry","Edit","Goto","System","Help"],
+     "body":[
+       {"form":[{"l":"Search in Table","v":"BSEG","ro":1},{"l":"Number of Hits","v":"3","ro":1},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
+       {"grid":{"dense":1,"bar":["Details"],
+         "cols":["BUKRS","BELNR","GJAHR","BUZEI","BSCHL","KOART",{"t":"LIFNR","co":"2"},"HKONT","SHKZG",{"t":"DMBTR","r":1},{"t":"KTOSL","co":"3"}],
+         "rows":[
+           {"co":"1","c":["TH01","1500000231","2026","1","25","K","1000234","2100100","S",{"v":"107,000.00","r":1},""]},
+           ["TH01","1500000231","2026","2","50","S","","1110100","H",{"v":"104,000.00","r":1},""],
+           ["TH01","1500000231","2026","3","50","S","","2160100","H",{"v":"3,000.00","r":1},"WIT"]]}}],
+     "status":false,
+     "cap":"BSEG for payment 1500000231: the same three lines as the beam above, as the table stores them.",
+     "callouts":[
+       {"n":"1","t":"Line 1, the vendor line","d":"Account type K with the supplier number. The WITH_ITEM row of this document has BUZEI = 1 and repeats the vendor in WT_ACCO."},
+       {"n":"2","t":"LIFNR is empty on line 3","d":"The withholding line is a G/L line. A program that loops over WIT lines and reads the vendor from the line finds nothing, or keeps the value of the previous row."},
+       {"n":"3","t":"KTOSL = WIT","d":"Why the system created the line. With the chart of accounts it leads to T030, where the account 2160100 must appear as KONTS or KONTH."}]}
+    </script>
+  </figure>
+  <div class="et-two">
+    <div class="xt-box is-trap"><b>Trap · rows that are not withholding</b>WITH_ITEM holds a row for every liable type, even when no code was chosen or the tax is zero. Filter <code>WT_WITHCD</code> not blank and non-zero amounts before counting documents.</div>
+    <div class="xt-box is-tip"><b>From practice</b>When 3% of the base does not give the tax, I look at <code>WT_BASMAN</code> and <code>WT_AMNMAN</code> before I suspect the code. They flag a base or an amount that a user typed over the calculated one.</div>
+  </div>
+
+  <h3 class="xt-h3" id="trace">Your turn: trace a withholding report line back to its sources</h3>
+  <p class="xt-p">A reconciliation line shows vendor, payment document and 3,000.00. Put the reads in the order I make them: payment before invoice, header before satellites.</p>
+  <div class="xo"><script type="application/json">
+  {"title":"Trace a withholding report line back to its sources",
+   "items":[
+     "Report row: note the payment's document key (company code, number, year)",
+     "BKPF of the payment: posting date, currency, the rate it used",
+     "WITH_ITEM of the payment: tax withheld, type and code, the vendor in WT_ACCO",
+     "BSAK with AUGBL = payment number: the invoice lines it cleared",
+     "WITH_ITEM of each invoice: the base, same type and code",
+     "BSET of the invoice for its VAT, and BSEC if a payee was typed in"],
+   "why":"Start where the report starts. The payment's header and withholding row give the amount and the vendor. Only then does AUGBL lead to the invoices, whose rows hold the base, the VAT and, for a one-time vendor, the name that has to be printed."}
+  </script></div>
+</article>
+
+<!-- ================= 7 · TAX NUMBERS ================= -->
+<article class="xt-sec" id="taxno" aria-labelledby="taxno-h">
+  <span class="xt-tag">Master data</span>
+  <h2 class="xt-h2" id="taxno-h">A tax number can live in three places. <em>Before I call a form wrong, I find out which one it reads.</em></h2>
+  <p class="xt-p">In S/4HANA the business partner is the person or organisation; supplier and customer are roles it plays. Maintenance happens in <code class="tk">BP</code> and is synchronised into <code class="tk is-t">LFA1</code>, which FI still reads. Synchronisation is a copy with rules, so the two sides can legitimately disagree, and one document can override both.</p>
+  <div class="xt-grid">
+    <div class="xt-card et-drawer"><span class="k">Drawer 1 · partner</span><h3>Where it is maintained</h3><p><code>DFKKBPTAXNUM-TAXNUM</code><br>One row per partner and tax category. A number here can fail to reach the supplier record.</p></div>
+    <div class="xt-card et-drawer"><span class="k">Drawer 2 · supplier</span><h3>The synchronised copy</h3><p><code>LFA1-STCD1</code> to <code>STCD5</code><br>What FI and most reports read. Right only if the copy arrived.</p></div>
+    <div class="xt-card et-drawer"><span class="k">Drawer 3 · document</span><h3>Typed into one posting</h3><p><code>BSEC-STCD1</code>, <code>NAME1</code><br>For a one-time account (<code>LFA1-XCPDK</code>) or an individual payee (<code>LFA1-XZEMP</code>). Overrides the other two for that document only.</p></div>
+  </div>
+  <ol class="xt-flow">
+    <li><div class="st"><b>Supplier</b><small>LFA1-LIFNR</small></div></li>
+    <li><div class="st is-own"><b>The link</b><small>CVI_VEND_LINK · VENDOR → PARTNER_GUID</small></div></li>
+    <li><div class="st"><b>Partner</b><small>BUT000-PARTNER</small></div></li>
+    <li><div class="st"><b>Tax number</b><small>DFKKBPTAXNUM · PARTNER + TAXTYPE</small></div></li>
+  </ol>
+  <p class="xt-p">The partner number and the supplier number are often equal. Only <code class="tk is-t">CVI_VEND_LINK</code> proves it, and it is the reliable route when the number ranges differ.</p>
+
+  <div class="xc"><script type="application/json">
+  {"title":"Which tax number will the form print?",
+   "inputs":[
+     {"k":"payee","l":"Who was paid","opts":[["The vendor in the master record",0],["A payee typed into the posting (BSEC)",1]],"sel":1},
+     {"k":"sync","l":"Tax number in LFA1","opts":[["Synchronised from the partner",1],["Missing: maintained on the partner only",0]]},
+     {"k":"reads","l":"The form is designed to read","opts":[["LFA1 only",0],["DFKKBPTAXNUM, through CVI_VEND_LINK",1],["BSEC first, then LFA1",2]]}],
+   "out":[
+     {"l":"The form prints","f":"reads == 1 ? 'The partner tax number, from DFKKBPTAXNUM' : (reads == 2 && payee) ? 'The typed payee, name and tax number, from BSEC' : sync ? 'The supplier tax number, from LFA1' : 'A blank: LFA1 holds no number'","text":true,"cls":"key"},
+     {"l":"The party really paid","f":"payee ? 'The payee typed in, stored in BSEC against the vendor line' : 'The vendor of the master record'","text":true},
+     {"l":"Verdict","f":"(payee && reads != 2) ? 'Mismatch. The form shows the account holder, not the party paid. Whenever XCPDK or XZEMP is set, read BSEC first.' : (!sync && !payee && reads != 1) ? 'Blank on the form although BP shows a number. The copy never reached LFA1: first a synchronisation question, then a design question.' : 'Consistent. The number printed belongs to the party that was paid.'","text":true}],
+   "note":"Which of the three the legal form requires is a tax question. The tables only tell me which one the program read."}
+  </script></div>
+</article>
+
+<!-- ================= 8 · RAW STORAGE ================= -->
+<article class="xt-sec" id="storage" aria-labelledby="storage-h">
+  <span class="xt-tag">Raw storage</span>
+  <h2 class="xt-h2" id="storage-h">The screen translates what the database stores. <em>Dates are inverted, decimals are shifted, and one line can be three.</em></h2>
+  <p class="xt-p">SE16N and FB03 quietly convert what they show. A raw extract, a spreadsheet or a program that skips the conversion does not. Three conversions sit behind most "the numbers do not match" conversations.</p>
+
+  <h3 class="xt-h3">The valid-from date of a rate is stored inverted</h3>
+  <p class="xt-p"><code class="tk is-t">TCURR-GDATU</code> = 99999999 − YYYYMMDD. So 21.09.2026 is stored as 79739078 and 01.01.2026 as 79739898: the newer date gives the smaller number, and the newest rate sorts first. SE16N converts the date on its selection screen. An export does not.</p>
+  <div class="xc"><script type="application/json">
+  {"title":"Inverted date: what TCURR stores",
+   "inputs":[
+     {"k":"d","l":"Day","v":21,"step":1,"min":1},
+     {"k":"m","l":"Month","v":9,"step":1,"min":1},
+     {"k":"y","l":"Year","v":2026,"step":1,"min":1900}],
+   "out":[
+     {"k":"ymd","l":"YYYYMMDD","f":"y * 10000 + m * 100 + d","hide":true},
+     {"l":"Date as YYYYMMDD","f":"'' + ymd","text":true},
+     {"l":"Stored in GDATU: 99999999 − YYYYMMDD","f":"'' + (99999999 - ymd)","text":true,"cls":"key"},
+     {"l":"Against 01.01.2026, stored as 79739898","f":"99999999 - ymd < 79739898 ? 'Smaller number, newer date: it sorts first.' : 99999999 - ymd > 79739898 ? 'Larger number, older date: it sorts after.' : 'The same day.'","text":true}],
+   "note":"The system uses the most recent rate whose valid-from date is on or before the translation date."}
+  </script></div>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"SE16N","title":"TCURR: Display of Entries Found",
+     "menu":["Table Entry","Edit","Goto","System","Help"],
+     "body":[
+       {"form":[{"l":"Search in Table","v":"TCURR","ro":1},{"l":"Number of Hits","v":"1","ro":1}],"cols":2,"lw":150},
+       {"pop":{"title":"Detailed Display","w":600,"body":[
+         {"grid":{"dense":1,"cols":["Fld Name","Value",{"t":"Value Unconverted","co":"2"},"Technical Field Name"],
+           "rows":[
+             ["Client","100","100","MANDT"],
+             ["Exchange Rate Type","M","M","KURST"],
+             ["From currency","USD","USD","FCURR"],
+             ["To-currency","THB","THB","TCURR"],
+             {"co":"1","c":["Valid from","21.09.2026","79739078","GDATU"]},
+             {"co":"3","c":["Exchange Rate","36.50000","36.50000","UKURS"]}]}}],
+         "btns":[{"t":"Continue","emph":1}]}}],
+     "status":false,
+     "cap":"One TCURR row in Detailed Display: the sample rate of 36.50 THB per USD, valid from 21.09.2026.",
+     "callouts":[
+       {"n":"1","t":"Valid from","d":"The screen shows a date because the field has a conversion. I can select by date and never notice the trick."},
+       {"n":"2","t":"Value Unconverted","d":"79739078 is what the row holds, and what lands in a spreadsheet. Sorted ascending on this column, the newest rate comes first."},
+       {"n":"3","t":"UKURS","d":"The rate maintained. A negative value would mean an indirect quotation. Whether a document used this rate is a separate fact, stored in BKPF."}]}
+    </script>
+  </figure>
+  <div class="xt-box is-tip"><b>From practice · three rates, three facts</b>The rate maintained is in <code>TCURR</code>. The rate the document used is <code>BKPF-KURSF</code> with its translation date <code>WWERT</code>, fixed at posting. The rate a report looks up again is a third thing. To prove which rate a document used, I read the header first and the rate table second. If they differ, the rate was typed in, came from the preceding logistics document, or was changed after posting.</div>
+
+  <h3 class="xt-h3">Amounts are stored as if every currency had two decimals</h3>
+  <p class="xt-p"><code class="tk is-t">TCURX</code> lists the currencies that do not have two: no entry means two, JPY has none, OMR has three. So 1,000 JPY is stored as 10.00 and 1.234 OMR as 12.34. Screens shift the value back because the amount field references its currency field. A spreadsheet built from a raw extract of an Omani company code is wrong by a factor of ten.</p>
+  <div class="xc"><script type="application/json">
+  {"title":"Hidden decimals: from the stored value to the real amount",
+   "inputs":[
+     {"k":"cur","l":"Currency","opts":[["THB, USD, EUR · no TCURX entry, 2 decimals",2],["JPY, KRW · 0 decimals",0],["OMR, KWD, BHD · 3 decimals",3]],"sel":2},
+     {"k":"stored","l":"Value in the database field","v":12.34,"step":"any"}],
+   "out":[
+     {"l":"Real amount","f":"(stored * (cur == 0 ? 100 : cur == 3 ? 0.1 : 1)).toFixed(cur)","text":true,"cls":"key"},
+     {"l":"To read a raw value","f":"cur == 0 ? 'Multiply by 100' : cur == 3 ? 'Divide by 10' : 'Read it as stored'","text":true},
+     {"l":"If the shift is forgotten","f":"cur == 0 ? 'The extract is 100 times too small.' : cur == 3 ? 'The extract is 10 times too large.' : 'Nothing happens, which is why the habit survives until the first other currency.'","text":true}],
+   "note":"Rule: real amount = stored value × 10 to the power (2 − decimals in TCURX)."}
+  </script></div>
+
+  <h3 class="xt-h3">One line in the entry view, several in the ledger</h3>
+  <p class="xt-p">Lines with a cost object inherit its profit centre. Lines without one (payables, VAT, withholding tax) get theirs from document splitting, which apportions the line across the profit centres of the expense lines in the same document. Take an invoice with 60,000.00 on cost centre 101010 and 40,000.00 on 201010. Its payment, 1500000240, withholds 3,000.00 on one <code class="tk is-t">BSEG</code> line. The ledger disagrees about "one".</p>
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"SE16N","title":"ACDOCA: Display of Entries Found",
+     "menu":["Table Entry","Edit","Goto","System","Help"],
+     "body":[
+       {"form":[{"l":"Search in Table","v":"ACDOCA","ro":1},{"l":"Number of Hits","v":"3","ro":1,"co":"3"},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
+       {"grid":{"dense":1,"bar":["Details"],
+         "cols":[{"t":"RLDNR","co":"1"},"RBUKRS","GJAHR","BELNR","DOCLN",{"t":"BUZEI","co":"2"},"RACCT","KTOSL","PRCTR","SEGMENT",{"t":"HSL","r":1,"co":"4"}],
+         "rows":[
+           ["0L","TH01","2026","1500000240","000004","003","2160100","WIT","1010","SEG-A",{"v":"0.00","r":1}],
+           ["0L","TH01","2026","1500000240","000005","003","2160100","WIT","1010","SEG-A",{"v":"1,800.00-","r":1}],
+           ["0L","TH01","2026","1500000240","000006","003","2160100","WIT","2010","SEG-B",{"v":"1,200.00-","r":1}]]}}],
+     "status":false,
+     "cap":"ACDOCA for payment 1500000240, selected with RLDNR = 0L and KTOSL = WIT (illustrative split).",
+     "callouts":[
+       {"n":"1","t":"RLDNR = 0L","d":"Always in the selection. Without it every additional ledger repeats the document and the amounts double."},
+       {"n":"2","t":"BUZEI = 003, three times","d":"All three ledger lines point back to the one withholding line of BSEG. The entry view shows a single line of 3,000.00."},
+       {"n":"3","t":"Three hits, one of them zero","d":"Splitting can leave zero-amount lines. A program that takes the first WIT line gets 0.00 here. Skip HSL = 0 before picking anything."},
+       {"n":"4","t":"HSL by profit centre","d":"1,800.00 for profit centre 1010 and 1,200.00 for 2010: the 60 : 40 split of the expense lines. Together, the 3,000.00 on the certificate."}]}
+    </script>
+  </figure>
+  <div class="xc"><script type="application/json">
+  {"title":"One withholding line, split by profit centre",
+   "inputs":[
+     {"k":"a1","l":"Expense on profit centre 1010","v":60000,"unit":"THB","min":0},
+     {"k":"a2","l":"Expense on profit centre 2010","v":40000,"unit":"THB","min":0},
+     {"k":"rate","l":"Withholding rate","opts":[["3%",3],["5%",5]]}],
+   "out":[
+     {"k":"wht","l":"BSEG: one withholding line","f":"round((a1 + a2) * rate / 100, 2)","unit":"THB","cls":"key"},
+     {"k":"s1","l":"ACDOCA line, profit centre 1010","f":"a1 + a2 > 0 ? round(wht * a1 / (a1 + a2), 2) : 0","unit":"THB"},
+     {"l":"ACDOCA line, profit centre 2010","f":"round(wht - s1, 2)","unit":"THB"},
+     {"l":"What each reader sees","f":"'Certificate and withholding list: one line. Profit-centre report: two lines that add up to it.'","text":true}],
+   "note":"Proportional apportionment, shown as an illustration. Both readers are right; they read different tables."}
+  </script></div>
+</article>
+
+<!-- ================= 9 · EVIDENCE ================= -->
+<article class="xt-sec" id="evidence" aria-labelledby="evidence-h">
+  <span class="xt-tag">The discipline</span>
+  <h2 class="xt-h2" id="evidence-h">A screenshot of the report proves nothing. <em>A number is wrong only when an independent table read says so.</em></h2>
+  <p class="xt-p">Knowing the tables is half of the work. The other half is using them in an order that lets a developer or a tax manager check my conclusion without having to trust me. I do not write the programs and I do not change the configuration: I test, verify, document and train. So my evidence is always a read, and these eight habits are how I write one up.</p>
+  <div class="xt-grid">
+    <div class="xt-card"><span class="k">Before the report</span><h3>Compute the expected value first</h3><p>From the tables, before opening the report. If I read the report first, I end up explaining its number instead of testing it.</p></div>
+    <div class="xt-card"><span class="k">Every claim</span><h3>Capture a triple</h3><p>The selection screen, the report output, and an independent table read with its selection criteria visible.</p></div>
+    <div class="xt-card"><span class="k">Every defect</span><h3>Anchor it to one document</h3><p>Other documents may illustrate other branches of a rule, but one document key should reproduce the problem end to end.</p></div>
+    <div class="xt-card"><span class="k">Every test</span><h3>Change one variable at a time</h3><p>Two documents that differ in exactly one attribute isolate a cause better than ten random examples.</p></div>
+    <div class="xt-card"><span class="k">Every finding</span><h3>Separate the layers</h3><p>Wrong in FB03 is a posting or configuration problem. Right in the document but wrong in the report is a report problem. A read-only program cannot corrupt a posting.</p></div>
+    <div class="xt-card"><span class="k">Before the label</span><h3>Check the specification</h3><p>If the program does what the specification says, the finding is a specification gap: as important to fix, but routed differently from a coding defect.</p></div>
+    <div class="xt-card"><span class="k">Test data</span><h3>Never test on shared evidence</h3><p>Read-only checks can use any document. Anything that writes, such as numbering, clearing or an adjustment run, needs its own documents.</p></div>
+    <div class="xt-card"><span class="k">When I was wrong</span><h3>Retract early</h3><p>When a new table read contradicts an earlier inference, I say so at once and restate the conclusion that still stands.</p></div>
+  </div>
+
+  <h3 class="xt-h3" id="recipes">Twelve questions, twelve join paths</h3>
+  <p class="xt-p">The same questions come back every week. Each has a fixed first read and a known way to go wrong.</p>
+  <div class="xc"><script type="application/json">
+  {"title":"Trace recipes: pick the question",
+   "inputs":[
+     {"k":"q","l":"The question on my desk","sel":6,"opts":[
+       ["Which table is behind this screen field?","F1 → Technical Information → table and field. If it names a structure: DD03L by FIELDNAME, or an SQL trace (ST05).|Screen structures such as RF05A and INVFO are not database tables."],
+       ["Where did this FI document come from?","BKPF-AWTYP + AWKEY. RMRP: logistics invoice (RBKP). VBRK: billing document. BKPF: entered in FI.|AWKEY concatenates number and year. Split it before searching."],
+       ["Which invoices did this payment clear?","BSAK (or BSAD) with AUGBL = payment and BELNR ≠ AUGBL. For a payment run also REGUP by VBLNR.|One payment, many invoices. Partial and residual payments create extra documents."],
+       ["Why was this account posted?","BSEG-KTOSL → T030, or T030K with MWSKZ for a tax line → KONTS / KONTH.|Modifiers select different rows of T030."],
+       ["What rate does this tax code have?","T007A (KALSM) → A003 (ALAND, MWSKZ) → KONP-KBETR ÷ 10.|Several condition types per tax code, and deleted records (LOEVM_KO)."],
+       ["Is this line in the VAT return?","BSET by document key, then the report's own tax-code and date selection.|No tax code on the posting = no BSET row = not in the return."],
+       ["Where is the withholding tax of this invoice?","WITH_ITEM by invoice key. If the type withholds at payment, the tax is zero there: follow AUGBL to the payment and read its WITH_ITEM.|Rows with a blank code or a zero amount. BUZEI is the vendor line."],
+       ["Which profit centre carries this tax or withholding amount?","ACDOCA with RLDNR = 0L, the document key and KTOSL = WIT (or the tax key).|Several split lines, some of them zero. BSEG shows only one line."],
+       ["Who is the real payee on this document?","LFA1-XCPDK / XZEMP. If one is set: BSEC by document key + BUZEI of the vendor line.|Master data shows the account holder, not the payee typed into the document."],
+       ["What is this supplier's tax number?","LFA1-STCDx, then CVI_VEND_LINK → BUT000 → DFKKBPTAXNUM, then BSEC if the payee is in the document.|The three can differ. Decide which one the legal form requires."],
+       ["Which exchange rate was used?","BKPF-KURSF + WWERT first, then TCURR (rate type, currencies, date).|GDATU is inverted, TCURX shifts the decimals, and a rate can be inherited from the logistics document."],
+       ["Who changed this master record or setting?","CDHDR / CDPOS by object class and key. Customizing: DBTABLOG.|Table logging must be active for DBTABLOG."]]}],
+   "out":[
+     {"l":"Join path","f":"q.split('|')[0]","text":true,"cls":"key"},
+     {"l":"Watch out","f":"q.split('|')[1]","text":true}],
+   "note":"Field names are standard technical names. Confirm them in the dictionary for your release before you build a selection on them."}
+  </script></div>
+</article>
+
+<!-- ================= 10 · SELF-CHECK ================= -->
+<article class="xt-sec" id="check" aria-labelledby="check-h">
+  <span class="xt-tag">Self-check</span>
+  <h2 class="xt-h2" id="check-h">Eight reports that look wrong. <em>Which table do you open first?</em></h2>
+  <p class="xt-p">Six right answers pass. Every explanation names the read that settles the question.</p>
+  <div class="kq" data-pass="6"><script type="application/json">
+  [{"q":"A withholding report lists invoice 1900000425 with a base of 25,000.00 and a tax of 0.00. What do you check first?",
+    "a":["The rate of the withholding code in T059Z","The posting time of the type in T059P, then whether the invoice is cleared","The source code of the report"],"ok":1,
+    "why":"An at-payment type leaves zero tax on the invoice row by design. If the invoice is still open there is no payment row yet, so 0.00 is complete and correct. The rate only matters once a tax amount exists."},
+   {"q":"The input VAT account shows 8,400.00 more than the VAT return for the month. Which read finds the cause fastest?",
+    "a":["BSET for the period, set against the postings on the tax account","TCURR for the month-end rate","LFA1 for the vendors' tax numbers"],"ok":0,
+    "why":"The return is built from BSET. A manual posting to the tax account without a tax code moves the balance and writes no BSET row, so the document that is in the account and not in BSET is the answer."},
+   {"q":"A custom list of withholding lines prints the wrong vendor on some rows: always the vendor of the row above. Where is the flaw most likely?",
+    "a":["LFBW is missing the withholding type","WITH_ITEM has two rows for the document","The program reads the vendor from the WIT line in BSEG, which carries no LIFNR"],"ok":2,
+    "why":"The withholding payable line is a G/L line. With no supplier number on it, a loop keeps the previous value. The vendor is WITH_ITEM-WT_ACCO, joined by the document key."},
+   {"q":"A profit-centre report shows 1,200.00 of withholding tax for a payment whose certificate says 3,000.00. Your first move?",
+    "a":["Raise a defect: the report lost 1,800.00","Read ACDOCA for the payment with RLDNR = 0L and KTOSL = WIT, and add up the non-zero lines","Recalculate 3% of the invoice base"],"ok":1,
+    "why":"Document splitting can turn one withholding line into several ledger lines, one per profit centre. 1,200.00 on one profit centre and 1,800.00 on another add up to the 3,000.00 in BSEG. Both reports can be right."},
+   {"q":"An amount extract for the Omani company code is exactly ten times the amounts on screen. Which table explains it?",
+    "a":["TCURX","TCURR","T001"],"ok":0,
+    "why":"Amounts are stored as if every currency had two decimals. OMR has three, listed in TCURX, so the stored value must be divided by ten. Screens do it; a raw extract does not."},
+   {"q":"A withholding certificate prints the vendor master's name, but the payment went to an individual typed into the invoice. Which table holds the name that should print?",
+    "a":["BUT000","LFA1","BSEC"],"ok":2,
+    "why":"A payee typed into the document is stored in BSEC against the vendor line and overrides the master data for that document only. LFA1 shows the account holder."},
+   {"q":"Summed by tax code with the sign applied, BSET shows zero tax for the self-assessed code S7, yet the documents exist. Why?",
+    "a":["Each document has an input row and an output row that cancel: the sum needs KTOSL as well","The tax code is inactive in T007A","BSET stores only deductible tax"],"ok":0,
+    "why":"A self-assessed code posts two rows with opposite debit/credit indicators and different account keys. Grouped by tax code alone they net to zero. Grouped by code and key, each side shows its amount."},
+   {"q":"A payment report built on REGUP misses a payment posted manually with F-53. What does the report need instead?",
+    "a":["A join to the check register PAYR","The clearing link: BSAK with AUGBL = payment number","A second payment run"],"ok":1,
+    "why":"REGUH and REGUP are written only by the payment program. A manual outgoing payment leaves one trace of what it paid: AUGBL on the cleared items. A report that must cover both kinds of payment has to use the clearing link."}]
+  </script></div>
+
+  <h3 class="xt-h3">Where to go next</h3>
+  <div class="xt-grid">
+    <a class="xt-card" href="lesson-tax-foundations.html"><span class="k">Next lesson</span><h3>Tax codes, withholding codes, business places</h3><p>The configuration behind the tables you just read: a tax code and a withholding type, opened field by field.</p></a>
+    <a class="xt-card" href="lesson-vat-engine.html"><span class="k">Lesson 6</span><h3>The standard VAT engine</h3><p>What the standard return does with the BSET rows from this lesson.</p></a>
+    <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Lesson 9</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>The currency columns of ACDOCA and WITH_ITEM, and what happens when the rate moves between invoice and payment.</p></a>
+    <a class="xt-card" href="lesson-segment-derivation.html"><span class="k">Lesson 10</span><h3>How a line gets its segment</h3><p>The profit-centre split from this lesson, followed all the way to the segment.</p></a>
+  </div>
+</article>
+
+  <div class="xt-pager" role="navigation" aria-label="Lessons">
+    <a href="lesson-payments-clearing.html"><small>← Previous</small><b>Payments, clearing and reversal</b></a>
+    <a href="lesson-tax-foundations.html"><small>Next →</small><b>Tax codes, withholding codes, business places</b></a>
+  </div>
+  <p class="xt-ribbon"><b>About this lesson</b> Standard SAP behaviour described from my own field guide and practice notes, display only. Screens are recreated in HTML with sample data; no client system, configuration value or document is shown. Field names are standard technical names: confirm them in SE11 for your release.</p>
+</div>
+</main>
+
+<footer>
+  <p>© 2026 Chatree Kengpipat · SAP FI/CO &amp; ERP Implementation Consultant · Business Architecture Analyst</p>
+  <p>Bangkok · Thailand</p>
+  <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
+</footer>
+
+<script src="sap3d.js?v=1" defer></script>
+<script src="sap3d-figures.js?v=1" defer></script>
+<script src="sapkit.js?v=1" defer></script>
+<script src="search.js?v=14" defer></script>
+<script src="fx-flow.js?v=7" defer></script>
+</body>
+</html>

@@ -8,14 +8,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chatree Kengpipat (Cee)">
 <meta property="og:title" content="SAP Knowledge Hub — Chatree Kengpipat">
-<meta property="og:description" content="The map of a working SAP FI/CO knowledge base: methodology and design artifacts, an FI-Tax specialization, and a live reference — with a suggested reading path through all of it.">
+<meta property="og:description" content="The map of the SAP material on this site: the current FI-Tax role told end to end, ten lessons on standard SAP finance and tax, the design exercises and the reference layer, with a suggested reading path.">
 <meta property="og:url" content="https://chatreekengpipat.github.io/knowledge-hub.html">
 <meta property="og:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SAP Knowledge Hub">
-<meta name="twitter:description" content="The map of a working SAP FI/CO knowledge base — design artifacts, FI-Tax specialization, live reference, with a reading path.">
+<meta name="twitter:description" content="The map of the SAP material on this site: the current FI-Tax role, ten lessons on standard SAP, design exercises and reference, with a reading path.">
 <meta name="twitter:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
-<meta name="description" content="The SAP Knowledge Hub by Chatree Kengpipat: a map of the whole SAP FI/CO knowledge base on this site — methodology and design artifacts (business flow, FD, BPML, migration, integration), the FI-Tax specialization, and a live reference (glossary, RICEFW register, audited metrics) — with a suggested reading path.">
+<meta name="description" content="The SAP Knowledge Hub by Chatree Kengpipat: a map of the SAP material on this site. The current FI-Tax role told end to end, ten lessons on standard SAP finance and tax, a tested case study, the FI-Tax Knowledge Lab, the design exercises (business flow, FD, BPML, migration, integration) and a reference layer (glossary, RICEFW register, audited metrics), each with its evidence level and a suggested reading path.">
 <meta name="theme-color" content="#0b1525">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -29,16 +29,18 @@
 <style>
   /* ============================================================
      SAP KNOWLEDGE HUB — page-scoped. A map of the SAP pages,
-     grouped into clusters, plus a suggested learning path.
+     grouped into clusters, plus a suggested reading path.
+     Built only from existing tokens.
      ============================================================ */
+  .kh-main { padding: 2.5rem 2.5rem 4rem; }
   .kh-wrap { max-width: 1050px; margin: 0 auto; }
 
   .kh-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 2.4rem; }
   .kh-stat { background: var(--surface); padding: 1.1rem 1.3rem; }
-  .kh-stat-num { font-family: 'JetBrains Mono', monospace; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.02em; color: var(--text-strong); line-height: 1; font-variant-numeric: tabular-nums; }
-  .kh-stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-top: 0.4rem; }
+  .kh-stat-num { display: block; font-family: 'JetBrains Mono', monospace; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.02em; color: var(--text-strong); line-height: 1; font-variant-numeric: tabular-nums; }
+  .kh-stat-label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-top: 0.5rem; line-height: 1.45; }
 
-  /* Learning path */
+  /* Reading path */
   .kh-path { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem 1.6rem; margin-bottom: 2.6rem; box-shadow: var(--shadow-md); }
   .kh-path h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 0.3rem; }
   .kh-path h2 em { color: var(--accent); font-style: normal; }
@@ -47,30 +49,91 @@
   .kh-step { display: flex; align-items: center; min-width: 0; }
   .kh-step a { display: flex; flex-direction: column; gap: 0.15rem; text-decoration: none; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0.7rem 0.85rem; transition: border-color 0.2s, transform 0.2s var(--ease-smooth); }
   .kh-step a:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .kh-step-n { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 700; color: var(--accent); }
+  .kh-step-n { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 600; color: var(--accent); }
   .kh-step-name { font-size: 0.82rem; font-weight: 600; color: var(--text-strong); line-height: 1.25; }
   .kh-arrow { color: var(--border-strong); font-weight: 700; padding: 0 0.35rem; flex-shrink: 0; }
 
   /* Clusters */
-  .kh-cluster { margin-bottom: 2.6rem; }
-  .kh-cluster-head { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 1.1rem; }
+  .kh-cluster { margin-bottom: 2.8rem; }
+  .kh-cluster-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.6rem; margin-bottom: 1.1rem; }
   .kh-cluster-k { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color:var(--on-accent);background:var(--accent-fill); border-radius: 5px; padding: 0.2rem 0.5rem; }
   .kh-cluster-name { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
-  .kh-cluster-desc { font-size: 0.86rem; color: var(--text-muted); margin-left: auto; max-width: 24rem; text-align: right; line-height: 1.4; }
+  .kh-cluster-desc { font-size: 0.86rem; color: var(--text-muted); margin-left: auto; max-width: 27rem; text-align: right; line-height: 1.4; }
+
+  /* A group inside a cluster: a plain heading and one line of context */
+  .kh-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.75rem; margin: 1.7rem 0 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .kh-cluster-head + .kh-sub { margin-top: 0; }
+  .kh-sub h3 { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; }
+  .kh-sub p { font-size: 0.84rem; line-height: 1.45; color: var(--text-muted); }
 
   .kh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0.8rem; }
-  .kh-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.1rem 1.2rem; text-decoration: none; color: var(--text); position: relative; overflow: hidden; transition: border-color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth); }
+  .kh-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.1rem 1.2rem; text-decoration: none; color: var(--text); position: relative; overflow: hidden; transition: border-color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth), background-color 0.25s var(--ease-smooth); }
   .kh-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 16px 34px -18px var(--glow-color); }
-  .kh-card-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text-strong); margin-bottom: 0.35rem; }
-  .kh-card-title .arr { color: var(--accent); opacity: 0; transform: translateX(-4px); transition: opacity 0.2s, transform 0.2s; }
+  .kh-card-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text-strong); margin-bottom: 0.35rem; line-height: 1.3; }
+  .kh-card-title .arr { display: inline-block; width: 0; white-space: nowrap; color: var(--accent); opacity: 0; transform: translateX(-4px); transition: opacity 0.2s, transform 0.2s; }
   .kh-card:hover .kh-card-title .arr { opacity: 1; transform: none; }
   .kh-card-desc { font-size: 0.85rem; line-height: 1.5; color: var(--text-muted); flex: 1; }
   .kh-card-feat { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--accent); background: var(--accent-bg); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 5px; padding: 0.18rem 0.45rem; margin-top: 0.8rem; align-self: flex-start; }
+  /* evidence level + feature, side by side at the foot of a card */
+  .kh-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.85rem; }
+  .kh-card-foot .kh-card-feat { margin-top: 0; }
+  .kh-card-foot .proof-chip { padding: 0.18rem 0.45rem; border-radius: 5px; background: transparent; letter-spacing: 0.03em; }
 
+  /* Panels: a card that carries a second column or a list under it */
+  .kh-panel { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+  .kh-panel > .kh-card { border: 0; border-radius: 0; background: transparent; }
+  .kh-panel > .kh-card:hover { transform: none; box-shadow: none; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  .kh-panel .kh-card-title { font-size: 1.14rem; }
+
+  .kh-lead { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .kh-lead > .kh-card { padding: 1.35rem 1.4rem; justify-content: center; }
+  .kh-lead > .kh-card .kh-card-desc { flex: 0 1 auto; font-size: 0.9rem; line-height: 1.55; }
+  .kh-lead > .kh-card .kh-card-foot { margin-top: 1.1rem; }
+  .kh-ledger { border-left: 1px solid var(--border); padding: 0.55rem 1.3rem 0.9rem; display: flex; flex-direction: column; justify-content: center; }
+  .kh-ledger-row { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+  .kh-ledger-row b { font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 600; color: var(--text-strong); text-align: right; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .kh-ledger-row span { font-size: 0.82rem; line-height: 1.4; color: var(--text-muted); }
+  .kh-more { align-self: flex-start; margin-top: 0.7rem; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 600; color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+  .kh-more:hover { border-color: var(--accent); }
+
+  /* Expert Track: the index, then its ten lessons on three shelves */
+  .kh-track > .kh-card { border-bottom: 1px solid var(--border); padding: 1.25rem 1.4rem; }
+  .kh-track > .kh-card .kh-card-desc { max-width: 46rem; }
+  .kh-shelves { display: grid; grid-template-columns: 4fr 3fr 3fr; }
+  .kh-shelf { padding: 1rem 1.15rem 0.9rem; border-left: 1px solid var(--border); min-width: 0; }
+  .kh-shelf:first-child { border-left: 0; }
+  .kh-shelf h4 { font-size: 0.88rem; font-weight: 700; letter-spacing: -0.01em; }
+  .kh-shelf > p { font-size: 0.76rem; line-height: 1.4; color: var(--text-muted); margin: 0.1rem 0 0.55rem; }
+  .kh-shelf ol { list-style: none; }
+  .kh-lesson { display: grid; grid-template-columns: 1.15rem minmax(0, 1fr); column-gap: 0.55rem; padding: 0.5rem 0.35rem; margin: 0 -0.35rem; border-top: 1px solid var(--border); border-radius: 4px; text-decoration: none; color: var(--text); transition: background-color 0.2s; }
+  .kh-lesson:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .kh-lesson-n { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 600; color: var(--text-subtle); text-align: right; padding-top: 0.14rem; font-variant-numeric: tabular-nums; }
+  .kh-lesson-t { font-size: 0.86rem; font-weight: 600; color: var(--text-strong); line-height: 1.32; transition: color 0.2s; }
+  .kh-lesson:hover .kh-lesson-t { color: var(--accent); }
+  .kh-lesson-k { grid-column: 2; font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; line-height: 1.5; color: var(--text-muted); margin-top: 0.12rem; overflow-wrap: anywhere; }
+
+  .kh-callout-rows { list-style: none; margin: 0.2rem 0 0.9rem; display: grid; gap: 0.45rem; }
+  .kh-callout-rows li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0.2rem 0.9rem; font-size: 0.88rem; line-height: 1.55; color: var(--text); }
+  .kh-callout-rows b { color: var(--text-strong); font-weight: 600; }
+  .kh-callout-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin-top: 0.9rem; font-size: 0.92rem; }
+  .kh-callout-links a { color: var(--accent); font-weight: 600; }
+
+  @media (max-width: 860px) {
+    .kh-lead { grid-template-columns: 1fr; }
+    .kh-ledger { border-left: 0; border-top: 1px solid var(--border); padding-top: 0.3rem; }
+    .kh-shelves { grid-template-columns: 1fr; }
+    .kh-shelf { border-left: 0; border-top: 1px solid var(--border); }
+    .kh-shelf:first-child { border-top: 0; }
+  }
+  @media (max-width: 768px) {
+    .kh-main { padding: 2rem 1.25rem 3rem; }
+  }
   @media (max-width: 720px) {
     .kh-stats { grid-template-columns: repeat(2, 1fr); }
-    .kh-cluster-desc { display: none; }
+    .kh-cluster-desc { margin-left: 0; max-width: none; text-align: left; flex-basis: 100%; }
     .kh-arrow { display: none; }
+    .kh-steps { gap: 0.5rem; }
+    .kh-callout-rows li { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -158,44 +221,141 @@
       <div class="platform-badge">SAP Knowledge Hub · The map</div>
       <div class="project-meta">One body of work, not scattered pages</div>
       <h1>SAP Knowledge <em>Hub</em></h1>
-      <p class="project-hero-desc">This site carries a working <strong>SAP FI/CO knowledge base</strong>: the design and methodology artifacts a consultant produces, an <strong>FI-Tax specialization</strong>, and a live reference. This page is the map &mdash; what each piece covers, how they connect, and a <strong>suggested path</strong> to read them in. Every page is a proposal/methodology artifact tied to real ERP delivery on XeerSoft Cloud ERP.</p>
+      <p class="project-hero-desc">This page is the map of the SAP material on this site, in the order I would read it. It starts with <strong>the current role</strong>: my FI-Tax work on an energy-sector SAP S/4HANA programme, told as a public-safe summary. Under it sit <strong>ten lessons</strong> on standard SAP finance and tax, then the earlier <strong>design exercises</strong> and a <strong>reference layer</strong>. Every page states its evidence level, so current work, a tested case, teaching models and proposed designs are never mixed.</p>
     </div>
     <div class="project-info-card">
+      <div class="project-info-row"><span class="project-info-label">Current role</span><span class="project-info-val">SAP FI-Tax Consultant · Accenture · since July 2026</span></div>
+      <div class="project-info-row"><span class="project-info-label">Study track</span><span class="project-info-val">10 lessons · standard SAP finance &amp; tax</span></div>
       <div class="project-info-row"><span class="project-info-label">Design</span><span class="project-info-val">Business flow · FD · BPML · Migration · Integration</span></div>
-      <div class="project-info-row"><span class="project-info-label">Specialization</span><span class="project-info-val">SAP FI Tax · Accenture · Energy &amp; Resources</span></div>
       <div class="project-info-row"><span class="project-info-label">Reference</span><span class="project-info-val">Glossary · RICEFW · Metrics</span></div>
-      <div class="project-info-row"><span class="project-info-label">Grounded in</span><span class="project-info-val">4 delivered ERP go-lives</span></div>
+      <div class="project-info-row"><span class="project-info-label">Before SAP</span><span class="project-info-val">4 delivered ERP go-lives</span></div>
     </div>
   </div>
 </section>
 
-<section style="padding: 2.5rem 2.5rem 4rem;">
+<section class="kh-main">
   <div class="kh-wrap">
 
     <div class="kh-stats">
-      <div class="kh-stat"><span class="kh-stat-num">11</span><span class="kh-stat-label">SAP knowledge pages</span></div>
-      <div class="kh-stat"><span class="kh-stat-num">15+</span><span class="kh-stat-label">interactive tools</span></div>
+      <div class="kh-stat"><span class="kh-stat-num" data-kh-count="pages">27</span><span class="kh-stat-label">SAP pages mapped here</span></div>
+      <div class="kh-stat"><span class="kh-stat-num" data-kh-count="lessons">10</span><span class="kh-stat-label">lessons on standard SAP</span></div>
+      <div class="kh-stat"><span class="kh-stat-num">27</span><span class="kh-stat-label">more pages in the FI-Tax Lab</span></div>
       <div class="kh-stat"><span class="kh-stat-num">149</span><span class="kh-stat-label">glossary terms</span></div>
-      <div class="kh-stat"><span class="kh-stat-num">4</span><span class="kh-stat-label">delivered go-lives</span></div>
     </div>
 
-    <!-- LEARNING PATH -->
+    <!-- READING PATH -->
     <div class="kh-path">
       <h2>A <em>reading path</em>, if you want one.</h2>
-      <p class="kh-path-sub">From the process landscape down to the code and cutover — the order I&rsquo;d walk a new joiner through.</p>
+      <p class="kh-path-sub">Start with the job, then one case in full, then the standard system underneath it. It is the order I would walk a new joiner through.</p>
       <div class="kh-steps">
-        <div class="kh-step"><a href="business-process-map.html"><span class="kh-step-n">01</span><span class="kh-step-name">Process landscape</span></a><span class="kh-arrow" aria-hidden="true">→</span></div>
-        <div class="kh-step"><a href="finance-functional-module.html"><span class="kh-step-n">02</span><span class="kh-step-name">FI &amp; tax essentials</span></a><span class="kh-arrow" aria-hidden="true">→</span></div>
-        <div class="kh-step"><a href="sap-design.html"><span class="kh-step-n">03</span><span class="kh-step-name">Design → code</span></a><span class="kh-arrow" aria-hidden="true">→</span></div>
-        <div class="kh-step"><a href="functional-specification.html"><span class="kh-step-n">04</span><span class="kh-step-name">The FD artifact</span></a><span class="kh-arrow" aria-hidden="true">→</span></div>
-        <div class="kh-step"><a href="integration-architecture.html"><span class="kh-step-n">05</span><span class="kh-step-name">Integration</span></a><span class="kh-arrow" aria-hidden="true">→</span></div>
-        <div class="kh-step"><a href="data-migration-cutover.html"><span class="kh-step-n">06</span><span class="kh-step-name">Migration &amp; go-live</span></a></div>
+        <div class="kh-step"><a href="sap-tax-machine.html"><span class="kh-step-n">The job</span><span class="kh-step-name">The Tax Machine</span></a><span class="kh-arrow" aria-hidden="true">→</span></div>
+        <div class="kh-step"><a href="oman-vat-report-case-study.html"><span class="kh-step-n">One case</span><span class="kh-step-name">Oman VAT report</span></a><span class="kh-arrow" aria-hidden="true">→</span></div>
+        <div class="kh-step"><a href="sap-expert-track.html"><span class="kh-step-n">The ground</span><span class="kh-step-name">Ten lessons</span></a><span class="kh-arrow" aria-hidden="true">→</span></div>
+        <div class="kh-step"><a href="fi-document-simulator.html"><span class="kh-step-n">Hands on</span><span class="kh-step-name">Post a document</span></a><span class="kh-arrow" aria-hidden="true">→</span></div>
+        <div class="kh-step"><a href="fi-tax-lab/index.html"><span class="kh-step-n">The detail</span><span class="kh-step-name">FI-Tax Lab (Thai)</span></a><span class="kh-arrow" aria-hidden="true">→</span></div>
+        <div class="kh-step"><a href="sap-design.html"><span class="kh-step-n">Design</span><span class="kh-step-name">Design → code</span></a></div>
       </div>
     </div>
 
-    <!-- CLUSTER A -->
-    <div class="kh-cluster">
-      <div class="kh-cluster-head"><span class="kh-cluster-k">A</span><span class="kh-cluster-name">Design &amp; Methodology</span><span class="kh-cluster-desc">The artifacts a functional consultant produces to turn a requirement into a live system.</span></div>
+    <!-- CLUSTER A · FI-Tax (this was cluster B before the story page and the lessons existed) -->
+    <div class="kh-cluster" id="fi-tax">
+      <div class="kh-cluster-head"><span class="kh-cluster-k">A</span><h2 class="kh-cluster-name">FI-Tax, the current role</h2><span class="kh-cluster-desc">What I do now, one case in full, and the standard system underneath it.</span></div>
+
+      <div class="kh-sub"><h3>The work</h3><p>Current role and a tested case. Client, programme and custom object names are withheld.</p></div>
+      <div class="kh-grid">
+        <div class="kh-panel kh-lead">
+          <a class="kh-card" href="sap-tax-machine.html">
+            <div class="kh-card-title">The Tax Machine: FI-Tax, end to end <span class="arr">→</span></div>
+            <div class="kh-card-desc">Start here. The story of my current role, following one tax line from setup to filing: the seat I hold, one document read in layers, a document-review game, five case files with their arithmetic, the reporting engine, test building and key-user training.</div>
+            <div class="kh-card-foot"><span class="proof-chip">Current role</span><span class="kh-card-feat">3D figures &amp; recreated screens</span></div>
+          </a>
+          <div class="kh-ledger">
+            <div class="kh-ledger-row"><b>5</b><span>custom tax objects owned through unit and integration test</span></div>
+            <div class="kh-ledger-row"><b>4</b><span>countries: Thailand, Oman, Myanmar, Malaysia</span></div>
+            <div class="kh-ledger-row"><b>17</b><span>unit-test cases drafted or run on the primary report</span></div>
+            <div class="kh-ledger-row"><b>20+</b><span>tax integration-test scenarios scripted across the four countries</span></div>
+            <div class="kh-ledger-row"><b>16</b><span>findings logged in integration test, each with its arithmetic</span></div>
+            <div class="kh-ledger-row"><b>6</b><span>key-user training decks and 5 quizzes built; 3 sessions delivered so far</span></div>
+            <a class="kh-more" href="metrics.html#current-role">What each number counts →</a>
+          </div>
+        </div>
+        <a class="kh-card" href="oman-vat-report-case-study.html">
+          <div class="kh-card-title">Oman VAT Report: a forensic unit-test case <span class="arr">→</span></div>
+          <div class="kh-card-desc">One custom VAT return taken apart in functional unit test: two data paths, joint-venture cash calls, seven findings and the evidence rules I worked by.</div>
+          <div class="kh-card-foot"><span class="proof-chip gold">Tested</span><span class="kh-card-feat">findings with confidence labels</span></div>
+        </a>
+        <a class="kh-card" href="fi-tax-consultant-scope.html">
+          <div class="kh-card-title">FI Tax Consultant: Scope of Work <span class="arr">→</span></div>
+          <div class="kh-card-desc">The seat defined: what is in and out of scope, the T-code playbook with its SPRO/IMG tree, the petroleum tax engine with calculators, and a hypercare triage.</div>
+          <div class="kh-card-foot"><span class="proof-chip">Current role</span><span class="kh-card-feat">calculators &amp; triage</span></div>
+        </a>
+        <a class="kh-card" href="fi-tax-lab/index.html" data-noprog>
+          <div class="kh-card-title">FI-Tax Knowledge Lab: 27 pages, in Thai <span class="arr">→</span></div>
+          <div class="kh-card-desc">The whole workstream as working notes, anonymized: design, the five objects, testing, decisions, a vocabulary and a quiz. Prose in Thai, SAP terms in English.</div>
+          <div class="kh-card-foot"><span class="proof-chip">Current role</span><span class="kh-card-feat">anonymized edition · Thai</span></div>
+        </a>
+      </div>
+
+      <div class="kh-sub"><h3>The standard system underneath it</h3><p>Standard SAP, taught with illustrative data. Every screen is recreated in HTML; none is a client system.</p></div>
+      <div class="kh-grid">
+        <div class="kh-panel kh-track">
+          <a class="kh-card" href="sap-expert-track.html">
+            <div class="kh-card-title">SAP Expert Track: lessons and labs <span class="arr">→</span></div>
+            <div class="kh-card-desc">The front door to my self-study track, started in December 2026: standard SAP before custom objects, display or simulate only. It says what is finished and what is still a plan, and it indexes the ten lessons below.</div>
+            <div class="kh-card-foot"><span class="proof-chip muted">Illustrative</span><span class="kh-card-feat">lesson map &amp; curriculum status</span></div>
+          </a>
+          <div class="kh-shelves">
+            <div class="kh-shelf">
+              <h4>Ground</h4>
+              <p>How finance postings are made and stored.</p>
+              <ol>
+                <li><a class="kh-lesson" href="lesson-fi-landscape.html"><span class="kh-lesson-n">1</span><span class="kh-lesson-t">The finance landscape</span><span class="kh-lesson-k">GL · AP · AR · CO · JVA · TAX</span></a></li>
+                <li><a class="kh-lesson" href="lesson-ap-ar-invoices.html"><span class="kh-lesson-n">2</span><span class="kh-lesson-t">Invoices and credit memos, both sides</span><span class="kh-lesson-k">FB60 · FB65 · FB70 · FB75</span></a></li>
+                <li><a class="kh-lesson" href="lesson-payments-clearing.html"><span class="kh-lesson-n">3</span><span class="kh-lesson-t">Payments, clearing and reversal</span><span class="kh-lesson-k">F-53 · F110 · FBRA · FB08</span></a></li>
+                <li><a class="kh-lesson" href="lesson-essential-tables.html"><span class="kh-lesson-n">4</span><span class="kh-lesson-t">The tables behind a document</span><span class="kh-lesson-k">BKPF · BSEG · BSET · ACDOCA</span></a></li>
+              </ol>
+            </div>
+            <div class="kh-shelf">
+              <h4>Tax</h4>
+              <p>What the standard system does with a tax code.</p>
+              <ol start="5">
+                <li><a class="kh-lesson" href="lesson-tax-foundations.html"><span class="kh-lesson-n">5</span><span class="kh-lesson-t">Tax codes, withholding codes, business places</span><span class="kh-lesson-k">FTXP · T059Z · BSET</span></a></li>
+                <li><a class="kh-lesson" href="lesson-vat-engine.html"><span class="kh-lesson-n">6</span><span class="kh-lesson-t">The standard VAT engine</span><span class="kh-lesson-k">OB40 · RFUMSV00</span></a></li>
+                <li><a class="kh-lesson" href="lesson-tax-process-map.html"><span class="kh-lesson-n">7</span><span class="kh-lesson-t">The tax process map, scenario by scenario</span><span class="kh-lesson-k">MIRO · FB60 · FB70 · F-53</span></a></li>
+              </ol>
+            </div>
+            <div class="kh-shelf">
+              <h4>Field craft</h4>
+              <p>From integration testing.</p>
+              <ol start="8">
+                <li><a class="kh-lesson" href="lesson-validate-tax-posting.html"><span class="kh-lesson-n">8</span><span class="kh-lesson-t">Validate Tax Posting, field by field</span><span class="kh-lesson-k">FB03 · BSET · WITH_ITEM</span></a></li>
+                <li><a class="kh-lesson" href="lesson-three-currencies.html"><span class="kh-lesson-n">9</span><span class="kh-lesson-t">LC1, LC2, LC3 and the WHT FX adjustment</span><span class="kh-lesson-k">TCURR · ACDOCA</span></a></li>
+                <li><a class="kh-lesson" href="lesson-segment-derivation.html"><span class="kh-lesson-n">10</span><span class="kh-lesson-t">How a line gets its segment</span><span class="kh-lesson-k">FB03 · KS03 · KE53</span></a></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+        <a class="kh-card" href="fi-document-simulator.html">
+          <div class="kh-card-title">FI Document Simulator: every table, every column <span class="arr">→</span></div>
+          <div class="kh-card-desc">Post a document in a Fiori-style workbench and read what SAP wrote: BKPF, BSEG, ACDOCA, BSET and WITH_ITEM, with every column explained and traced back to the configuration that decides it.</div>
+          <div class="kh-card-foot"><span class="proof-chip muted">Illustrative</span><span class="kh-card-feat">posting &amp; field dictionary</span></div>
+        </a>
+        <a class="kh-card" href="finance-functional-module.html">
+          <div class="kh-card-title">Functional Module of Finance: SAP FI <span class="arr">→</span></div>
+          <div class="kh-card-desc">FI essentials and the tax engine: build a tax code end to end, run the month-end close, and see the journal SAP posts, including the petroleum tax layer (Royalty, SRB, PITA).</div>
+          <div class="kh-card-foot"><span class="proof-chip muted">Illustrative</span><span class="kh-card-feat">journal &amp; close simulators</span></div>
+        </a>
+        <a class="kh-card" href="fico-config-simulator.html">
+          <div class="kh-card-title">FI/CO Configuration Simulator <span class="arr">→</span></div>
+          <div class="kh-card-desc">Set the configuration behind a goods receipt, a vendor invoice or a customer billing document, and the balanced FI document is derived from your choices, each line traced to its config object.</div>
+          <div class="kh-card-foot"><span class="proof-chip muted">Illustrative</span><span class="kh-card-feat">config → posting model</span></div>
+        </a>
+      </div>
+    </div>
+
+    <!-- CLUSTER B · Design -->
+    <div class="kh-cluster" id="design">
+      <div class="kh-cluster-head"><span class="kh-cluster-k">B</span><h2 class="kh-cluster-name">Design &amp; Methodology</h2><span class="kh-cluster-desc">Proposed designs: portfolio exercises tied to the four systems I delivered on XeerSoft Cloud ERP. None is a production SAP build.</span></div>
       <div class="kh-grid">
         <a class="kh-card" href="sap-design.html">
           <div class="kh-card-title">Technical Coding &amp; Business Flow <span class="arr">→</span></div>
@@ -225,47 +385,29 @@
       </div>
     </div>
 
-    <!-- CLUSTER B -->
-    <div class="kh-cluster">
-      <div class="kh-cluster-head"><span class="kh-cluster-k">B</span><span class="kh-cluster-name">FI Tax Specialization</span><span class="kh-cluster-desc">The finance and tax depth for an upstream oil &amp; gas S/4HANA seat.</span></div>
-      <div class="kh-grid">
-        <a class="kh-card" href="finance-functional-module.html">
-          <div class="kh-card-title">Functional Module of Finance — SAP FI <span class="arr">→</span></div>
-          <div class="kh-card-desc">FI essentials and the tax engine: build a tax code end to end, run the month-end close, and see the journal SAP posts — including the petroleum tax layer (Royalty, SRB, PITA).</div>
-          <span class="kh-card-feat">journal &amp; close simulators</span>
-        </a>
-          <a class="kh-card" href="fi-document-simulator.html">
-            <div class="kh-card-title">FI Document Simulator — every table, every column <span class="arr">→</span></div>
-            <div class="kh-card-desc">Post a document in a Fiori-style workbench and read what SAP wrote: BKPF, BSEG, ACDOCA, BSET and WITH_ITEM, with every column explained and traced back to the configuration that decides it.</div>
-            <span class="kh-card-feat">live posting &amp; field dictionary</span>
-          </a>
-
-        <a class="kh-card" href="fi-tax-consultant-scope.html">
-          <div class="kh-card-title">FI Tax Consultant — Scope of Work <span class="arr">→</span></div>
-          <div class="kh-card-desc">The role end to end: what I own, the T-code playbook with its SPRO/IMG tree, the petroleum tax engine with calculators, and a hypercare triage.</div>
-          <span class="kh-card-feat">calculators &amp; hypercare triage</span>
-        </a>
-      </div>
-    </div>
-
-    <!-- CLUSTER C -->
-    <div class="kh-cluster">
-      <div class="kh-cluster-head"><span class="kh-cluster-k">C</span><span class="kh-cluster-name">Reference &amp; Transparency</span><span class="kh-cluster-desc">The look-up layer that keeps the rest precise and honest.</span></div>
+    <!-- CLUSTER C · Reference -->
+    <div class="kh-cluster" id="reference">
+      <div class="kh-cluster-head"><span class="kh-cluster-k">C</span><h2 class="kh-cluster-name">Reference &amp; Transparency</h2><span class="kh-cluster-desc">The look-up layer that keeps the rest precise and honest.</span></div>
       <div class="kh-grid">
         <a class="kh-card" href="glossary.html">
           <div class="kh-card-title">Glossary &amp; T-code Reference <span class="arr">→</span></div>
-          <div class="kh-card-desc">149 SAP FI/CO terms — T-codes, tables, document fields, account keys, tax and lifecycle vocabulary, each with a plain-language definition.</div>
+          <div class="kh-card-desc">149 SAP FI/CO terms: T-codes, tables, document fields, account keys, tax and lifecycle vocabulary, each with a plain-language definition.</div>
           <span class="kh-card-feat">live search &amp; filter</span>
-        </a>
-        <a class="kh-card" href="ricefw-register.html">
-          <div class="kh-card-title">RICEFW Register <span class="arr">→</span></div>
-          <div class="kh-card-desc">Every custom object across the designs consolidated into one catalogue with module, complexity and effort.</div>
-          <span class="kh-card-feat">type filter</span>
         </a>
         <a class="kh-card" href="metrics.html">
           <div class="kh-card-title">Metrics, Audited <span class="arr">→</span></div>
-          <div class="kh-card-desc">Every headline number defined and reconciled — the delivered KPIs and how the STEM figures add up.</div>
+          <div class="kh-card-desc">Every number on the site defined and reconciled: the delivered XeerSoft KPIs, how the STEM figures add up, and what each current-role count measures.</div>
           <span class="kh-card-feat">single source of truth</span>
+        </a>
+        <a class="kh-card" href="ricefw-register.html">
+          <div class="kh-card-title">RICEFW Register <span class="arr">→</span></div>
+          <div class="kh-card-desc">Every custom object proposed across the design exercises, consolidated into one catalogue with module, complexity and a planning effort.</div>
+          <span class="kh-card-feat">type filter</span>
+        </a>
+        <a class="kh-card" href="knowledge-data.html">
+          <div class="kh-card-title">Reference Data &amp; API <span class="arr">→</span></div>
+          <div class="kh-card-desc">The one dataset behind both glossaries: browse it with search and category filters, or export the raw JSON.</div>
+          <span class="kh-card-feat">one canonical dataset</span>
         </a>
         <a class="kh-card" href="quiz.html">
           <div class="kh-card-title">Self-Test Quiz <span class="arr">→</span></div>
@@ -277,8 +419,15 @@
 
     <div class="callout">
       <div class="callout-title">HONESTY, THROUGHOUT</div>
-      <p>The SAP content across these pages carries an explicit evidence level: <strong>current role · public-safe summary</strong>, <strong>tested · anonymized case</strong>, <strong>standard SAP · illustrative model</strong>, or <strong>proposed design · portfolio exercise</strong>. Delivered XeerSoft work remains separately labelled as production ERP evidence.</p>
-      <p style="margin-top:0.9rem;font-size:0.92rem;"><a href="index.html#delivered" style="color:var(--accent);font-weight:600;">See the delivered track record it&rsquo;s built on &rarr;</a></p>
+      <p>Every SAP page on this map carries an explicit evidence level. The chips on the cards above are the short form of these four:</p>
+      <ul class="kh-callout-rows">
+        <li><b>Current role</b><span>A public-safe summary of my FI-Tax work: the story page, the scope page and the anonymized lab. The numbers are counts of my own work items; the client, the programme, its data and its object names are left out.</span></li>
+        <li><b>Tested</b><span>An anonymized case grounded in testing I ran, with identifying project data removed.</span></li>
+        <li><b>Illustrative</b><span>Standard SAP taught with illustrative data: the ten lessons and the simulators. Exact behaviour depends on release and configuration.</span></li>
+        <li><b>Proposed design</b><span>Portfolio exercises that show functional reasoning. They are not presented as production SAP builds.</span></li>
+      </ul>
+      <p>SAP screens on these pages are recreated in HTML with sample data; none is a screenshot of a client system. Delivered XeerSoft work stays separately labelled as production ERP evidence.</p>
+      <p class="kh-callout-links"><a href="metrics.html">See how every number reconciles &rarr;</a><a href="index.html#delivered">See the delivered track record &rarr;</a></p>
     </div>
   </div>
 </section>
@@ -296,21 +445,28 @@
   .ckprog .bar { flex: 1; height: 5px; border-radius: 4px; background: var(--surface-2); overflow: hidden; min-width: 80px; }
   .ckprog .bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, transparent)); border-radius: inherit; transition: width 0.5s cubic-bezier(0.16,1,0.3,1); }
   .ckprog b { color: var(--text-strong); }
+  .kh-lesson.ckread::after { content: none; }
+  .kh-lesson.ckread .kh-lesson-k::after { content: ' · read'; color: var(--success); font-weight: 600; }
   @media (prefers-reduced-motion: reduce) { .ckprog .bar span { transition: none; } }
 </style>
 <script>
 (function () {
+  /* Stats that count what is on this page, so they cannot drift from the map. */
+  var entries = document.querySelectorAll('.kh-card:not([data-noprog]), .kh-lesson, .ba-card');
+  var counts = { pages: entries.length, lessons: document.querySelectorAll('.kh-lesson').length };
+  document.querySelectorAll('[data-kh-count]').forEach(function (el) { var n = counts[el.getAttribute('data-kh-count')]; if (n) el.textContent = n; });
+
+  /* Read progress: search.js records each visited page under its site-relative path. */
   var v = {}; try { v = JSON.parse(localStorage.getItem('ck-visited') || '{}') || {}; } catch (e) {}
-  var cards = document.querySelectorAll('.kh-card, .ba-card');
-  if (!cards.length) return;
+  if (!entries.length) return;
   var done = 0;
-  cards.forEach(function (c) { var h = (c.getAttribute('href') || '').split('/').pop().split('#')[0]; if (h && v[h]) { done++; c.classList.add('ckread'); } });
+  entries.forEach(function (c) { var h = (c.getAttribute('href') || '').split('#')[0].split('?')[0].replace(/^\.?\//, ''); if (h && v[h]) { done++; c.classList.add('ckread'); } });
   var stats = document.querySelector('.kh-stats, .ba-stats');
   if (!stats || !stats.parentNode) return;
-  var pct = Math.round(done / cards.length * 100);
+  var pct = Math.round(done / entries.length * 100);
   var el = document.createElement('div');
   el.className = 'ckprog';
-  el.innerHTML = '<span>Your progress</span><span class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></span><span><b>' + done + '</b> / ' + cards.length + ' pages explored</span>';
+  el.innerHTML = '<span>Your progress</span><span class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></span><span><b>' + done + '</b> / ' + entries.length + ' pages explored</span>';
   stats.parentNode.insertBefore(el, stats.nextSibling);
 })();
 </script>

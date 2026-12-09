@@ -200,7 +200,7 @@
 <link rel="stylesheet" href="theme.css?v=4">
 <script src="theme.js?v=6"></script>
 </head>
-<body data-page="tax-r044">
+<body data-page="tax-rpt2">
 <div class="wrap">
 <a class="crumb" href="index.html">← หน้ารวม (Hub)</a>
   <a class="crumb" href="wricef-portfolio.html">My 5 WRICEFs →</a>
@@ -218,7 +218,7 @@
       <span>L4 · <b>01.01.07.02 Indirect</b></span>
       <span>Status · <b>FUT exit → SIT</b></span>
     </div>
-    <p class="src">Source: FD TAX-RPT-2 v1.0 · FUT notes (content v2, 7-Sep) · knowledge base <code>20-role-wricef-owner §2</code> (16-Oct) · ABAP = RPT-2 developer (SI)</p>
+    <p class="src">Source: FD TAX-RPT-2 v1.0 · FUT notes (content v2, 7-Sep) · knowledge base ส่วนตัว (16-Oct) · ABAP = RPT-2 developer (SI)</p>
   </header>
 
   <div class="easy">รายงาน VAT ของ Oman ที่ต้อง “เห็น” ธุรกรรม JVA cash call ด้วย — แต่ cash call ไม่มีบรรทัดภาษีใน BSET (tax code <code>I0</code> = 0%) โปรแกรมจึงมี <b>สองทางเดิน</b>: ทางปกติอ่าน BSET · ทาง cash call อ่าน BSEG บรรทัด vendor · กุญแจของ object นี้คือ <b>ทุกครั้งที่อ่าน defect ให้ถามก่อนว่าเป็น path ไหน</b> — แก้ path เดียวแล้วอีก path จะกลับมาพังเสมอ</div>
@@ -258,7 +258,7 @@
       <tr><td>Company code</td><td>OM01 Oman · LC1 OMR (3 dp) · LC2 USD · ไม่มี LC3</td></tr>
       <tr><td>Tax GL</td><td><code>A149X017</code> input · <code>A212X020</code> output</td></tr>
       <tr><td>Oman tax codes (11)</td><td>I0 · I1 5% · IX · IY · O0 · O1 5% · OX · OY · R3 RC service · R4 RC goods · U1 unclaimable</td></tr>
-      <tr><td>Geography</td><td>“overseas” (เดิม Oman-specific · อาจขยาย UAE)</td></tr>
+      <tr><td>Geography</td><td>“overseas” (เดิม Oman-specific · อาจขยายไปประเทศอื่น)</td></tr>
       <tr><td>KUT</td><td>ไม่อยู่ในคอร์สใด — เสนอ segment สั้นใน TAX-402 / TAX-408</td></tr>
       <tr><td>Sister object</td><td><b>TAX-RPT-6</b> (Thai VAT report + net VAT clearing) — bug multi-PC Total ตัวเดียวกัน</td></tr>
     </tbody></table></div>
@@ -341,8 +341,8 @@
     <div class="tblwrap"><table>
       <thead><tr><th>รายการ</th><th>ECC</th><th>S/4HANA</th></tr></thead>
       <tbody>
-        <tr><td>GL cash call</td><td><code>21500020</code></td><td><code>A213X025</code> RCN-JVA-Vendor Cash Call</td></tr>
-        <tr><td>GL</td><td><code>21500030</code></td><td><code>A213X026</code></td></tr>
+        <tr><td>GL cash call</td><td><code>ECC-GL-1</code> (8 หลัก)</td><td><code>A213X025</code> RCN-JVA-Vendor Cash Call</td></tr>
+        <tr><td>GL</td><td><code>ECC-GL-2</code> (8 หลัก)</td><td><code>A213X026</code></td></tr>
         <tr><td>Document type</td><td><code>CC</code></td><td><code>JD</code> &amp; <code>JK</code></td></tr>
         <tr><td>Tax code</td><td><code>I0</code></td><td><code>I0</code> (ไม่เปลี่ยน) — substitute ด้วย EJVA017</td></tr>
         <tr><td>Selection</td><td>—</td><td>+ PC (CEPC) · RI ย้ายไป Further selections</td></tr>
@@ -428,7 +428,7 @@
     </div>
 
     <h3>Root cause ของ TKT-05 (TC-004 เคย blocked)</h3>
-    <div class="callout"><b>SETLEAF</b> ของ set <code>JV_CC_AP_MWSKZ</code> / <code>JV_CC_AR_MWSKZ</code> ต้องมีค่า S/4 <code>JD_A213X025_I0</code> / <code>JK_A213X025_I0</code> — ถ้ายังเป็นค่า ECC <code>CC_21500020_I0</code> แปลว่า substitution (ECC: exit ZJV_EXIT, substitution ZSUB_L step 257) ไม่เติม I0 · เชื่อมกับ <b>G1</b>: SET อ่าน GL 8 หลักแต่ S/4 ใช้ 10 หลัก · ตรวจ: นับ JD/JK จาก dynamic selection เทียบจำนวนแถว cash call ในรายงาน</div>
+    <div class="callout"><b>SETLEAF</b> ของ set tax code สำหรับ cash call (ฝั่ง AP / ฝั่ง AR) ต้องมีค่า S/4 <code>JD_A213X025_I0</code> / <code>JK_A213X025_I0</code> — ถ้ายังเป็นค่า ECC <code>CC_ECC-GL-1_I0</code> แปลว่า substitution (ECC: user exit + substitution step ของ JVA) ไม่เติม I0 · เชื่อมกับ <b>G1</b>: SET อ่าน GL 8 หลักแต่ S/4 ใช้ 10 หลัก · ตรวจ: นับ JD/JK จาก dynamic selection เทียบจำนวนแถว cash call ในรายงาน</div>
 
     <h3>FUT plan 16 TCs (24-Jul) — จัดตาม objective</h3>
     <div class="tcgrid">

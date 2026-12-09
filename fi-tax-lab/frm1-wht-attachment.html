@@ -98,7 +98,7 @@
 <link rel="stylesheet" href="theme.css?v=4">
 <script src="theme.js?v=6"></script>
 </head>
-<body data-page="tax-f078">
+<body data-page="tax-frm1">
 <div class="wrap">
 
   <a class="crumb" href="index.html">← หน้ารวม (Hub)</a>
@@ -195,8 +195,8 @@
     <div class="tw"><table>
       <thead><tr><th>ของเดิม (ECC)</th><th>ครอบคลุม</th></tr></thead>
       <tbody>
-        <tr><td><code>65_ZTAXA_F03 PND3-53 Attachment</code></td><td>ใบแนบ ภ.ง.ด. 3 และ 53</td></tr>
-        <tr><td><code>65_undefined PND54 Attachment</code></td><td>ใบแนบ ภ.ง.ด. 54</td></tr>
+        <tr><td><code>Legacy FS · ZTAXA_F03 PND3-53 Attachment</code></td><td>ใบแนบ ภ.ง.ด. 3 และ 53</td></tr>
+        <tr><td><code>Legacy FS · PND54 Attachment</code></td><td>ใบแนบ ภ.ง.ด. 54</td></tr>
         <tr><td>Legacy form output <code>R03</code></td><td>“Attachment P.N.D. 3, 53 and 54”</td></tr>
       </tbody>
     </table></div>
@@ -410,7 +410,7 @@
     </table></div>
 
     <div class="callout"><b>อ่านตารางนี้ให้เป็น:</b> คำว่า “No change” ในคอลัมน์ SAP field/table
-      <b>ไม่ได้แปลว่าไม่สำคัญ</b> — แปลว่า technical team ต้องไปเปิด FS เดิม (<code>65_ZTAXA_F03/undefined</code>) เอาเอง
+      <b>ไม่ได้แปลว่าไม่สำคัญ</b> — แปลว่า technical team ต้องไปเปิด FS เดิม (FS ของ <code>ZTAXA_F03</code> และของใบแนบ PND54) เอาเอง
       เวลาทำ FUT/FIT คุณจึงต้อง <b>ตรวจครบทั้ง 18 ช่อง</b> ไม่ใช่ตรวจแค่ช่องที่ระบุว่าเปลี่ยน (นี่คือ TC-01)</div>
 
     <h3>Layout ที่ไม่เปลี่ยน</h3>
@@ -497,7 +497,7 @@
       <thead><tr><th>#</th><th>อาการ</th><th>หลักฐาน</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>17-Sep · <b>Multiple Profit Center</b> ใส่ 2 PCs → vendor ของบรรทัดถูก <b>คัดลอกจากบรรทัดก่อนหน้า</b> (root cause ยังไม่ trace)</td><td>run ด้วย PC 2 ตัว</td></tr>
-        <tr><td>2</td><td>21-Sep · <b>Alternative payee</b>: FRM-1 พิมพ์ชื่อ / ที่อยู่ / Tax ID จาก <b>BP master</b> (<code>DFKKBPTAXNUM</code>, BP category TH1) แทนข้อมูล payee บนเอกสาร (<code>BSEC</code>) · certificate <code>ZTAXA_F02</code> ถูกแก้ไปแล้ว (8-Jul) ให้ใช้ <code>BSEC-STCD3</code> → <code>STCD1</code> → blank</td><td>test vendor <code>VTEST0001</code> (“payee in document” = X) · docs <code>2004325075</code> / <code>3641</code> / <code>3642</code> / <code>3643</code></td></tr>
+        <tr><td>2</td><td>21-Sep · <b>Alternative payee</b>: FRM-1 พิมพ์ชื่อ / ที่อยู่ / Tax ID จาก <b>BP master</b> (<code>DFKKBPTAXNUM</code>, BP category TH1) แทนข้อมูล payee บนเอกสาร (<code>BSEC</code>) · certificate <code>ZTAXA_F02</code> ถูกแก้ไปแล้ว (8-Jul) ให้ใช้ <code>BSEC-STCD3</code> → <code>STCD1</code> → blank</td><td>test vendor <code>VTEST0001</code> (“payee in document” = X) · docs <code>2004325075</code> / <code>5628</code> / <code>5629</code> / <code>5630</code></td></tr>
         <tr><td>3</td><td>Header พิมพ์ “แผ่นที่ 1 ในจำนวน 0 แผ่น”</td><td>—</td></tr>
         <tr><td>4</td><td>เลขลำดับไม่ตรงกัน: attachment <code>070002</code> vs certificate <code>070000</code></td><td>doc <code>2004325629</code></td></tr>
       </tbody>
@@ -507,7 +507,7 @@
       <li><b>Multi-PC amount rule</b> ไม่ได้กำหนด — <code>2004327460</code> อาจนับซ้ำ · ใช้กฎ split ของ TKT-01 หลังได้ sign-off</li>
       <li><b>5G</b> ไม่อยู่ใน scope <code>5A/5D</code> ปัจจุบัน → <code>8084322612</code> หาย · ใช้คำตัดสินเดียวกับ RPT-1 <span class="todo">TBC</span></li>
       <li>ทุก branch ที่อ่าน ACDOCA ต้องมี <code>BUKRS</code> และ <code>RLDNR = '0L'</code></li>
-      <li>ไม่เลือก PC แล้วมี attachment รวมหรือไม่ — FD ไม่ได้อธิบาย <span class="todo">TBC</span> · ชื่อฟอร์มใน S/4 (retrofit จาก <code>ZTAXA_F03/004</code>) และเทคโนโลยี Smart Form vs Adobe อ่านจาก FD ไม่ออก <span class="todo">TBC</span></li>
+      <li>ไม่เลือก PC แล้วมี attachment รวมหรือไม่ — FD ไม่ได้อธิบาย <span class="todo">TBC</span> · ชื่อฟอร์มใน S/4 (retrofit จาก <code>ZTAXA_F03</code> และฟอร์มใบแนบ PND54 เดิม) และเทคโนโลยี Smart Form vs Adobe อ่านจาก FD ไม่ออก <span class="todo">TBC</span></li>
     </ul>
     <h3>Test approach</h3>
     <ol class="flow" style="list-style:none">

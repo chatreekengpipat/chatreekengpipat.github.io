@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en" data-fx-off>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The finance landscape in S/4HANA · Chatree Kengpipat</title>
+<link rel="canonical" href="https://chatreekengpipat.github.io/lesson-fi-landscape.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Chatree Kengpipat (Cee)">
+<meta property="og:title" content="The finance landscape in S/4HANA — Chatree Kengpipat">
+<meta property="og:description" content="Company codes, ledgers, currencies and the universal journal, then the five flows that post into it and the places where tax listens. With recreated SAP screens and two guided labs.">
+<meta property="og:url" content="https://chatreekengpipat.github.io/lesson-fi-landscape.html">
+<meta property="og:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The finance landscape in S/4HANA">
+<meta name="twitter:description" content="Company codes, ledgers, currencies and the universal journal, then the five flows that post into it and the places where tax listens. With recreated SAP screens and two guided labs.">
+<meta name="twitter:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="description" content="Company codes, ledgers, currencies and the universal journal, then the five flows that post into it and the places where tax listens. With recreated SAP screens and two guided labs.">
+<meta name="theme-color" content="#0b1525">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="sapkit.css?v=1">
+<script src="theme.js?v=19"></script>
+<script src="animation.js?v=8" defer></script>
+<style>
+/* lesson-fi-landscape: page-scoped layout touches (prefix fl-) */
+
+/* The 20-node figure gets the full column width; its controls sit below it. */
+.fl-wide .xf { grid-template-columns: minmax(0, 1fr); }
+.fl-wide .xf-host { min-height: 540px; }
+@media (min-width: 901px) {
+  .fl-wide .xf-side { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: .8rem 1.3rem; align-items: start; }
+  .fl-wide .xf-paths, .fl-wide .xf-items { grid-column: 1; }
+  .fl-wide .xf-panel { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; }
+}
+/* The figure uses a fixed camera distance, so its scale follows the host height. */
+@media (max-width: 900px) {
+  .fl-wide .xf-host { min-height: 300px; }
+}
+/* On a phone twenty labels cannot fit: keep the group names, show a box label only when it is picked or traced. */
+@media (max-width: 700px) {
+  .fl-wide .s3d-label:not(.is-on):not(.s3d-glabel) { opacity: 0; }
+}
+</style>
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main-content">Skip to main content</a>
+<nav>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="primary-nav">
+    <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
+    <li><a href="index.html">Home</a></li>
+    <li class="nav-dd">
+      <button type="button" class="nav-dd-btn" aria-haspopup="true">Projects <span class="nav-dd-caret" aria-hidden="true">▾</span></button>
+      <div class="nav-dd-panel">
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">ERP Cloud · Learn Balance</div>
+          <a href="project1.html">Inventory &amp; Procurement (P2P)</a>
+          <a href="project2.html">Strategic Pricing &amp; AR</a>
+          <a href="project3.html">CRM Star Reward Loyalty</a>
+          <a href="project4.html">STEM Portfolio Financial Tracking</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Business Architecture · Accenture</div>
+          <a href="business-architecture.html">Business Architecture Hub</a>
+          <a href="capability-map.html">Capability Map</a>
+          <a href="value-streams.html">Value Streams</a>
+          <a href="information-map.html">Information Map</a>
+          <a href="organization-map.html">Organization Map</a>
+          <a href="traceability.html">Traceability Explorer</a>
+          <a href="operating-model.html">Target Operating Model</a>
+          <a href="ba-glossary.html">BIZBOK Glossary</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">My SAP Specification Design</div>
+          <a href="sap-design.html">Technical Coding &amp; Business Flow</a>
+          <a href="fico-config-simulator.html">FI/CO Configuration Simulator</a>
+          <a href="functional-specification.html">Functional Specification (FD)</a>
+          <a href="business-process-map.html">Business Process Master List</a>
+          <a href="data-migration-cutover.html">Data Migration &amp; Cutover</a>
+          <a href="integration-architecture.html">Integration Architecture</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP Reference &amp; Knowledge</div>
+          <a href="knowledge-hub.html">SAP Knowledge Hub</a>
+          <a href="knowledge-data.html">Reference Data &amp; API</a>
+          <a href="glossary.html">Glossary &amp; T-codes</a>
+          <a href="ricefw-register.html">RICEFW Register</a>
+          <a href="metrics.html">Metrics, Audited</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP FI · General Ledger &amp; Tax · Accenture</div>
+          <a href="sap-tax-machine.html">The Tax Machine — FI-Tax, end to end</a>
+          <a href="sap-expert-track.html" class="active" aria-current="page">SAP Expert Track — lessons &amp; labs</a>
+          <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a>
+          <a href="fi-document-simulator.html">FI Document Simulator — tables &amp; columns</a>
+          <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a>
+          <a href="oman-vat-report-case-study.html">Oman VAT Report — Forensic FUT Case Study</a>
+          <a href="fi-tax-lab/index.html">FI-Tax Knowledge Lab — 27 interactive pages</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">AI Deep Learning · Chula × CU Smartmobility</div>
+          <a href="senior-project.html">LiDAR Autonomous Driving (DDPG)</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">EV Software &amp; Hardware · Chula × MUVMI</div>
+          <a href="muvmi.html">Regen-Brake Software &amp; Ergonomics</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Engineering Design &amp; SAP · MMTh</div>
+          <a href="project5.html">FPDU Assist Device · PHEV</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="index.html#contact">Contact</a></li>
+    <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
+  </ul>
+</nav>
+<canvas id="techCanvas"></canvas>
+<main id="main-content" tabindex="-1" class="xt-main">
+<header class="xt-hero">
+  <div class="xt-wrap">
+    <div class="xt-crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="sap-expert-track.html">SAP Expert Track</a><span>/</span><span>The finance landscape</span></div>
+    <div class="xt-kicker">
+      <span class="xt-chip is-accent">Lesson 1 · Landscape</span>
+      <span class="xt-chip">Standard SAP · illustrative data</span>
+      <span class="xt-chip is-gold">~30 min · 2 labs</span>
+    </div>
+    <h1 class="xt-h1">Know what every box of S/4HANA Finance posts, <em>and where tax listens in each flow.</em></h1>
+    <p class="xt-lede">I joined an energy-sector S/4HANA migration while the build was already running, so I had to learn the whole finance design fast. I read the design documents end to end, wrote myself a 92-page study guide and checked what I could on the system, in display or simulate mode only. This lesson is the standard-SAP part of that guide: the organisational units, the universal journal, the five flows that post into it, and where a tax consultant has to look in each.</p>
+    <dl class="xt-meta">
+      <div><dt>Module</dt><dd>FI · MM · SD · CO · AA · JVA</dd></div>
+      <div><dt>Transactions</dt><dd>ME23N · MIGO · MIR4 · FB03 · F-53 · OBY6 · OB52</dd></div>
+      <div><dt>Tables</dt><dd>T001 · ACDOCA · BKPF · BSEG · BSET · WITH_ITEM · EKBE</dd></div>
+      <div><dt>You will</dt><dd>name the unit behind a question, trace one purchase to the VAT return, catch an inconsistent line</dd></div>
+    </dl>
+    <div class="xt-toc" role="navigation" aria-label="On this page">
+      <a href="#week-one">Week one</a><a href="#skeleton">The skeleton</a><a href="#journal">The journal</a><a href="#flows">Five flows</a><a href="#lab-purchase">Lab · One purchase</a><a href="#lab-org">Lab · Org facts</a><a href="#close">Period end</a><a href="#s4">ECC to S/4</a><a href="#review">Review</a><a href="#check">Self-check</a>
+    </div>
+  </div>
+</header>
+
+<div class="xt-wrap">
+
+  <article class="xt-sec" id="week-one" aria-labelledby="week-one-h">
+    <span class="xt-tag">Week one</span>
+    <h2 class="xt-h2" id="week-one-h">Forty acronyms and one document: <em>the landscape only makes sense once you follow a posting through it.</em></h2>
+    <p class="xt-p">In my first week the vocabulary arrived faster than the meaning: P2P, O2C, R2R, GR/IR, JVA, cutback, ledger group, splitting. I could say what each one stood for and still could not answer a tester's simple question: the invoice is posted, so where is its tax line?</p>
+    <p class="xt-p">What fixed it was one small failure. A test step gave me an invoice number. I typed it into <code class="tk">FB03</code>, and SAP answered like this.</p>
+
+    <figure class="sg-fig">
+      <script type="application/json">
+      {"tcode":"FB03","title":"Display Document: Initial Screen",
+       "menu":["Document","Edit","Goto","Settings","Environment","System","Help"],
+       "tools":["Document List","First Item","Editing Options"],
+       "body":[
+         {"box":"Keys for Entry View","body":[
+           {"form":[{"l":"Document Number","v":"5105600123","focus":1,"co":"1"},{"l":"Company Code","v":"TH01","co":"2"},{"l":"Fiscal Year","v":"2026","co":"2"}],"lw":130}
+         ]}
+       ],
+       "status":{"type":"E","text":"Document 5105600123 TH01 does not exist in fiscal year 2026","co":"3"},
+       "cap":"The first thing I typed in week one. The number is correct and the answer is still an error.",
+       "callouts":[
+         {"n":"1","t":"The number from the test step","d":"It came from the supplier invoice screen, so it is a logistics invoice number. FB03 only knows accounting document numbers."},
+         {"n":"2","t":"The rest of the key","d":"An accounting document is unique only with company code, number and fiscal year together. The same number can exist again next year."},
+         {"n":"3","t":"An honest message","d":"Nothing with this number here. The dangerous case is the opposite one: the number does exist and belongs to a different posting, and I check the wrong document without noticing."}
+       ]}
+      </script>
+    </figure>
+
+    <p class="xt-p">The number was real. It was the number of the supplier invoice in logistics. The accounting document that invoice created carried a different number, a different document type and its own header. One purchase leaves a trail of numbered documents: an order, a material document, an invoice, and an accounting document for each posting. Once I could say who creates each one, which table keeps it and which report reads it later, the forty acronyms sorted themselves into a map. This lesson draws that map, then walks one purchase across it.</p>
+    <div class="xt-box is-tip"><b>Scope</b>Everything here is standard SAP, shown with sample data. I did not configure any of it. On the programme I test, verify, document and train; in the system I display and simulate.</div>
+  </article>
+
+  <article class="xt-sec" id="skeleton" aria-labelledby="skeleton-h">
+    <span class="xt-tag">The skeleton</span>
+    <h2 class="xt-h2" id="skeleton-h">Every organisational unit answers one question, <em>so learn the question before the definition.</em></h2>
+    <p class="xt-p">Definitions did not stay with me. Questions did. When somebody asks "who owes this VAT?", exactly one unit answers, one field stores the answer and one screen displays it. These are the eight I use every day.</p>
+    <div class="xt-grid">
+      <div class="xt-card"><span class="k">Client · T000</span><h3>Which system copy am I in?</h3><p>The top of everything. Master data, configuration and documents all belong to one client.</p></div>
+      <div class="xt-card"><span class="k">Company code · T001</span><h3>Who is the legal entity?</h3><p>Owns the balance sheet, the VAT registration and the local currency. An accounting document belongs to exactly one.</p></div>
+      <div class="xt-card"><span class="k">Controlling area · TKA01</span><h3>Inside which fence are costs compared?</h3><p>Company codes assigned to the same area share cost centres, orders and cost reporting.</p></div>
+      <div class="xt-card"><span class="k">Cost centre · CSKS</span><h3>Who consumed the cost?</h3><p>A time-dependent master record. It names the profit centre that every cost posted to it inherits.</p></div>
+      <div class="xt-card"><span class="k">Profit centre · CEPC</span><h3>Whose profit and loss is this?</h3><p>An internal responsibility unit. It names exactly one segment.</p></div>
+      <div class="xt-card"><span class="k">Segment · FAGL_SEGM</span><h3>Which part of the business reports this?</h3><p>Nobody types it. SAP derives it from the profit centre at posting. Where one company reports under more than one tax regime, the segment keeps them apart.</p></div>
+      <div class="xt-card"><span class="k">Business place · J_1BBRANCH</span><h3>Which registered branch is this tax document for?</h3><p>A Thai VAT concept. Four digits on the line, turned into the five-digit branch number on tax reports.</p></div>
+      <div class="xt-card"><span class="k">Ledger · FINSC_LEDGER</span><h3>Under which rules is this valued?</h3><p>The leading ledger is <code class="tk is-t">0L</code>. Each further ledger keeps its own copy of the document.</p></div>
+    </div>
+
+    <h3 class="xt-h3">The chain a tax reviewer follows</h3>
+    <p class="xt-p">Three of these units hang together, and most segment findings come from this chain. The cost centre names its profit centre, the profit centre names its segment, and SAP writes all three on the posted line.</p>
+    <ol class="xt-flow">
+      <li><div class="st"><b>Cost centre 201010</b><small>CSKS-PRCTR</small></div></li>
+      <li><div class="st"><b>Profit centre 2010</b><small>CEPC-SEGMENT</small></div></li>
+      <li><div class="st is-own"><b>Segment SEG-B</b><small>ACDOCA-SEGMENT</small></div></li>
+    </ol>
+    <div class="xt-box is-tip"><b>From practice</b>A plant never names its company code. The only path is plant, valuation area, company code (<code class="tk is-t">T001W-BWKEY</code> to <code class="tk is-t">T001K-BUKRS</code>). When a goods movement posts in a company code nobody expected, that is where I look.</div>
+
+    <h3 class="xt-h3">Try it: who answers?</h3>
+    <p class="xt-p">Pick the question as it is asked in a meeting.</p>
+    <div class="xc"><script type="application/json">
+    {"title":"Which organisational unit answers this question?",
+     "inputs":[{"k":"q","l":"The question on the table","opts":[
+       ["Who owes this VAT return?","Company code|<code>BKPF-BUKRS</code>, master record in <code>T001</code>|The legal entity registers for VAT and files the return, so every tax report selects by company code first."],
+       ["Which branch number prints on the tax invoice?","Business place|<code>BSEG-BUPLA</code>, master record in <code>J_1BBRANCH</code>|A Thai company code can have several registered branches. The four-digit business place on the line becomes the five-digit branch number on the VAT and withholding reports."],
+       ["Whose profit and loss is this?","Profit centre|<code>ACDOCA-PRCTR</code>, master record in <code>CEPC</code>|Cost lines inherit it from their cost object. Payable, receivable and tax lines get it from document splitting."],
+       ["Which tax regime does this cost belong to?","Segment|<code>ACDOCA-SEGMENT</code>, taken from <code>CEPC-SEGMENT</code>|SAP derives it from the profit centre when the line is posted. A wrong segment is a master-data or derivation finding, never a typing error."],
+       ["In which currency is the statutory ledger kept?","Company code currency|<code>T001-WAERS</code>, amount in <code>ACDOCA-HSL</code>|The company code currency is the first local currency. Group currency and any further currency are settings of the ledger, per company code."],
+       ["Who consumed this cost?","Cost centre|<code>ACDOCA-RCNTR</code>, master record in <code>CSKS</code>|The cost object on the expense line. It carries the profit centre, which carries the segment."],
+       ["Which partners share this cost?","Venture and equity group|<code>BSEG-VNAME</code> and <code>BSEG-EGRUP</code>|In joint venture accounting the venture is the shared operation and the equity group holds each partner's share. The recovery indicator says whether the line is billable to them."],
+       ["Which set of books am I looking at?","Ledger|<code>ACDOCA-RLDNR</code>, defined in <code>FINSC_LEDGER</code>|Each ledger stores its own copy of the document. A screen capture from the wrong ledger is not evidence."],
+       ["Why does SAP refuse my posting date?","Posting period variant|<code>T001B</code>, displayed in <code>OB52</code>|Periods are opened and closed per variant and per account type. The company code only points to its variant."]
+     ]}],
+     "out":[{"l":"The unit that answers","f":"q.split('|')[0]","text":true,"cls":"key"},
+            {"l":"Stored in","f":"q.split('|')[1]","text":true},
+            {"l":"Why","f":"q.split('|')[2]","text":true}],
+     "note":"Sample entities. The field names are standard SAP."}
+    </script></div>
+  </article>
+
+  <article class="xt-sec" id="journal" aria-labelledby="journal-h">
+    <span class="xt-tag">The universal journal</span>
+    <h2 class="xt-h2" id="journal-h">One posted line carries every dimension, <em>and one document is stored once per ledger.</em></h2>
+    <p class="xt-p">S/4HANA keeps every financial line item in one table, <code class="tk is-t">ACDOCA</code>, the universal journal. One row holds the account, the cost centre, the profit centre, the segment, the venture and several currency amounts. A general ledger line, a cost line and a profit-centre line can no longer disagree, because they are the same row.</p>
+    <p class="xt-p">I keep three objects apart. <code class="tk is-t">BKPF</code> is the envelope: one header per document. <code class="tk is-t">BSEG</code> is the letter as it was typed: the entry view. <code class="tk is-t">ACDOCA</code> is the ledger's copy: the general ledger view, written once for each ledger. Here is one vendor invoice, 100,000.00 THB plus 7% VAT, seen all three ways.</p>
+
+    <div class="sp" data-label="Three views of one invoice" data-next="Next view" data-all="Show all three views">
+      <div class="sp-stage">
+        <div class="sp-step" id="view-entry" data-k="1" data-t="Entry view">
+          <h3 class="sp-title">The entry view: the document as it was typed</h3>
+          <p class="sp-note"><code class="tk">FB03</code> opens here. Three lines, and only the expense line knows its cost centre and profit centre.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"FB03","title":"Display Document: Data Entry View",
+             "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+             "tools":["Display Currency",{"t":"General Ledger View","co":"1"},"|","Taxes"],
+             "body":[
+               {"form":[{"l":"Document Number","v":"1900000412","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Period","v":"11","ro":1},{"l":"Document Date","v":"10.11.2026","ro":1},{"l":"Posting Date","v":"12.11.2026","ro":1},{"l":"Reference","v":"INV-2026-041","ro":1,"w":13},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":118},
+               {"grid":{"cols":["CoCd","Itm","PK",{"t":"Account","co":"2"},"Description",{"t":"Amount","r":1},"Curr.",{"t":"Tx","co":"3"},"Cost Center",{"t":"Profit Center","co":"4"}],
+                 "rows":[
+                   ["TH01","1","31","1000234","Sample Consulting Co., Ltd.",{"v":"107,000.00-","r":1},"THB","","",""],
+                   ["TH01","2","40","6100100","Consulting fees",{"v":"100,000.00","r":1},"THB","V7","101010","1010"],
+                   ["TH01","3","40","1540100","Input VAT",{"v":"7,000.00","r":1},"THB","V7","",""]
+                 ]}}
+             ],
+             "cap":"Entry view of a vendor invoice entered in accounts payable, document type KR.",
+             "callouts":[
+               {"n":"1","t":"General Ledger View","d":"The button to the second view. Before pressing it, read three things on this one."},
+               {"n":"2","t":"Account","d":"Line 1 shows the vendor number, exactly as entered. The ledger does not know vendors, only accounts."},
+               {"n":"3","t":"Tax code","d":"V7 sits on the expense line and on the tax line. 7% of 100,000.00 is 7,000.00."},
+               {"n":"4","t":"Profit centre","d":"Filled on the expense line only, inherited from cost centre 101010. The payable and the tax line are blank here."}
+             ]}
+            </script>
+          </figure>
+        </div>
+        <div class="sp-step" id="view-ledger" data-k="2" data-t="Ledger view">
+          <h3 class="sp-title">The general ledger view: what the ledger stores</h3>
+          <p class="sp-note">Same document, one click later. This is the view I capture as evidence, because it shows the dimensions on every line and all the currencies.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"FB03","title":"Display Document: General Ledger View",
+             "menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
+             "tools":["Display Currency","Entry View",{"t":"Other Ledger","co":"1"}],
+             "body":[
+               {"form":[{"l":"Document Number","v":"1900000412","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1,"co":"1"}],"cols":4,"lw":118},
+               {"grid":{"dense":1,"cols":["Itm",{"t":"G/L Account","co":"2"},"Description","Tx","Cost Ctr",{"t":"Profit Ctr","co":"3"},{"t":"Segment","co":"3"},{"t":"LC1 Amount","r":1,"co":"4"},{"t":"LC2 Amount","r":1,"co":"4"},{"t":"LC3 Amount","r":1,"co":"4"}],
+                 "rows":[
+                   ["1","2100100","Trade payables, domestic","","","1010","SEG-A",{"v":"107,000.00-","r":1},{"v":"2,931.51-","r":1},{"v":"2,937.94-","r":1}],
+                   ["2","6100100","Consulting fees","V7","101010","1010","SEG-A",{"v":"100,000.00","r":1},{"v":"2,739.73","r":1},{"v":"2,745.74","r":1}],
+                   ["3","1540100","Input VAT","V7","","1010","SEG-A",{"v":"7,000.00","r":1},{"v":"191.78","r":1},{"v":"192.20","r":1}],
+                   {"total":1,"c":["","","","","","","",{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}]}
+                 ]}}
+             ],
+             "status":{"type":"S","text":"Document 1900000412 TH01 2026 displayed in ledger 0L"},
+             "cap":"General ledger view, leading ledger. Sample rates: 36.50 THB per USD for the group currency, 36.42 for the third currency.",
+             "callouts":[
+               {"n":"1","t":"Which ledger","d":"0L, the leading ledger. Other Ledger shows the same document in the second ledger, 2L."},
+               {"n":"2","t":"Account, not vendor","d":"The vendor line has become its reconciliation account, 2100100."},
+               {"n":"3","t":"Profit centre and segment on every line","d":"Document splitting gave the payable and the tax line the profit centre and segment of the expense they belong to. Each segment can now show a balance sheet that balances."},
+               {"n":"4","t":"Three currencies on one row","d":"Company code currency, group currency and a third currency. Every column adds up to zero on its own: 2,739.73 + 191.78 = 2,931.51."}
+             ]}
+            </script>
+          </figure>
+        </div>
+        <div class="sp-step" id="view-table" data-k="3" data-t="The table">
+          <h3 class="sp-title">The table: six rows for three lines</h3>
+          <p class="sp-note"><code class="tk">SE16N</code> on <code class="tk is-t">ACDOCA</code>, selected by company code, year and document number, with technical field names switched on.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"SE16N","title":"Display of Entries Found",
+             "body":[
+               {"form":[{"l":"Table to be searched","v":"ACDOCA","ro":1,"d":"Universal Journal Entry Line Items"},{"l":"Number of hits","v":"6","ro":1,"co":"1"}],"cols":2,"lw":140},
+               {"grid":{"dense":1,"cols":[{"t":"RLDNR","co":"2"},"RBUKRS","GJAHR","BELNR",{"t":"DOCLN","co":"3"},"RACCT","PRCTR","SEGMENT",{"t":"HSL","r":1,"co":"4"},{"t":"KSL","r":1,"co":"4"}],
+                 "rows":[
+                   ["0L","TH01","2026","1900000412","000001","2100100","1010","SEG-A",{"v":"107,000.00-","r":1},{"v":"2,931.51-","r":1}],
+                   ["0L","TH01","2026","1900000412","000002","6100100","1010","SEG-A",{"v":"100,000.00","r":1},{"v":"2,739.73","r":1}],
+                   ["0L","TH01","2026","1900000412","000003","1540100","1010","SEG-A",{"v":"7,000.00","r":1},{"v":"191.78","r":1}],
+                   ["2L","TH01","2026","1900000412","000001","2100100","1010","SEG-A",{"v":"107,000.00-","r":1},{"v":"2,931.51-","r":1}],
+                   ["2L","TH01","2026","1900000412","000002","6100100","1010","SEG-A",{"v":"100,000.00","r":1},{"v":"2,739.73","r":1}],
+                   ["2L","TH01","2026","1900000412","000003","1540100","1010","SEG-A",{"v":"7,000.00","r":1},{"v":"191.78","r":1}]
+                 ]}}
+             ],
+             "status":false,
+             "cap":"The same invoice in the universal journal: three ledger lines, stored once for each of two ledgers.",
+             "callouts":[
+               {"n":"1","t":"Six hits","d":"Not a double posting. Three lines times two ledgers."},
+               {"n":"2","t":"RLDNR","d":"The ledger is part of the key. A sum without a ledger filter counts every amount once per ledger."},
+               {"n":"3","t":"DOCLN","d":"A six-character ledger line number, not the three-digit item of the entry view. The two tables are not row for row."},
+               {"n":"4","t":"HSL and KSL","d":"Company code currency and group currency. The third currency sits in OSL, further to the right."}
+             ]}
+            </script>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="xt-box is-trap"><b>Trap</b>Do not expect the entry view and the universal journal to match row for row. Splitting can turn one entered line into several ledger lines, every ledger repeats them, and some postings made only for one ledger or only in controlling have no entry-view line at all. Any query on <code class="tk is-t">ACDOCA</code> starts with a filter on <code class="tk is-t">RLDNR</code>.</div>
+
+    <div class="xc"><script type="application/json">
+    {"title":"How many rows will this invoice leave behind?",
+     "inputs":[{"k":"n","l":"Expense lines, each on a different profit centre","v":1,"min":1,"step":1},
+               {"k":"ld","l":"Ledgers of the company code","v":2,"min":1,"step":1}],
+     "out":[{"l":"Lines in the entry view (vendor, expenses, one tax line)","f":"n + 2","dec":0},
+            {"l":"Lines in the general ledger view, per ledger","f":"3 * n","dec":0},
+            {"l":"Rows in the universal journal","f":"3 * n * ld","dec":0,"cls":"key"}],
+     "note":"One vendor, one tax code. After splitting, every expense line brings its own share of the payable and of the tax. It is a minimum: clearing lines between segments can add more."}
+    </script></div>
+    <p class="xt-p">For the invoice above the counter gives 3 entry lines, 3 ledger lines and 6 rows. Put a second expense line on another profit centre and it becomes 4, 6 and 12. The review exercise further down has exactly that document.</p>
+  </article>
+
+  <article class="xt-sec" id="flows" aria-labelledby="flows-h">
+    <span class="xt-tag">Five flows</span>
+    <h2 class="xt-h2" id="flows-h">Five flows post into the same journal, <em>and tax listens at a different point in each.</em></h2>
+    <p class="xt-p">Every finance process ends the same way: a header in <code class="tk is-t">BKPF</code>, lines in <code class="tk is-t">BSEG</code>, ledger rows in <code class="tk is-t">ACDOCA</code>. What differs is who creates the document and where the tax decision is made. Trace each flow in the figure and watch which ones pass through <code class="tk is-t">BSET</code> on the way.</p>
+
+    <div class="fl-wide"><div class="xf" data-fig="graph"><script type="application/json">
+{"label":"Who posts into the universal journal: logistics, sub-ledgers, general ledger and controlling, with the tax tables and reports that read the result",
+ "fallback":"Logistics: purchasing, inventory, invoice verification, sales billing. Sub-ledgers: payables, receivables, assets, bank, joint venture accounting. General ledger: BKPF and BSEG, ACDOCA, G/L journals. Controlling: cost centres, projects, profit centres. Tax and reporting: BSET, WITH_ITEM, VAT return, withholding reports, financial statements.",
+ "hint":"drag to orbit · pick a box or trace a flow","radius":6.6,"dist":28,
+ "groups":[{"id": "log", "label": "Logistics"}, {"id": "sub", "label": "Sub-ledgers"}, {"id": "tax", "label": "Tax and reporting"}, {"id": "gl", "label": "General ledger"}, {"id": "co", "label": "Controlling"}],
+ "nodes":[
+   {"id": "Order", "group": "log", "pos": [0.0, 0.7, -4.7]},
+   {"id": "Receipt", "group": "log", "pos": [-1.9, 2.3, -6.6]},
+   {"id": "Invoice", "group": "log", "pos": [0.0, 3.1, -8.5]},
+   {"id": "Billing", "group": "log", "pos": [1.9, 1.5, -6.6]},
+   {"id": "AP", "group": "sub", "pos": [4.47, 2.5, -1.45]},
+   {"id": "AR", "group": "sub", "pos": [5.16, 1.3, -3.58]},
+   {"id": "Assets", "group": "sub", "pos": [7.39, 3.1, -3.58]},
+   {"id": "Bank", "group": "sub", "pos": [8.08, 0.7, -1.45]},
+   {"id": "JVA", "group": "sub", "pos": [6.28, 1.9, -0.14]},
+   {"id": "BSET", "group": "tax", "pos": [2.76, 3.1, 3.8]},
+   {"id": "WITH_ITEM", "group": "tax", "pos": [5.0, 1.9, 3.8]},
+   {"id": "VAT return", "group": "tax", "pos": [5.69, 2.5, 5.93]},
+   {"id": "WHT reports", "group": "tax", "pos": [3.88, 0.7, 7.24]},
+   {"id": "Statements", "group": "tax", "pos": [2.07, 1.3, 5.93]},
+   {"id": "BKPF/BSEG", "group": "gl", "pos": [-2.76, 1.8, 3.8]},
+   {"id": "ACDOCA", "group": "gl", "pos": [-3.11, 0.7, 7.08]},
+   {"id": "Journals", "group": "gl", "pos": [-5.77, 2.9, 5.14]},
+   {"id": "Cost ctr", "group": "co", "pos": [-4.47, 0.7, -1.45]},
+   {"id": "Projects", "group": "co", "pos": [-7.69, 1.8, -0.77]},
+   {"id": "Profit ctr", "group": "co", "pos": [-6.67, 2.9, -3.9]}
+ ],
+ "links":[["Order", "Receipt"], ["Receipt", "Invoice"], ["Invoice", "AP"], ["Receipt", "BKPF/BSEG"], ["AP", "BKPF/BSEG"], ["Billing", "AR"], ["AR", "BKPF/BSEG"], ["Bank", "AP"], ["Bank", "AR"], ["Bank", "BKPF/BSEG"], ["Journals", "BKPF/BSEG"], ["BKPF/BSEG", "ACDOCA"], ["BKPF/BSEG", "BSET"], ["BKPF/BSEG", "WITH_ITEM"], ["BSET", "VAT return"], ["WITH_ITEM", "WHT reports"], ["ACDOCA", "Statements"], ["Projects", "Assets"], ["Assets", "Cost ctr"], ["Cost ctr", "ACDOCA"], ["Cost ctr", "Profit ctr"], ["Profit ctr", "ACDOCA"], ["Projects", "JVA"], ["JVA", "AR"]],
+ "paths":[
+   {"t": "Procure to pay", "ids": ["Order", "Receipt", "Invoice", "AP", "BKPF/BSEG", "BSET", "VAT return"], "d": "The order posts nothing. The goods receipt posts stock or expense against GR/IR clearing, with no tax. The supplier invoice posts GR/IR and input VAT against the vendor. The payment clears the vendor. <b>Tax listens at the invoice:</b> the tax code comes from the order item and writes the BSET row the VAT return reads. Withholding is decided on the vendor line, at invoice or at payment.", "f": [["WE", "goods receipt · no tax"], ["RE", "supplier invoice · input VAT"], ["KZ / ZP", "payment · withholding at payment"]]},
+   {"t": "Order to cash", "ids": ["Billing", "AR", "BKPF/BSEG", "BSET", "VAT return"], "d": "Sales order and delivery post no revenue. The goods issue posts cost of goods sold. The billing document posts receivable, revenue and output VAT in one accounting document; the customer's payment clears it. <b>Tax listens at billing:</b> pricing finds the tax code from the tax classification of the customer and of the material.", "f": [["WL", "goods issue · no tax"], ["RV", "billing · output VAT"], ["DZ", "customer payment"]]},
+   {"t": "Record to report", "ids": ["Journals", "BKPF/BSEG", "ACDOCA", "Statements"], "d": "Manual journals, accruals, valuation and allocations, then the statements. <b>Tax listens only if a line carries a tax code.</b> A journal without one never reaches BSET, so it changes an account balance and no return.", "f": [["SA", "G/L journal"], ["AB", "accounting and clearing document"]]},
+   {"t": "Acquire to retire", "ids": ["Projects", "Assets", "Cost ctr", "ACDOCA", "Statements"], "d": "Costs collect on a project or order and settle to an asset. From then on the depreciation run charges the cost centre every month. <b>Tax listened earlier:</b> on the vendor invoice that bought the asset. Depreciation has no tax code. A sale of the asset brings output VAT back in.", "f": [["AA", "asset posting"], ["AF", "depreciation run"]]},
+   {"t": "Joint-venture cost sharing", "ids": ["Projects", "JVA", "AR", "BKPF/BSEG", "ACDOCA"], "d": "Each cost line carries a venture, an equity group and a recovery indicator. At month end the cutback moves the partners' shares out of the operator's costs and partner billing turns them into receivables. A cash call asks the partners for funds in advance. <b>Tax listens almost nowhere:</b> these postings usually carry no tax code and leave no BSET row. The path ends in the journal, not in the return.", "f": [["Venture", "the shared operation"], ["Equity group", "partners and their shares"], ["Recovery indicator", "billable to partners or not"]]}
+ ],
+ "info":{
+   "Order":{"h": "Purchasing", "sub": "ME21N · ME23N · EKKO, EKPO, EKBE", "f": [["EKPO-MWSKZ", "tax code proposed to the invoice"], ["EKBE", "order history: receipts and invoices"]], "p": "A purchase order posts nothing in finance. It still decides the tax, because the invoice takes its tax code from the order item."},
+   "Receipt":{"h": "Inventory management", "sub": "MIGO · MATDOC", "f": [["Movement type 101", "goods receipt against an order"], ["Document type WE", "the accounting document it creates"]], "p": "A goods receipt debits stock or expense and credits GR/IR clearing. No vendor, no tax code, no tax."},
+   "Invoice":{"h": "Logistics invoice verification", "sub": "MIRO · MIR4 · RBKP, RSEG", "f": [["RBKP-BELNR", "the invoice number, not the accounting number"], ["Document type RE", "the accounting document it creates"]], "p": "The first tax line of a purchase is born here: GR/IR and input VAT against the vendor."},
+   "Billing":{"h": "Sales and billing", "sub": "VF01 · VF03 · VBRK, VBRP", "f": [["Document type RV", "billing passed to accounting"], ["Tax classification", "customer and material decide the tax code"]], "p": "Order and delivery post no revenue. Billing posts receivable, revenue and output VAT in one document."},
+   "AP":{"h": "Accounts payable", "sub": "vendor sub-ledger · FB60 · F-53 · F110", "f": [["PK 31 / 25", "invoice credit / payment debit"], ["Withholding tax", "type and code on the vendor line"]], "p": "Every vendor line posts to a reconciliation account in the ledger. Withholding tax is decided here, at invoice or at payment."},
+   "AR":{"h": "Accounts receivable", "sub": "customer sub-ledger · FB70 · F-28", "f": [["PK 01 / 15", "invoice debit / receipt credit"], ["Document type DZ", "customer payment"]], "p": "Billing documents and partner bills wait here as open items until the money arrives."},
+   "Assets":{"h": "Asset accounting", "sub": "AS03 · AFAB · ANLA, ANLZ", "f": [["Document type AA", "asset posting"], ["Document type AF", "depreciation run"]], "p": "Asset values live in the universal journal as well. Buying an asset is a normal vendor invoice with VAT; depreciation carries no tax."},
+   "Bank":{"h": "Bank accounting", "sub": "house banks · payments · statements", "f": [["PK 50 / 40", "money out / money in"], ["Clearing", "links the payment to the invoice"]], "p": "The payment document is where withholding tax at payment is posted, next to the bank line."},
+   "JVA":{"h": "Joint venture accounting", "sub": "venture · equity group · recovery indicator", "f": [["Cutback", "moves partner shares out of operator cost"], ["Cash call", "asks partners for funds in advance"]], "p": "The operator pays first. Cutback and partner billing then pass on each partner's share."},
+   "BSET":{"h": "BSET · tax lines", "sub": "one row per tax line of a document", "f": [["MWSKZ", "tax code"], ["HWBAS · HWSTE", "base and tax in local currency"]], "p": "The VAT return reads this table. A posting with no tax code writes no row here and is invisible to the return."},
+   "WITH_ITEM":{"h": "WITH_ITEM · withholding tax", "sub": "one row per vendor line and withholding type", "f": [["WITHT · WT_WITHCD", "type and code"], ["WT_QSSHH · WT_QBSHH", "base and tax in local currency"]], "p": "Filled at invoice or at payment, depending on the type. Withholding reports and certificates read it."},
+   "VAT return":{"h": "VAT return", "sub": "program RFUMSV00", "f": [["Reads", "BKPF and BSET"], ["Thailand", "the monthly PP30 return"]], "p": "Base and tax per tax code. What has no tax code is not here, whatever the account balance says."},
+   "WHT reports":{"h": "Withholding tax reports", "sub": "program RFIDYYWT", "f": [["Reads", "WITH_ITEM"], ["Thailand", "PND3, PND53, PND54 and the 50 Tawi certificate"]], "p": "One line per withheld payment, grouped by form."},
+   "Statements":{"h": "Financial statements", "sub": "balance sheet · profit and loss", "f": [["Reads", "ACDOCA, one ledger at a time"], ["By segment", "possible because every line carries one"]], "p": "Everything ends here. Tax accounts are reconciled to the returns before the period closes."},
+   "BKPF/BSEG":{"h": "BKPF and BSEG · the entry view", "sub": "one header, the lines as entered", "f": [["BKPF-AWTYP · AWKEY", "where the document came from"], ["BSEG-MWSKZ · BUPLA", "tax code and business place on the line"]], "p": "Every flow ends in a document here, whoever created it. FB03 opens on this view."},
+   "ACDOCA":{"h": "ACDOCA · the universal journal", "sub": "one row per ledger line, per ledger", "f": [["RLDNR", "the ledger: always filter it"], ["PRCTR · SEGMENT", "on every line after splitting"], ["HSL · KSL · OSL", "the currency amounts"]], "p": "The general ledger view. Account, cost object, profit centre, segment and currencies on the same row."},
+   "Journals":{"h": "General ledger journals", "sub": "FB50 · document types SA, AB", "f": [["Entered by hand", "accruals, corrections"], ["Posted by programs", "valuation, allocations"]], "p": "A journal reaches the VAT return only if its lines carry a tax code."},
+   "Cost ctr":{"h": "Cost centres", "sub": "KS03 · CSKS", "f": [["CSKS-PRCTR", "the profit centre every cost inherits"], ["Validity", "the master record is time-dependent"]], "p": "Who consumed the cost. The start of the chain cost centre, profit centre, segment."},
+   "Projects":{"h": "Projects and orders", "sub": "WBS elements · internal orders", "f": [["Settlement", "moves collected cost to an asset or a cost centre"]], "p": "Costs collect here during the month and are settled at period end. In a joint venture the cost object also carries the venture."},
+   "Profit ctr":{"h": "Profit centres", "sub": "KE53 · CEPC", "f": [["CEPC-SEGMENT", "one segment per profit centre"]], "p": "Whose profit and loss. SAP derives the segment from here at posting time."}
+ },
+ "home":{"h": "Pick a box, or trace a flow", "p": "Every flow ends in the same place: a document in BKPF and BSEG, and ledger rows in ACDOCA. Only some of them pass through BSET on the way, and only those reach the VAT return."}}
+    </script></div></div>
+
+    <h3 class="xt-h3">Where tax listens, flow by flow</h3>
+    <div class="xt-tablewrap"><table class="xt-table">
+      <thead><tr><th>Flow</th><th>Documents it leaves</th><th>Types</th><th>Line that carries the tax code</th><th>Withholding decided</th></tr></thead>
+      <tbody>
+        <tr class="is-hl"><td>Procure to pay</td><td>Order, material document, supplier invoice, payment</td><td class="m">WE · RE · KZ / ZP</td><td>Invoice: the GR/IR or expense line and the tax line. The code comes from the order item.</td><td>Vendor line, at invoice or at payment</td></tr>
+        <tr><td>Order to cash</td><td>Sales order, delivery, billing document, incoming payment</td><td class="m">WL · RV · DZ</td><td>Billing: the revenue line and the output tax line. Pricing finds the code.</td><td>By the customer, when they pay</td></tr>
+        <tr><td>Record to report</td><td>Journals, accruals, valuation, allocations</td><td class="m">SA · AB</td><td>Only where the person posting enters one</td><td>Rarely</td></tr>
+        <tr><td>Acquire to retire</td><td>Asset master, acquisition, depreciation, retirement</td><td class="m">AA · AF</td><td>The vendor invoice that buys the asset. Depreciation has none.</td><td>On that vendor invoice</td></tr>
+        <tr><td>Joint-venture cost sharing</td><td>Cost lines with venture and equity group, cutback, partner billing, cash call</td><td class="m">program postings</td><td>Usually none: no tax line, no <code class="tk is-t">BSET</code> row</td><td>Not here</td></tr>
+      </tbody>
+    </table></div>
+    <div class="xt-box is-trap"><b>Trap</b>A report that reads only <code class="tk is-t">BSET</code> cannot see a posting that has no tax code. If cutback or cash-call lines matter for a tax question, they have to be read from the line items themselves.</div>
+
+    <h3 class="xt-h3">The account that joins logistics to finance</h3>
+    <p class="xt-p">Between the goods receipt and the invoice sits one clearing account, GR/IR. The receipt credits it, the invoice debits it, and when both have arrived it is back at zero. Post the pair once by hand: the beam balances twice, once for each document, and the tax appears only in the second.</p>
+    <div class="jx"><script type="application/json">
+    {"title":"Goods receipt, then invoice receipt, through GR/IR clearing","cur":"THB","dec":2,
+     "lines":[
+       {"pk":"81","acct":"6100100 Consulting fees","tx":"","dr":100000,"note":"Goods receipt, type WE: cost to cost centre 101010. No tax code."},
+       {"pk":"96","acct":"2110100 GR/IR clearing","tx":"","cr":100000,"note":"Goods receipt: received, not yet invoiced. The first document balances here."},
+       {"pk":"86","acct":"2110100 GR/IR clearing","tx":"V7","dr":100000,"note":"Invoice receipt, type RE: clears the receipt. This is the tax base line."},
+       {"pk":"40","acct":"1540100 Input VAT","tx":"V7","dr":7000,"note":"7% of 100,000.00. The first tax line of the purchase."},
+       {"pk":"31","acct":"1000234 Vendor","tx":"","cr":107000,"note":"The vendor appears only now, with the gross amount."}
+     ],
+     "note":"Two accounting documents shown as one run of lines. GR/IR clearing: 100,000.00 credit, then 100,000.00 debit.",
+     "done":"Both documents balance and GR/IR clearing is back at zero. What remains is the expense, the input VAT and the payable: exactly what a direct invoice would have posted."}
+    </script></div>
+
+    <p class="xt-p">At month end the interesting part is what has not cleared. Ten units received at 10,000.00, eight of them invoiced: 100,000.00 credited, 80,000.00 debited, 20,000.00 still open as a credit, and input VAT of 5,600.00 exists only for the invoiced part.</p>
+    <div class="xc"><script type="application/json">
+    {"title":"What is left on GR/IR clearing?",
+     "inputs":[{"k":"price","l":"Net price per unit","v":10000,"unit":"THB"},
+               {"k":"qr","l":"Quantity received","v":10},
+               {"k":"qi","l":"Quantity invoiced","v":8},
+               {"k":"rate","l":"VAT rate","opts":[["7%",7],["0%",0]]}],
+     "out":[{"k":"gr","l":"Credited by goods receipts","f":"round(price*qr,2)","unit":"THB"},
+            {"k":"ir","l":"Debited by invoice receipts","f":"round(price*qi,2)","unit":"THB"},
+            {"l":"Still open on GR/IR clearing","f":"abs(gr-ir)","unit":"THB","cls":"key"},
+            {"l":"Input VAT posted so far","f":"round(ir*rate/100,2)","unit":"THB"},
+            {"l":"Reading","f":"gr>ir ? 'Credit balance: received, not yet invoiced. No input VAT exists yet on that part.' : ir>gr ? 'Debit balance: invoiced before receipt. The VAT on it is already posted.' : 'Cleared: receipt and invoice match.'","text":true}],
+     "note":"Tax follows the invoice, never the receipt."}
+    </script></div>
+  </article>
+
+  <article class="xt-sec" id="lab-purchase" aria-labelledby="lab-purchase-h">
+    <span class="xt-tag">Lab 1</span>
+    <h2 class="xt-h2" id="lab-purchase-h">One purchase leaves six document numbers behind, <em>and VAT is posted in exactly one of them.</em></h2>
+    <p class="xt-p">This is the trace I should have done in week one. Nothing is posted in this lab: every screen is a display, and the payment is only simulated. The purchase is a consulting service ordered for cost centre 101010: 100,000.00 THB net, 7,000.00 VAT, 107,000.00 gross. The vendor is subject to 3% withholding tax at payment, so 3,000.00 is withheld and 104,000.00 leaves the bank.</p>
+    <div class="xt-tablewrap"><table class="xt-table">
+      <thead><tr><th>Step</th><th>Entered in</th><th>Its own number</th><th>Accounting document</th><th>Tax in it</th></tr></thead>
+      <tbody>
+        <tr><td>Purchase order</td><td class="m">ME21N</td><td class="m">4500000321</td><td>none</td><td>tax code V7 stored on the item</td></tr>
+        <tr><td>Goods receipt</td><td class="m">MIGO</td><td class="m">5000000087</td><td class="m">5000000041 · WE</td><td>none</td></tr>
+        <tr class="is-hl"><td>Supplier invoice</td><td class="m">MIRO</td><td class="m">5105600123</td><td class="m">5100000041 · RE</td><td>input VAT 7,000.00</td></tr>
+        <tr><td>Payment</td><td class="m">F-53</td><td>simulated only</td><td class="m">type KZ</td><td>withholding tax 3,000.00</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="sp" data-label="One purchase, eight screens" data-next="Next screen" data-all="Show all eight screens">
+      <div class="sp-stage">
+        <div class="sp-step" id="buy-po" data-k="1" data-t="ME23N · order">
+          <h3 class="sp-title">Start at the order and read its history</h3>
+          <p class="sp-note">Open <code class="tk">ME23N</code>, select item 10 and go to the tab Purchase Order History. Every document that followed the order is listed here.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"ME23N","title":"Standard PO 4500000321 Created by CONSULTANT",
+             "menu":["Purchase Order","Edit","Goto","Environment","System","Help"],
+             "tools":["Document Overview On","|","Other Purchase Order","Print Preview","Messages"],
+             "body":[
+               {"form":[{"l":"Standard PO","v":"4500000321","ro":1},{"l":"Vendor","v":"1000234","ro":1,"d":"Sample Consulting Co., Ltd."},{"l":"Doc. Date","v":"02.11.2026","ro":1}],"cols":3,"lw":92},
+               {"grid":{"dense":1,"cols":["Itm",{"t":"A","co":"1"},"I","Short Text",{"t":"PO Quantity","r":1},"OUn",{"t":"Net Price","r":1},"Curr."],
+                 "rows":[{"sel":1,"c":["10","K","","Consulting service, November",{"v":"1","r":1},"AU",{"v":"100,000.00","r":1},"THB"]}]}},
+               {"h":"Item [ 10 ] Consulting service, November"},
+               {"tabs":["Delivery Schedule","Delivery","Invoice","Conditions","Account Assignment","Purchase Order History"],"on":5,"co":[null,null,"2",null,null,"3"]},
+               {"grid":{"dense":1,"cols":["","Sh. Text","MvT","Material Document","Item","Posting Date",{"t":"Quantity","r":1},"OUn",{"t":"Amount in LC","r":1},"L.cur"],
+                 "rows":[
+                   {"co":"4","c":["","WE","101","5000000087","1","05.11.2026",{"v":"1","r":1},"AU",{"v":"100,000.00","r":1},"THB"]},
+                   {"total":1,"c":["",{"v":"Tr./Ev. Goods receipt","span":5},{"v":"1","r":1},"AU",{"v":"100,000.00","r":1},"THB"]},
+                   {"co":"5","c":["","RE-L","","5105600123","1","12.11.2026",{"v":"1","r":1},"AU",{"v":"100,000.00","r":1},"THB"]},
+                   {"total":1,"c":["",{"v":"Tr./Ev. Invoice receipt","span":5},{"v":"1","r":1},"AU",{"v":"100,000.00","r":1},"THB"]}
+                 ]}}
+             ],
+             "cap":"The purchase order and its history. An order has no accounting document of its own.",
+             "callouts":[
+               {"n":"1","t":"Account assignment K","d":"The cost centre is on the order, so the receipt will post an expense, not stock."},
+               {"n":"2","t":"Tab Invoice","d":"The tax code V7 is kept here, on the order item. The invoice proposes it from this field. When the tax code on a supplier invoice is wrong, the order is usually where it went wrong."},
+               {"n":"3","t":"Purchase Order History","d":"Table EKBE: one row for each follow-on document of the item."},
+               {"n":"4","t":"WE, movement type 101","d":"The goods receipt. The number is a material document."},
+               {"n":"5","t":"RE-L","d":"The invoice receipt. The number is the logistics invoice: the one that would not open in FB03."}
+             ]}
+            </script>
+          </figure>
+        </div>
+
+        <div class="sp-step" id="buy-migo" data-k="2" data-t="MIGO · receipt">
+          <h3 class="sp-title">Open the material document and find the bridge to finance</h3>
+          <p class="sp-note">Click the material document number, or call <code class="tk">MIGO</code> with Display and Material Document. The tab Doc. info holds the button that matters.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"MIGO","title":"Display Material Document 5000000087 - CONSULTANT",
+             "menu":["Goods Receipt","Settings","System","Help"],
+             "tools":["Show Overview"],
+             "body":[
+               {"form":[{"l":"Action","v":"A04 Display","co":"1"},{"l":"Reference","v":"R02 Material Document","co":"1"},{"l":"Number","v":"5000000087","v2":"2026"}],"cols":3,"lw":76},
+               {"tabs":["General","Vendor","Doc. info"],"on":2,"co":[null,null,"2"]},
+               {"form":[{"l":"Document Date","v":"05.11.2026","ro":1},{"l":"Posting Date","v":"05.11.2026","ro":1},{"l":"Entered By","v":"CONSULTANT","ro":1},{"l":"Trans./Event Type","v":"WE","ro":1,"d":"Goods Receipt for Purchase Order"}],"cols":2,"lw":124},
+               {"btns":[{"t":"FI Documents","co":"3"}]},
+               {"grid":{"dense":1,"cols":["Line","Mat. Short Text","OK",{"t":"Qty in UnE","r":1},"EUn",{"t":"MvT","co":"4"},"Cost Center","Purchase Order","Item"],
+                 "rows":[["1","Consulting service, November","✓",{"v":"1","r":1},"AU","101","101010","4500000321","10"]]}}
+             ],
+             "cap":"The goods receipt in logistics. The three selection fields at the top have no labels on the real screen.",
+             "callouts":[
+               {"n":"1","t":"Display, Material Document","d":"MIGO is one transaction for every goods movement. The first two fields decide what it does."},
+               {"n":"2","t":"Doc. info","d":"This tab exists only on a posted document."},
+               {"n":"3","t":"FI Documents","d":"The bridge. It lists the documents in accounting that this movement created. I pick the accounting document: 5000000041."},
+               {"n":"4","t":"Movement type 101","d":"Goods receipt against an order. A reversal would show 102 and its own accounting document."}
+             ]}
+            </script>
+          </figure>
+        </div>
+
+        <div class="sp-step" id="buy-we" data-k="3" data-t="FB03 · receipt">
+          <h3 class="sp-title">The receipt in accounting: two lines and no tax</h3>
+          <p class="sp-note">The accounting document of the goods receipt, document type WE. I read it for what is missing.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"FB03","title":"Display Document: Data Entry View",
+             "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+             "tools":["Display Currency","General Ledger View","|","Taxes"],
+             "body":[
+               {"form":[{"l":"Document Number","v":"5000000041","ro":1,"co":"1"},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Period","v":"11","ro":1},{"l":"Document Date","v":"05.11.2026","ro":1},{"l":"Posting Date","v":"05.11.2026","ro":1},{"l":"Reference","v":"","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":118},
+               {"grid":{"cols":["CoCd","Itm",{"t":"PK","co":"2"},"Account","Description",{"t":"Amount","r":1},"Curr.",{"t":"Tx","co":"3"},"Cost Center","Purchasing Doc."],
+                 "rows":[
+                   ["TH01","1","81","6100100","Consulting fees",{"v":"100,000.00","r":1},"THB","","101010","4500000321"],
+                   ["TH01","2","96","2110100","GR/IR clearing",{"v":"100,000.00-","r":1},"THB","","","4500000321"]
+                 ]}}
+             ],
+             "cap":"Accounting document of the goods receipt. Same purchase, third number so far.",
+             "callouts":[
+               {"n":"1","t":"A number of its own","d":"5000000041 is neither the order nor the material document. The header says where it came from: a goods movement."},
+               {"n":"2","t":"Posting keys 81 and 96","d":"81 debits the cost, 96 credits GR/IR clearing. A stock material would show 89 and an inventory account in place of the expense."},
+               {"n":"3","t":"Tx is empty","d":"No tax code on any line, and no vendor line either. A receipt is not a tax event, so this document will never appear in a VAT report."}
+             ]}
+            </script>
+          </figure>
+          <div class="xt-box is-ok"><b>Check</b>When a test step asks me to validate the tax on a goods receipt, the correct result is that there is none to validate, with the screen that proves it. Inventing a finding here would be a false defect.</div>
+        </div>
+
+        <div class="sp-step" id="buy-mir4" data-k="4" data-t="MIR4 · invoice">
+          <h3 class="sp-title">The supplier invoice in logistics</h3>
+          <p class="sp-note">Back in the order history, click the RE-L number, or call <code class="tk">MIR4</code> with the invoice number and year. This is the screen where the tax is decided.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"MIR4","title":"Display Invoice Document 5105600123 2026",
+             "menu":["Invoice Document","Edit","Goto","System","Help"],
+             "tools":["Display/Change","Other Invoice Document","|",{"t":"Follow-On Documents","co":"1"},"Show PO Structure"],
+             "body":[
+               {"form":[{"l":"Transaction","v":"1 Invoice","ro":1},{"l":"Balance","v":"0.00","v2":"THB","ro":1,"num":1,"co":"2"}],"cols":2,"lw":96},
+               {"cols":[[
+                 {"tabs":["Basic data","Payment","Details","Tax","Withholding tax","Note"],"on":3,"co":[null,null,null,"3","4",null]},
+                 {"grid":{"cols":[{"t":"Tax Amount","r":1},{"t":"Tax Code","co":"3"},"Description"],"rows":[[{"v":"7,000.00","r":1},"V7","Input VAT 7%"]]}},
+                 {"form":[{"chk":"Calculate tax","on":1}]}
+               ],[
+                 {"box":"Vendor 1000234","body":[{"text":"Sample Consulting Co., Ltd."},{"text":"Bangkok","muted":1}]}
+               ]]},
+               {"tabs":["PO Reference","G/L Account"],"on":0},
+               {"grid":{"dense":1,"cols":["","Item",{"t":"Amount","r":1},{"t":"Quantity","r":1},"OUn","Purchase Order","Item","PO Text","Tax Code"],
+                 "rows":[{"co":"5","c":["","1",{"v":"100,000.00","r":1},{"v":"1","r":1},"AU","4500000321","10","Consulting service, November","V7"]}]}}
+             ],
+             "cap":"The logistics invoice, tab Tax. Its number, 5105600123, is the one I typed into FB03 in week one.",
+             "callouts":[
+               {"n":"1","t":"Follow-On Documents","d":"Lists the accounting document this invoice created. The step I skipped in week one."},
+               {"n":"2","t":"Balance 0.00","d":"Gross 107,000.00 less the item 100,000.00 less the tax 7,000.00. An invoice with any other balance cannot be posted."},
+               {"n":"3","t":"Tax","d":"7,000.00 with code V7, calculated from the 100,000.00 base. The code was proposed from the order item."},
+               {"n":"4","t":"Withholding tax","d":"Type and code come from the vendor master record. A type that deducts at payment shows a base here and no tax amount yet."},
+               {"n":"5","t":"PO Reference","d":"The invoice line is the order item itself, matched against the goods receipt."}
+             ]}
+            </script>
+          </figure>
+        </div>
+
+        <div class="sp-step" id="buy-re" data-k="5" data-t="FB03 · invoice">
+          <h3 class="sp-title">The invoice in accounting: the first tax line</h3>
+          <p class="sp-note">Follow-On Documents leads here: document type RE. Compare it with the receipt two screens back.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"FB03","title":"Display Document: Data Entry View",
+             "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+             "tools":["Display Currency","General Ledger View","|","Taxes"],
+             "body":[
+               {"form":[{"l":"Document Number","v":"5100000041","ro":1,"co":"1"},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Period","v":"11","ro":1},{"l":"Document Date","v":"10.11.2026","ro":1},{"l":"Posting Date","v":"12.11.2026","ro":1},{"l":"Reference","v":"INV-2026-058","ro":1,"w":13},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":118},
+               {"grid":{"cols":["","CoCd","Itm","PK","Account","Description",{"t":"Amount","r":1},"Curr.","Tx","Purchasing Doc."],
+                 "rows":[
+                   {"co":"2","c":["","TH01","1","31","1000234","Sample Consulting Co., Ltd.",{"v":"107,000.00-","r":1},"THB","V7",""]},
+                   {"co":"3","c":["","TH01","2","86","2110100","GR/IR clearing",{"v":"100,000.00","r":1},"THB","V7","4500000321"]},
+                   {"co":"4","c":["","TH01","3","40","1540100","Input VAT",{"v":"7,000.00","r":1},"THB","V7",""]}
+                 ]}}
+             ],
+             "cap":"Accounting document of the supplier invoice. The tax of this purchase is posted here and nowhere else.",
+             "callouts":[
+               {"n":"1","t":"5100000041, not 5105600123","d":"Two numbers and two number ranges for one invoice. This is the number that goes in the first line of my test result."},
+               {"n":"2","t":"The vendor, at last","d":"Posting key 31, gross 107,000.00. The purchase had no payable until this line."},
+               {"n":"3","t":"GR/IR debit","d":"Posting key 86 matches the credit of the receipt, so the clearing account is back at zero. With V7 on it, this is the tax base line."},
+               {"n":"4","t":"Input VAT","d":"7,000.00. The tax table gets its row for this purchase now, and the VAT return will find it there."}
+             ]}
+            </script>
+          </figure>
+        </div>
+
+        <div class="sp-step" id="buy-header" data-k="6" data-t="FB03 · header">
+          <h3 class="sp-title">The header says where the document was born</h3>
+          <p class="sp-note">In the same document, choose Goto, Document Header. Two fields link the accounting document back to its source.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"FB03","title":"Display Document: Data Entry View",
+             "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+             "tools":["Display Currency","General Ledger View","|","Taxes"],
+             "body":[
+               {"form":[{"l":"Document Number","v":"5100000041","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Period","v":"11","ro":1}],"cols":4,"lw":118},
+               {"pop":{"title":"Document Header: TH01 Company Code","w":640,"body":[
+                 {"form":[{"l":"Document Type","v":"RE","ro":1,"d":"Invoice - Gross","co":"1"},{"l":"Reference","v":"INV-2026-058","ro":1},{"l":"Document Date","v":"10.11.2026","ro":1},{"l":"Posting Date","v":"12.11.2026","ro":1},{"l":"Currency","v":"THB","ro":1},{"l":"Entered By","v":"CONSULTANT","ro":1},{"l":"Ref. Transactn","v":"RMRP","ro":1,"d":"Invoice receipt","co":"2"},{"l":"Reference Key","v":"51056001232026","ro":1,"co":"3"},{"l":"Entry Date","v":"12.11.2026","ro":1},{"l":"TCode","v":"MIRO","ro":1}],"cols":2,"lw":112}
+               ],"btns":[{"t":"Continue","emph":1}]}}
+             ],
+             "cap":"Document header of the invoice's accounting document.",
+             "callouts":[
+               {"n":"1","t":"Document type RE","d":"Posted by logistics invoice verification. An invoice entered directly in accounts payable would be KR."},
+               {"n":"2","t":"Reference transaction","d":"Field BKPF-AWTYP. RMRP is a logistics invoice, MKPF a goods movement, VBRK a billing document, BKPF a document entered in accounting itself."},
+               {"n":"3","t":"Reference key","d":"Field BKPF-AWKEY: the source document number followed by the year, here 5105600123 and 2026. Searching BKPF by this key is how I get from any source document to its accounting document."}
+             ]}
+            </script>
+          </figure>
+          <div class="xt-box is-tip"><b>From practice</b>Before I check a document I confirm three things: the reference key points back to the source document of my test step, company code and posting date match the step, and it is the same document my colleagues in the other workstreams are checking.</div>
+        </div>
+
+        <div class="sp-step" id="buy-pay" data-k="7" data-t="F-53 · payment">
+          <h3 class="sp-title">Simulate the payment and read the withholding line</h3>
+          <p class="sp-note">In <code class="tk">F-53</code> I enter the bank account and the vendor, select the open invoice and choose Document, Simulate. I read the overview and leave without posting.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"F-53","title":"Post Outgoing Payments Display Overview",
+             "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+             "tools":["Display Currency","Taxes","|","Reset"],
+             "body":[
+               {"form":[{"l":"Document Date","v":"20.11.2026","ro":1},{"l":"Type","v":"KZ","ro":1,"co":"1"},{"l":"Company Code","v":"TH01","ro":1},{"l":"Posting Date","v":"20.11.2026","ro":1},{"l":"Period","v":"11","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":3,"lw":110},
+               {"h":"Items in document currency"},
+               {"grid":{"cols":["","Itm","PK","Account","Description",{"t":"THB Amount","r":1},{"t":"Tax Amnt","r":1}],
+                 "rows":[
+                   {"co":"2","c":["","001","50","1110100","Bank, main account",{"v":"104,000.00-","r":1},""]},
+                   {"co":"3","c":["","002","50","2160100","WHT payable",{"v":"3,000.00-","r":1},""]},
+                   {"co":"4","c":["","003","25","1000234","Sample Consulting Co., Ltd.",{"v":"107,000.00","r":1},""]}
+                 ]}},
+               {"form":[{"l":"D","v":"107,000.00","ro":1,"num":1},{"l":"C","v":"107,000.00","ro":1,"num":1},{"l":"Balance","v":"0.00","ro":1,"num":1,"co":"5"}],"cols":3,"lw":70}
+             ],
+             "cap":"Simulated outgoing payment for the invoice. Nothing is posted in this lab.",
+             "callouts":[
+               {"n":"1","t":"Type KZ","d":"A vendor payment entered by hand. The payment run posts type ZP and also fills its own tables, REGUH and REGUP. A manual payment leaves only the clearing fields."},
+               {"n":"2","t":"Bank","d":"104,000.00 leaves the bank: the gross 107,000.00 less 3,000.00 withheld."},
+               {"n":"3","t":"Withholding tax","d":"3% of the 100,000.00 base, not of the gross. The line exists because the vendor's withholding type deducts at payment. WITH_ITEM receives the tax amount with this document."},
+               {"n":"4","t":"Vendor, posting key 25","d":"Clears the invoice. The invoice line receives the clearing document and date, BSEG-AUGBL and AUGDT."},
+               {"n":"5","t":"Balance","d":"Debits equal credits: 104,000.00 + 3,000.00 = 107,000.00. This is where I stop."}
+             ]}
+            </script>
+          </figure>
+        </div>
+
+        <div class="sp-step" id="buy-vat" data-k="8" data-t="VAT return">
+          <h3 class="sp-title">The VAT return finds one of the three documents</h3>
+          <p class="sp-note">Program <code class="tk">RFUMSV00</code> for TH01, November 2026, with line items. Of this purchase only the invoice is listed.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"RFUMSV00","title":"Advance Return for Tax on Sales/Purchases",
+             "menu":["List","Edit","Goto","Settings","System","Help"],
+             "body":[
+               {"list":[
+                 {"m":"Advance Return for Tax on Sales/Purchases   TH01   01.11.2026 - 30.11.2026"},
+                 {"m":"Input tax: line items"},
+                 {"h":"CoCd   DocumentNo Ty   Pstng Date   Tx   Tax base amount       Input tax"},
+                 {"m":"------------------------------------------------------------------------"},
+                 {"v":"TH01  {{1| 5100000041 RE}}   12.11.2026  {{2| V7}}        100,000.00    {{3|    7,000.00}}"},
+                 {"v":"TH01   1900000412 KR   12.11.2026   V7        100,000.00        7,000.00"},
+                 {"m":"------------------------------------------------------------------------"},
+                 {"t":"{{4| *  Total tax code V7}}                         200,000.00       14,000.00"}
+               ]}
+             ],
+             "cap":"Line items of the input tax section, shortened to the columns that matter.",
+             "callouts":[
+               {"n":"1","t":"The invoice","d":"Listed under its accounting number and type RE. The logistics number does not appear anywhere in the return."},
+               {"n":"2","t":"Tax code","d":"The return groups by tax code. It reads the tax table, so a line needs a tax code to be here at all."},
+               {"n":"3","t":"Base and tax","d":"100,000.00 and 7,000.00, as posted."},
+               {"n":"4","t":"What is missing","d":"Two invoices make the total, 200,000.00 and 14,000.00. The goods receipt 5000000041 and the payment are not in the list, and that is correct."}
+             ]}
+            </script>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="xt-h3">Receipt or invoice? Five signals in FB03</h3>
+    <p class="xt-p">Both documents touch GR/IR clearing and both carry the order number, so they are easy to confuse in a list.</p>
+    <div class="xt-tablewrap"><table class="xt-table">
+      <thead><tr><th>Look at</th><th>Goods receipt</th><th>Invoice receipt</th></tr></thead>
+      <tbody>
+        <tr><td>Document type</td><td class="m">WE</td><td class="m">RE</td></tr>
+        <tr><td>Reference transaction, <code class="tk is-t">BKPF-AWTYP</code></td><td class="m">MKPF</td><td class="m">RMRP</td></tr>
+        <tr><td>Vendor line</td><td>none</td><td>yes, posting key 31</td></tr>
+        <tr><td>Side of GR/IR clearing</td><td>credit, posting key 96</td><td>debit, posting key 86</td></tr>
+        <tr class="is-hl"><td>Tax code and tax line</td><td>none</td><td>both</td></tr>
+      </tbody>
+    </table></div>
+  </article>
+
+  <article class="xt-sec" id="lab-org" aria-labelledby="lab-org-h">
+    <span class="xt-tag">Lab 2</span>
+    <h2 class="xt-h2" id="lab-org-h">The organisational facts are five display screens away, <em>so I look them up instead of asking.</em></h2>
+    <p class="xt-p">Before I judge a document I want five facts about where it was posted: the company code's country and currency, the currencies of its ledger, the open periods, and the chain from cost centre to segment. Each has a display screen.</p>
+
+    <div class="sp" data-label="Five organisational facts" data-next="Next screen" data-all="Show all five screens">
+      <div class="sp-stage">
+        <div class="sp-step" id="org-oby6" data-k="1" data-t="OBY6 · company">
+          <h3 class="sp-title">Company code global data</h3>
+          <p class="sp-note"><code class="tk">OBY6</code>, double-click the company code. One screen holds the facts that every posting in the company inherits.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"OBY6","title":"Display View \"Company Code Global Data\": Details",
+             "menu":["Table View","Edit","Goto","Selection","Utilities","System","Help"],
+             "tools":["Additional Data","|","Previous Entry","Next Entry"],
+             "body":[
+               {"form":[{"l":"Company Code","v":"TH01","ro":1,"d":"Sample Thailand Co., Ltd."},{"l":"Country key","v":"TH","ro":1,"co":"1"},{"l":"Currency","v":"THB","ro":1,"co":"2"},{"l":"Language Key","v":"EN","ro":1}],"cols":2,"lw":120},
+               {"box":"Accounting organization","body":[
+                 {"form":[{"l":"Chart of Accts","v":"YCOA","ro":1,"co":"3"},{"l":"Country Chart/Accts","v":"","ro":1},{"l":"Credit control area","v":"","ro":1},{"l":"Fiscal Year Variant","v":"K4","ro":1,"co":"4"}],"cols":2,"lw":140}
+               ]},
+               {"box":"Processing parameters","body":[
+                 {"form":[{"l":"Field status variant","v":"0001","ro":1},{"l":"Pstng period variant","v":"TH01","ro":1,"co":"5"},{"l":"Max. exchange rate deviation","v":"10","ro":1,"d":"%"},{"l":"CoCd->CO Area","v":"2","ro":1}],"cols":2,"lw":204},
+                 {"checks":[{"chk":"Tax base is net value","co":"6"},{"chk":"Discount base is net value"},{"chk":"Propose fiscal year","on":1},{"chk":"Define default value date"},{"chk":"Negative Postings Permitted","on":1},{"chk":"JV Accounting Active","on":1}],"cols":2}
+               ]}
+             ],
+             "cap":"Global data of the sample company code, display mode. A selection of the fields on the real screen.",
+             "callouts":[
+               {"n":"1","t":"Country","d":"The tax calculation procedure is assigned to the country, not to the company code. The country also decides whether fields such as business place exist."},
+               {"n":"2","t":"Currency","d":"The company code currency: the first local currency of every document, stored in ACDOCA-HSL."},
+               {"n":"3","t":"Chart of accounts","d":"The account numbers every posting uses. Company codes on the same chart share them."},
+               {"n":"4","t":"Fiscal year variant","d":"K4 is the calendar year with four special periods. Period 11 is November."},
+               {"n":"5","t":"Posting period variant","d":"The key into OB52, two screens further on."},
+               {"n":"6","t":"Tax base is net value","d":"Decides whether cash discount reduces the tax base. I read it before I judge a tax amount that looks a little too small."}
+             ]}
+            </script>
+          </figure>
+        </div>
+
+        <div class="sp-step" id="org-ledger" data-k="2" data-t="Ledger · currencies">
+          <h3 class="sp-title">The ledger's settings for the company code</h3>
+          <p class="sp-note"><code class="tk">FINSC_LEDGER</code>: select the ledger, then Company Code Settings for the Ledger. This is where the three currency columns of the ledger view are defined.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"FINSC_LEDGER","title":"Display View \"Company Code Settings for the Ledger\": Details",
+             "menu":["Table View","Edit","Goto","Selection","Utilities","System","Help"],
+             "body":[
+               {"cols":[[
+                 {"h":"Dialog Structure"},
+                 {"tree":[{"t":"Ledger","d":0,"open":1,"co":"1"},{"t":"Company Code Settings for the Ledger","d":1,"open":1,"hot":1},{"t":"Accounting Principles for Ledger and Company Code","d":2,"leaf":1}]}
+               ],[
+                 {"form":[{"l":"Ledger","v":"0L","ro":1,"d":"Leading Ledger","co":"2"},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year Variant","v":"K4","ro":1},{"l":"Pstng Period Variant","v":"TH01","ro":1}],"lw":140},
+                 {"box":"Local Currency","body":[{"form":[{"l":"Currency Type","v":"10","ro":1,"d":"Company Code Currency","co":"3"},{"l":"Currency","v":"THB","ro":1}],"lw":120}]},
+                 {"box":"Global Currency","body":[{"form":[{"l":"Currency Type","v":"30","ro":1,"d":"Group Currency","co":"4"},{"l":"Currency","v":"USD","ro":1}],"lw":120}]},
+                 {"box":"Freely Defined Currency 1","body":[{"form":[{"l":"Currency Type","v":"Y1","ro":1,"d":"Tax currency (sample)","co":"5"},{"l":"Currency","v":"USD","ro":1}],"lw":120}]}
+               ]]}
+             ],
+             "cap":"Ledger settings of the sample company code, simplified. The real view has more fields and up to eight freely defined currencies.",
+             "callouts":[
+               {"n":"1","t":"Ledger first","d":"Ledgers are defined once. Each company code then has its own settings in each ledger."},
+               {"n":"2","t":"0L","d":"The leading ledger. I repeat the lookup for the second ledger, 2L, because fiscal year variant and currencies may differ there."},
+               {"n":"3","t":"Local currency","d":"Currency type 10: the LC1 column, field HSL."},
+               {"n":"4","t":"Global currency","d":"Currency type 30, the group currency: the LC2 column, field KSL."},
+               {"n":"5","t":"A freely defined currency","d":"The LC3 column, field OSL. Here a sample tax currency: USD again, translated with its own exchange rate type. Not every company code has one."}
+             ]}
+            </script>
+          </figure>
+        </div>
+
+        <div class="sp-step" id="org-ob52" data-k="3" data-t="OB52 · periods">
+          <h3 class="sp-title">Which periods are open, and for whom</h3>
+          <p class="sp-note"><code class="tk">OB52</code>, variant TH01. The snapshot is from the first days of December: payables for November are already closed, the general ledger is not.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"OB52","title":"Display View \"Posting Periods: Specify Time Intervals\": Overview",
+             "menu":["Table View","Edit","Goto","Selection","Utilities","System","Help"],
+             "body":[
+               {"form":[{"l":"Pstng period variant","v":"TH01","ro":1,"co":"1"}],"lw":150},
+               {"grid":{"dense":1,"cols":[{"t":"A","co":"2"},"From Acct","To Account",{"t":"From Per.1","co":"3"},"Year","To Per. 1","Year","AuGr",{"t":"From Per.2","co":"4"},"Year","To Per. 2","Year"],
+                 "rows":[
+                   ["+","","","11","2026","12","2026","","13","2026","16","2026"],
+                   ["A","","ZZZZZZZZZZ","11","2026","12","2026","","13","2026","16","2026"],
+                   ["D","","ZZZZZZZZZZ","11","2026","12","2026","","13","2026","16","2026"],
+                   {"sel":1,"c":["K","","ZZZZZZZZZZ","12","2026","12","2026","","13","2026","16","2026"]},
+                   ["M","","ZZZZZZZZZZ","11","2026","12","2026","","13","2026","16","2026"],
+                   ["S","","ZZZZZZZZZZ","11","2026","12","2026","","13","2026","16","2026"]
+                 ]}}
+             ],
+             "cap":"Posting periods of the variant, per account type.",
+             "callouts":[
+               {"n":"1","t":"Variant","d":"From the company code's global data. One variant can serve several company codes."},
+               {"n":"2","t":"Account type","d":"+ is the master row for all types. A is assets, D customers, K vendors, M materials, S G/L accounts. A posting needs the + row and the row of its own account type open."},
+               {"n":"3","t":"Interval 1","d":"Vendors are open from period 12 only. A vendor invoice dated in November is refused with \"Posting period 011 2026 is not open\", while a G/L journal for the same date still posts."},
+               {"n":"4","t":"Interval 2","d":"The special periods 13 to 16, for year-end adjustments."}
+             ]}
+            </script>
+          </figure>
+        </div>
+
+        <div class="sp-step" id="org-ks03" data-k="4" data-t="KS03 · cost centre">
+          <h3 class="sp-title">The cost centre names its profit centre</h3>
+          <p class="sp-note"><code class="tk">KS03</code> with the cost centre of the expense line. I read four fields and move on.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"KS03","title":"Display Cost Center: Basic Screen",
+             "menu":["Cost Center","Edit","Goto","Extras","Environment","System","Help"],
+             "tools":["Drilldown"],
+             "body":[
+               {"form":[{"l":"Cost Center","v":"201010","ro":1,"d":"Field services"},{"l":"Controlling Area","v":"A000","ro":1,"d":"Sample controlling area","co":"1"},{"l":"Valid From","v":"01.01.2026","v2":"31.12.9999","ro":1,"co":"2"}],"lw":130},
+               {"tabs":["Basic data","Control","Templates","Address","Communication","History"],"on":0},
+               {"box":"Basic data","body":[
+                 {"form":[{"l":"Person Responsible","v":"Cost centre manager","ro":1},{"l":"Cost Center Category","v":"H","ro":1,"d":"Service cost center"},{"l":"Hierarchy area","v":"TH-OPS","ro":1},{"l":"Company Code","v":"TH01","ro":1,"co":"3"},{"l":"Currency","v":"THB","ro":1},{"l":"Profit Center","v":"2010","ro":1,"co":"4"}],"cols":2,"lw":150}
+               ]}
+             ],
+             "cap":"Cost centre master record, tab Basic data.",
+             "callouts":[
+               {"n":"1","t":"Controlling area","d":"A cost centre number is unique only inside its controlling area."},
+               {"n":"2","t":"Validity","d":"The record is time-dependent. I read the interval that covers the posting date of my document, not today's."},
+               {"n":"3","t":"Company code","d":"A cost centre belongs to one company code."},
+               {"n":"4","t":"Profit centre","d":"Every cost posted to 201010 inherits profit centre 2010. This is the first link of the chain."}
+             ]}
+            </script>
+          </figure>
+        </div>
+
+        <div class="sp-step" id="org-ke53" data-k="5" data-t="KE53 · profit centre">
+          <h3 class="sp-title">The profit centre names its segment</h3>
+          <p class="sp-note"><code class="tk">KE53</code> with the profit centre from the previous screen. One field finishes the chain.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"KE53","title":"Display Profit Center",
+             "menu":["Profit Center","Edit","Goto","Extras","Environment","System","Help"],
+             "body":[
+               {"form":[{"l":"Profit Center","v":"2010","ro":1,"d":"Operations B"},{"l":"Controlling Area","v":"A000","ro":1,"d":"Sample controlling area"},{"l":"Validity Period","v":"01.01.2026","v2":"31.12.9999","ro":1,"co":"1"}],"lw":130},
+               {"tabs":["Basic Data","Indicators","Company Codes","Address","Communication","History"],"on":0,"co":[null,null,"3",null,null,null]},
+               {"box":"Basic Data","body":[
+                 {"form":[{"l":"Person Respons.","v":"Profit centre manager","ro":1},{"l":"Department","v":"","ro":1},{"l":"Profit Ctr Group","v":"TH-PC","ro":1},{"l":"Segment","v":"SEG-B","ro":1,"co":"2"}],"cols":2,"lw":130}
+               ]}
+             ],
+             "cap":"Profit centre master record, tab Basic Data.",
+             "callouts":[
+               {"n":"1","t":"Validity","d":"Time-dependent like the cost centre. The interval valid on the posting date decides."},
+               {"n":"2","t":"Segment","d":"One segment per profit centre. This field is the whole derivation: cost centre 201010, profit centre 2010, segment SEG-B. Nobody types a segment on a posting."},
+               {"n":"3","t":"Company Codes","d":"A profit centre can be released for several company codes. The assignments are in table CEPC_BUKRS."}
+             ]}
+            </script>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="xt-h3">Try it: is the period open?</h3>
+    <p class="xt-p">The intervals in <code class="tk">OB52</code> are posting periods of the fiscal year variant, not calendar months. With the snapshot above, a vendor invoice dated in November 2026 gets period 11 and the answer "Posting period 011 2026 is not open". Change the account type or the variant and watch the answer move.</p>
+    <div class="xc"><script type="application/json">
+    {"title":"Which posting period is this date, and is it open?",
+     "inputs":[{"k":"m","l":"Month of the posting date","opts":[["January",1],["February",2],["March",3],["April",4],["May",5],["June",6],["July",7],["August",8],["September",9],["October",10],["November",11],["December",12]],"sel":10},
+               {"k":"y","l":"Calendar year","v":2026,"step":1},
+               {"k":"v","l":"Fiscal year variant","opts":[["K4 · calendar year",0],["V3 · April to March",1]]},
+               {"k":"at","l":"Account type in OB52","opts":[["K vendors · 12 to 12",12],["S G/L · 11 to 12",11]]}],
+     "out":[{"k":"per","l":"Posting period","f":"v ? (m>=4 ? m-3 : m+9) : m","dec":0,"cls":"key"},
+            {"k":"fy","l":"Fiscal year","f":"'' + (v && m<4 ? y-1 : y)","text":true},
+            {"l":"SAP answers","f":"per>=at ? 'Open. The posting date is accepted.' : 'Posting period 0' + (per<10 ? '0' : '') + per + ' ' + fy + ' is not open'","text":true}],
+     "note":"Normal periods 1 to 12 only. With V3, November is period 8, so the same intervals would close it for vendors and for G/L accounts alike."}
+    </script></div>
+  </article>
+
+  <article class="xt-sec" id="close" aria-labelledby="close-h">
+    <span class="xt-tag">Period end</span>
+    <h2 class="xt-h2" id="close-h">Month end is a queue, <em>and tax stands near the back of it on purpose.</em></h2>
+    <p class="xt-p">The close is the one moment when all five flows meet. Its order is not bureaucracy: each step reads what the step before it posted. Sub-ledgers close first, so that no late invoice changes the base. Valuation and allocations then run on numbers that stand still. The joint-venture cutback comes after the allocations, because it shares out the costs they moved. Tax comes late because it reads what everybody else posted: a VAT return run before the last invoice is in has to be run again.</p>
+    <ol class="xt-flow">
+      <li><div class="st"><b>Open next period</b><small>OB52</small></div></li>
+      <li><div class="st"><b>Sub-ledgers</b><small>AP · AR · GR/IR</small></div></li>
+      <li><div class="st"><b>Period-end entries</b><small>accruals · valuation</small></div></li>
+      <li><div class="st"><b>Allocations</b><small>CO · settlement</small></div></li>
+      <li><div class="st"><b>JV cutback</b><small>partner shares</small></div></li>
+      <li><div class="st is-own"><b>Tax close</b><small>VAT · WHT</small></div></li>
+      <li><div class="st"><b>Statements</b><small>G/L closed</small></div></li>
+    </ol>
+    <p class="xt-p">Every company writes its own calendar, and details such as valuation before or after allocations differ. The dependencies do not. Rebuild the order from them.</p>
+    <div class="xo"><script type="application/json">
+    {"title":"Put the month-end close in order",
+     "items":["Open the next period so daily work can continue",
+              "Finish the sub-ledgers: last invoices and payments, then close vendors and customers",
+              "Post the period-end entries: accruals, depreciation, foreign currency valuation",
+              "Run cost allocations and settle orders and projects",
+              "Run the joint-venture cutback and bill the partners",
+              "Tax close: transfer deferred tax, then run the VAT return and the withholding tax reports",
+              "Close the G/L period and produce the financial statements"],
+     "why":"Each step reads what the one before it posted. Sub-ledgers freeze the base, allocations move the costs that cutback then shares, tax reads everything, and the general ledger closes only after the tax postings are in."}
+    </script></div>
+    <div class="xt-grid">
+      <div class="xt-box is-trap"><b>Trap</b>Deferred tax first. Where input VAT becomes claimable only on payment, a transfer program (<code class="tk">RFUMSV25</code>) moves it from the deferred account to the normal one. Run the VAT return before that transfer and the month's claim is short.</div>
+      <div class="xt-box is-tip"><b>From practice</b>Valuation mirrors itself. Foreign currency valuation at month end is normally reversed on the first day of the next period. Two documents that mirror each other are not a duplicate posting.</div>
+      <div class="xt-box is-trap"><b>Trap</b>Closed is per account type. If a tax account allows posting without a tax code, a manual journal can still land on it: no tax code, no <code class="tk is-t">BSET</code> row, so the return does not show the amount and the account balance does. I reconcile the return total with the tax account balance before anything else.</div>
+    </div>
+  </article>
+
+  <article class="xt-sec" id="s4" aria-labelledby="s4-h">
+    <span class="xt-tag">ECC to S/4HANA</span>
+    <h2 class="xt-h2" id="s4-h">After the migration the screens look the same; <em>the tables under them do not.</em></h2>
+    <p class="xt-p">Most testers arrive from ECC. The transactions they know still open, so it is easy to assume nothing moved. What moved is underneath, and it matters the moment someone writes a query, a report specification or a reconciliation.</p>
+    <div class="xt-tablewrap"><table class="xt-table">
+      <thead><tr><th>Area</th><th>In ECC</th><th>In S/4HANA</th><th>What a tester must know</th></tr></thead>
+      <tbody>
+        <tr class="is-hl"><td>Ledger line items</td><td class="m">BSIS · BSAS · FAGLFLEXA · COEP</td><td class="m">ACDOCA</td><td>One source for the general ledger and controlling. The old names survive as views, so an old query may still run and read something slightly different.</td></tr>
+        <tr><td>Totals</td><td class="m">GLT0 · FAGLFLEXT</td><td>calculated from ACDOCA</td><td>No stored totals that can drift away from the line items.</td></tr>
+        <tr><td>Header and entry lines</td><td class="m">BKPF · BSEG</td><td class="m">BKPF · BSEG</td><td>Kept, but BSEG is no longer the complete ledger.</td></tr>
+        <tr><td>Material documents</td><td class="m">MKPF · MSEG</td><td class="m">MATDOC</td><td>A legacy report that read the old pair needs a new source.</td></tr>
+        <tr><td>Pricing conditions</td><td class="m">KONV</td><td class="m">PRCD_ELEMENTS</td><td>The output tax condition of a billing document is read from here.</td></tr>
+        <tr><td>Vendors and customers</td><td class="m">XK01 · FD01</td><td class="m">BP</td><td>One business partner with roles, synchronised to the vendor and customer tables. Tax numbers and withholding data are maintained there.</td></tr>
+        <tr><td>Cost elements</td><td>a separate master record</td><td>a G/L account type in <code class="tk">FS00</code></td><td>Primary and secondary costs are G/L accounts.</td></tr>
+        <tr><td>Field lengths</td><td>material 18, amounts 13 digits</td><td>material 40, amounts 23 digits</td><td>Interfaces and file layouts built on the old lengths truncate.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="xt-box is-tip"><b>From practice</b>"No change from the legacy program" is a specification, not a reassurance. When a document for a migrated report says it, the legacy program's data sources become part of the requirement. I ask for the list of tables it read, and what replaces each one, before I write a test case.</div>
+    <div class="xt-box is-trap"><b>Trap</b>Mind the decimals. Amount fields are stored with two decimals whatever the currency. A currency with three decimals, such as OMR, looks ten times too large in a raw table display that ignores the currency key.</div>
+  </article>
+
+  <article class="xt-sec" id="review" aria-labelledby="review-h">
+    <span class="xt-tag">Review</span>
+    <h2 class="xt-h2" id="review-h">A line can add up perfectly and still be wrong, <em>so read it against the master data.</em></h2>
+    <p class="xt-p">Three documents in the general ledger view, as a reviewer gets them. Click every value you would not sign off, then submit. One of the three is clean, and flagging a correct value counts against you, as a false defect would.</p>
+    <div class="xt-box is-tip"><b>Master data</b>Company code TH01, leading ledger 0L, currency THB. Cost centre 101010 belongs to profit centre 1010, which carries segment SEG-A. Cost centre 201010 belongs to profit centre 2010, which carries segment SEG-B. Business place 0001. Tax code V7 is 7% input VAT.</div>
+
+    <div class="sp" data-label="Documents to review" data-next="Next document" data-all="Show all three documents">
+      <div class="sp-stage">
+        <div class="sp-step" id="rev-1" data-k="1" data-t="Invoice A">
+          <h3 class="sp-title">Document 1: a consulting invoice for cost centre 201010</h3>
+          <p class="sp-note">100,000.00 THB plus V7, one expense line.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"FB03","title":"Display Document: General Ledger View",
+             "review":{"ask":"Document 1 of 3. Click every value you would not sign off, then submit.","note":"One cause, three findings. The profit centre followed the cost centre and the segment did not, and document splitting then copied the wrong segment from the expense line to the payable and the tax line. SAP derives the segment from the profit centre, so a pair that contradicts the master record means the derivation was overridden or the master data changed after posting. The finding names the lines, both fields and the master record."},
+             "body":[
+               {"form":[{"l":"Document Number","v":"1900000441","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1}],"cols":4,"lw":118},
+               {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Tx","BusPl","Cost Ctr","Profit Ctr","Segment"],
+                 "rows":[
+                   ["1","31","2100100","Trade payables, domestic",{"v":"107,000.00-","r":1},"","0001","","2010",{"v":"SEG-A","bug":"Profit centre 2010 carries SEG-B. This line inherited the wrong segment from the expense line through document splitting.","fix":"SEG-B"}],
+                   ["2","40","6100100","Consulting fees",{"v":"100,000.00","r":1},"V7","0001","201010","2010",{"v":"SEG-A","bug":"Cost centre 201010 belongs to profit centre 2010, and profit centre 2010 carries SEG-B. A profit centre has exactly one segment, so 2010 with SEG-A cannot be right.","fix":"SEG-B"}],
+                   ["3","40","1540100","Input VAT",{"v":"7,000.00","r":1},"V7","0001","","2010",{"v":"SEG-A","bug":"Same cause as line 2: the tax line follows its expense line, so the wrong segment spread here as well.","fix":"SEG-B"}]
+                 ]}}
+             ],
+             "status":{"type":"S","text":"Document 1900000441 TH01 2026 displayed in ledger 0L"}}
+            </script>
+          </figure>
+        </div>
+        <div class="sp-step" id="rev-2" data-k="2" data-t="Invoice B">
+          <h3 class="sp-title">Document 2: one invoice, two cost centres</h3>
+          <p class="sp-note">70,000.00 THB on cost centre 101010 and 30,000.00 on 201010, both with V7. Gross 107,000.00.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"FB03","title":"Display Document: General Ledger View",
+             "review":{"ask":"Document 2 of 3. Click every value you would not sign off, then submit.","clean":"Nothing to flag. Six lines for a three-line entry is document splitting doing its job: the payable and the tax were divided 70 to 30 so that each segment balances on its own. SEG-A: 70,000.00 + 4,900.00 less 74,900.00. SEG-B: 30,000.00 + 2,100.00 less 32,100.00. Reporting the two payable lines as a duplicate would be a false defect."},
+             "body":[
+               {"form":[{"l":"Document Number","v":"1900000442","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1}],"cols":4,"lw":118},
+               {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Tx","BusPl","Cost Ctr","Profit Ctr","Segment"],
+                 "rows":[
+                   ["1","31","2100100","Trade payables, domestic",{"v":"74,900.00-","r":1},"","0001","","1010","SEG-A"],
+                   ["2","31","2100100","Trade payables, domestic",{"v":"32,100.00-","r":1},"","0001","","2010","SEG-B"],
+                   ["3","40","6100100","Consulting fees",{"v":"70,000.00","r":1},"V7","0001","101010","1010","SEG-A"],
+                   ["4","40","6100100","Consulting fees",{"v":"30,000.00","r":1},"V7","0001","201010","2010","SEG-B"],
+                   ["5","40","1540100","Input VAT",{"v":"4,900.00","r":1},"V7","0001","","1010","SEG-A"],
+                   ["6","40","1540100","Input VAT",{"v":"2,100.00","r":1},"V7","0001","","2010","SEG-B"]
+                 ]}}
+             ],
+             "status":{"type":"S","text":"Document 1900000442 TH01 2026 displayed in ledger 0L"}}
+            </script>
+          </figure>
+        </div>
+        <div class="sp-step" id="rev-3" data-k="3" data-t="Invoice C">
+          <h3 class="sp-title">Document 3: a smaller invoice for cost centre 101010</h3>
+          <p class="sp-note">50,000.00 THB plus V7. Evidence is required from the leading ledger.</p>
+          <figure class="sg-fig">
+            <script type="application/json">
+            {"tcode":"FB03","title":"Display Document: General Ledger View",
+             "review":{"ask":"Document 3 of 3. Click every value you would not sign off, then submit.","note":"Two findings of different kinds. The ledger is about the evidence: the posting may be fine, but a capture from the second ledger proves nothing about the leading one, so the check has to be repeated in 0L. The business place is about the posting: with 0002 on the tax line, the VAT report would list this tax under another branch."},
+             "body":[
+               {"form":[{"l":"Document Number","v":"1900000443","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"2L","ro":1,"bug":"The check asks for the leading ledger, 0L. This view was switched to the second ledger.","fix":"0L"}],"cols":4,"lw":118},
+               {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Tx","BusPl","Cost Ctr","Profit Ctr","Segment"],
+                 "rows":[
+                   ["1","31","2100100","Trade payables, domestic",{"v":"53,500.00-","r":1},"","0001","","1010","SEG-A"],
+                   ["2","40","6100100","Consulting fees",{"v":"50,000.00","r":1},"V7","0001","101010","1010","SEG-A"],
+                   ["3","40","1540100","Input VAT",{"v":"3,500.00","r":1},"V7",{"v":"0002","bug":"A Thai tax document carries one business place. The other lines and the master data say 0001.","fix":"0001"},"","1010","SEG-A"]
+                 ]}}
+             ],
+             "status":{"type":"S","text":"Document 1900000443 TH01 2026 displayed in ledger 2L"}}
+            </script>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="xt-sec" id="check" aria-labelledby="check-h">
+    <span class="xt-tag">Self-check</span>
+    <h2 class="xt-h2" id="check-h">If the map is in your head, <em>these eight questions take five minutes.</em></h2>
+    <p class="xt-p">Six right answers pass. Every question is a situation, not a menu path.</p>
+    <div class="kq" data-pass="6"><script type="application/json">
+    [{"q":"A test step gives you supplier invoice number 5105600123. FB03 answers that the document does not exist. What do you do?",
+      "a":["Raise a defect: the invoice was not posted","Open the invoice in MIR4 and use Follow-On Documents to reach its accounting document","Try the same number in the previous fiscal year"],
+      "ok":1,"why":"The logistics invoice and its accounting document have different numbers. MIR4 shows the link and BKPF-AWKEY stores it. There is no defect yet, because nothing has been checked yet."},
+     {"q":"The VAT return lists the invoice of a purchase but not its goods receipt. Is that a finding?",
+      "a":["No. A goods receipt has no tax code, so it writes no tax line for the return to read","Yes. Every accounting document of a purchase must appear in the return","Only if the receipt was posted in an earlier period"],
+      "ok":0,"why":"The receipt posts expense or stock against GR/IR clearing with no tax code. The tax is born at the invoice. A receipt in a VAT report would be the finding."},
+     {"q":"An invoice has three lines in the entry view. A query on ACDOCA returns six rows with the same amounts. What is the most likely reason?",
+      "a":["The invoice was posted twice","Document splitting failed","The company code has two ledgers and the query has no ledger filter"],
+      "ok":2,"why":"The universal journal stores the document once per ledger. Three lines times two ledgers is six rows. Filter RLDNR before adding anything up."},
+     {"q":"In the general ledger view the input VAT line shows profit centre 1010, but nobody entered a profit centre on that line. Where does it come from?",
+      "a":["From the tax code","From document splitting, which gives the tax line the profit centre of the expense it belongs to","From the vendor master record"],
+      "ok":1,"why":"Lines with a cost object inherit the profit centre from it. Payable, receivable and tax lines have no cost object, so splitting assigns them from the lines they belong to."},
+     {"q":"At month end GR/IR clearing shows a credit balance of 20,000.00 for one order. What does it tell you?",
+      "a":["Goods or services worth 20,000.00 were received and not yet invoiced, and no input VAT exists for them yet","The vendor was overpaid by 20,000.00","An invoice of 20,000.00 was posted without a goods receipt"],
+      "ok":0,"why":"Receipts credit the clearing account and invoices debit it. A credit left over is a receipt waiting for its invoice. Tax follows the invoice, so none is posted for that part."},
+     {"q":"A November journal was posted straight to the input VAT account with no tax code, which the account allows. Where does the amount show?",
+      "a":["In the VAT return and in the account balance","In the account balance only, because without a tax code there is no tax line for the return to read","Nowhere until the next tax run"],
+      "ok":1,"why":"The return reads tax lines, not account balances. This is why the return total is reconciled with the tax account balance at every close."},
+     {"q":"The specification of a migrated report says \"no change from the legacy program\". What is your first step as a tester?",
+      "a":["Accept it: no change means there is nothing to test","Run the old and the new report and compare the totals","Ask which tables the legacy program read and what replaces each of them in S/4HANA"],
+      "ok":2,"why":"The sentence makes the legacy data sources part of the requirement. Comparing totals comes later and only proves something once the sources are known to be equivalent."},
+     {"q":"Early December. A vendor invoice dated 28.11.2026 is refused with \"Posting period 011 2026 is not open\", yet a G/L journal with the same date posts. Why?",
+      "a":["Periods are opened per account type: vendors are already closed for November, G/L accounts are still open","The fiscal year variant of the company code is wrong","The vendor is blocked for posting"],
+      "ok":0,"why":"OB52 keeps one row per account type. Closing K before S is how the sub-ledgers freeze while the period-end journals are still being posted."}]
+    </script></div>
+
+    <h3 class="xt-h3">Where to go next</h3>
+    <div class="xt-grid">
+      <a class="xt-card" href="lesson-ap-ar-invoices.html"><span class="k">Lesson 2</span><h3>Invoices and credit memos, both sides</h3><p>The invoice of this lab, keyed field by field, then its mirror on the customer side.</p></a>
+      <a class="xt-card" href="lesson-essential-tables.html"><span class="k">Lesson 4</span><h3>The tables behind a document</h3><p>Envelope, letter and ledger copy in full, with the keys that join them.</p></a>
+      <a class="xt-card" href="lesson-segment-derivation.html"><span class="k">Lesson 10</span><h3>How a line gets its segment</h3><p>The chain from cost centre to segment, and what happens when a rule overrides it.</p></a>
+      <a class="xt-card" href="sap-tax-machine.html"><span class="k">Story</span><h3>The Tax Machine</h3><p>FI-Tax end to end: how the tax check is done on every posted document.</p></a>
+    </div>
+  </article>
+
+  <div class="xt-pager" role="navigation" aria-label="Lessons">
+    <a href="sap-expert-track.html"><small>← Previous</small><b>SAP Expert Track</b></a>
+    <a href="lesson-ap-ar-invoices.html"><small>Next →</small><b>Invoices and credit memos, both sides</b></a>
+  </div>
+  <p class="xt-ribbon"><b>About this lesson</b> Standard SAP behaviour described from my own study guide and practice notes, display or simulate only. Screens are recreated in HTML with sample data; no client system, configuration value or document is shown.</p>
+</div>
+</main>
+
+<footer>
+  <p>© 2026 Chatree Kengpipat · SAP FI/CO &amp; ERP Implementation Consultant · Business Architecture Analyst</p>
+  <p>Bangkok · Thailand</p>
+  <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
+</footer>
+
+<script src="sap3d.js?v=1" defer></script>
+<script src="sap3d-figures.js?v=1" defer></script>
+<script src="sapkit.js?v=1" defer></script>
+<script src="search.js?v=14" defer></script>
+<script src="fx-flow.js?v=7" defer></script>
+</body>
+</html>

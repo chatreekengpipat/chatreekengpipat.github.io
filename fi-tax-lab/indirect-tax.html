@@ -323,16 +323,16 @@
 (function(){
   var root=document.getElementById("txTool"); if(!root) return;
   var $=function(id){return document.getElementById(id);};
-  var R069='<a href="overview.html#runorder">RPT-6</a> VAT report → net VAT clearing (doc SO) → ภ.พ.30 text file (DRC)';
+  var RPT6='<a href="overview.html#runorder">RPT-6</a> VAT report → net VAT clearing (doc SO) → ภ.พ.30 text file (DRC)';
   var D2={"0":"0%","1":"7%","2":"10%","X":"exempt","N":"no VAT base","Y":"out of scope"};
   var L1={O:"Output VAT",I:"Input VAT · เคลมได้",N:"Input เคลมไม่ได้ · CIT หักไม่ได้",U:"Input เคลมไม่ได้ · CIT หักได้",D:"Deferred input (บริการ)",V:"VAT36 — P.P.36 reverse charge"};
   function th(c){
     var a=c.charAt(0), b=c.slice(1), r={cls:"kout",what:"",rule:"",key:"",gl:"",flow:"",fw:"",notes:[]};
     r.rule="หลัก 1 <b>"+a+"</b> = "+(L1[a]||"")+(D2[b]?" · หลัก 2 <b>"+b+"</b> = "+D2[b]:"");
-    if(a==="O"){ r.what="Output VAT "+D2[b]; r.key="MWS"; r.gl=c==="O1"?"<code>A212X020</code> Output tax":c==="OX"?"<code>A212X024</code> (verification guide)":"OB40 ของ MWS"; r.flow="ภาษีขาย → ภ.พ.30"; r.fw=R069;
+    if(a==="O"){ r.what="Output VAT "+D2[b]; r.key="MWS"; r.gl=c==="O1"?"<code>A212X020</code> Output tax":c==="OX"?"<code>A212X024</code> (verification guide)":"OB40 ของ MWS"; r.flow="ภาษีขาย → ภ.พ.30"; r.fw=RPT6;
       if(c==="O1") r.notes.push("ตรวจเร็ว: tax ÷ base — doc 3364322004: 2,157.55 ÷ 30,822.09 = 7.00% → code ถูก");
       if(c==="ON"||c==="OY") r.notes.push("ได้ 0.00 เพราะไม่มีฐาน VAT / อยู่นอกขอบเขต — ไม่ใช่ defect"); }
-    else if(a==="I"){ r.cls="kclm"; r.what="Input VAT "+D2[b]+" · เคลมได้"; r.key="VST"; r.gl="<code>A149X017</code> Input tax"; r.flow="เครดิตใน ภ.พ.30"; r.fw=R069+" · listing <a href=\"wricef-portfolio.html\">TAX-INT-1</a>"; }
+    else if(a==="I"){ r.cls="kclm"; r.what="Input VAT "+D2[b]+" · เคลมได้"; r.key="VST"; r.gl="<code>A149X017</code> Input tax"; r.flow="เครดิตใน ภ.พ.30"; r.fw=RPT6+" · listing <a href=\"wricef-portfolio.html\">TAX-INT-1</a>"; }
     else if(a==="N"||a==="U"){ r.cls="kunc"; r.what="Input "+D2[b]+" · เคลมไม่ได้ · CIT "+(a==="N"?"<b>หักไม่ได้</b>":"<b>หักได้</b>"); r.key="NVV (KDS) <span class=\"ev tbc\">C5</span>"; r.gl="NVV = ภาษีบวกเข้าบรรทัด expense / GR-IR (ไม่มีบรรทัดภาษีแยก) · แต่ FUT เห็น VST"; r.flow="ไม่เข้าเครดิต ภ.พ.30"; r.fw=a==="N"?"เป็นต้นทุนที่ต้อง add back ตอนคำนวณ CIT":"เป็นรายจ่ายทางภาษีได้ (CIT deductible)"; }
     else if(a==="D"){ r.cls="kdef"; r.what="Deferred input "+D2[b]+" — ยังเคลมไม่ได้จนกว่าจะจ่าย"; r.key="deferred input → VST ตอนโอน"; r.gl="โอนด้วย doc <code>ST</code>"; r.flow="TAX-ENH-8 (<code>ZTAXA_R09</code>) ตอนจ่าย"; r.fw="aging = TAX-RPT-10 · ENH-8 พึ่ง LC3 จาก GL-ENH-1"; }
     else if(a==="V"){ r.cls="kv36"; var n=+b; r.rule="หลัก 1 <b>V</b> = "+L1.V+" · ความหมายหลัก 2 ของ V <b>ไม่</b>ใช่ legend 0/1/2 — ยึด label ในระบบ";
@@ -342,7 +342,7 @@
       if(n===0) r.notes.push("V0 ไม่ใช่ “ไม่มี VAT36” — ยังเป็น code กลุ่ม VAT36 → ได้ 0.00 แล้วแยกไม่ออกว่าเพราะอัตราหรือ defect");
       if(n===1||n===2) r.notes.push("สเปรดชีต config เก่าว่า V2 = 10% → outdated · ยึด label ในระบบ · account key ของ V1 ยังต้องยืนยัน (C6) · V1 (PP36) conversion solution เสร็จแล้ว (DM, Jul-2026)");
       if(n>=3) r.notes.push("V3–V6 = edge case ของ SIT — อัตราดูที่ FTXP ก่อนตั้ง expected"); }
-    if(c==="DB"){ r.cls="kout"; r.what="Deferred output — ภาษีขายที่ยังไม่ถึงจุดความรับผิด"; r.rule="<b>DB</b> = deferred output (2 ตัวอักษร ไม่ใช้ legend หลัก 2)"; r.key="deferred output → MWS ตอนโอน"; r.gl="โอนด้วย doc <code>D2</code>"; r.flow="AR-ENH-1 (batch) โอนเป็น output"; r.fw="แล้วจึงเข้า "+R069; }
+    if(c==="DB"){ r.cls="kout"; r.what="Deferred output — ภาษีขายที่ยังไม่ถึงจุดความรับผิด"; r.rule="<b>DB</b> = deferred output (2 ตัวอักษร ไม่ใช้ legend หลัก 2)"; r.key="deferred output → MWS ตอนโอน"; r.gl="โอนด้วย doc <code>D2</code>"; r.flow="AR-ENH-1 (batch) โอนเป็น output"; r.fw="แล้วจึงเข้า "+RPT6; }
     if(c==="S1"){ r.cls="kout"; r.what="SBT 3.3% — ภาษีธุรกิจเฉพาะ (ไม่ใช่ VAT)"; r.rule="<b>S</b> = SBT · S1 = 3.3%"; r.key="—"; r.gl="แยกจาก VAT"; r.flow="ภ.ธ.40"; r.fw="ยื่น e-filing ภายในวันที่ 23 · ดู <a href=\"statutory.html#sbt\">SBT</a>"; }
     return r;
   }
@@ -511,7 +511,7 @@
       <div class="selfq"><p>2. ทำไม code แบบ NVV ไม่มีบรรทัดภาษีแยก?</p>
         <details class="ans"><summary>ดูเฉลย</summary><div class="a">NVV บวกภาษีเข้าไปในบรรทัด expense / GR-IR — expected ไม่ใช่ defect</div></details></div>
       <div class="selfq"><p>3. ZTAXA_R02 กับ ZTAXA_R03 ต่างกันอย่างไร?</p>
-        <details class="ans"><summary>ดูเฉลย</summary><div class="a">030 = ENH-3 สร้าง VAT36 liability หลังปิดงวด (SA) · 032 = ENH-2 ปรับ WHT FX (SW)</div></details></div>
+        <details class="ans"><summary>ดูเฉลย</summary><div class="a">ZTAXA_R02 = ENH-3 สร้าง VAT36 liability หลังปิดงวด (SA) · ZTAXA_R03 = ENH-2 ปรับ WHT FX (SW)</div></details></div>
       <div class="selfq"><p>4. Tax code “D1” ในไทยหมายถึงอะไร และถูกโอนเมื่อไร?</p>
         <details class="ans"><summary>ดูเฉลย</summary><div class="a">Deferred input VAT (บริการ) อัตรา 7% · โอนเป็น input ปกติตอนจ่ายเงินโดย TAX-ENH-8 (doc ST)</div></details></div>
       <div class="selfq"><p>5. บัญชี VAT กำหนดที่ OB40 หรือ OBYC?</p>

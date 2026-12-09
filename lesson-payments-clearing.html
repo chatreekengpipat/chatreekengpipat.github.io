@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en" data-fx-off>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payments, clearing, reset and reverse: F-53, F110, F-04, FBR2, FBRA, FB08 · Chatree Kengpipat</title>
+<link rel="canonical" href="https://chatreekengpipat.github.io/lesson-payments-clearing.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Chatree Kengpipat (Cee)">
+<meta property="og:title" content="Payments, clearing, reset and reverse: F-53, F110, F-04, FBR2, FBRA, FB08 — Chatree Kengpipat">
+<meta property="og:description" content="Manual payment, the payment run, clearing, copying a document and undoing one in the right order, with the open-item arithmetic and the errors I hit.">
+<meta property="og:url" content="https://chatreekengpipat.github.io/lesson-payments-clearing.html">
+<meta property="og:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Payments, clearing, reset and reverse: F-53, F110, F-04, FBR2, FBRA, FB08">
+<meta name="twitter:description" content="Manual payment, the payment run, clearing, copying a document and undoing one in the right order, with the open-item arithmetic and the errors I hit.">
+<meta name="twitter:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="description" content="Manual payment, the payment run, clearing, copying a document and undoing one in the right order, with the open-item arithmetic and the errors I hit.">
+<meta name="theme-color" content="#0b1525">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="sapkit.css?v=1">
+<script src="theme.js?v=19"></script>
+<script src="animation.js?v=8" defer></script>
+<style>
+/* lesson-payments-clearing · page-scoped layout touches (prefix pc-) */
+.pc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.2rem 0; align-items: start; }
+.pc-two > .xt-box { margin: 0; max-width: none; height: 100%; }
+@media (max-width: 820px) { .pc-two { grid-template-columns: minmax(0, 1fr); } }
+
+.pc-list { margin: .35rem 0 0; padding-left: 1.15rem; display: grid; gap: .32rem; list-style: disc; }
+.pc-list li { font-size: .92rem; line-height: 1.55; color: var(--text); }
+.pc-list li::marker { color: var(--text-muted); }
+
+.pc-eq { font: 500 .88rem/1.7 'JetBrains Mono', monospace; padding: .8rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); color: var(--text-strong); overflow-x: auto; white-space: nowrap; margin: 1rem 0; max-width: 78ch; }
+.pc-eq span { color: var(--text-muted); }
+
+.pc-brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .6rem 1.4rem; padding: .9rem 1.05rem; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); border-radius: 10px; font-size: .88rem; line-height: 1.55; margin: 1rem 0; color: var(--text); }
+.pc-brief span { font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--gold-text); display: block; margin-bottom: .25rem; }
+
+.pc-diag { list-style: none; margin: 1.2rem 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.pc-diag li { background: var(--surface); padding: 1rem 1.05rem; font-size: .88rem; line-height: 1.55; color: var(--text); }
+.pc-diag li b { display: block; font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); margin-bottom: .5rem; }
+@media (max-width: 900px) { .pc-diag { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .pc-diag { grid-template-columns: minmax(0, 1fr); } }
+
+.pc-open { font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .05em; text-transform: uppercase; padding: .3rem .45rem; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); color: var(--gold-text); white-space: nowrap; }
+.pc-reg td:first-child { font-weight: 600; color: var(--text-strong); min-width: 14ch; }
+.pc-reg td { min-width: 18ch; }
+.pc-gap { margin-top: 1.6rem; }
+
+/* three-column card grid: six cards read as 3 + 3, not 4 + 2 */
+.xt-grid.pc-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .xt-grid.pc-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .xt-grid.pc-g3 { grid-template-columns: minmax(0, 1fr); } }
+
+/* on screens whose callouts sit on checkboxes, put the number after the label so the tick stays visible */
+.pc-dotr .sg-chk > .sg-n { left: auto; right: -26px; top: 1px; }
+</style>
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main-content">Skip to main content</a>
+<nav>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="primary-nav">
+    <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
+    <li><a href="index.html">Home</a></li>
+    <li class="nav-dd">
+      <button type="button" class="nav-dd-btn" aria-haspopup="true">Projects <span class="nav-dd-caret" aria-hidden="true">▾</span></button>
+      <div class="nav-dd-panel">
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">ERP Cloud · Learn Balance</div>
+          <a href="project1.html">Inventory &amp; Procurement (P2P)</a>
+          <a href="project2.html">Strategic Pricing &amp; AR</a>
+          <a href="project3.html">CRM Star Reward Loyalty</a>
+          <a href="project4.html">STEM Portfolio Financial Tracking</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Business Architecture · Accenture</div>
+          <a href="business-architecture.html">Business Architecture Hub</a>
+          <a href="capability-map.html">Capability Map</a>
+          <a href="value-streams.html">Value Streams</a>
+          <a href="information-map.html">Information Map</a>
+          <a href="organization-map.html">Organization Map</a>
+          <a href="traceability.html">Traceability Explorer</a>
+          <a href="operating-model.html">Target Operating Model</a>
+          <a href="ba-glossary.html">BIZBOK Glossary</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">My SAP Specification Design</div>
+          <a href="sap-design.html">Technical Coding &amp; Business Flow</a>
+          <a href="fico-config-simulator.html">FI/CO Configuration Simulator</a>
+          <a href="functional-specification.html">Functional Specification (FD)</a>
+          <a href="business-process-map.html">Business Process Master List</a>
+          <a href="data-migration-cutover.html">Data Migration &amp; Cutover</a>
+          <a href="integration-architecture.html">Integration Architecture</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP Reference &amp; Knowledge</div>
+          <a href="knowledge-hub.html">SAP Knowledge Hub</a>
+          <a href="knowledge-data.html">Reference Data &amp; API</a>
+          <a href="glossary.html">Glossary &amp; T-codes</a>
+          <a href="ricefw-register.html">RICEFW Register</a>
+          <a href="metrics.html">Metrics, Audited</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP FI · General Ledger &amp; Tax · Accenture</div>
+          <a href="sap-tax-machine.html">The Tax Machine — FI-Tax, end to end</a>
+          <a href="sap-expert-track.html" class="active" aria-current="page">SAP Expert Track — lessons &amp; labs</a>
+          <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a>
+          <a href="fi-document-simulator.html">FI Document Simulator — tables &amp; columns</a>
+          <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a>
+          <a href="oman-vat-report-case-study.html">Oman VAT Report — Forensic FUT Case Study</a>
+          <a href="fi-tax-lab/index.html">FI-Tax Knowledge Lab — 27 interactive pages</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">AI Deep Learning · Chula × CU Smartmobility</div>
+          <a href="senior-project.html">LiDAR Autonomous Driving (DDPG)</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">EV Software &amp; Hardware · Chula × MUVMI</div>
+          <a href="muvmi.html">Regen-Brake Software &amp; Ergonomics</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Engineering Design &amp; SAP · MMTh</div>
+          <a href="project5.html">FPDU Assist Device · PHEV</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="index.html#contact">Contact</a></li>
+    <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
+  </ul>
+</nav>
+<canvas id="techCanvas"></canvas>
+<main id="main-content" tabindex="-1" class="xt-main">
+<header class="xt-hero">
+  <div class="xt-wrap">
+    <div class="xt-crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="sap-expert-track.html">SAP Expert Track</a><span>/</span><span>Payments, clearing and reversal</span></div>
+    <div class="xt-kicker">
+      <span class="xt-chip is-accent">Lesson 3 · Accounts payable</span>
+      <span class="xt-chip">Standard SAP · sample data</span>
+      <span class="xt-chip is-gold">~35 min · 4 labs</span>
+    </div>
+    <h1 class="xt-h1">Pay an open item, clear it, and undo it, <em>in the order the system will accept.</em></h1>
+    <p class="xt-lede">What happens after the invoice. I worked through six transactions in a practice client under one rule, <b>display or simulate only</b>, and wrote down every message I met. Two things stayed with me: clearing is arithmetic plus state, and undoing has an order.</p>
+    <dl class="xt-meta">
+      <div><dt>Module</dt><dd>FI · Accounts payable</dd></div>
+      <div><dt>Transactions</dt><dd>F-53 · F110 · F-04 · FBR2 · FB08 · FBRA</dd></div>
+      <div><dt>Tables</dt><dd>BKPF · BSEG · REGUH · REGUP · WITH_ITEM</dd></div>
+      <div><dt>You will</dt><dd>match a payment to its items, read a payment run, choose how to undo</dd></div>
+    </dl>
+    <div class="xt-toc" role="navigation" aria-label="On this page">
+      <a href="#hook">Five million out</a><a href="#life">Life of an open item</a><a href="#lab-f53">Lab 1 · F-53</a><a href="#lab-f110">Lab 2 · F110</a><a href="#lab-f04">Lab 3 · F-04</a><a href="#lab-fbr2">Lab 4 · FBR2</a><a href="#undo">Undo in order</a><a href="#traps">Traps and open questions</a><a href="#check">Self-check</a>
+    </div>
+  </div>
+</header>
+
+<div class="xt-wrap">
+
+<!-- ================= 1 · HOOK ================= -->
+<article class="xt-sec" id="hook" aria-labelledby="hook-h">
+  <span class="xt-tag">Where it starts</span>
+  <h2 class="xt-h2" id="hook-h">A payment of 1,070.00 was five million out, <em>and not one figure on the screen was wrong.</em></h2>
+  <p class="xt-p">My first manual payment in the practice client was meant to pay one invoice of 1,070.00 THB: a 1,000.00 service plus 7% VAT. I filled the header of <code class="tk">F-53</code>, pressed Process Open Items, and could not go on. The reason was at the bottom of the screen, in four fields.</p>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"F-53","title":"Post Outgoing Payments Process open items",
+     "menu":["Document","Edit","Goto","Settings","Environment","System","Help"],
+     "tools":["Charge Off Difference","Editing Options","Cash Disc. Due"],
+     "body":[
+       {"tabs":["Standard","Partial Pmt","Res.Items","WH Tax"],"on":0},
+       {"h":"Processing Status"},
+       {"form":[
+         {"l":"Number of Items","v":"216","ro":1,"num":1,"co":"1"},
+         {"l":"Amount Entered","v":"1,070.00-","ro":1,"num":1,"w":16,"co":"2"},
+         {"l":"Display from Item","v":"1","num":1},
+         {"l":"Assigned","v":"5,318,460.25-","ro":1,"num":1,"w":16,"co":"3"},
+         {"l":"Reason Code","v":"","w":3},
+         {"l":"Difference Postings","v":"","num":1,"w":16},
+         {"gap":1},
+         {"l":"Not Assigned","v":"5,317,390.25","ro":1,"num":1,"w":16,"co":"4"}
+       ],"cols":2,"lw":140}
+     ],
+     "status":{"type":"S","text":"216 items were selected"},
+     "cap":"F-53, the lower half of the open-item screen, a few seconds after Process Open Items. Sample amounts; the count of 216 is what I saw.",
+     "callouts":[
+       {"n":"1","t":"Number of Items","d":"Every open item of the vendor was fetched. The green message calls that selected."},
+       {"n":"2","t":"Amount Entered","d":"The payment amount from the header. It is a credit, so SAP prints the minus behind it."},
+       {"n":"3","t":"Assigned","d":"The sum of the active items. All 216 arrived active, so this is the vendor's entire open balance."},
+       {"n":"4","t":"Not Assigned","d":"Amount entered minus Assigned. The payment can be posted only when this reads 0.00."}
+     ]}
+    </script>
+  </figure>
+
+  <p class="xt-p">Nothing here is an error. The vendor had 216 open items, the screen fetched all of them, and in this client every fetched item arrives <b>active</b>. So Assigned showed the vendor's whole open balance, and the last field is one subtraction:</p>
+  <div class="pc-eq">Not assigned = Amount entered − Assigned<br><span>= (−1,070.00) − (−5,318,460.25) = </span>5,317,390.25</div>
+  <p class="xt-p">SAP posts a clearing only when that field reads 0.00. The route there is three clicks.</p>
+
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Moment</th><th class="n">Amount entered</th><th class="n">Assigned</th><th class="n">Not assigned</th><th>Can I go on?</th></tr></thead>
+    <tbody>
+      <tr><td>On entry, all 216 items active</td><td class="n">1,070.00-</td><td class="n">5,318,460.25-</td><td class="n">5,317,390.25</td><td>No</td></tr>
+      <tr><td>After Select All, then Deactivate Items</td><td class="n">1,070.00-</td><td class="n">0.00</td><td class="n">1,070.00-</td><td>No</td></tr>
+      <tr class="is-hl"><td>After the Amount button finds the item</td><td class="n">1,070.00-</td><td class="n">1,070.00-</td><td class="n">0.00</td><td>Yes: simulate</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="xt-box is-tip"><b>From practice</b>The cure is not on this screen. <code class="tk">FB00</code>, Editing Options, tab Open items has a switch called <i>Selected items initially inactive</i>: a user setting, not configuration. In a shared practice client I asked before changing it.</div>
+
+  <h3 class="xt-h3">Try it at a size you can count</h3>
+  <p class="xt-p">Five open items in place of 216, all active on entry: 9,630.00 assigned against a payment of 1,070.00, so 8,560.00 not assigned. Switch items off until the key row reads 0.00. Two routes get there, and only one pays the invoice you meant.</p>
+
+  <div class="xc"><script type="application/json">
+  {"title":"Open-item bench",
+   "inputs":[
+     {"k":"pay","l":"Payment amount (bank data)","v":1070,"unit":"THB"},
+     {"k":"a","l":"Item 1 · 4,280.00","opts":[["Active",1],["Inactive",0]]},
+     {"k":"b","l":"Item 2 · 3,210.00","opts":[["Active",1],["Inactive",0]]},
+     {"k":"c","l":"Item 3 · 1,070.00","opts":[["Active",1],["Inactive",0]]},
+     {"k":"d","l":"Item 4 · 535.00","opts":[["Active",1],["Inactive",0]]},
+     {"k":"e","l":"Item 5 · 535.00","opts":[["Active",1],["Inactive",0]]}],
+   "out":[
+     {"k":"n","l":"Active items","f":"a + b + c + d + e","dec":0},
+     {"k":"asg","l":"Assigned (sum of the active items)","f":"round(a*4280 + b*3210 + c*1070 + d*535 + e*535, 2)","unit":"THB"},
+     {"k":"na","l":"Not assigned","f":"round(asg - pay, 2)","cls":"key","unit":"THB"},
+     {"l":"Verdict","f":"na === 0 ? (n === 1 ? 'Ready to simulate: one active item equals the payment.' : 'Not assigned is 0.00 with ' + n + ' items active. The arithmetic is satisfied. Check that these are the invoices you mean to pay.') : n === 0 ? 'Nothing is assigned. Activate the invoice you are paying.' : na > 0 ? 'Cannot post: more is assigned than you are paying. Deactivate what is not being paid.' : 'Cannot post: the payment is larger than the active items.'","text":true}],
+   "note":"The bench shows magnitudes. SAP prints these values with a trailing minus because payables are credits. Items 4 and 5 add up to the same 1,070.00 as item 3: zero proves the sum, not the choice."}
+  </script></div>
+</article>
+
+<!-- ================= 2 · THE MODEL ================= -->
+<article class="xt-sec" id="life" aria-labelledby="life-h">
+  <span class="xt-tag">The model</span>
+  <h2 class="xt-h2" id="life-h">An open item has a short life, <em>and every transaction in this lesson moves it one step.</em></h2>
+  <p class="xt-p">A vendor invoice is posted once, but the line it leaves on the vendor account keeps changing state. Clearing writes a clearing document number onto the line; resetting takes it off; reversing creates a mirror document and links the two. Once I know the state of a line, I know which transaction SAP will accept next.</p>
+
+  <ol class="xt-flow">
+    <li><div class="st"><b>Created</b><small>FB60 · FB65</small></div></li>
+    <li><div class="st"><b>Open</b><small>FBL1N · open items</small></div></li>
+    <li><div class="st is-own"><b>Cleared</b><small>F-53 · F110 · F-04</small></div></li>
+    <li><div class="st is-own"><b>Open again</b><small>FBRA · reset</small></div></li>
+    <li><div class="st is-own"><b>Reversed</b><small>FB08</small></div></li>
+    <li><div class="st is-own"><b>Posted again</b><small>FBR2</small></div></li>
+  </ol>
+
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>State</th><th>What changed in the data</th><th>Where I look to prove it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Open</b></td><td>Vendor line, posting key 31, no clearing document</td><td><code class="tk">FBL1N</code> open items · <code class="tk is-t">BSEG-AUGBL</code> empty</td></tr>
+      <tr><td><b>Cleared</b></td><td>Clearing document and clearing date on the line</td><td><code class="tk">FBL1N</code> cleared items, column Clrng doc. · <code class="tk is-t">BSEG-AUGBL</code>, <code class="tk is-t">AUGDT</code></td></tr>
+      <tr><td><b>Open again</b></td><td>Clearing data removed from every line of the clearing</td><td><code class="tk">FBRA</code>, button Items · <code class="tk">FBL1N</code> open items</td></tr>
+      <tr><td><b>Reversed</b></td><td>A mirror document; both headers name each other</td><td><code class="tk">FB03</code>, Reversal Document · <code class="tk is-t">BKPF-STBLG</code>, <code class="tk is-t">STGRD</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="xt-h3">Three ways to clear a payable</h3>
+  <div class="xt-grid">
+    <div class="xt-card"><span class="k">F-53 · one vendor, by hand</span><h3>Post Outgoing Payments</h3><p>A payment outside the cycle, or one already made at the bank. I choose the items. Risk: the wrong item.</p></div>
+    <div class="xt-card"><span class="k">F-04 · anything with clearing</span><h3>Post with Clearing</h3><p>The general function behind F-53: pay, receive, or net a payable against a receivable without cash. Risk: the wrong document type.</p></div>
+    <div class="xt-card"><span class="k">F110 · many vendors, by rule</span><h3>Automatic Payment Transactions</h3><p>The system chooses by due date, payment method and payment block, posts, and writes the bank file. Risk: a button that executes.</p></div>
+  </div>
+
+  <div class="pc-two">
+    <div class="xt-box"><b>The rule of the practice sessions</b>Allowed: display, value help, Enter, Simulate, Simulate General Ledger. Never: Post, Park, Hold, a master-data change, the update run of the payment program. Every exercise ends with Shift+F3 and Yes to leave without saving.</div>
+    <div class="xt-box is-ok"><b>How I prove a result without posting</b>
+      <ul class="pc-list">
+        <li>Not assigned reads 0.00.</li>
+        <li>Simulate: debits equal credits, and I can say what each line is.</li>
+        <li>After the exit, the invoice is still an open item in FBL1N.</li>
+        <li>In F110, my run still reads "No parameters entered as yet".</li>
+      </ul>
+    </div>
+  </div>
+</article>
+
+<!-- ================= 3 · LAB F-53 ================= -->
+<article class="xt-sec" id="lab-f53" aria-labelledby="lab-f53-h">
+  <span class="xt-tag">Lab 1 · F-53</span>
+  <h2 class="xt-h2" id="lab-f53-h">F-53: the payment is ready when Not assigned reads 0.00, <em>and proven when the simulation explains itself.</em></h2>
+  <p class="xt-p">One vendor, one invoice of 1,070.00 THB, one bank account, five screens.</p>
+
+  <div class="sp" data-label="F-53 steps" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+      <div class="sp-step" id="f53-1" data-k="1" data-t="Header and bank">
+        <h3 class="sp-title">Fill the header, the bank and the vendor</h3>
+        <p class="sp-note">Three blocks: the header dates the payment, the bank data says where the money leaves, the open item selection names the account. Type <code class="tk">KZ</code> proposes itself.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-53","title":"Post Outgoing Payments: Header Data",
+         "menu":["Document","Edit","Goto","Settings","System","Help"],
+         "tools":[{"t":"Process Open Items","emph":1,"co":"1"},"Choose Open Items","Account Model"],
+         "body":[
+           {"form":[
+             {"l":"Document Date","v":"16.11.2026","req":1},{"l":"Type","v":"KZ","req":1,"w":3,"co":"2"},{"l":"Company Code","v":"TH01","req":1,"w":4},
+             {"l":"Posting Date","v":"16.11.2026","req":1},{"l":"Period","v":"11","w":3},{"l":"Currency/Rate","v":"THB","req":1,"w":5},
+             {"l":"Reference","v":"TRF-161126","co":"3"},{"l":"Translatn Date","v":"","w":10},{"l":"Clearing Text","v":"","w":14}
+           ],"cols":3,"lw":112},
+           {"cols":[
+             [{"box":"Bank data","co":"4","body":[{"form":[
+               {"l":"Account","v":"1110100","req":1},
+               {"l":"Amount","v":"1,070.00","num":1,"req":1},
+               {"l":"Value date","v":"16.11.2026","co":"5"},
+               {"l":"Text","v":"Practice payment, simulate only"}],"lw":96}]}],
+             [{"box":"Open item selection","body":[{"form":[
+               {"l":"Account","v":"1000234","req":1},
+               {"l":"Account type","v":"K","w":2,"co":"6"},
+               {"chk":"Standard OIs","on":1}],"lw":96}]},
+              {"box":"Additional selections","co":"7","body":[{"checks":[{"chk":"None","radio":1,"on":1},{"chk":"Amount","radio":1},{"chk":"Document Number","radio":1},{"chk":"Posting Date","radio":1}],"cols":2}]}]
+           ]}
+         ],
+         "status":false,
+         "cap":"F-53 header, filled and not yet sent. Company code TH01, vendor 1000234, bank account 1110100.",
+         "callouts":[
+           {"n":"1","t":"Process Open Items","d":"The way forward once the three blocks are filled."},
+           {"n":"2","t":"Type KZ","d":"Vendor payment. The document type decides which account types the document may post to. Lab 3 shows what happens when it is the wrong one."},
+           {"n":"3","t":"Reference","d":"The cheque or transfer number: the text someone will search for when the bank statement arrives."},
+           {"n":"4","t":"Bank data","d":"The G/L account of the bank and the amount that really leaves it. This amount has to match the bank statement, so with tax withheld at payment it is the net."},
+           {"n":"5","t":"Value date","d":"The day the money leaves the bank. Bank reconciliation and interest read it."},
+           {"n":"6","t":"Account and account type","d":"K is a vendor, D a customer, S a G/L account. The type tells SAP which sub-ledger the number belongs to."},
+           {"n":"7","t":"Which items to fetch","d":"Standard OIs, in the box above, leaves out special G/L items such as down payments. Additional selections filters by amount, document number or posting date: worth it for a vendor with hundreds of items."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="f53-2" data-k="2" data-t="The list opens">
+        <h3 class="sp-title">Process open items: everything arrives switched on</h3>
+        <p class="sp-note">Every open item of the vendor, each one active, and only active items count in Assigned. The four tabs are four ways to settle an item.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-53","title":"Post Outgoing Payments Process open items",
+         "menu":["Document","Edit","Goto","Settings","Environment","System","Help"],
+         "tools":["Charge Off Difference","Editing Options","Cash Disc. Due"],
+         "body":[
+           {"tabs":["Standard","Partial Pmt","Res.Items","WH Tax"],"on":0,"co":["1",null,null,"2"]},
+           {"text":"Account items 1000234 Sample Supplier Co., Ltd."},
+           {"grid":{"cols":["Document No.","Type","Document Date","PK",{"t":"Days","r":1},{"t":"THB Gross","r":1},{"t":"Cash Discount","r":1},{"t":"CDPer.","r":1}],
+             "rows":[
+               ["1900000402","KR","21.05.2026","31",{"v":"179","r":1},{"v":"4,280.00-","r":1,"key":1,"co":"3"},"",""],
+               ["1900000405","KR","21.05.2026","31",{"v":"179","r":1},{"v":"3,210.00-","r":1,"key":1},"",""],
+               ["1900000406","KR","02.06.2026","31",{"v":"167","r":1},{"v":"1,070.00-","r":1,"key":1},"",""]
+             ]}},
+           {"btns":["Select All","Amount","Gross<>Net","Currency","Activate Items","Deactivate Items"]},
+           {"h":"Processing Status"},
+           {"form":[
+             {"l":"Number of Items","v":"216","ro":1,"num":1},
+             {"l":"Amount Entered","v":"1,070.00-","ro":1,"num":1,"w":16},
+             {"l":"Display from Item","v":"1","num":1},
+             {"l":"Assigned","v":"5,318,460.25-","ro":1,"num":1,"w":16,"co":"4"},
+             {"gap":1},
+             {"l":"Not Assigned","v":"5,317,390.25","ro":1,"num":1,"w":16}
+           ],"cols":2,"lw":140}
+         ],
+         "status":{"type":"S","text":"216 items were selected","co":"5"},
+         "cap":"The first three of 216 rows. Days counts from the document date to the payment date of 16.11.2026.",
+         "callouts":[
+           {"n":"1","t":"Standard, Partial Pmt, Res.Items","d":"Standard pays an item in full. A partial payment leaves invoice and payment both open, linked to each other. A residual item clears the original and opens a new item for the remainder."},
+           {"n":"2","t":"WH Tax","d":"Withholding tax deducted at payment is shown here before posting. For a vendor whose tax was withheld on the invoice there is nothing to show."},
+           {"n":"3","t":"The item rows","d":"Document, type KR, date, posting key 31, days in arrears, gross amount. A highlighted amount is an active item. A double-click on the amount switches one item on or off."},
+           {"n":"4","t":"Assigned, Not assigned","d":"The sum of everything active, and what that leaves against the payment. Here: the whole vendor balance against 1,070.00."},
+           {"n":"5","t":"216 items were selected","d":"Reads like a success. It means fetched, and in this client also switched on."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="f53-3" data-k="3" data-t="Route to 0.00">
+        <h3 class="sp-title">Three clicks to 0.00</h3>
+        <p class="sp-note">Select All, then Deactivate Items: Assigned 0.00, Not assigned 1,070.00-. Then Amount: SAP looks for items that add up to Amount entered and activates them.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-53","title":"Post Outgoing Payments Process open items",
+         "menu":["Document","Edit","Goto","Settings","Environment","System","Help"],
+         "tools":["Charge Off Difference","Editing Options","Cash Disc. Due"],
+         "body":[
+           {"tabs":["Standard","Partial Pmt","Res.Items","WH Tax"],"on":0},
+           {"text":"Account items 1000234 Sample Supplier Co., Ltd."},
+           {"grid":{"cols":["Document No.","Type","Document Date","PK",{"t":"Days","r":1},{"t":"THB Gross","r":1},{"t":"Cash Discount","r":1},{"t":"CDPer.","r":1}],
+             "rows":[
+               ["1900000402","KR","21.05.2026","31",{"v":"179","r":1},{"v":"4,280.00-","r":1},"",""],
+               ["1900000405","KR","21.05.2026","31",{"v":"179","r":1},{"v":"3,210.00-","r":1},"",""],
+               {"sel":1,"c":["1900000406","KR","02.06.2026","31",{"v":"167","r":1},{"v":"1,070.00-","r":1,"key":1,"co":"1"},"",""]}
+             ]}},
+           {"btns":[{"t":"Select All","co":"2"},{"t":"Amount","co":"3"},"Gross<>Net","Currency","Activate Items",{"t":"Deactivate Items","co":"4"}]},
+           {"h":"Processing Status"},
+           {"form":[
+             {"l":"Number of Items","v":"216","ro":1,"num":1},
+             {"l":"Amount Entered","v":"1,070.00-","ro":1,"num":1,"w":16},
+             {"l":"Display from Item","v":"1","num":1},
+             {"l":"Assigned","v":"1,070.00-","ro":1,"num":1,"w":16},
+             {"gap":1},
+             {"l":"Not Assigned","v":"0.00","ro":1,"num":1,"w":16,"co":"5"}
+           ],"cols":2,"lw":140}
+         ],
+         "status":false,
+         "cap":"After the third click. The order of the clicks was Select All, Deactivate Items, Amount.",
+         "callouts":[
+           {"n":"1","t":"The item it chose","d":"One invoice of 1,070.00. Before going on I read its document number, because this vendor has many invoices of exactly this amount."},
+           {"n":"2","t":"Select All: first click","d":"Marks every row of the table, all 216, not only the ones on screen."},
+           {"n":"3","t":"Amount: third click","d":"SAP searches for items that add up to Amount entered and activates them. Faster than paging through 216 rows."},
+           {"n":"4","t":"Deactivate Items: second click","d":"No row counts any more: Assigned 0.00, Not assigned 1,070.00-."},
+           {"n":"5","t":"Not assigned 0.00","d":"Matched: Assigned equals Amount entered. The Post button would work now. I go to Simulate instead."}
+         ]}
+        </script></figure>
+        <div class="xt-box is-trap"><b>Trap</b>The Amount button satisfies the arithmetic, not my intention. Lab 3 finds 57 open items of exactly 1,070.00 on this vendor. Only the document number says the invoice is right.</div>
+      </div>
+
+      <div class="sp-step" id="f53-4" data-k="4" data-t="Simulate">
+        <h3 class="sp-title">Simulate, and read what SAP built</h3>
+        <p class="sp-note">Menu Document, Simulate. One bank line of mine, a summary of what the system built to clear the invoice, and a message I could not resolve without posting.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-53","title":"Post Outgoing Payments Display Overview",
+         "menu":["Document","Edit","Goto","Extras","Settings","System","Help"],
+         "tools":["Supplement","Display Currency","Taxes","Reset"],
+         "body":[
+           {"h":"Items in document currency"},
+           {"list":[
+             {"h":"         PK  Account   Description                  THB Amount"},
+             {"v":"{{1|    001  50  1110100   Bank, current account         1,070.00-}}"},
+             {"v":"{{2|             Other line items                        1,070.00 }}"},
+             {"v":""},
+             {"v":"{{3|    D:  1,070.00    C:  1,070.00    0.00}}   {{4|    *: 4 Line items}}"}
+           ]}
+         ],
+         "status":{"type":"S","text":"Correct the marked line items","co":"5"},
+         "cap":"The simulated payment for the invoice of 1,070.00. Nothing is posted at this point.",
+         "callouts":[
+           {"n":"1","t":"Line 001, posting key 50","d":"The credit on the bank account: the money leaving."},
+           {"n":"2","t":"Other line items","d":"The vendor side, built by the system to clear what I selected. A debit of the same amount."},
+           {"n":"3","t":"D equals C","d":"Debits 1,070.00, credits 1,070.00, difference 0.00. The document balances."},
+           {"n":"4","t":"4 line items","d":"More than the two I expected for one bank line and one invoice. I could not open the other two without posting, so I have not explained them. That is an open question, not a finding."},
+           {"n":"5","t":"Correct the marked line items","d":"A line is marked as incomplete. While this stood, Simulate General Ledger would not open. Which line, and which field, is on my list in the last chapter."}
+         ]}
+        </script></figure>
+        <div class="xt-box is-ok"><b>Check</b>Shift+F3, then Yes. No document number, no clearing, and the invoice is still an open item in <code class="tk">FBL1N</code>.</div>
+      </div>
+
+      <div class="sp-step" id="f53-5" data-k="5" data-t="Tax at payment">
+        <h3 class="sp-title">The same step when tax is withheld at payment</h3>
+        <p class="sp-note">My practice vendor is taxed at invoice, so its payments carry no tax line. With the at-payment type <code class="tk">W2</code> the simulation grows a third line. From my integration-test work: invoice 100,000.00 plus 7% VAT, code <code class="tk">S3</code> at 3%.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-53","title":"Post Outgoing Payments Display Overview",
+         "menu":["Document","Edit","Goto","Extras","Settings","System","Help"],
+         "tools":["Supplement","Display Currency","Taxes","Reset"],
+         "body":[
+           {"form":[{"l":"Document Date","v":"16.11.2026","ro":1},{"l":"Type","v":"KZ","ro":1,"w":3},{"l":"Company Code","v":"TH01","ro":1,"w":4},{"l":"Posting Date","v":"16.11.2026","ro":1},{"l":"Period","v":"11","ro":1,"w":3},{"l":"Currency","v":"THB","ro":1,"w":5}],"cols":3,"lw":112},
+           {"h":"Items in document currency"},
+           {"list":[
+             {"h":"         PK  Account   Description                  THB Amount"},
+             {"v":"{{1|    001  50  1110100   Bank, current account       104,000.00-}}"},
+             {"v":"{{2|    002  25  1000234   Sample Supplier Co., Ltd.   107,000.00 }}"},
+             {"v":"{{3|    003  50  2160100   WHT payable                   3,000.00-}}"},
+             {"v":""},
+             {"v":"{{4|    D: 107,000.00   C: 107,000.00   0.00}}    *: 3 Line items"}
+           ]}
+         ],
+         "status":false,
+         "cap":"A payment with withholding tax deducted at payment, simulated. Sample data.",
+         "callouts":[
+           {"n":"1","t":"Bank, 104,000.00-","d":"What the vendor receives and what the bank statement will show: the gross less the tax."},
+           {"n":"2","t":"Vendor, posting key 25, 107,000.00","d":"The debit that clears the invoice in full. The vendor is settled for the gross even though less cash moved."},
+           {"n":"3","t":"WHT payable, 3,000.00-","d":"3% of the 100,000.00 base, not of the 107,000.00 gross. This line did not exist on the invoice. It is born here."},
+           {"n":"4","t":"Totals","d":"107,000.00 on each side. If the tax line were 3,210.00 the document would still balance, so balance alone proves nothing about the base."}
+         ]}
+        </script></figure>
+        <div class="xt-box is-tip"><b>From practice</b>When withholding tax is the thing under test, I pay with F-53 and not with the payment run: each invoice is paid alone, so the tax can be checked per document.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="xt-h3 pc-gap">Post it line by line</h3>
+  <p class="xt-p">The same payment on a balance. The tax line is the difference between vendor and bank, and it is owed to the tax office.</p>
+  <div class="jx"><script type="application/json">
+  {"title":"F-53 · payment with withholding tax deducted at payment","cur":"THB","dec":2,"tx":false,
+   "lines":[
+     {"pk":"25","acct":"1000234 Vendor","dr":107000,"note":"the gross: clears invoice 1900000412 in full"},
+     {"pk":"50","acct":"1110100 Bank","cr":104000,"note":"what leaves the bank"},
+     {"pk":"50","acct":"2160100 WHT payable","cr":3000,"note":"3% of the 100,000.00 base, not of the gross"}],
+   "note":"Base 100,000.00 × 3% = 3,000.00. Gross 107,000.00 − 3,000.00 = 104,000.00 to the bank.",
+   "done":"Balanced at 107,000.00. The 3,000.00 is now owed to the tax office, and the vendor is owed a certificate for it."}
+  </script></div>
+
+  <h3 class="xt-h3">Your turn: sign off a payment document</h3>
+  <p class="xt-p">A payment was posted for the scenario below and sent to you for the tax check. Flag every value that would differ on the correct document.</p>
+  <div class="pc-brief">
+    <div><span>Scenario</span>TH01 pays vendor 1000234 for invoice 1900000412: a service of 100,000.00 THB plus 7% VAT, gross 107,000.00. The payment must clear the invoice.</div>
+    <div><span>Withholding</span>Type W2, deducted at payment, code S3: 3% of the amount before VAT.</div>
+    <div><span>Rule to remember</span>On a clearing payment the vendor line shows the clearing document. G/L lines never do.</div>
+  </div>
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FB03","title":"Display Document: Data Entry View",
+     "review":{"ask":"Click every value that would be different on the correct document, then submit.","note":"Two findings, not five. First: the withholding type calculated on the gross. Base, tax amount, tax line and bank line are one error and its arithmetic, 107,000.00 × 3% = 3,210.00 where 100,000.00 × 3% = 3,000.00 was due. I would write it up once, with that calculation. Second, and independent: a vendor debit without a clearing document is a payment on account. The invoice is still open, and the next payment run will pay it again."},
+     "tools":["Display Currency","General Ledger View","Withholding Tax"],
+     "body":[
+       {"form":[{"l":"Document Number","v":"1500000212","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Posting Date","v":"16.11.2026","ro":1},{"l":"Type","v":"KZ","ro":1},{"l":"Reference","v":"TRF-161126","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":3,"lw":124},
+       {"grid":{"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Crcy","Clrng doc."],
+        "rows":[
+          ["1","50","1110100","Bank, current account",{"v":"103,790.00-","r":1,"bug":"The bank line is the gross less the withholding tax: 107,000.00 − 3,000.00.","fix":"104,000.00-"},"THB",""],
+          ["2","25","1000234","Sample Supplier Co., Ltd.",{"v":"107,000.00","r":1},"THB",{"v":"","bug":"The vendor line carries no clearing document. This was posted as a payment on account: invoice 1900000412 is still open.","fix":"1500000212"}],
+          ["3","50","2160100","WHT payable",{"v":"3,210.00-","r":1,"bug":"3% of the 100,000.00 base is 3,000.00. This is 3% of the gross.","fix":"3,000.00-"},"THB",""]
+        ]}},
+       {"box":"Withholding tax data, item 2","body":[
+         {"grid":{"cols":["W/tax type","W/tax code",{"t":"W/tax base","r":1},{"t":"W/tax amount","r":1}],
+          "rows":[["W2","S3",{"v":"107,000.00","r":1,"bug":"The base includes the 7% VAT. Withholding is calculated on the amount before VAT.","fix":"100,000.00"},{"v":"3,210.00","r":1,"bug":"Follows from the wrong base: 107,000.00 × 3%.","fix":"3,000.00"}]]}}
+       ]}
+     ],
+     "status":{"type":"S","text":"Document 1500000212 TH01 2026 displayed"}}
+    </script>
+  </figure>
+</article>
+
+<!-- ================= 4 · LAB F110 ================= -->
+<article class="xt-sec" id="lab-f110" aria-labelledby="lab-f110-h">
+  <span class="xt-tag">Lab 2 · F110</span>
+  <h2 class="xt-h2" id="lab-f110-h">F110 selects by entry date and by the next run, <em>and the proposal is the last place to say no.</em></h2>
+  <p class="xt-p">The payment program is F-53 with the choosing taken away from me. I read a run that someone else had finished, then set up one of my own as far as the save prompt, and left without saving.</p>
+
+  <div class="sp" data-label="F110 steps" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+      <div class="sp-step" id="f110-1" data-k="1" data-t="Parameters">
+        <h3 class="sp-title">Name the run, then tell it what may be paid</h3>
+        <p class="sp-note">Run date and identification open the run. On the Parameter tab, two dates and one table row decide the selection. I pressed Enter one field too early, which is how I met the message.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F110","title":"Automatic Payment Transactions: Parameters",
+         "menu":["Payment run","Edit","Goto","Environment","System","Help"],
+         "body":[
+           {"form":[{"l":"Run Date","v":"17.11.2026","req":1,"co":"1"},{"l":"Identification","v":"TR01","req":1,"w":6}],"cols":2,"lw":112},
+           {"tabs":["Status","Parameter","Free selection","Additional Log","Printout/data medium"],"on":1},
+           {"form":[{"l":"Posting Date","v":"17.11.2026","req":1,"co":"2"},{"l":"Docs Entered up to","v":"17.11.2026","req":1,"co":"3"},{"gap":1},{"l":"Customer Items Due By","v":"","w":10}],"cols":2,"lw":150},
+           {"h":"Payments control"},
+           {"grid":{"cols":[{"t":"Company Codes","co":"4"},"Pmt Meths",{"t":"Next PstDate","co":"5"}],
+             "rows":[[{"v":"TH01","in":1},{"v":"T","in":1},{"v":"","in":1}]]}},
+           {"h":"Accounts"},
+           {"form":[{"l":"Supplier","v":"1000234","v2":"","w":8,"co":"6"},{"l":"Customer","v":"","v2":"","w":8}],"cols":2,"lw":112},
+           {"btns":[{"t":"Save Parameters","emph":1,"co":"7"},"Cancel"]}
+         ],
+         "status":{"type":"E","text":"Specify the posting date of the next payment run","co":"8"},
+         "cap":"A new run, 17.11.2026 / TR01, at the moment the row was sent incomplete. Payment method T stands for a bank transfer in this sample.",
+         "callouts":[
+           {"n":"1","t":"Run date and identification","d":"Together they are the key of the run, nothing more. The run date is not a posting date. The identification is a short code I choose so that several runs on one day stay apart."},
+           {"n":"2","t":"Posting Date","d":"The posting date of the payment documents the run will create."},
+           {"n":"3","t":"Docs Entered up to","d":"Only documents entered in the system up to this date are considered. Entered, not posted: the run reads the entry date."},
+           {"n":"4","t":"Company code and payment methods","d":"One row is one group that is paid together, with the methods this run may use."},
+           {"n":"5","t":"Next PstDate","d":"The posting date of the next run. Mandatory, because the program uses it to decide which items cannot wait."},
+           {"n":"6","t":"Supplier, from and to","d":"The accounts in the run. With the second box empty it is one vendor."},
+           {"n":"7","t":"Save Parameters","d":"Creates the run for real. In the practice sessions I never pressed it."},
+           {"n":"8","t":"The message","d":"The row went in without the next posting date. SAP wants the whole row."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="f110-2" data-k="2" data-t="Additional log">
+        <h3 class="sp-title">Switch the log on before you need it</h3>
+        <p class="sp-note">After a run the question is always why an invoice was not paid. The answer is only written if these switches were set before the proposal ran, for the accounts named below them.</p>
+        <figure class="sg-fig pc-dotr"><script type="application/json">
+        {"tcode":"F110","title":"Automatic Payment Transactions: Additional Log",
+         "menu":["Payment run","Edit","Goto","Environment","System","Help"],
+         "body":[
+           {"form":[{"l":"Run Date","v":"17.11.2026","req":1},{"l":"Identification","v":"TR01","req":1,"w":6}],"cols":2,"lw":112},
+           {"tabs":["Status","Parameter","Free selection","Additional Log","Printout/data medium"],"on":3,"co":[null,null,"1",null,null]},
+           {"h":"Required logging type"},
+           {"checks":[
+             {"chk":"Due Date Check","on":1,"co":"2"},
+             {"chk":"Payment Method Selection in All Cases","co":"3"},
+             {"chk":"Pmnt Method Selection If Not Successful","on":1,"co":"4"},
+             {"chk":"Line Items of the Payment Documents","on":1,"co":"5"}],"cols":1},
+           {"h":"Accounts required"},
+           {"form":[{"l":"Suppliers (from/to)","v":"1000234","v2":"1000234","co":"6"}],"lw":150}
+         ],
+         "status":false,
+         "cap":"The switches I would set to find out why one vendor's item was left out.",
+         "callouts":[
+           {"n":"1","t":"Free selection","d":"The tab before this one. It narrows the run by a document field, or excludes values. I left it empty."},
+           {"n":"2","t":"Due Date Check","d":"Writes, for each item, whether it is due and how the program worked that out. The first switch for a missing payment."},
+           {"n":"3","t":"Payment Method Selection in All Cases","d":"Logs the choice of method and bank for every item. Thorough and long, so I keep it for one account."},
+           {"n":"4","t":"Pmnt Method Selection If Not Successful","d":"Logs only the items for which no method could be found. Read it next to the exception list."},
+           {"n":"5","t":"Line Items of the Payment Documents","d":"Lists the lines of the documents the run is going to create."},
+           {"n":"6","t":"Accounts required","d":"The log is written for these accounts only. Afterwards it is read from the menu Payment run, Log."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="f110-3" data-k="3" data-t="Status">
+        <h3 class="sp-title">Read a finished run from its status</h3>
+        <p class="sp-note">First I looked at a run that had already gone through. Three lines and a counter tell its history.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F110","title":"Automatic Payment Transactions: Status",
+         "menu":["Payment run","Edit","Goto","Environment","System","Help"],
+         "tools":["Status",{"t":"Payment","co":"1"},{"t":"Display Proposal","co":"2"},"Display Proposal Log",{"t":"Printout","co":"1"}],
+         "body":[
+           {"form":[{"l":"Run Date","v":"16.11.2026","req":1},{"l":"Identification","v":"PAY01","req":1,"w":6}],"cols":2,"lw":112},
+           {"tabs":["Status","Parameter","Free selection","Additional Log","Printout/data medium"],"on":0},
+           {"h":"Status"},
+           {"text":"\u00a0\u00a0\u00a0■  Parameters have been entered","co":"3"},
+           {"text":"\u00a0\u00a0\u00a0■  Payment proposal has been created"},
+           {"text":"\u00a0\u00a0\u00a0■  Payment run has been carried out"},
+           {"text":"\u00a0\u00a0\u00a0Posting orders: 1 generated, 1 completed","co":"4"}
+         ],
+         "status":false,
+         "cap":"An existing run, 16.11.2026 / PAY01, opened for display.",
+         "callouts":[
+           {"n":"1","t":"Payment and Printout","d":"These two execute. Payment posts the payment documents; Printout creates the advice and the data for the bank. They sit beside the display buttons and look the same."},
+           {"n":"2","t":"Display Proposal and its log","d":"Read-only. The two buttons I used."},
+           {"n":"3","t":"Three stages passed","d":"Parameters entered, proposal created, payment run carried out. A run that stops after the second line has a proposal that still locks its items."},
+           {"n":"4","t":"Posting orders","d":"Generated and completed are equal, so nothing is pending. A difference here is the first thing to investigate."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="f110-4" data-k="4" data-t="Proposal">
+        <h3 class="sp-title">The proposal: who would be paid, and who would not</h3>
+        <p class="sp-note">One row per payment and one per exception. Until the payment run starts this list is a draft: an item can still be blocked or released.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F110","title":"Display Payment Proposal: Payments",
+         "menu":["Edit","Goto","Settings","System","Help"],
+         "body":[
+           {"form":[{"l":"Run On","v":"16.11.2026","v2":"PAY01","ro":1,"co":"1"},{"l":"Snd. CC","v":"TH01","ro":1,"w":4}],"cols":2,"lw":90},
+           {"h":"Payments/exceptions"},
+           {"grid":{"cols":[{"t":"Type","c":1,"co":"2"},"Supplier",{"t":"Payment","co":"3"},{"t":"Crcy","co":"4"},{"t":"Name 1","co":"5"},"City"],
+             "rows":[
+               [{"v":"✓","c":1},"1000310",{"v":"F110000001","key":1},"USD","Sample Overseas Services Ltd","Singapore"],
+               {"co":"6","c":[{"v":"✗","c":1,"neg":1},"1000234","","THB","Sample Supplier Co., Ltd.","Bangkok"]}
+             ]}}
+         ],
+         "status":false,
+         "cap":"Proposal of run 16.11.2026 / PAY01. The real list shows a green or red status light; here a tick and a cross.",
+         "callouts":[
+           {"n":"1","t":"Run and paying company code","d":"Which run I am looking at, and which company code pays."},
+           {"n":"2","t":"Type","d":"The status of the row. Green: the payment can be made. Red: an exception, with a reason behind the row."},
+           {"n":"3","t":"Payment","d":"A payment number of the form F110000001. I do not quote it as a posted document number until I have opened one from a finished run. That check is on my open list."},
+           {"n":"4","t":"Currency","d":"The currency the payment will be made in. USD here, for a foreign vendor."},
+           {"n":"5","t":"Name 1","d":"The payee. Name and bank account are read before anyone approves, not after."},
+           {"n":"6","t":"An exception","d":"No payment number. The usual reasons: a payment block, no payment method in common with the run, or no bank details. The additional log says which."}
+         ]}
+        </script></figure>
+        <div class="xt-box is-ok"><b>Check</b>I left my own run with Shift+F3 and answered No to "Do you want to save the data first?". On the Status tab, run TR01 still read "No parameters entered as yet".</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="xt-h3 pc-gap">What the parameters really mean</h3>
+  <p class="xt-p">Five rules sit behind that small screen. I took each from SAP's documentation after meeting the field, and each explains a payment that did not happen.</p>
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Parameter or behaviour</th><th>What it means</th><th>How it bites</th></tr></thead>
+    <tbody>
+      <tr class="is-hl"><td><b>Docs entered up to</b></td><td>The entry date <code class="tk is-t">BKPF-CPUDT</code>, not the posting date <code class="tk is-t">BKPF-BUDAT</code>.</td><td>An invoice entered today and back-dated is missed if this date is yesterday.</td></tr>
+      <tr class="is-hl"><td><b>Next posting date</b></td><td>The run pays now whatever would be overdue, or lose its cash discount, before the next run.</td><td>Set wrong, it pays too early or lets items go overdue.</td></tr>
+      <tr><td><b>Items in a proposal</b></td><td>Locked: a vendor's items sit in one proposal at a time.</td><td>A proposal left hanging blocks later runs. Delete it or finish it.</td></tr>
+      <tr><td><b>Credit memos</b></td><td>Left out when the run is posted before the credit memo falls due.</td><td>Without an invoice reference it falls due at its baseline date.</td></tr>
+      <tr><td><b>Part of one item</b></td><td>Not possible in the run.</td><td>Partial payments are made by hand in F-53.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="xt-h3">Will the payment run pick it up?</h3>
+  <p class="xt-p">Five facts about one open item. The defaults describe an invoice that is due, entered in time, not blocked and payable. Change one fact at a time and read the reason.</p>
+  <div class="xc"><script type="application/json">
+  {"title":"Will the payment run pick it up?",
+   "inputs":[
+     {"k":"ent","l":"Entry date","opts":[["Up to the cut-off",1],["After the cut-off",0]]},
+     {"k":"typ","l":"Item","opts":[["Invoice",0],["Credit memo",1]]},
+     {"k":"due","l":"Falls due","opts":[["By this run",0],["Before next run",1],["After next run",2]]},
+     {"k":"blk","l":"Payment block","opts":[["None",0],["Blocked",1]]},
+     {"k":"met","l":"Method on vendor","opts":[["One the run uses",1],["None in common",0]]}],
+   "out":[
+     {"k":"v","l":"Verdict","f":"!ent ? 'Not selected' : typ ? (due === 0 ? (blk || !met ? 'Exception list' : 'Picked up and netted') : 'Left out') : due === 2 ? 'Waits' : blk || !met ? 'Exception list' : 'Paid in the current run'","text":true,"cls":"key"},
+     {"l":"Reason","f":"!ent ? 'The run selects by entry date. Entered after the cut-off, the item is invisible to it, whatever the posting date says.' : typ && due > 0 ? 'A credit memo is left out when the run is posted before the credit memo falls due.' : !typ && due === 2 ? 'It is not due before the next run, so nothing is lost by waiting.' : blk ? 'A payment block keeps the item out of the payment. It shows as an exception until someone lifts the block.' : !met ? 'The vendor has no payment method that the run is allowed to use, so the run cannot decide how to pay.' : typ ? 'The credit memo is due, so the run nets it against what it pays the same vendor.' : due === 1 ? 'Not due today, but it would be overdue before the next run. The run pays it now.' : 'Due, entered in time, not blocked, and payable by a method of the run.'","text":true},
+     {"l":"Where I would look","f":"!ent ? 'Compare the entry date with the parameter. The item is in neither list.' : v === 'Exception list' ? 'Proposal list, the row with the red status. The additional log gives the reason.' : v === 'Paid in the current run' || v === 'Picked up and netted' ? 'Proposal list, a green row, before anything is posted.' : 'Additional log, with the due date check switched on.'","text":true}],
+   "note":"The cut-off is Docs entered up to. By this run means due on or before its posting date; next run means the next posting date. Built only from the rules in the table above: a real run has more reasons to leave an item out, missing bank details among them."}
+  </script></div>
+
+  <div class="xo"><script type="application/json">
+  {"title":"Put the payment run in order",
+   "items":["Enter the run date and an identification","Maintain the parameters and the additional log, then save","Schedule the proposal","Read the proposal and the exception list; block or release items","Schedule the payment run","Create the payment medium and the payment advice"],
+   "why":"The proposal is a draft: items can still be blocked or released there. The payment run posts and clears, and the printout step hands data to the bank. Nothing after the proposal is a draft."}
+  </script></div>
+
+  <h3 class="xt-h3">One payment run, and what it turns</h3>
+  <p class="xt-p">The run reads the due items once and drives seven outputs. For each I keep one answer ready: which screen or table proves that it happened.</p>
+  <div class="xf" data-fig="engine"><script type="application/json">
+  {"label":"One payment run as a driving shaft with seven output gears: payment documents, cleared items, bank postings, withholding tax, exception list, payment medium and payment advice",
+   "fallback":"One payment run reads the due open items once and produces seven things: payment documents, cleared items, bank postings, withholding tax lines, an exception list, a payment medium and a payment advice.",
+   "input":"Due items","inputSub":"read once",
+   "outputs":[
+     {"k":"Documents","s":"FB03","h":"Payment documents"},
+     {"k":"Cleared","s":"AUGBL","h":"Cleared items"},
+     {"k":"Bank","s":"PK 50","h":"Bank postings"},
+     {"k":"WHT","s":"WITH_ITEM","h":"Withholding tax at payment"},
+     {"k":"Exceptions","s":"list","h":"Exception list"},
+     {"k":"Medium","s":"file","h":"Payment medium"},
+     {"k":"Advice","s":"print","h":"Payment advice"}],
+   "info":{
+     "Documents":{"h":"Payment documents","sub":"one per payment, posted by the payment run","f":[["Screen","FB03 on the number in the payment list"],["Tables","BKPF for the header, REGUH with one row per payment"],["Type","ZP is the SAP-delivered type for payment-run postings"]],"p":"The proposal I read showed a payment number of the form F110000001. Whether that is the final number, and which document type the posting carries in a given system, I confirm by opening one document from a finished run. It is on my open list."},
+     "Cleared":{"h":"Cleared items","sub":"the invoice moves from open to cleared","f":[["Screen","FBL1N, cleared items, column Clrng doc."],["Fields","BSEG-AUGBL clearing document, BSEG-AUGDT clearing date"],["Run data","REGUP, one row per item the run handled"]],"p":"The clearing document number on the invoice line is the number of the payment. It is also exactly what FBRA asks for if the payment ever has to be undone."},
+     "Bank":{"h":"Bank postings","sub":"the credit side of every payment document","f":[["Screen","FB03, the line with posting key 50"],["Account","chosen by the program from payment method and bank, not typed"],["Compare","F-53, where I key the bank account myself"]],"p":"In the manual payment the bank account is my entry and my responsibility. In the run it comes from configuration, so the check moves from the document to the proposal: is the paying bank the one the business expects?"},
+     "WHT":{"h":"Withholding tax at payment","sub":"only for vendors with a deduct-at-payment type","f":[["Screen","FB03 on the payment, button Withholding Tax"],["Table","WITH_ITEM, amount in WT_QBSHB"],["Later","certificate and monthly return are printed from these lines"]],"p":"For an at-payment type the tax line is born on the payment document, as in Lab 1. The certificate for the vendor, 50 Tawi (หนังสือรับรองการหักภาษี ณ ที่จ่าย), is produced afterwards from the posted lines. A vendor with an at-invoice type adds nothing here."},
+     "Exceptions":{"h":"Exception list","sub":"items the run considered and could not pay","f":[["Screen","Display Proposal, rows with the red status"],["Reason","additional log: due date check, payment method selection"],["Usual causes","payment block, no method in common, no bank details"]],"p":"An exception is not a failure of the run. It is the run telling me what it was not allowed to do. I read this list before the payment run, never after."},
+     "Medium":{"h":"Payment medium","sub":"the data that goes to the bank","f":[["Screen","tab Printout/data medium: one program and variant per output"],["Program seen","RFFOEDI1, payment data by EDI"],["Risk","the Printout button executes, and the tab stays editable after the run"]],"p":"Neither manual transaction writes a bank file. This is the output that makes the run a treasury process and not only an accounting one, and the reason a finished run must never be re-triggered casually."},
+     "Advice":{"h":"Payment advice","sub":"what the vendor is told","f":[["Screen","tab Printout/data medium"],["Program seen","RFFOAVIS_FPAYM, payment advice notes"],["Content","which invoices a payment covers"]],"p":"When one transfer pays several invoices and nets a credit memo, the advice is the only place the vendor sees the breakdown. It should agree line by line with the cleared items."}
+   }}
+  </script></div>
+</article>
+
+<!-- ================= 5 · LAB F-04 ================= -->
+<article class="xt-sec" id="lab-f04" aria-labelledby="lab-f04-h">
+  <span class="xt-tag">Lab 3 · F-04</span>
+  <h2 class="xt-h2" id="lab-f04-h">F-04: the document type decides which accounts you may touch, <em>and it cannot be repaired halfway.</em></h2>
+  <p class="xt-p">F-04 is the general posting with clearing; F-53 is its convenient special case. I paid the same vendor through F-04 to see what F-53 had been choosing for me: three defaults, and one of them stopped me.</p>
+
+  <div class="sp" data-label="F-04 steps" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+      <div class="sp-step" id="f04-1" data-k="1" data-t="Header, as it opens">
+        <h3 class="sp-title">The header, with its defaults</h3>
+        <p class="sp-note">F-53 without the bank box. I typed dates and a reference, added the bank as the first line item, and left the rest as it came.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-04","title":"Post with Clearing: Header Data",
+         "menu":["Document","Edit","Goto","Settings","System","Help"],
+         "tools":[{"t":"Choose Open Items","co":"1"},"Account Model"],
+         "body":[
+           {"form":[
+             {"l":"Document Date","v":"16.11.2026","req":1},{"l":"Type","v":"SA","req":1,"w":3,"co":"2"},{"l":"Company Code","v":"TH01","req":1,"w":4},
+             {"l":"Posting Date","v":"16.11.2026","req":1},{"l":"Period","v":"11","w":3},{"l":"Currency/Rate","v":"THB","req":1,"w":5},
+             {"l":"Reference","v":"CLR-161126"},{"l":"Clearing Text","v":"","w":14}
+           ],"cols":3,"lw":112},
+           {"cols":[
+             [{"box":"Transaction to be processed","co":"3","body":[{"checks":[{"chk":"Outgoing payment","radio":1},{"chk":"Incoming payment","radio":1,"on":1},{"chk":"Credit memo","radio":1},{"chk":"Transfer posting with clearing","radio":1}],"cols":1}]}],
+             [{"box":"First line item","co":"4","body":[{"form":[{"l":"PstKy","v":"50","w":3},{"l":"Account","v":"1110100"},{"l":"SGL Ind","v":"","w":2},{"l":"TType","v":"","w":3}],"lw":80}]}]
+           ]}
+         ],
+         "status":false,
+         "cap":"F-04 header before any correction.",
+         "callouts":[
+           {"n":"1","t":"Choose Open Items","d":"Pressed once the first line is in. It leads to the screen that names the account to clear."},
+           {"n":"2","t":"Type SA","d":"The default: a general G/L document. I did not question it. Remember it for the next screen."},
+           {"n":"3","t":"Transaction to be processed","d":"Opens on Incoming payment, and afterwards remembers whatever was chosen last. For a vendor payment it has to be Outgoing payment. Transfer posting with clearing is the one that nets a payable against a receivable without cash."},
+           {"n":"4","t":"First line item","d":"There is no bank data box. I have to know that posting key 50 is a credit on a G/L account, and name the bank account myself."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="f04-2" data-k="2" data-t="The error">
+        <h3 class="sp-title">Account type K meets document type SA</h3>
+        <p class="sp-note">On the selection screen the account type opens on S, for G/L. I changed it to K, asked for a filter by amount, and pressed Process Open Items.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-04","title":"Post with Clearing Select open items",
+         "menu":["Document","Edit","Goto","Settings","System","Help"],
+         "tools":["Cancel Selection",{"t":"Process Open Items","emph":1}],
+         "body":[
+           {"cols":[
+             [{"box":"Open item selection","body":[{"form":[
+               {"l":"Company Code","v":"TH01","w":4},
+               {"l":"Account","v":"1000234","req":1},
+               {"l":"Account type","v":"K","req":1,"w":2,"co":"1"},
+               {"l":"Special G/L Ind","v":"","w":3},
+               {"chk":"Normal OI","on":1}],"lw":110}]}],
+             [{"box":"Additional selections","body":[{"checks":[{"chk":"None","radio":1},{"chk":"Amount","radio":1,"on":1,"co":"2"},{"chk":"Document Number","radio":1},{"chk":"Posting Date","radio":1},{"chk":"Dunning Area","radio":1},{"chk":"Reference","radio":1},{"chk":"Payment Order","radio":1},{"chk":"Collective Invoice","radio":1}],"cols":2}]}]
+           ]}
+         ],
+         "status":{"type":"E","text":"Account type K is not defined for document type SA","co":"3"},
+         "cap":"The moment the first attempt ends. On the real screen every field of the left block is framed red and locked.",
+         "callouts":[
+           {"n":"1","t":"Account type K","d":"Vendor. Correct for what I wanted, and exactly what the document type does not allow."},
+           {"n":"2","t":"Additional selections: Amount","d":"A filter before the fetch. The next screen would have asked for the amount range."},
+           {"n":"3","t":"The message","d":"Each document type lists the account types it may post to: S, K, D, A, M. In this client SA does not include K."}
+         ]}
+        </script></figure>
+        <ol class="pc-diag">
+          <li><b>Symptom</b>An error on the second screen, and every field around it locked.</li>
+          <li><b>Cause</b>Type SA, the default of F-04, may not post to vendor accounts here.</li>
+          <li><b>Why no repair</b>The type lives on the header, and this screen offers no way back to it.</li>
+          <li><b>Fix</b>Shift+F3, Yes, and start again with type KZ from the first screen.</li>
+        </ol>
+      </div>
+
+      <div class="sp-step" id="f04-3" data-k="3" data-t="Restart with KZ">
+        <h3 class="sp-title">Second attempt: KZ, Outgoing payment, a filter by amount</h3>
+        <p class="sp-note">New header: type KZ, Outgoing payment, posting key 50 and the bank account. Filter: 1,070.00 in From, To empty, meaning one exact amount. The list came back shorter, and still not usable.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-04","title":"Post with Clearing Process open items",
+         "menu":["Document","Edit","Goto","Settings","Environment","System","Help"],
+         "tools":["Charge Off Difference","Editing Options","Cash Disc. Due"],
+         "body":[
+           {"tabs":["Standard","Partial Pmt","Res.Items","WH Tax"],"on":0},
+           {"text":"Account items 1000234 Sample Supplier Co., Ltd."},
+           {"grid":{"cols":["Document No.","Type","Document Date","PK",{"t":"Days","r":1},{"t":"THB Gross","r":1},{"t":"Cash Discount","r":1},{"t":"CDPer.","r":1}],
+             "rows":[
+               ["1900000418","KR","15.04.2026","31",{"v":"215","r":1},{"v":"1,070.00-","r":1,"key":1,"co":"1"},"",""],
+               ["1900000421","KR","15.04.2026","31",{"v":"215","r":1},{"v":"1,070.00-","r":1,"key":1},"",""],
+               ["1900000427","KR","01.06.2026","31",{"v":"168","r":1},{"v":"1,070.00-","r":1,"key":1},"",""]
+             ]}},
+           {"h":"Processing Status"},
+           {"form":[
+             {"l":"Number of Items","v":"57","ro":1,"num":1,"co":"2"},
+             {"l":"Amount Entered","v":"1,070.00-","ro":1,"num":1,"w":16},
+             {"l":"Display from Item","v":"1","num":1},
+             {"l":"Assigned","v":"50,290.00-","ro":1,"num":1,"w":16,"co":"3"},
+             {"gap":1},
+             {"l":"Not Assigned","v":"49,220.00","ro":1,"num":1,"w":16}
+           ],"cols":2,"lw":140}
+         ],
+         "status":{"type":"S","text":"57 items were selected","co":"4"},
+         "cap":"The same open-item screen as in F-53, reached through F-04 with the amount filter.",
+         "callouts":[
+           {"n":"1","t":"Only items of 1,070.00","d":"The filter worked. Three of the rows that remain."},
+           {"n":"2","t":"57 items","d":"Down from 216. This vendor has 57 open invoices of exactly the amount I am paying, which is why the Amount button in Lab 1 deserves a second look."},
+           {"n":"3","t":"Assigned 50,290.00-","d":"47 active items of 1,070.00. Ten of the 57 did not arrive active. I did not find out why in that session; the message on the next screen is my first suspect, not my conclusion."},
+           {"n":"4","t":"57 items were selected","d":"The same friendly message as before, and the same meaning: fetched."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="f04-4" data-k="4" data-t="An item refuses">
+        <h3 class="sp-title">An invoice that will not be activated</h3>
+        <p class="sp-note">Select All, Deactivate Items, then a double-click on the first invoice to pay exactly that one. It did not turn active, and neither did a second.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-04","title":"Post with Clearing Process open items",
+         "menu":["Document","Edit","Goto","Settings","Environment","System","Help"],
+         "body":[
+           {"grid":{"cols":["Document No.","Type","Document Date","PK",{"t":"Days","r":1},{"t":"THB Gross","r":1}],
+             "rows":[
+               {"sel":1,"c":["1900000418","KR","15.04.2026","31",{"v":"215","r":1},{"v":"1,070.00-","r":1}]},
+               ["1900000421","KR","15.04.2026","31",{"v":"215","r":1},{"v":"1,070.00-","r":1}],
+               ["1900000427","KR","01.06.2026","31",{"v":"168","r":1},{"v":"1,070.00-","r":1}]
+             ]}},
+           {"form":[
+             {"l":"Number of Items","v":"57","ro":1,"num":1},
+             {"l":"Amount Entered","v":"1,070.00-","ro":1,"num":1,"w":16},
+             {"gap":1},
+             {"l":"Assigned","v":"0.00","ro":1,"num":1,"w":16}
+           ],"cols":2,"lw":140},
+           {"pop":{"title":"Information","w":540,"co":"1","body":[{"text":"1 items have not been activated due to inconsistent withholding tax info"}],"btns":[{"t":"Continue","emph":1,"co":"2"},"Help"]}}
+         ],
+         "status":false,
+         "cap":"The information popup after the double-click on invoice 1900000418. Behind it, Assigned is still 0.00.",
+         "callouts":[
+           {"n":"1","t":"The message","d":"The withholding tax data of this invoice does not fit the payment I am making, so the system refuses to include it. Assigned stays at 0.00."},
+           {"n":"2","t":"Continue","d":"Acknowledges. Nothing else can be done from here."}
+         ]}
+        </script></figure>
+        <div class="xt-box is-tip"><b>From practice</b>Then I pressed Amount: Assigned 1,070.00-, Not assigned 0.00. The search had passed over the invoices it could not activate and taken another one. What is inconsistent I have not confirmed: the place to look is the withholding data of both invoices in <code class="tk">FB03</code> against the vendor's withholding types. Until then, "inconsistent" is SAP's word, not my diagnosis.</div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ================= 6 · LAB FBR2 ================= -->
+<article class="xt-sec" id="lab-fbr2" aria-labelledby="lab-fbr2-h">
+  <span class="xt-tag">Lab 4 · FBR2</span>
+  <h2 class="xt-h2" id="lab-fbr2-h">FBR2 copies the dates you must change <em>and leaves out the reference you must add.</em></h2>
+  <p class="xt-p">Post with reference takes a posted document as the template for a new one: the fast way to enter a monthly invoice, or to post the correct document after a reversal. It also produces duplicates, and SAP knows it.</p>
+
+  <div class="sp" data-label="FBR2 steps" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+      <div class="sp-step" id="fbr2-1" data-k="1" data-t="Template and switches">
+        <h3 class="sp-title">Name the template, then decide how faithful the copy is</h3>
+        <p class="sp-note">Three key fields and nine switches. With nothing ticked, every line and amount is copied in the same direction.</p>
+        <figure class="sg-fig pc-dotr"><script type="application/json">
+        {"tcode":"FBR2","title":"Post Document with Reference",
+         "menu":["Document","Edit","Goto","Settings","System","Help"],
+         "body":[
+           {"cols":[
+             [{"box":"Reference","body":[{"form":[{"l":"Document Number","v":"1900000388","req":1,"co":"1"},{"l":"Company Code","v":"TH01","w":4,"co":"2"},{"l":"Fiscal Year","v":"2026","w":4}],"lw":130}]}],
+             [{"box":"Flow control","body":[{"checks":[
+               {"chk":"Generate Inverse Posting","co":"3"},
+               {"chk":"Enter G/L Account Items"},
+               {"chk":"Do Not Propose Amounts","co":"4"},
+               {"chk":"Recalculate Days and Percentages","co":"5"},
+               {"chk":"Display Line Items"},
+               {"chk":"Copy Texts"},
+               {"chk":"Transfer Functional Area"},
+               {"chk":"Recalculate Local Currency Amounts","co":"6"},
+               {"chk":"Copy Segment and Partner Segment"}],"cols":1}]}]
+           ]}
+         ],
+         "status":false,
+         "cap":"FBR2 initial screen. The template is a vendor invoice, type KR, posted on 04.06.2026.",
+         "callouts":[
+           {"n":"1","t":"Document Number","d":"A document that is already right and that I want again. An FI document makes the best template: one that came from purchasing or sales does not bring its G/L lines along."},
+           {"n":"2","t":"Company code and fiscal year","d":"The rest of the template's key."},
+           {"n":"3","t":"Generate Inverse Posting","d":"Copies with debit and credit swapped. The result is a new document with no link to the original. It is not a reversal."},
+           {"n":"4","t":"Do Not Propose Amounts","d":"Accounts yes, amounts no. For an entry that recurs with a different value each month."},
+           {"n":"5","t":"Recalculate Days and Percentages","d":"Works out the payment terms again from the dates of the new document."},
+           {"n":"6","t":"Recalculate Local Currency Amounts","d":"Translates again at the rate of the new date. It matters for a template in foreign currency."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="fbr2-2" data-k="2" data-t="The warning">
+        <h3 class="sp-title">SAP asks whether this invoice already exists</h3>
+        <p class="sp-note">The copy opens line by line, one item per screen. On the vendor item, after Enter, the status bar turned yellow.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FBR2","title":"Post Document Add Supplier Item",
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["More Data","Account Model","Fast Entry","Taxes","Withholding Tax"],
+         "body":[
+           {"form":[{"l":"Supplier","v":"1000234","d":"Sample Supplier Co., Ltd.","ro":1},{"l":"G/L Acc","v":"2100100","ro":1},{"l":"Company Code","v":"TH01","ro":1,"w":4}],"cols":1,"lw":110},
+           {"text":"\u00a0\u00a0\u00a0Item 1 / Invoice / 31","co":"1"},
+           {"form":[
+             {"l":"Amount","v":"1,070.00","v2":"THB","num":1,"co":"2"},{"l":"Tax Code","v":"V7","w":3},
+             {"l":"BusPlace/Sectn","v":"0001","w":5},{"l":"Pyt Terms","v":"0001","w":5},
+             {"l":"Bline Date","v":"04.06.2026","co":"3"},{"l":"CD Base","v":"1,000.00","num":1}
+           ],"cols":2,"lw":110}
+         ],
+         "status":{"type":"W","text":"Check whether document has already been entered under number TH01 1900000391 2026","co":"4"},
+         "cap":"The copied vendor item, with the duplicate-invoice warning.",
+         "callouts":[
+           {"n":"1","t":"Item 1 / Invoice / 31","d":"Line 1, an invoice, posting key 31. One line per screen, unlike the table of FB60."},
+           {"n":"2","t":"Amount and tax code","d":"Copied from the template. The amount can be overtyped; the tax code should be read, not assumed."},
+           {"n":"3","t":"Baseline date","d":"Also the template's. Left alone, the new invoice is born overdue."},
+           {"n":"4","t":"The warning","d":"A full copy matches its template in nearly every field the duplicate check compares, so SAP suspects a duplicate. This is a question, and the answer is not Enter: I open the number it names in FB03 first. If it is the same invoice, I stop. It is also why the date and the Reference change every time."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="fbr2-3" data-k="3" data-t="Overview">
+        <h3 class="sp-title">The overview: five things to read before any save</h3>
+        <p class="sp-note">Goto, Document Overview: the last screen before a document number. One header field held a date I had never entered.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FBR2","title":"Post Document Display Overview",
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["Display Currency",{"t":"Park Document","co":"1"},"Account Model","Fast Entry","Taxes"],
+         "body":[
+           {"form":[
+             {"l":"Document Date","v":"04.06.2026"},{"l":"Type","v":"KR","w":3},{"l":"Company Code","v":"TH01","w":4},
+             {"l":"Posting Date","v":"04.06.2026","co":"2"},{"l":"Period","v":"6","w":3},{"l":"Currency","v":"THB","w":5},
+             {"l":"Document Number","v":"INTERNAL","co":"3"},{"l":"Fiscal Year","v":"2026","w":4},{"l":"Translatn Date","v":"04.06.2026"},
+             {"l":"Reference","v":"","w":14,"co":"4"},{"l":"Doc.Header Text","v":"Service fee May"},{"l":"Tax Reporting Date","v":"30.07.2027","co":"5"}
+           ],"cols":3,"lw":124},
+           {"h":"Items in document currency"},
+           {"list":[
+             {"h":"     PK  Account   Description                  THB Amount   Tax"},
+             "001  31  1000234   Sample Supplier Co., Ltd.     1,070.00-   V7",
+             "         Other line items                        1,070.00"
+           ]}
+         ],
+         "status":false,
+         "cap":"Overview of the copy, unchanged, as FBR2 presents it.",
+         "callouts":[
+           {"n":"1","t":"Park Document","d":"Sits among the display buttons and creates a real parked document. Not pressed."},
+           {"n":"2","t":"Dates and period","d":"All from the template. Unchanged, this posts into period 6, and fails if period 6 is closed."},
+           {"n":"3","t":"INTERNAL","d":"No number yet. The system assigns one on save, which is how I know I have not saved."},
+           {"n":"4","t":"Reference","d":"Empty. It is the one header field that is not copied, so an invoice number cannot be reused by accident. It has to be typed every time."},
+           {"n":"5","t":"Tax Reporting Date","d":"A date more than a year after the document date arrived with the copy. Saved like this, the VAT of the document would be reported in the wrong period. Where the value came from is an open question; overwriting it before saving is not."}
+         ]}
+        </script></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="xt-tablewrap pc-gap"><table class="xt-table">
+    <thead><tr><th>Field</th><th>After the copy</th><th>What I do with it</th></tr></thead>
+    <tbody>
+      <tr><td>Document date, posting date, period</td><td>The template's</td><td>Change, every time</td></tr>
+      <tr class="is-hl"><td>Reference</td><td>Empty</td><td>Type the new tax-invoice number</td></tr>
+      <tr><td>Accounts, amounts, tax code, business place</td><td>Copied</td><td>Read each line</td></tr>
+      <tr><td>Baseline date, payment terms</td><td>Copied</td><td>Change, or tick Recalculate Days and Percentages</td></tr>
+      <tr class="is-hl"><td>Tax reporting date</td><td>A value I did not expect</td><td>Check against the posting date before saving</td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<!-- ================= 7 · UNDO ================= -->
+<article class="xt-sec" id="undo" aria-labelledby="undo-h">
+  <span class="xt-tag">Undoing</span>
+  <h2 class="xt-h2" id="undo-h">Undoing has an order: <em>reset the clearing first, then reverse.</em></h2>
+  <p class="xt-p">A paid invoice is two things: a document and a state. <code class="tk">FB08</code> reverses documents, and will not touch one while a line of it is cleared. <code class="tk">FBRA</code> changes the state back by taking the clearing off. The order is the system's, not mine. My example was an invoice of 1,070.00 that a payment had already cleared.</p>
+
+  <ol class="xt-flow">
+    <li><div class="st"><b>Look first</b><small>FB03</small></div></li>
+    <li><div class="st"><b>Find the clearing document</b><small>FBL1N · Clrng doc.</small></div></li>
+    <li><div class="st is-own"><b>Reset the clearing</b><small>FBRA</small></div></li>
+    <li><div class="st is-own"><b>Reverse the original</b><small>FB08 · reason</small></div></li>
+    <li><div class="st"><b>Post the correct one</b><small>FB60 · FBR2</small></div></li>
+  </ol>
+
+  <h3 class="xt-h3">FB08 first, because that is where I started</h3>
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FB08","title":"Reverse Document: Header Data",
+     "menu":["Document","Edit","Goto","System","Help"],
+     "tools":[{"t":"Display Before Reversal","co":"1"},"Document List",{"t":"Mass Reversal","co":"2"}],
+     "body":[
+       {"h":"Document Details"},
+       {"form":[{"l":"Document Number","v":"1900000377","co":"3"},{"l":"Company Code","v":"TH01","w":4},{"l":"Fiscal Year","v":"2026","w":4}],"cols":1,"lw":150},
+       {"h":"Specifications for Reverse Posting"},
+       {"form":[{"l":"Reversal Reason","v":"01","req":1,"f4":1,"focus":1,"w":3,"co":"4"},{"l":"Posting Date","v":"","w":10,"co":"5"},{"l":"Posting Period","v":"","w":3}],"cols":1,"lw":150},
+       {"btns":[{"t":"Post","emph":1,"co":"6"},"Cancel"]}
+     ],
+     "status":false,
+     "cap":"FB08 with the invoice number and a reason. The only button I pressed was Display Before Reversal.",
+     "callouts":[
+       {"n":"1","t":"Display Before Reversal","d":"Shows the document, read-only. In my example it showed a vendor line that was already cleared, which is the whole story of this chapter."},
+       {"n":"2","t":"Mass Reversal","d":"Several documents in one go. Not without an approval."},
+       {"n":"3","t":"The document","d":"Number, company code and year of the document to reverse: the invoice, not the payment."},
+       {"n":"4","t":"Reversal Reason","d":"Mandatory. It decides how the reversal is posted and whether another period is allowed."},
+       {"n":"5","t":"Posting date and period","d":"Empty means the reversal takes the date of the original. They are needed when the original period is closed."},
+       {"n":"6","t":"Post","d":"On the first screen. One click reverses, with no overview in between."}
+     ]}
+    </script>
+  </figure>
+
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Reason</th><th>Text</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td class="m">01</td><td>Reversal in current period</td><td>The original period is open. Ordinary debits and credits.</td></tr>
+      <tr><td class="m">02</td><td>Reversal in closed period</td><td>The original period is closed. Needs a posting date in an open period.</td></tr>
+      <tr><td class="m">03 · 04</td><td>Actual reversal in current / closed period</td><td>A negative posting: the account totals are not inflated.</td></tr>
+      <tr><td class="m">05</td><td>Accrual/deferral posting</td><td>For accruals reversed on a cycle, not for corrections.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="jx"><script type="application/json">
+  {"title":"FB08 · reversal of vendor invoice 1900000377, reason 01","cur":"THB","dec":2,
+   "lines":[
+     {"pk":"22","acct":"1000234 Vendor","tx":"","dr":1070,"note":"reverse invoice: the mirror of posting key 31"},
+     {"pk":"50","acct":"6100100 Consulting expense","tx":"V7","cr":1000,"note":"the expense is taken back"},
+     {"pk":"50","acct":"1540100 Input VAT","tx":"V7","cr":70,"note":"the tax line flips too: 7% of 1,000.00"}],
+   "note":"The original was 31 vendor 1,070.00 credit, 40 expense 1,000.00 and 40 input VAT 70.00 debit. Every line flips, the tax line included.",
+   "done":"Balanced at 1,070.00. The original and this document now name each other, and the vendor account is back where it was."}
+  </script></div>
+
+  <h3 class="xt-h3">Then FBRA, because FB08 could not go on</h3>
+  <p class="xt-p">The vendor line of invoice 1900000377 carried a clearing document. That number, not the invoice number, is what FBRA wants; I found it in <code class="tk">FBL1N</code>, column Clrng doc. FBRA itself opened with the invoice number from FB08 still in its field.</p>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FBRA","title":"Reset Cleared Items",
+     "menu":["Clearing","Edit","Goto","System","Help"],
+     "tools":[{"t":"Reset cleared items","emph":1,"co":"1"},"Accounts",{"t":"Items","co":"2"}],
+     "body":[
+       {"form":[{"l":"Clearing Document","v":"1500000198","co":"3"},{"l":"Company Code","v":"TH01","w":4},{"l":"Fiscal Year","v":"2026","w":4}],"cols":3,"lw":130},
+       {"h":"Items cleared together"},
+       {"grid":{"cols":["Document No.","Type","Doc. Date",{"t":"Amount in LC","r":1},"LCurr","Clrng doc."],
+        "rows":[
+          ["1900000377","KR","13.05.2026",{"v":"1,070.00-","r":1,"co":"4"},"THB","1500000198"],
+          ["1500000198","KZ","13.05.2026",{"v":"1,070.00","r":1,"co":"5"},"THB","1500000198"],
+          {"total":1,"c":["Account 1000234","","",{"v":"0.00","r":1,"co":"6"},"THB",""]}
+        ]}}
+     ],
+     "status":false,
+     "cap":"FBRA with the right clearing document, after the Items button. Header and list are two screens in the system; shown here as one.",
+     "callouts":[
+       {"n":"1","t":"Reset cleared items","d":"The main button of the screen. For a payment it then asks: only reset, or reset and reverse. Not pressed."},
+       {"n":"2","t":"Items","d":"The items that were cleared together. Read-only, and always my first click."},
+       {"n":"3","t":"Clearing Document","d":"The field opened holding 1900000377, the invoice number left behind by FB08. It has to be the clearing document: 1500000198."},
+       {"n":"4","t":"The invoice","d":"1900000377, type KR, 1,070.00 credit. The document I want to reverse."},
+       {"n":"5","t":"The payment","d":"1500000198, type KZ, 1,070.00 debit. The document that cleared it, and the clearing document of both lines."},
+       {"n":"6","t":"Total 0.00","d":"Debit equals credit. That is why the two could be cleared against each other in the first place."}
+     ]}
+    </script>
+  </figure>
+
+  <div class="pc-two">
+    <div class="xt-box"><b>Reset, or reset and reverse</b>Resetting removes the clearing data, and both items are open again. If the clearing document is a payment, that leaves the cash posted and the invoice unpaid. <b>Reset and reverse</b> takes the payment document back in the same step. Then FB08 can reverse the invoice.</div>
+    <div class="xt-box is-trap"><b>Three limits I check first</b>From SAP's notes, not my own screen: I never pressed the button. If the clearing posted an exchange-rate difference, a reset alone is not offered. A clearing document without line items of its own can only be reset. And withholding tax lines can restrict the reset, so that case gets tested before I promise anything.</div>
+  </div>
+
+  <h3 class="xt-h3">Which transaction undoes this?</h3>
+  <p class="xt-p">Four questions, in this order, after a look at the document in FB03. The tool opens on the easy case. Then set the case from my notes: amount wrong, cleared by a payment, period open.</p>
+  <div class="xc"><script type="application/json">
+  {"title":"Which transaction undoes this?",
+   "inputs":[
+     {"k":"st","l":"Status of the document","opts":[["Posted",1],["Parked or held",0]]},
+     {"k":"chg","l":"What has to change","opts":[["Amount or account",1],["Only a text field",0]]},
+     {"k":"clr","l":"Is a line already cleared?","opts":[["No",0],["Yes, by a payment",1],["Yes, without cash",2]]},
+     {"k":"per","l":"Original posting period","opts":[["Still open",1],["Closed",0]]}],
+   "out":[
+     {"l":"Route","f":"!st ? 'FBV2 to change it, FBV0 to post it' : !chg ? 'FB02: change the field, reverse nothing' : clr === 1 ? 'FBRA with reset and reverse, then FB08' : clr === 2 ? 'FBRA with reset only, then FB08' : 'FB08 directly'","text":true,"cls":"key"},
+     {"l":"Reversal reason","f":"!st || !chg ? 'None: nothing is reversed' : per ? '01, or 03 as a negative posting' : '02, or 04 as a negative posting, with a posting date in an open period'","text":true},
+     {"l":"Why","f":"!st ? 'A parked or held entry has not updated any balance. It is corrected where it sits.' : !chg ? 'After posting, FB02 opens only the fields the system allows. Amounts and accounts are not among them.' : clr === 1 ? 'FB08 refuses an entry with a cleared line. The clearing is a payment, so a reset alone would leave the cash posted and the invoice open again.' : clr === 2 ? 'FB08 refuses an entry with a cleared line. No cash moved, so the reset is enough before the reversal.' : 'No line is cleared, so the reversal can be posted at once.'","text":true},
+     {"l":"Afterwards","f":"!st ? 'Post it once it is right.' : !chg ? 'Nothing else. The original stays.' : 'Post the correct entry: FB60 or FB70 again, or FBR2 to copy and edit.'","text":true}],
+   "note":"Amount or account stands for anything the ledger has already used: amounts, accounts, tax code, dates. A text field also covers the assignment and a payment block. FBR2 with Generate Inverse Posting is not on this list on purpose: it creates a new document that is not linked to the original. Documents that came from purchasing or sales are reversed in the module that created them."}
+  </script></div>
+</article>
+
+<!-- ================= 8 · TRAPS ================= -->
+<article class="xt-sec" id="traps" aria-labelledby="traps-h">
+  <span class="xt-tag">Traps and open questions</span>
+  <h2 class="xt-h2" id="traps-h">Six traps of the browser GUI, <em>and five questions I have not closed.</em></h2>
+  <p class="xt-p">I worked in SAP GUI for HTML. My notes ended with ten lessons about it; these six cost me the most. None is about accounting; all decide whether a practice session stays harmless.</p>
+  <div class="xt-grid pc-g3">
+    <div class="xt-card"><span class="k">Keys</span><h3>Esc is not Cancel</h3><p>Esc opens "Exit Editing". To close a drop-down of earlier entries, click on empty space. I learned it in FBR2, when a list of old document numbers dropped over the fields.</p></div>
+    <div class="xt-card"><span class="k">Defaults</span><h3>Fields remember</h3><p>FBRA opened with the number FB08 had left. F-04 keeps the last transaction chosen. I read the key fields before anything else.</p></div>
+    <div class="xt-card"><span class="k">Buttons</span><h3>Some buttons act at once</h3><p>Post on the first screen of FB08. Reset cleared items in FBRA. Park Document on the FBR2 overview. Payment and Printout in F110.</p></div>
+    <div class="xt-card"><span class="k">Tables</span><h3>Enter scrolls the row away</h3><p>In the F110 parameter table a half-filled row slides out of view after Enter. Typing it again raises "Company code TH01 is already contained in another group". Tab across the row, then Enter once.</p></div>
+    <div class="xt-card"><span class="k">Messages</span><h3>A warning is a question</h3><p>Enter clears a yellow message, but Enter is an answer. For the duplicate-invoice warning I want to know the answer before I give it.</p></div>
+    <div class="xt-card"><span class="k">Exits</span><h3>Yes and No change places</h3><p>Leaving a posting screen, Yes means leave without saving. Leaving the F110 parameters, the question is whether to save first, and the safe answer is No.</p></div>
+  </div>
+
+  <h3 class="xt-h3">The register of open questions</h3>
+  <p class="xt-p">Practice that stops at Simulate leaves things I could see and not explain. I keep them in a register with a next step each, so a guess cannot harden into a statement.</p>
+  <div class="xt-tablewrap"><table class="xt-table pc-reg">
+    <thead><tr><th>Question</th><th>What I saw</th><th>How I will close it</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Which line was "marked"?</td><td>F-53 overview: "Correct the marked line items".</td><td>Page to the marked line and read which field it wants.</td><td><span class="pc-open">Open</span></td></tr>
+      <tr><td>What is inconsistent in the withholding data?</td><td>Two invoices refused activation with the same message.</td><td>FB03 on both, Withholding Tax data, against the vendor's withholding types.</td><td><span class="pc-open">Open</span></td></tr>
+      <tr><td>What are lines 3 and 4?</td><td>A simulated payment of one invoice counted four line items.</td><td>Read a posted payment of the same kind in FB03.</td><td><span class="pc-open">Open</span></td></tr>
+      <tr><td>Where does the tax reporting date come from?</td><td>FBR2 delivered a date over a year after the document date.</td><td>Repeat with a second template; ask the owner of the tax configuration.</td><td><span class="pc-open">Open</span></td></tr>
+      <tr><td>Is the payment number in a proposal final?</td><td>A number of the form F110000001; the document type was not visible.</td><td>Open one payment document of a finished run.</td><td><span class="pc-open">Open</span></td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<!-- ================= 9 · CHECK ================= -->
+<article class="xt-sec" id="check" aria-labelledby="check-h">
+  <span class="xt-tag">Self-check</span>
+  <h2 class="xt-h2" id="check-h">Eight questions, <em>six to pass.</em></h2>
+  <p class="xt-p">Each one is a situation from the labs. The wrong answers are the ones I was tempted by.</p>
+  <div class="kq" data-pass="6"><script type="application/json">
+  [
+   {"q":"You open F-53 for one invoice of 1,070.00. Not assigned shows 5,317,390.25. What do you do first?",
+    "a":["Raise the amount in the bank data until the difference disappears","Select all items, deactivate them, then activate only what you are paying","Post, and clear the difference afterwards"],"ok":1,
+    "why":"Nothing is wrong with the data: every open item arrived active, so Assigned is the vendor's whole balance. Deactivate everything and choose again. The amount in the bank data is what really leaves the bank and is not a balancing figure."},
+   {"q":"The Amount button brings Not assigned to 0.00. What has been proven?",
+    "a":["That the intended invoice is selected","That the payment will post without messages","Only that the active items add up to the payment amount"],"ok":2,
+    "why":"Zero proves the sum. With 57 open invoices of the same amount, the system may have activated any of them. The document number proves the choice, and the simulation proves the posting."},
+   {"q":"An invoice is entered today with a posting date of last Friday. The run has Docs entered up to set to yesterday. Is the invoice in the proposal?",
+    "a":["Yes, its posting date lies before the cut-off","No, the run selects by the date of entry","Only if it is already overdue"],"ok":1,
+    "why":"Docs entered up to compares the entry date of the document, not its posting date. A back-dated invoice entered after the cut-off is invisible to the run."},
+   {"q":"An invoice falls due two days after today's run. The next posting date in the parameters is a week away. What does the run do with it?",
+    "a":["Pays it now, because it would be overdue before the next run","Leaves it for the next run, because it is not due today","Puts it on the exception list"],"ok":0,
+    "why":"The next posting date exists for exactly this decision. Anything that would be overdue, or lose its cash discount, before the next run is paid in this one. Not being due is not an exception."},
+   {"q":"F-04 answers: Account type K is not defined for document type SA. What is the fix?",
+    "a":["Set the account type back to S and continue","Ask for a larger tolerance","Leave without saving and start again with a document type that allows vendor accounts, such as KZ"],"ok":2,
+    "why":"The document type lists the account types it may post to, and it sits on a header that can no longer be reached. Changing the account type to S would make the error disappear and select G/L items in place of the vendor's."},
+   {"q":"After FBR2 has copied a vendor invoice, which header field is empty and has to be typed every time?",
+    "a":["Reference","Posting date","Document type"],"ok":0,
+    "why":"Dates, period and type are copied, which is why the dates must be changed. Reference is not copied: it holds the vendor's invoice number, and it is what the duplicate check compares."},
+   {"q":"A vendor invoice was paid yesterday through F-53. Today its amount turns out to be wrong. The period is open. Which order works?",
+    "a":["FB08 on the invoice, then FBRA on the payment","FBRA on the clearing document with reset and reverse, then FB08 on the invoice","FBR2 with Generate Inverse Posting for both documents"],"ok":1,
+    "why":"FB08 refuses a document with a cleared line, so the clearing goes first. Because the clearing document is a payment, reset and reverse takes the cash posting back as well. An inverse posting from FBR2 is a new, unlinked document and leaves the clearing untouched."},
+   {"q":"FBRA opens with a number already in the Clearing Document field. What is it?",
+    "a":["The most recent clearing document of the vendor","Whatever document number the previous transaction left behind","The document SAP suggests you reset"],"ok":1,
+    "why":"The field remembers. After FB08 it held the invoice number, which is not a clearing document at all. The right number comes from FBL1N, column Clrng doc., and the Items button shows what it would reset before anything is pressed."}
+  ]
+  </script></div>
+</article>
+
+<!-- ================= 10 · NEXT ================= -->
+<article class="xt-sec" id="next" aria-labelledby="next-h">
+  <span class="xt-tag">Where to go next</span>
+  <h2 class="xt-h2" id="next-h">Every proof on this page ended in a table field. <em>The next lesson opens the tables.</em></h2>
+  <div class="xt-grid">
+    <a class="xt-card" href="lesson-essential-tables.html"><span class="k">Lesson 4 · data model</span><h3>The tables behind a document</h3><p>BKPF, BSEG, WITH_ITEM and the keys that join an invoice to its payment.</p></a>
+    <a class="xt-card" href="lesson-tax-foundations.html"><span class="k">Lesson 5 · tax</span><h3>Tax codes, withholding codes, business places</h3><p>Why one vendor is taxed on the invoice and another at payment.</p></a>
+    <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Lesson 9 · currencies</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>What a payment with withholding tax does in three currencies.</p></a>
+    <a class="xt-card" href="sap-tax-machine.html"><span class="k">Story</span><h3>The Tax Machine</h3><p>Where these payments sit on the whole line, from configuration to the filed return.</p></a>
+  </div>
+</article>
+
+  <div class="xt-pager" role="navigation" aria-label="Lessons">
+    <a href="lesson-ap-ar-invoices.html"><small>← Previous</small><b>Invoices and credit memos, both sides</b></a>
+    <a href="lesson-essential-tables.html"><small>Next →</small><b>The tables behind a document</b></a>
+  </div>
+  <p class="xt-ribbon"><b>About this lesson</b> Standard SAP behaviour from my own practice notes, display or simulate only. Screens are recreated in HTML with sample data; no client system or document is shown.</p>
+</div>
+</main>
+
+<footer>
+  <p>© 2026 Chatree Kengpipat · SAP FI/CO &amp; ERP Implementation Consultant · Business Architecture Analyst</p>
+  <p>Bangkok · Thailand</p>
+  <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
+</footer>
+
+<script src="sap3d.js?v=1" defer></script>
+<script src="sap3d-figures.js?v=1" defer></script>
+<script src="sapkit.js?v=1" defer></script>
+<script src="search.js?v=14" defer></script>
+<script src="fx-flow.js?v=7" defer></script>
+</body>
+</html>

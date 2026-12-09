@@ -51,6 +51,15 @@
   #method .xt-flow::after { content: ''; position: absolute; left: 7%; right: 7%; bottom: 0; height: .85rem; border: 1px dashed var(--border-strong); border-top: 0; border-radius: 0 0 12px 12px; pointer-events: none; }
 }
 
+@media (max-width: 1000px) {
+  #method .xt-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; counter-reset: et-st; }
+  #method .xt-flow > li { counter-increment: et-st; }
+  #method .xt-flow > li::after { display: none; }
+  #method .xt-flow .st { width: 100%; min-width: 0; max-width: none; align-content: start; }
+  #method .xt-flow .st b::before { content: counter(et-st) ' \00B7  '; font-weight: 600; color: var(--text-muted); }
+}
+@media (max-width: 560px) { #method .xt-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* shelves of lesson cards */
 .et-shelf { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .9rem; margin: 2rem 0 .8rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .et-shelf .xt-h3 { margin: 0; font-size: 1.2rem; }
@@ -84,6 +93,22 @@
 .et-mod td:nth-child(3) { min-width: 18rem; }
 .et-lv td:nth-child(2) { min-width: 15rem; }
 .et-lv td:nth-child(3) { min-width: 13rem; color: var(--text-muted); }
+@media (max-width: 700px) {
+  .et-mod, .et-lv, .et-mod tbody, .et-lv tbody { display: block; }
+  .et-mod thead, .et-lv thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .et-mod tr, .et-lv tr { display: grid; gap: .3rem .8rem; padding: .85rem .9rem; border-bottom: 1px solid var(--border); }
+  .et-mod tr:last-child, .et-lv tr:last-child { border-bottom: 0; }
+  .et-mod td:nth-child(n), .et-lv td:nth-child(n) { display: block; min-width: 0; padding: 0; border: 0; white-space: normal; background: none; }
+  .et-mod tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .et-mod tr.is-hl { background: var(--accent-bg); }
+  .et-mod td:nth-child(2) { font-size: .74rem; color: var(--text-muted); }
+  .et-mod td:nth-child(2)::after { content: ' books'; }
+  .et-mod td:nth-child(3), .et-mod td:nth-child(4) { grid-column: 1 / -1; }
+  .et-mod td:nth-child(3) { font-size: .86rem; }
+  .et-lv tr { grid-template-columns: 2rem minmax(0, 1fr); }
+  .et-lv td:nth-child(3) { grid-column: 2; font-size: .84rem; }
+  .et-lv td:nth-child(3)::before { content: 'Evidence \00B7  '; font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--gold-text); }
+}
 .et-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.2rem 0 .4rem; }
 .et-two .xt-box { margin: 0; max-width: none; }
 @media (max-width: 820px) { .et-two { grid-template-columns: minmax(0, 1fr); } }
@@ -192,7 +217,7 @@
     <h1 class="xt-h1">Ten SAP finance and tax lessons you can operate, <em>from a study track that says exactly how far it has got.</em></h1>
     <p class="xt-lede">In December 2026, five months into my first SAP programme, I started a long self-study track with one rule: <b>strong foundations, no rush</b>. Standard SAP comes before custom objects, and practice is display or simulate only. Each unit becomes a lab book with maps and marked-up screens. This page is the front door: how I study, what exists today, what is only planned, and the ten lessons rebuilt here for the web.</p>
     <div class="et-nums" aria-label="The track in numbers">
-      <div><b>10</b><span>lessons published here, recreated screens throughout</span></div>
+      <div><b>10</b><span>lessons published here, with 100+ recreated screens</span></div>
       <div><b>8</b><span>modules in the curriculum, tax first</span></div>
       <div><b>2<i>/29</i></b><span>lab books finished; standard withholding tax is next</span></div>
       <div><b>Dec 2026</b><span>started, alongside integration testing at work</span></div>
@@ -209,7 +234,7 @@
   <article class="xt-sec" id="why" aria-labelledby="why-h">
     <span class="xt-tag">Why it exists</span>
     <h2 class="xt-h2" id="why-h">The report I had spent months testing <em>opened with the title of a standard program I had not studied.</em></h2>
-    <p class="xt-p">My job is testing custom tax reports. In early December I opened the selection screen of the one I know best, to mark it up for a lab book, and for the first time read the title bar as information: <i>Generic Withholding Tax Reporting</i>. That is the title of <code class="tk">RFIDYYWT</code>, the standard withholding tax report. The object I test is an enhanced copy of it, and I had never studied the parent on its own.</p>
+    <p class="xt-p">A large part of my job is testing custom tax reports. In early December I opened the selection screen of the one I know best, to mark it up for a lab book, and for the first time read the title bar as information: <i>Generic Withholding Tax Reporting</i>. That is the title of <code class="tk">RFIDYYWT</code>, the standard withholding tax report. The object I test is an enhanced copy of it, and I had never studied the parent on its own.</p>
     <p class="xt-p">That screen is the whole argument for this track. A custom object extends something standard. If I know the parent, I can tell a defect from standard behaviour, and I can predict a posting from the configuration before anyone presses Post. So the track starts with standard SAP and reaches the custom layer afterwards.</p>
     <figure class="sg-fig" data-rv>
       <script type="application/json">
@@ -225,11 +250,11 @@
          {"btns":[{"t":"Execute","emph":1,"co":"5"}]}
        ],
        "status":false,
-       "cap":"The selection screen of the standard withholding tax report, before the output fields are filled. The custom report I test opens with the same title and the same first two blocks.",
+       "cap":"The top of the Generic Withholding Tax Reporting selection screen, redrawn with sample values before the output fields are filled. The custom report I test keeps the title and these two blocks of its standard parent, which runs as transaction S_P00_07000134.",
        "callouts":[
          {"n":"1","t":"Output groups come first","d":"Process type and output group decide what a run produces: a list, a certificate, a form, a file. The program is one engine with many outputs."},
-         {"n":"2","t":"Output group","d":"A run that works but prints nothing is nearly always a wrong value here. I learned that on the custom copy. The parent explains why."},
-         {"n":"3","t":"Country/Region Key","d":"Mandatory. Withholding types and codes are defined per country, so the report selects by country before it selects by company code."},
+         {"n":"2","t":"Output group","d":"A certificate and a return attachment are different output groups of the same program. The value here decides which lists, forms and files a run can produce at all."},
+         {"n":"3","t":"Country/Region Key","d":"Mandatory. Withholding tax types, codes and output groups are all defined per country, so the country is asked for first, ahead of the general selections."},
          {"n":"4","t":"Reporting period","d":"The period that will be filed. Enough to open the screen and read it; the lab book goes no further."},
          {"n":"5","t":"Execute, not pressed","d":"Study sessions are display or simulate only. When a later book does run a report, it is a test run first."}
        ]}
@@ -252,8 +277,8 @@
     </ol>
     <p class="et-fine">Then back to the map. Review on days 1, 3, 7 and 21. Each book ends with ten questions; nine right answers open the next one.</p>
     <div class="xt-grid et-rules">
-      <div class="xt-card"><span class="k">Rule 1</span><h3>Standard before custom</h3><p>The custom reports I test grew out of standard ones: the VAT return out of the advance return, <code class="tk">RFUMSV00</code>, the withholding reports out of <code class="tk">RFIDYYWT</code>. Learn the parent and the child reads much faster.</p></div>
-      <div class="xt-card"><span class="k">Rule 2</span><h3>Display or simulate only</h3><p>In a study session I do not post, reverse, or change configuration or a variant. A lab stops at Simulate or reads an existing document. Posting test data belongs to the day job.</p></div>
+      <div class="xt-card"><span class="k">Rule 1</span><h3>Standard before custom</h3><p>The custom reports I test grew out of standard ones: a VAT report out of the advance return program, <code class="tk">RFUMSV00</code>, a withholding tax report out of <code class="tk">RFIDYYWT</code>. Learn the parent and the child reads much faster.</p></div>
+      <div class="xt-card"><span class="k">Rule 2</span><h3>Display or simulate only</h3><p>In a study session I do not post, reverse, or change configuration or a variant. A lab stops at Simulate or reads an existing document. Posting test data belongs to integration testing at work, on the test system.</p></div>
       <div class="xt-card"><span class="k">Rule 3</span><h3>Every claim tied to a screen or a table</h3><p>A statement in a lab book points at the screen or table row that shows it. What I could not confirm is tagged “to confirm” and stays out of these lessons.</p></div>
     </div>
     <div class="xt-box is-tip"><b>The weekly rhythm</b>Two 45-minute labs, one teach-back and one real case a week. When the project is heavy it drops to one lab, but the teach-back stays. A module closes with a quiz at 90%, a tie-out of three real documents and a ten-minute summary in English.</div>
@@ -263,15 +288,15 @@
   <article class="xt-sec" id="map" aria-labelledby="map-h">
     <span class="xt-tag">Lesson map</span>
     <h2 class="xt-h2" id="map-h">Ten lessons, three reading orders: <em>pick the one that matches your question.</em></h2>
-    <p class="xt-p">The lessons depend on each other the way the topics do. Each drum is a page and each line is a prerequisite. Click a drum to see what it teaches, or trace one of the three routes.</p>
+    <p class="xt-p">The lessons depend on each other the way the topics do. Each drum is a page, and each line joins a lesson to one that builds on it. Click a drum to see what it teaches, or trace one of the three routes: every hop of a route follows one of those lines.</p>
     <div class="xf" data-fig="graph"><script type="application/json">
     {"label":"Ten lessons and the story page as drums on four pads: Ground, Tax, Field craft and Story. Lines show which lesson prepares which.",
      "fallback":"Ground: the finance landscape, invoices and credit memos, payments and clearing, the tables behind a document. Tax: tax foundations, the standard VAT engine, the tax process map. Field craft: Validate Tax Posting, three currencies, segment derivation. Story: The Tax Machine.",
      "hint":"drag to orbit · click a lesson","itemsLabel":"Choose a lesson",
      "groups":[{"id":"field","label":"Field craft","color":"accentSoft"},{"id":"tax","label":"Tax","color":"navy"},{"id":"ground","label":"Ground","color":"steelDark"},{"id":"story","label":"Story","color":"brass"}],
      "nodes":[
-       {"id":"LAND","group":"ground","s":"landscape"},
-       {"id":"INV","group":"ground","s":"invoices"},
+       {"id":"LAND","group":"ground","s":"landscape","y":0.95},
+       {"id":"INV","group":"ground","s":"invoices","y":0},
        {"id":"PAY","group":"ground","s":"payments"},
        {"id":"TAB","group":"ground","s":"tables"},
        {"id":"TAXF","group":"tax","s":"tax codes"},
@@ -281,22 +306,22 @@
        {"id":"CUR","group":"field","s":"3 currencies"},
        {"id":"SEG","group":"field","s":"segment"},
        {"id":"STORY","group":"story","s":"tax machine"}],
-     "links":[["LAND","INV"],["INV","PAY"],["INV","TAB"],["LAND","SEG"],["TAB","TAXF"],["INV","TAXF"],["TAXF","VAT"],["TAXF","MAP"],["VAT","MAP"],["TAXF","VAL"],["MAP","VAL"],["PAY","CUR"],["VAL","CUR"],["VAL","SEG"],["VAL","STORY"],["CUR","STORY"]],
+     "links":[["LAND","INV"],["INV","PAY"],["INV","TAB"],["PAY","TAB"],["LAND","SEG"],["TAB","TAXF"],["INV","TAXF"],["TAXF","VAT"],["TAXF","MAP"],["VAT","MAP"],["TAXF","VAL"],["MAP","VAL"],["PAY","CUR"],["VAL","CUR"],["VAL","SEG"],["VAL","STORY"],["CUR","STORY"]],
      "paths":[
-       {"t":"New to SAP finance","ids":["LAND","INV","PAY","TAB","TAXF"],"d":"Start with the landscape, post an invoice on each side, pay it, then look underneath at the tables. Stop at tax codes. By then every later lesson has something to attach to."},
-       {"t":"Tax tester","ids":["TAXF","VAT","MAP","VAL","CUR","SEG"],"d":"The order I would give a new tester on a tax workstream: what a tax code decides, how the standard engine reports it, which process creates which document, then the check itself and its two hardest fields."},
-       {"t":"Debugging a report","ids":["TAB","TAXF","VAT","CUR","STORY"],"d":"When a report is wrong, first ask which table it reads. Then ask what the tax code told the posting to do, how the standard parent report selects, and whether the number is in the currency you think it is. The story page shows the method on real findings."}],
+       {"t":"New to SAP finance","ids":["LAND","INV","PAY","TAB","TAXF"],"d":"Start with the landscape, enter and simulate an invoice on each side, follow its payment, then look underneath at the tables. Stop at tax codes. By then every later lesson has something to attach to."},
+       {"t":"Tax tester","ids":["TAXF","VAT","MAP","VAL","CUR","VAL","SEG"],"d":"The order I would give a new tester on a tax workstream: what a tax code decides, how the standard engine reports it, which process creates which document, then the check itself. Its two hardest fields are separate branches from the check: the currencies first, then back to the check and on to the segment."},
+       {"t":"Debugging a report","ids":["TAB","TAXF","VAL","CUR","STORY"],"d":"When a report is wrong, first ask which table it reads. Then ask what the tax code told the posting to do, check the posted document field by field, and ask whether the number is in the currency you think it is. For a VAT report, lesson 6 shows how its standard parent selects. The story page shows the method on findings from test work."}],
      "info":{
-       "LAND":{"h":"The finance landscape","sub":"Lesson 1 · Ground","f":[["Needs","nothing"],["Prepares","INV · SEG"]],"p":"How the finance modules, ledgers and organisational units fit on one map, and where tax sits on it.","more":{"href":"lesson-fi-landscape.html","t":"Open lesson 1"}},
+       "LAND":{"h":"The finance landscape","sub":"Lesson 1 · Ground","f":[["Needs","nothing"],["Prepares","INV · SEG"]],"p":"Company codes, ledgers and the universal journal, the flows that post into it, and where tax listens.","more":{"href":"lesson-fi-landscape.html","t":"Open lesson 1"}},
        "INV":{"h":"Invoices and credit memos, both sides","sub":"Lesson 2 · Ground","f":[["Needs","LAND"],["Prepares","PAY · TAB · TAXF"]],"p":"Vendor and customer invoices and their credit memos, field by field, simulated before anything is posted.","more":{"href":"lesson-ap-ar-invoices.html","t":"Open lesson 2"}},
-       "PAY":{"h":"Payments, clearing and reversal","sub":"Lesson 3 · Ground","f":[["Needs","INV"],["Prepares","CUR"]],"p":"Paying one invoice by hand, clearing, the payment run, and the right way to undo each of them.","more":{"href":"lesson-payments-clearing.html","t":"Open lesson 3"}},
-       "TAB":{"h":"The tables behind a document","sub":"Lesson 4 · Ground","f":[["Needs","INV"],["Prepares","TAXF"]],"p":"Which table holds which part of a document, and the keys that join an invoice to its payment, its tax lines and its vendor.","more":{"href":"lesson-essential-tables.html","t":"Open lesson 4"}},
+       "PAY":{"h":"Payments, clearing and reversal","sub":"Lesson 3 · Ground","f":[["Needs","INV"],["Prepares","TAB · CUR"]],"p":"Paying one invoice by hand, clearing, the payment run, and the right way to undo each of them.","more":{"href":"lesson-payments-clearing.html","t":"Open lesson 3"}},
+       "TAB":{"h":"The tables behind a document","sub":"Lesson 4 · Ground","f":[["Needs","INV · PAY"],["Prepares","TAXF"]],"p":"Which table holds which part of a document, and the keys that join an invoice to its payment, its tax lines and its vendor.","more":{"href":"lesson-essential-tables.html","t":"Open lesson 4"}},
        "TAXF":{"h":"Tax codes, withholding codes, business places","sub":"Lesson 5 · Tax","f":[["Needs","INV · TAB"],["Prepares","VAT · MAP · VAL"]],"p":"What a tax code and a withholding code decide, read in display mode, and how one posted document ties out across its tax tables.","more":{"href":"lesson-tax-foundations.html","t":"Open lesson 5"}},
        "VAT":{"h":"The standard VAT engine","sub":"Lesson 6 · Tax","f":[["Needs","TAXF"],["Prepares","MAP"]],"p":"From the calculation procedure to the account, then the standard return and the deferred tax transfer, reconciled to the ledger.","more":{"href":"lesson-vat-engine.html","t":"Open lesson 6"}},
-       "MAP":{"h":"The tax process map, scenario by scenario","sub":"Lesson 7 · Tax","f":[["Needs","TAXF · VAT"],["Prepares","VAL"]],"p":"Each business process, the documents it creates, where tax arises and what the tax step has to check.","more":{"href":"lesson-tax-process-map.html","t":"Open lesson 7"}},
-       "VAL":{"h":"Validate Tax Posting, field by field","sub":"Lesson 8 · Field craft","f":[["Needs","TAXF · MAP"],["Prepares","CUR · SEG"]],"p":"The check I run in integration testing: every tax field in a fixed order, with evidence someone else can re-open.","more":{"href":"lesson-validate-tax-posting.html","t":"Open lesson 8"}},
-       "CUR":{"h":"LC1, LC2, LC3 and the WHT FX adjustment","sub":"Lesson 9 · Field craft","f":[["Needs","PAY · VAL"],["Prepares","STORY"]],"p":"Why one document carries three currency amounts, how each is translated, and why withholding tax is revalued at payment.","more":{"href":"lesson-three-currencies.html","t":"Open lesson 9"}},
-       "SEG":{"h":"How a line gets its segment","sub":"Lesson 10 · Field craft","f":[["Needs","LAND · VAL"],["Prepares","the job"]],"p":"The derivation order from account, to cost object, to profit centre, and how to spot a line that did not follow it.","more":{"href":"lesson-segment-derivation.html","t":"Open lesson 10"}},
+       "MAP":{"h":"The tax process map, scenario by scenario","sub":"Lesson 7 · Tax","f":[["Needs","TAXF · VAT"],["Prepares","VAL"]],"p":"Each business event, the posting it creates, the table that holds the evidence and the return that reads it.","more":{"href":"lesson-tax-process-map.html","t":"Open lesson 7"}},
+       "VAL":{"h":"Validate Tax Posting, field by field","sub":"Lesson 8 · Field craft","f":[["Needs","TAXF · MAP"],["Prepares","CUR · SEG · STORY"]],"p":"The check I run in integration testing: every tax field in a fixed order, with evidence someone else can re-open.","more":{"href":"lesson-validate-tax-posting.html","t":"Open lesson 8"}},
+       "CUR":{"h":"LC1, LC2, LC3 and the WHT FX adjustment","sub":"Lesson 9 · Field craft","f":[["Needs","PAY · VAL"],["Prepares","STORY"]],"p":"Why one document carries three currency amounts, the rate and date each one uses, and what the withholding tax FX adjustment corrects.","more":{"href":"lesson-three-currencies.html","t":"Open lesson 9"}},
+       "SEG":{"h":"How a line gets its segment","sub":"Lesson 10 · Field craft","f":[["Needs","LAND · VAL"],["Prepares","the job"]],"p":"From cost object to profit centre to segment, what document splitting does to a tax line, and how to spot a line that did not follow.","more":{"href":"lesson-segment-derivation.html","t":"Open lesson 10"}},
        "STORY":{"h":"The Tax Machine: FI-Tax, end to end","sub":"Story page","f":[["Needs","nothing"],["Uses","VAL · CUR"]],"p":"The job the lessons serve: one tax line from configuration to a filed return, with the tests, findings and training along the way.","more":{"href":"sap-tax-machine.html","t":"Open the story page"}}},
      "home":{"h":"Pick a lesson","sub":"11 drums · 4 pads · 3 routes","p":"Each drum is a page. Click one to see what it teaches and what it needs, or trace a route with the buttons above."}}
     </script></div>
@@ -307,16 +332,16 @@
      "inputs":[
        {"k":"who","l":"Who are you","opts":[
          ["A hiring manager","The Tax Machine: FI-Tax, end to end~It is the job on one page: what I test, how I prove it, what I found. Skim the six stations, then try the three review documents.~Validate Tax Posting, field by field, if you find five more minutes.|Validate Tax Posting, field by field~The check I ran several hundred times, written as a method. It shows how I work when nobody is checking the checker.~The Tax Machine, to see the scale and the findings.|The Tax Machine: FI-Tax, end to end~Read the story first, then follow its links into the three field-craft lessons. Together they are the closest thing here to watching me work.~The curriculum on this page, to see what is still only planned."],
-         ["An SAP consultant","LC1, LC2, LC3 and the WHT FX adjustment~The fastest test of whether I understand what I test: three ledger currencies, their rates, and why withholding tax is revalued at payment.~The review exercises in Validate Tax Posting.|Validate Tax Posting, field by field~Field map, evidence format and review exercises. See whether the review catches you out.~How a line gets its segment.|The standard VAT engine~Procedure, account keys, the tax category on the G/L account and the standard return, all in display mode. Tell me where I am wrong.~The Tax tester route on the map above."],
+         ["An SAP consultant","LC1, LC2, LC3 and the WHT FX adjustment~The fastest test of whether I understand what I test: three ledger currencies, the rate and date each one uses, and what the withholding tax FX adjustment corrects.~The review exercises in Validate Tax Posting.|Validate Tax Posting, field by field~Field map, evidence format and review exercises. See whether the review catches you out.~How a line gets its segment.|The standard VAT engine~Procedure, account keys, the tax category on the G/L account and the standard return, all in display mode. Tell me where I am wrong.~The Tax tester route on the map above."],
          ["A finance user","Invoices and credit memos, both sides~The entry screens you already know, with the fields that decide the tax line.~Payments, clearing and reversal.|Payments, clearing and reversal~Manual payment, clearing, the payment run, and the ways to undo a posting. Many month-end questions start here.~The tax process map, to see what the tax desk checks on your postings.|The finance landscape~Start with the map, then take the Ground shelf in order. By the fourth lesson you can find the table behind a field on a document.~Tax codes, withholding codes, business places."],
-         ["A student","The finance landscape~One picture of how the finance modules feed each other, before any transaction code.~The tables behind a document.|The tables behind a document~A 3D map of the tables and the keys that join them. Every later screen is easier to read once you have seen it.~Invoices and credit memos, both sides.|The finance landscape~Trace the route called New to SAP finance on the map above: five lessons in order, each needing only the ones before it.~Nothing. Stop at Tax codes, withholding codes, business places: that is enough for one evening."]]},
+         ["A student","The finance landscape~One picture of the flows that post into the ledger, before any transaction code is keyed.~The tables behind a document.|The tables behind a document~A 3D map of the tables and the keys that join them. Its labs lean on lessons 2 and 3, but the map reads on its own, and every later screen is easier once you have seen it.~Invoices and credit memos, both sides.|The finance landscape~Trace the route called New to SAP finance on the map above: five lessons in order, each needing only the ones before it.~Nothing. Stop at Tax codes, withholding codes, business places: that is enough for one evening."]]},
        {"k":"time","l":"How long do you have","opts":[["5 minutes",0],["20 minutes",1],["An evening",2]],"sel":1}],
      "out":[
        {"k":"pick","l":"pick","f":"who.split('|')[time].split('~')","text":true,"hide":true},
        {"l":"Open","f":"pick[0]","text":true,"cls":"key"},
        {"l":"Why","f":"pick[1]","text":true},
        {"l":"After that","f":"pick[2]","text":true}],
-     "note":"Every title named here is a card in the next chapter."}
+     "note":"Every lesson named here has a card in the next chapter. The Tax Machine is the story page, linked from the map above and at the end of this page."}
     </script></div>
   </article>
 
@@ -328,24 +353,24 @@
 
     <div class="et-shelf"><h3 class="xt-h3">Ground</h3><span>4 lessons · how finance postings are made and stored</span></div>
     <div class="xt-grid et-cards">
-      <a class="xt-card" href="lesson-fi-landscape.html"><span class="k">Lesson 1 · Ground · ~20 min</span><h3>The finance landscape</h3><p>Place any finance posting on one map: the module that creates it, the ledger it lands in, and where tax reads it later.</p><span class="et-tks"><code class="tk">GL</code><code class="tk">AP</code><code class="tk">AR</code><code class="tk">CO</code><code class="tk">AA</code><code class="tk">JVA</code><code class="tk">TAX</code></span></a>
-      <a class="xt-card" href="lesson-ap-ar-invoices.html"><span class="k">Lesson 2 · Ground · ~30 min</span><h3>Invoices and credit memos, both sides</h3><p>Enter an invoice or a credit memo on either side, simulate it, and explain every line before you post.</p><span class="et-tks"><code class="tk">BP</code><code class="tk">FB60</code><code class="tk">FB65</code><code class="tk">FB70</code><code class="tk">FB75</code></span></a>
-      <a class="xt-card" href="lesson-payments-clearing.html"><span class="k">Lesson 3 · Ground · ~30 min</span><h3>Payments, clearing and reversal</h3><p>Pay an invoice by hand, post with clearing, read a payment run, and pick the right way to undo each.</p><span class="et-tks"><code class="tk">F-53</code><code class="tk">F-04</code><code class="tk">F110</code><code class="tk">FBR2</code><code class="tk">FB08</code><code class="tk">FBRA</code></span></a>
-      <a class="xt-card" href="lesson-essential-tables.html"><span class="k">Lesson 4 · Ground · ~20 min</span><h3>The tables behind a document</h3><p>Find the table behind a field, and walk the keys from an invoice to its payment, tax lines and vendor.</p><span class="et-tks"><code class="tk">SE16N</code><code class="tk is-t">BKPF</code><code class="tk is-t">BSEG</code><code class="tk is-t">ACDOCA</code><code class="tk is-t">BSET</code><code class="tk is-t">WITH_ITEM</code></span></a>
+      <a class="xt-card" href="lesson-fi-landscape.html"><span class="k">Lesson 1 · Ground · ~30 min</span><h3>The finance landscape</h3><p>Place any finance posting on one map: the flow that creates it, the ledger it lands in, and where tax listens.</p><span class="et-tks"><code class="tk">FB03</code><code class="tk">ME23N</code><code class="tk">MIGO</code><code class="tk">MIR4</code><code class="tk">OB52</code><code class="tk is-t">ACDOCA</code></span></a>
+      <a class="xt-card" href="lesson-ap-ar-invoices.html"><span class="k">Lesson 2 · Ground · ~40 min</span><h3>Invoices and credit memos, both sides</h3><p>Enter an invoice or a credit memo on either side, simulate it, and explain every line before anything is posted.</p><span class="et-tks"><code class="tk">BP</code><code class="tk">FB60</code><code class="tk">FB65</code><code class="tk">FB70</code><code class="tk">FB75</code></span></a>
+      <a class="xt-card" href="lesson-payments-clearing.html"><span class="k">Lesson 3 · Ground · ~35 min</span><h3>Payments, clearing and reversal</h3><p>Pay an invoice by hand, post with clearing, read a payment run, and pick the right way to undo each.</p><span class="et-tks"><code class="tk">F-53</code><code class="tk">F110</code><code class="tk">F-04</code><code class="tk">FBR2</code><code class="tk">FBRA</code><code class="tk">FB08</code></span></a>
+      <a class="xt-card" href="lesson-essential-tables.html"><span class="k">Lesson 4 · Ground · ~30 min</span><h3>The tables behind a document</h3><p>Find the table behind a field, and walk the keys from an invoice to its payment, tax lines and vendor.</p><span class="et-tks"><code class="tk">SE16N</code><code class="tk is-t">BKPF</code><code class="tk is-t">BSEG</code><code class="tk is-t">ACDOCA</code><code class="tk is-t">BSET</code><code class="tk is-t">WITH_ITEM</code></span></a>
     </div>
 
     <div class="et-shelf"><h3 class="xt-h3">Tax</h3><span>3 lessons · what the standard system does with a tax code</span></div>
     <div class="xt-grid et-cards">
-      <a class="xt-card" href="lesson-tax-foundations.html"><span class="k">Lesson 5 · Tax · ~25 min</span><h3>Tax codes, withholding codes, business places</h3><p>Read a tax code and a withholding code as the system does, then tie one posted document out across its tax tables.</p><span class="et-tks"><code class="tk">FTXP</code><code class="tk">SE16N</code><code class="tk">FB03</code><code class="tk is-t">T059Z</code><code class="tk is-t">BSET</code></span></a>
-      <a class="xt-card" href="lesson-vat-engine.html"><span class="k">Lesson 6 · Tax · ~25 min</span><h3>The standard VAT engine</h3><p>Follow VAT from calculation procedure to account, read the standard return without posting, and reconcile it to the ledger.</p><span class="et-tks"><code class="tk">OBQ3</code><code class="tk">OB40</code><code class="tk">FS00</code><code class="tk">FBL3N</code><code class="tk">RFUMSV00</code><code class="tk">RFUMSV50</code></span></a>
-      <a class="xt-card" href="lesson-tax-process-map.html"><span class="k">Lesson 7 · Tax · ~20 min</span><h3>The tax process map, scenario by scenario</h3><p>For each business process, name the documents it creates, where tax arises, and what the tax step must check.</p><span class="et-tks"><code class="tk">MIRO</code><code class="tk">FB60</code><code class="tk">FB70</code><code class="tk">F-53</code><code class="tk">F110</code></span></a>
+      <a class="xt-card" href="lesson-tax-foundations.html"><span class="k">Lesson 5 · Tax · ~30 min</span><h3>Tax codes, withholding codes, business places</h3><p>Read a tax code and a withholding code as the system does, then tie one posted document out across its tax tables.</p><span class="et-tks"><code class="tk">FTXP</code><code class="tk">SE16N</code><code class="tk">FB03</code><code class="tk is-t">T059Z</code><code class="tk is-t">BSET</code></span></a>
+      <a class="xt-card" href="lesson-vat-engine.html"><span class="k">Lesson 6 · Tax · ~35 min</span><h3>The standard VAT engine</h3><p>Follow VAT from calculation procedure to account, read the standard return without posting, and reconcile it to the ledger.</p><span class="et-tks"><code class="tk">OBQ3</code><code class="tk">OB40</code><code class="tk">FS00</code><code class="tk">FBL3N</code><code class="tk">RFUMSV00</code><code class="tk">RFUMSV50</code></span></a>
+      <a class="xt-card" href="lesson-tax-process-map.html"><span class="k">Lesson 7 · Tax · ~30 min</span><h3>The tax process map, scenario by scenario</h3><p>For each business event, name the posting it creates, the table that holds the evidence, and the return that reads it.</p><span class="et-tks"><code class="tk">FB60</code><code class="tk">FB70</code><code class="tk">F-53</code><code class="tk is-t">BSET</code><code class="tk is-t">WITH_ITEM</code></span></a>
     </div>
 
     <div class="et-shelf"><h3 class="xt-h3">Field craft</h3><span>3 lessons · from integration testing</span></div>
     <div class="xt-grid et-cards">
-      <a class="xt-card" href="lesson-validate-tax-posting.html"><span class="k">Lesson 8 · Field craft · ~25 min</span><h3>Validate Tax Posting, field by field</h3><p>Check a posted document as an integration-test reviewer does: every tax field, a fixed order, evidence anyone can re-open.</p><span class="et-tks"><code class="tk">FB03</code><code class="tk is-t">BSET</code><code class="tk is-t">WITH_ITEM</code></span></a>
-      <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Lesson 9 · Field craft · ~25 min</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>Say why one document carries three currency amounts, recompute each from its rate, and see why withholding tax is revalued at payment.</p><span class="et-tks"><code class="tk">FB03</code><code class="tk">F-53</code><code class="tk is-t">TCURR</code><code class="tk is-t">ACDOCA</code></span></a>
-      <a class="xt-card" href="lesson-segment-derivation.html"><span class="k">Lesson 10 · Field craft · ~20 min</span><h3>How a line gets its segment</h3><p>Predict a line’s segment from its account, cost object and profit centre, and spot the line that did not follow.</p><span class="et-tks"><code class="tk">FB03</code><code class="tk">KS03</code><code class="tk">KE53</code></span></a>
+      <a class="xt-card" href="lesson-validate-tax-posting.html"><span class="k">Lesson 8 · Field craft · ~30 min</span><h3>Validate Tax Posting, field by field</h3><p>Check a posted document as an integration-test reviewer does: every tax field, a fixed order, evidence anyone can re-open.</p><span class="et-tks"><code class="tk">FB03</code><code class="tk is-t">BSET</code><code class="tk is-t">WITH_ITEM</code></span></a>
+      <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Lesson 9 · Field craft · ~30 min</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>Say why one document carries three currency amounts, recompute each from its rate and date, and see what the withholding tax FX adjustment corrects.</p><span class="et-tks"><code class="tk">FB03</code><code class="tk">F-53</code><code class="tk is-t">TCURR</code><code class="tk is-t">ACDOCA</code></span></a>
+      <a class="xt-card" href="lesson-segment-derivation.html"><span class="k">Lesson 10 · Field craft · ~30 min</span><h3>How a line gets its segment</h3><p>Predict a line’s segment from its cost object and profit centre, and see what document splitting does to a tax line.</p><span class="et-tks"><code class="tk">FB03</code><code class="tk">KS03</code><code class="tk">KE53</code></span></a>
     </div>
   </article>
 
@@ -397,7 +422,7 @@
         <tr><td class="m">L5</td><td>Teach key users and advise across modules</td><td>A training deck that passes review</td></tr>
       </tbody>
     </table></div>
-    <div class="xt-box"><b>Where I stand</b>On the custom tax objects I own at work, the job already asks for L4 and L5 evidence: defect notes and key-user training decks. That is narrow. For standard tax and every other module I start at L1, which is why the track exists.</div>
+    <div class="xt-box"><b>Where I stand</b>On the few custom tax objects I test at work, the job already asks for L4 and L5 evidence: defect notes and key-user training decks. That is narrow. For standard tax and every other module I start at L1, which is why the track exists.</div>
   </article>
 
   <!-- ================= 6 · HOW A LESSON IS BUILT ================= -->
@@ -411,7 +436,7 @@
       <li><b>Balance-beam journals</b><span>post line by line and watch debits meet credits</span></li>
       <li><b>Calculators</b><span>every rule with arithmetic becomes inputs and a result</span></li>
       <li><b>Review documents</b><span>a posted document with planted errors, scored like a review</span></li>
-      <li><b>Self-checks</b><span>questions about judgement, not menu paths</span></li>
+      <li><b>Ordering and self-checks</b><span>put the steps in order, then answer questions about judgement, not menu paths</span></li>
     </ul>
 
     <h3 class="xt-h3">1 · Read it on a recreated screen</h3>
@@ -420,13 +445,13 @@
       <script type="application/json">
       {"tcode":"FB03","title":"Display Document: General Ledger View",
        "menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
-       "tools":[{"t":"Display Currency"},{"t":"Entry View"},{"t":"Other Ledger","co":"1"},"|",{"t":"Taxes","co":"3"}],
+       "tools":[{"t":"Display Currency"},{"t":"Entry View"},{"t":"Other Ledger","co":"1"},"|",{"t":"Taxes","co":"2"}],
        "body":[
-         {"form":[{"l":"Document Number","v":"1900000405","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1,"co":"1"},{"l":"Document Date","v":"02.11.2026","ro":1},{"l":"Posting Date","v":"04.11.2026","ro":1},{"l":"Reference","v":"INV-2026-037","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":118},
+         {"form":[{"l":"Document Number","v":"1900000407","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1,"co":"1"},{"l":"Document Date","v":"02.11.2026","ro":1},{"l":"Posting Date","v":"04.11.2026","ro":1},{"l":"Reference","v":"INV-2026-037","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":118},
          {"grid":{"dense":1,
-           "cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy",{"t":"Tx","co":"3"},"BusPl","Segment",{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
+           "cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy",{"t":"Tx","co":"2"},"BusPl","Segment",{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
            "rows":[
-             ["1","31",{"v":"2100100","co":"2"},"Trade payables, domestic",{"v":"104,000.00-","r":1,"co":"2"},"THB","","0001","SEG-A",{"v":"2,849.32-","r":1},{"v":"2,855.57-","r":1}],
+             ["1","31","2100100","Trade payables, domestic",{"v":"104,000.00-","r":1,"co":"3"},"THB","V7","0001","SEG-A",{"v":"2,849.32-","r":1},{"v":"2,855.57-","r":1}],
              ["2","40","6100100","Consulting fees",{"v":"100,000.00","r":1},"THB","V7","0001","SEG-A",{"v":"2,739.73","r":1},{"v":"2,745.74","r":1}],
              ["3","40","1540100","Input VAT",{"v":"7,000.00","r":1},"THB","V7","0001","SEG-A",{"v":"191.78","r":1},{"v":"192.20","r":1}],
              ["4","50","2160100","WHT payable",{"v":"3,000.00-","r":1,"co":"4"},"THB","","0001","SEG-A",{"v":"82.19-","r":1},{"v":"82.37-","r":1}],
@@ -437,8 +462,8 @@
        "cap":"A posted vendor invoice in the general ledger view. Sample rates: 36.50 THB per USD for the group currency, 36.42 for the tax currency.",
        "callouts":[
          {"n":"1","t":"General ledger view, ledger 0L","d":"The entry view shows what was typed. This view shows what the ledger holds, one ledger at a time. Evidence is taken from the leading ledger."},
-         {"n":"2","t":"The vendor, as the ledger sees it","d":"The vendor line appears as its reconciliation account. 100,000.00 + 7,000.00 − 3,000.00 = 104,000.00: base plus VAT, less the tax withheld."},
-         {"n":"3","t":"One tax code, two lines","d":"V7 sits on the expense line and on the VAT line it generated. 100,000.00 × 7% = 7,000.00. The Taxes button shows base, rate and amount together."},
+         {"n":"2","t":"One tax code, one generated line","d":"V7 on the expense line generated the VAT line: 100,000.00 × 7% = 7,000.00. The vendor line carries the same code and the withholding line carries none. The Taxes button shows base, rate and amount together."},
+         {"n":"3","t":"The vendor, as the ledger sees it","d":"The vendor line appears as its reconciliation account. 100,000.00 + 7,000.00 − 3,000.00 = 104,000.00: base plus VAT, less the tax withheld."},
          {"n":"4","t":"Withholding tax at invoice","d":"100,000.00 × 3% = 3,000.00, on the base and not on the gross. It stays a liability until it is remitted with the monthly return."},
          {"n":"5","t":"Every currency column nets to zero","d":"Document currency, group currency and tax currency each balance on their own. A column that is off by 0.01 is still off."}
        ]}
@@ -453,8 +478,8 @@
        {"pk":"40","acct":"6100100 Consulting fees","tx":"V7","dr":100000},
        {"pk":"40","acct":"1540100 Input VAT","tx":"V7","dr":7000,"note":"7% of the 100,000.00 base, generated from the tax code"},
        {"pk":"50","acct":"2160100 WHT payable","tx":"","cr":3000,"note":"3% of the base, withheld from the vendor"},
-       {"pk":"31","acct":"1000234 Vendor","tx":"","cr":104000,"note":"base + VAT − withholding tax"}],
-     "note":"Document 1900000405 from the screen above. Sample data.",
+       {"pk":"31","acct":"1000234 Vendor","tx":"V7","cr":104000,"note":"base + VAT − withholding tax"}],
+     "note":"Document 1900000407 from the screen above. Sample data.",
      "done":"107,000.00 on each side. The vendor receives 104,000.00. The other 3,000.00 goes to the tax office in the vendor's name."}
     </script></div>
 
@@ -463,7 +488,7 @@
     <div class="xo" id="sample-xo"><script type="application/json">
     {"title":"Checking a posted document: put my six moves in order",
      "start":[3,0,5,1,4,2],"items":["Find the FI document from the source document","Open it in FB03 and switch to the general ledger view, ledger 0L","Zoom the layout out until tax code, business place and segment fit in one picture","Read every line and box each value that the result will name","Write the result: accounting document number first, then the verdict","Read the cell back after typing it"],
-     "why":"Find before open, layout before capture, read before write. The read-back comes last because the one time I skipped it, a result went out without its document number."}
+     "why":"Find before open, layout before capture, read before write. The read-back comes last because the accounting document number is the easiest thing to leave out, and a result without it cannot be re-opened by anyone else."}
     </script></div>
   </article>
 
@@ -474,7 +499,7 @@
     <div class="xt-grid">
       <div class="xt-card"><span class="k">Not client material</span><h3>Every screen is redrawn</h3><p>Screens are recreated in HTML with sample data. Company codes, accounts, vendors and document numbers are illustrative. Custom objects are described by function, never by name.</p></div>
       <div class="xt-card"><span class="k">Not configuration or development</span><h3>I read, test and explain</h3><p>I read configuration in display mode to predict a posting. I do not configure the tax solution or write ABAP. The work is testing, verifying, documenting and training.</p></div>
-      <div class="xt-card"><span class="k">Not a certification</span><h3>The evidence is the page</h3><p>No certificate is claimed anywhere on this site. If a screen, a rule or a number is wrong, it is wrong in public, and I want to hear about it.</p></div>
+      <div class="xt-card"><span class="k">Not a certification</span><h3>The evidence is the page</h3><p>The track is self-study and ends in no certificate. If a screen, a rule or a number is wrong, it is wrong in public, and I want to hear about it.</p></div>
       <div class="xt-card"><span class="k">Not finished</span><h3>Two books of twenty-nine</h3><p>The lessons cover what exists today. Seven of the eight modules are still a plan, and this page will say so until that changes.</p></div>
     </div>
   </article>
