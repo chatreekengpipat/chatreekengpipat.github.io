@@ -63,6 +63,14 @@
   /* on a phone, a selection or a traced path hides the other drum labels */
   .tf-web .s3d-labels:has(.s3d-label.is-on) .s3d-label:not(.is-on):not(.is-plain) { opacity: 0 !important; }
 }
+/* the journal on a phone: let the account column wrap so Debit and Credit stay on screen */
+@media (max-width: 560px) {
+  .tf-jx .jx-table { font-size: .78rem; }
+  .tf-jx .jx-table th, .tf-jx .jx-table td { padding-left: .45rem; padding-right: .45rem; }
+  .tf-jx .jx-table td { white-space: normal; }
+  .tf-jx .jx-table td.n, .tf-jx .jx-table td.pk { white-space: nowrap; }
+  .tf-jx .jx-table tr.cr td:nth-child(2) { padding-left: 1rem; }
+}
 </style>
 </head>
 <body data-page="lesson">
@@ -204,7 +212,7 @@
 
   <p class="xt-p">This lesson works backwards from that document. By the end you should be able to say where every one of the four amounts comes from, predict them for a new invoice from configuration and master data, and prove them afterwards. Start by posting the specimen yourself.</p>
 
-  <div class="jx"><script type="application/json">
+  <div class="tf-jx"><div class="jx"><script type="application/json">
   {"title":"Vendor invoice 100,000.00 THB · tax code V7 · withholding W1 / S3","cur":"THB","dec":2,
    "lines":[
      {"pk":"40","acct":"6100100 Consulting expense","tx":"V7","dr":100000,"note":"typed by the user: the base for both taxes"},
@@ -214,7 +222,7 @@
    ],
    "note":"Post the lines one at a time and watch the beam.",
    "done":"Balanced at 107,000.00. The user keyed the invoice amount, the expense line and two codes. The system wrote the tax line and the withholding line by itself."}
-  </script></div>
+  </script></div></div>
 
   <p class="xt-p">The chapters follow the order in which those lines are decided. The last two steps are where my own work sits: reading the posted document back and tying it out.</p>
   <ol class="xt-flow">

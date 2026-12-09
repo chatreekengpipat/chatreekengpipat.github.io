@@ -136,7 +136,7 @@
     <p class="xt-lede">When a tax report disagrees with the ledger, I do not start with the program. I ask which table the report reads, work out what that table should hold, then read it myself in <code class="tk">SE16N</code>. This is my own field guide to the tables behind an FI document, rebuilt as labs. All of it is display only: what a functional tester is allowed, and all the method needs.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · Tax · data model</dd></div>
-      <div><dt>Transactions</dt><dd>SE16N · FB03 · F1 Technical Information</dd></div>
+      <div><dt>Transactions</dt><dd>SE16N · FB03, plus F1 on any field</dd></div>
       <div><dt>Tables</dt><dd>BKPF · BSEG · BSET · WITH_ITEM · ACDOCA</dd></div>
       <div><dt>You will</dt><dd>name the table, predict the row, read it</dd></div>
     </dl>
@@ -246,8 +246,8 @@
     <tbody>
       <tr><td>Header and item</td><td class="m">BKPF / BSEG · RBKP / RSEG</td><td>Item key = header key + item number. Join on the full header key.</td></tr>
       <tr><td>General, then organisation</td><td class="m">LFA1 → LFB1 → LFBW</td><td>Each level adds one key: the company code, then the withholding type.</td></tr>
-      <tr><td>Text table</td><td class="m">SKAT · T007S · T059ZT</td><td>Same key plus <code>SPRAS</code>, the language. Descriptions are never in the main table.</td></tr>
-      <tr><td>Customizing</td><td class="m">T001 · T003 · T030 · T059P</td><td>Starts with T. Small, stable, and the first suspect when every document is wrong the same way.</td></tr>
+      <tr><td>Text table</td><td class="m">SKAT · T007S · T059ZT</td><td>Same key plus <code>SPRAS</code>, the language. Language-dependent descriptions are kept out of the main table.</td></tr>
+      <tr><td>Customizing</td><td class="m">T001 · T003 · T030 · T059P</td><td>Usually starts with T. Small, stable, and the first suspect when every document is wrong the same way.</td></tr>
     </tbody>
   </table></div>
 
@@ -291,7 +291,7 @@
 <article class="xt-sec" id="map" aria-labelledby="map-h">
   <span class="xt-tag">The model</span>
   <h2 class="xt-h2" id="map-h">Twenty-four tables, seven neighbourhoods. <em>Every tax report is a walk across this map.</em></h2>
-  <p class="xt-p"><code class="tk is-t">BKPF</code> is the envelope, <code class="tk is-t">BSEG</code> the letter inside, <code class="tk is-t">ACDOCA</code> the certified ledger copy kept once per ledger. Tax and withholding never sit on the line itself: they hang off it in satellite tables that share the document key. Configuration decides the rate and the account; master data says who.</p>
+  <p class="xt-p"><code class="tk is-t">BKPF</code> is the envelope, <code class="tk is-t">BSEG</code> the letter inside, <code class="tk is-t">ACDOCA</code> the certified ledger copy kept once per ledger. The line carries a tax code, but the tax and withholding detail does not sit on it: it hangs off the line in satellite tables that share the document key. Configuration decides the rate and the account; master data says who.</p>
 
   <div class="xf" data-fig="graph"><script type="application/json">
   {"label":"The tables behind an FI document and the keys that join them",
@@ -370,14 +370,14 @@
      "CEPC":{"h":"CEPC · profit centre master","sub":"Key: PRCTR · DATBI · KOKRS","f":[["SEGMENT","segment of the profit centre"],["DATAB · DATBI","validity"]],"p":"The last hop from a ledger line to its segment: ACDOCA-PRCTR leads here, and SEGMENT must agree with what the line carries.","more":{"href":"lesson-segment-derivation.html","t":"Lesson: how a line gets its segment"}},
      "LFA1":{"h":"LFA1 · supplier, general data","sub":"Key: LIFNR","f":[["NAME1","name"],["STCD1 to STCD5","tax numbers: the synchronised copy"],["XCPDK","one-time account"],["XZEMP","payee in document allowed"]],"p":"Still what FI and most reports read. Two flags tell me whether the name on a document can differ from the master: XCPDK and XZEMP."},
      "LFBW":{"h":"LFBW · supplier withholding liability","sub":"Key: LIFNR · BUKRS · WITHT","f":[["WT_SUBJCT","liable to this type"],["WT_WITHCD","default code"],["QSREC","recipient type"],["WT_EXNR · WT_EXRT","exemption number and rate"]],"p":"At posting, the system copies every liable type from here into WITH_ITEM against the vendor line. That is why a vendor with two types writes two rows, even when one of them has no code."},
-     "CVI_VEND_LINK":{"h":"CVI_VEND_LINK · partner to supplier","sub":"Key: PARTNER_GUID · VENDOR","f":[["PARTNER_GUID","business partner side"],["VENDOR","supplier number, LFA1-LIFNR"]],"p":"The partner number and the supplier number are often equal, but only this table proves it. It is the reliable way from LIFNR to PARTNER when the number ranges differ."},
+     "CVI_VEND_LINK":{"h":"CVI_VEND_LINK · partner to supplier","sub":"PARTNER_GUID ↔ VENDOR","f":[["PARTNER_GUID","business partner side"],["VENDOR","supplier number, LFA1-LIFNR"]],"p":"The partner number and the supplier number are often equal, but only this table proves it. It is the reliable way from LIFNR to PARTNER when the number ranges differ."},
      "BUT000":{"h":"BUT000 · business partner","sub":"Key: PARTNER","f":[["TYPE","1 person, 2 organisation, 3 group"],["NAME_ORG1","organisation name"],["PARTNER_GUID","the key the link tables use"]],"p":"In S/4HANA the business partner is the person or organisation; supplier and customer are roles it plays. It is maintained in BP and synchronised into LFA1."},
      "DFKKBPTAXNUM":{"h":"DFKKBPTAXNUM · partner tax numbers","sub":"Key: PARTNER · TAXTYPE","f":[["TAXTYPE","category, prefixed with the country"],["TAXNUM","the number, up to 20 characters"]],"p":"The tax number where it is maintained. A number here can fail to reach LFA1, so before I judge a form I ask which side it is designed to read."},
      "T007A":{"h":"T007A · tax codes","sub":"Key: KALSM · MWSKZ","f":[["MWART","A output tax, V input tax"],["ZMWSK","target code for deferred tax"]],"p":"The tax code is only a label for a recipe. This row says which procedure it belongs to and whether it is input or output. The rate and the account live elsewhere.","more":{"href":"lesson-vat-engine.html","t":"Lesson: the standard VAT engine"}},
      "A003":{"h":"A003 · finds the rate record","sub":"Key: KAPPL · KSCHL · ALAND · MWSKZ","f":[["KAPPL","TX for tax"],["KSCHL","condition type"],["KNUMH","pointer to the rate record"]],"p":"One row per active condition type of the tax code. A self-assessed code returns two rows, the first hint that it will post two tax lines."},
      "KONP":{"h":"KONP · the rate","sub":"Key: KNUMH · KOPOS","f":[["KBETR","rate stored times ten: 70.00 is 7%"],["KONWA","% for a percentage"],["LOEVM_KO","deletion flag"]],"p":"The number the calculation uses. I divide KBETR by ten and check the deletion flag before I trust it."},
      "T030K":{"h":"T030K · tax accounts","sub":"Key: KTOPL · KTOSL · MWSKZ","f":[["KONTS","account for debit postings"],["KONTH","account for credit postings"]],"p":"The account on a tax line must equal KONTS or KONTH for its chart of accounts, key and tax code. If it does, the program is innocent and the question becomes a configuration question."},
-     "T030":{"h":"T030 · accounts for other generated lines","sub":"Key: KTOPL · KTOSL · modifiers","f":[["KTOSL","WIT withholding, KDF exchange difference"],["KONTS · KONTH","debit and credit account"]],"p":"Every generated line except VAT. The withholding payable line carries KTOSL = WIT and its account comes from here."},
+     "T030":{"h":"T030 · accounts for other generated lines","sub":"Key: KTOPL · KTOSL · modifiers","f":[["KTOSL","WIT for extended withholding, among many other keys"],["KONTS · KONTH","debit and credit account"]],"p":"Account determination for many automatic postings other than VAT. The withholding payable line carries KTOSL = WIT and its account comes from here."},
      "T059P":{"h":"T059P · withholding types","sub":"Key: LAND1 · WITHT","f":[["WT_POSTM","posting time: at invoice or at payment"]],"p":"The type answers two questions: which return the amount belongs to, and when the tax is withheld. This one field decides which document carries the tax.","more":{"href":"lesson-tax-foundations.html","t":"Lesson: tax codes, withholding codes, business places"}},
      "T059Z":{"h":"T059Z · withholding codes","sub":"Key: LAND1 · WITHT · WT_WITHCD","f":[["QSATZ","rate"],["QPROZ","share of the base that is taxable"],["WT_POSIN","posting indicator: standard or grossing up"]],"p":"A rate line inside a type. Selecting with the full key must return exactly one row. If it returns none, the code was never configured for that type."},
      "T001":{"h":"T001 · company code","sub":"Key: BUKRS","f":[["WAERS","local currency"],["KTOPL","chart of accounts"],["LAND1","country"]],"p":"Small, stable, and needed on almost every trace: the chart of accounts opens T030K, the country opens the withholding tables, the currency tells me how to read every local amount."},
@@ -452,7 +452,7 @@
            {"n":"1","t":"Technical Name","d":"The real field behind each label. These are the names I select on and quote in a defect, because WT_WITHCD cannot be misread and a screen label can."},
            {"n":"2","t":"Output","d":"I tick only the fields I need. A narrow result fits on one screenshot, and with the selection criteria displayed above it the picture explains itself."},
            {"n":"3","t":"Number of Entries","d":"A count that surprises me is a finding before I have seen one row. Three invoices expected, three counted: now the rows are worth reading."},
-           {"n":"4","t":"Execute (F8)","d":"Only now. I also set the result list to show technical names as column headings, a user setting, so the list and my notes use the same words."}]}
+           {"n":"4","t":"Execute (F8)","d":"Only now. I also switch the result list to technical names as column headings, so the list and my notes use the same words."}]}
         </script></figure>
       </div>
 
@@ -543,7 +543,7 @@
          "tools":["Additional Data",{"t":"Withholding Tax Data","co":"1"}],
          "body":[
            {"form":[{"l":"Vendor","v":"1000234","ro":1,"d":"Sample Consulting Co., Ltd."},{"l":"Company Code","v":"TH01","ro":1},{"l":"Doc. No.","v":"1500000231","ro":1},{"l":"Amount","v":"107,000.00","v2":"THB","ro":1}],"cols":2,"lw":120},
-           {"pop":{"title":"Display Withholding Tax Information","w":680,"body":[
+           {"pop":{"title":"Withholding Tax Information","w":680,"body":[
              {"grid":{"dense":1,"cols":["Name of WTax Type","WTax Code",{"t":"W/Tax Base","r":1,"co":"2"},{"t":"W/Tax Amt","r":1,"co":"3"},{"t":"W/Tax Base LC","r":1},{"t":"W/Tax Amnt LC","r":1}],
                "rows":[["W2 Deduct at payment","S3",{"v":"100,000.00","r":1},{"v":"3,000.00","r":1},{"v":"100,000.00","r":1},{"v":"3,000.00","r":1}]]}}],
              "btns":[{"t":"Continue","emph":1}]}}],
@@ -754,12 +754,12 @@
     </script>
   </figure>
   <div class="et-two">
-    <div class="xt-box is-trap"><b>Trap · in BSET, not in BSEG</b>Non-deductible input tax is usually not a separate G/L line. It is added to the expense line. BSET still shows it; BSEG does not.</div>
+    <div class="xt-box is-trap"><b>Trap · in BSET, not in BSEG</b>Non-deductible input tax is usually not a separate G/L line. It is added to the expense line. BSET still shows it as a row of its own; BSEG has no line for it.</div>
     <div class="xt-box is-trap"><b>Trap · in the G/L, not in BSET</b>A manual posting straight to a tax account, with no tax code, writes no BSET row. The account balance moves and the return does not. Reconciling BSET to the tax accounts is my first check before I trust a return.</div>
   </div>
 
   <h3 class="xt-h3" id="review">Your turn: seven BSET rows, three wrong values</h3>
-  <div class="xt-box is-tip"><b>Scenario</b>Company code TH01, 2026, every document in THB, every base as invoiced. <b>V7</b> is input VAT 7%: key VST, account 1540100. <b>V0</b> is input VAT 0%. <b>S7</b> is self-assessed VAT 7% on a foreign service: one input row (VST, debit, 1540300) and one output row (MWS, credit, 2150300) with the same base and tax. Documents 1900000451 to 1900000455 are vendor invoices; 1900000456 is a vendor credit memo.</div>
+  <div class="xt-box is-tip"><b>Scenario</b>Company code TH01, 2026, every document in THB, every base as invoiced. <b>V7</b> is input VAT 7%: key VST, account 1540100. <b>V0</b> is input VAT 0%, with the same key and account as V7. <b>S7</b> is self-assessed VAT 7% on a foreign service: one input row (VST, debit, 1540300) and one output row (MWS, credit, 2150300) with the same base and tax. Documents 1900000451 to 1900000455 are vendor invoices; 1900000456 is a vendor credit memo.</div>
   <figure class="sg-fig">
     <script type="application/json">
     {"tcode":"SE16N","title":"BSET: Display of Entries Found",
@@ -834,7 +834,7 @@
   </div>
 
   <h3 class="xt-h3" id="trace">Your turn: trace a withholding report line back to its sources</h3>
-  <p class="xt-p">A reconciliation line shows vendor, payment document and 3,000.00. Put the reads in the order I make them: payment before invoice, header before satellites.</p>
+  <p class="xt-p">A reconciliation line shows vendor, payment document and 3,000.00. Put the reads in the order I make them: finish the payment before crossing to the invoice, and read each header before its satellites.</p>
   <div class="xo"><script type="application/json">
   {"title":"Trace a withholding report line back to its sources",
    "items":[
@@ -842,9 +842,9 @@
      "BKPF of the payment: posting date, currency, the rate it used",
      "WITH_ITEM of the payment: tax withheld, type and code, the vendor in WT_ACCO",
      "BSAK with AUGBL = payment number: the invoice lines it cleared",
-     "WITH_ITEM of each invoice: the base, same type and code",
-     "BSET of the invoice for its VAT, and BSEC if a payee was typed in"],
-   "why":"Start where the report starts. The payment's header and withholding row give the amount and the vendor. Only then does AUGBL lead to the invoices, whose rows hold the base, the VAT and, for a one-time vendor, the name that has to be printed."}
+     "BKPF of each invoice: posting date and currency",
+     "Satellites of each invoice: WITH_ITEM for the base, BSET for the VAT, BSEC if a payee was typed in"],
+   "why":"Start where the report starts. The payment's header and withholding row give the amount and the vendor. Only then does AUGBL lead to the invoices: their headers first, then the rows that hold the base, the VAT and, for a one-time vendor, the name that has to be printed."}
   </script></div>
 </article>
 
