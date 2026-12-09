@@ -735,6 +735,7 @@
         L.el.style.opacity = off ? 0 : (L.node ? 1 - L.node.dim * 0.75 : 1);
         var lx = sp.x + L.dx, hw = (L._w || 0) / 2 + 4;
         var ly = sp.y + L.dy, lh = L._h || 0;
+        if (sp.x < 0 || sp.y < 0 || sp.x > view._cssW || sp.y > view._cssH) lh = 0, hw = view._cssW;   /* anchor outside: no clamping */
         if (!off && L._w && view._cssW > hw * 2) lx = Math.max(hw, Math.min(view._cssW - hw, lx));   /* keep the whole label inside the figure */
         if (!off && lh && view._cssH > lh + 8) ly = Math.max(lh + 4, Math.min(view._cssH - 4, ly));
         L.el.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px,0) translate(-50%,-100%)';
