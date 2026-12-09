@@ -487,24 +487,24 @@
   <div class="pc-brief">
     <div><span>Scenario</span>TH01 pays vendor 1000234 for invoice 1900000412: a service of 100,000.00 THB plus 7% VAT, gross 107,000.00. The payment must clear the invoice.</div>
     <div><span>Withholding</span>Type W2, deducted at payment, code S3: 3% of the amount before VAT.</div>
-    <div><span>Rule to remember</span>On a clearing payment the vendor line shows the clearing document. G/L lines never do.</div>
+    <div><span>Rule to remember</span>On a clearing payment the vendor line shows the clearing document: the payment's own number. The bank and tax lines here are not cleared.</div>
   </div>
   <figure class="sg-fig">
     <script type="application/json">
     {"tcode":"FB03","title":"Display Document: Data Entry View",
-     "review":{"ask":"Click every value that would be different on the correct document, then submit.","note":"Two findings, not five. First: the withholding type calculated on the gross. Base, tax amount, tax line and bank line are one error and its arithmetic, 107,000.00 × 3% = 3,210.00 where 100,000.00 × 3% = 3,000.00 was due. I would write it up once, with that calculation. Second, and independent: a vendor debit without a clearing document is a payment on account. The invoice is still open, and the next payment run will pay it again."},
+     "review":{"ask":"Find the two defects and flag each one where it starts, then submit. Amounts that only follow from a defect are not scored.","note":"Two findings, not five. First: the withholding tax calculated on the gross. Base, tax amount, tax line and bank line are one error and its arithmetic, 107,000.00 × 3% = 3,210.00 where 100,000.00 × 3% = 3,000.00 was due, so the bank should show 104,000.00-. I would write it up once, at the base, with that calculation. Second, and independent: a vendor debit without a clearing document is a payment on account. The invoice is still open, and the next payment run will pay it again."},
      "tools":["Display Currency","General Ledger View","Withholding Tax"],
      "body":[
        {"form":[{"l":"Document Number","v":"1500000212","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Posting Date","v":"16.11.2026","ro":1},{"l":"Type","v":"KZ","ro":1},{"l":"Reference","v":"TRF-161126","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":3,"lw":124},
        {"grid":{"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Crcy","Clrng doc."],
         "rows":[
-          ["1","50","1110100","Bank, current account",{"v":"103,790.00-","r":1,"bug":"The bank line is the gross less the withholding tax: 107,000.00 − 3,000.00.","fix":"104,000.00-"},"THB",""],
+          ["1","50","1110100","Bank, current account",{"v":"103,790.00-","r":1,"dep":1},"THB",""],
           ["2","25","1000234","Sample Supplier Co., Ltd.",{"v":"107,000.00","r":1},"THB",{"v":"","bug":"The vendor line carries no clearing document. This was posted as a payment on account: invoice 1900000412 is still open.","fix":"1500000212"}],
-          ["3","50","2160100","WHT payable",{"v":"3,210.00-","r":1,"bug":"3% of the 100,000.00 base is 3,000.00. This is 3% of the gross.","fix":"3,000.00-"},"THB",""]
+          ["3","50","2160100","WHT payable",{"v":"3,210.00-","r":1,"dep":1},"THB",""]
         ]}},
        {"box":"Withholding tax data, item 2","body":[
          {"grid":{"cols":["W/tax type","W/tax code",{"t":"W/tax base","r":1},{"t":"W/tax amount","r":1}],
-          "rows":[["W2","S3",{"v":"107,000.00","r":1,"bug":"The base includes the 7% VAT. Withholding is calculated on the amount before VAT.","fix":"100,000.00"},{"v":"3,210.00","r":1,"bug":"Follows from the wrong base: 107,000.00 × 3%.","fix":"3,000.00"}]]}}
+          "rows":[["W2","S3",{"v":"107,000.00","r":1,"bug":"The base includes the 7% VAT. Withholding is calculated on the amount before VAT.","fix":"100,000.00"},{"v":"3,210.00","r":1,"dep":1}]]}}
        ]}
      ],
      "status":{"type":"S","text":"Document 1500000212 TH01 2026 displayed"}}
