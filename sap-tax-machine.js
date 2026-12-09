@@ -224,7 +224,10 @@
     var th = 'all', stage = 0, steps = $$('.sx-step', line);
     function paint() {
       var T = THREADS[th], on = T.live.indexOf(stage) >= 0;
-      if (hud) hud.innerHTML = '<b>' + esc(STN[stage]) + '</b> · station ' + (stage + 1) + ' of 6' + (th === 'all' ? '' : ' · ' + esc(T.name)) + (on ? '' : ' · <b>not on this path</b>') + '<br>' + esc(T.t[stage]);
+      if (hud) {
+        hud.classList.toggle('is-th', th !== 'all');
+        hud.innerHTML = '<b>' + esc(STN[stage]) + '</b> · station ' + (stage + 1) + ' of 6' + (th === 'all' ? '' : ' · ' + esc(T.name)) + (on ? '' : ' · <b>not on this path</b>') + '<span class="tm-hud-t">' + esc(T.t[stage]) + '</span>';
+      }
       steps.forEach(function (st, i) {
         st.classList.toggle('is-skip', T.live.indexOf(i) < 0);
         var n = $('.tm-th-note', st);
@@ -326,6 +329,9 @@
     box.addEventListener('sg:review', function (e) {
       var st = e.target.closest('.sp-step'); if (!st) return;
       res[st.id] = e.detail;
+      /* the kit hides the focused Submit button: hand keyboard focus to Try again instead of losing it */
+      var again = $('.sg-rev-reset', e.target), ae = d.activeElement;
+      if (again && !again.hidden && (!ae || ae === d.body || !e.target.contains(ae))) { try { again.focus({ preventScroll: true }); } catch (x) { again.focus(); } }
       var n = 0, hits = 0, fa = 0;
       Object.keys(res).forEach(function (k) { n++; hits += res[k].hits; fa += res[k].falses; });
       var s = '<b>Reviewed ' + n + ' of 3.</b> ' + hits + ' of ' + PLANTED + ' planted errors found, ' + fa + ' false alarm' + (fa === 1 ? '' : 's') + '.';
@@ -334,7 +340,7 @@
           ? 'A clean sheet: every error found and nothing invented. That is the standard a sign-off needs.'
           : hits === PLANTED ? 'Every error found, but each false alarm is a defect someone else would have had to disprove.'
           : 'In the real test a missed value is a document signed off wrong. Open the lesson below for the full method, then try again.');
-      } else s += ' Use the tabs above to open the next document.';
+      } else s += ' Open the next one from the list of documents or with Next document.';
       out.hidden = false; out.innerHTML = s;
     });
   })();

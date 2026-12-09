@@ -128,6 +128,9 @@
 .et-band p { margin: 0; font-size: .94rem; line-height: 1.62; color: var(--text); max-width: 62ch; }
 .et-band-go { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; }
 @media (max-width: 820px) { .et-band { grid-template-columns: minmax(0, 1fr); } .et-band-go { justify-content: flex-start; } }
+
+/* the selection screen holds two short blocks: keep it at the width of its content */
+#why .sg-fig { max-width: 54rem; }
 </style>
 </head>
 <body data-page="track">
@@ -215,12 +218,12 @@
       <span class="xt-chip is-gold">10 lessons · 3 shelves</span>
     </div>
     <h1 class="xt-h1">Ten SAP finance and tax lessons you can operate, <em>from a study track that says exactly how far it has got.</em></h1>
-    <p class="xt-lede">In December 2026, five months into my first SAP programme, I started a long self-study track with one rule: <b>strong foundations, no rush</b>. Standard SAP comes before custom objects, and practice is display or simulate only. Each unit becomes a lab book with maps and marked-up screens. This page is the front door: how I study, what exists today, what is only planned, and the ten lessons rebuilt here for the web.</p>
+    <p class="xt-lede">In December 2026, five months into my first SAP programme, I started a self-study track with one rule: <b>strong foundations, no rush</b>. It began with one screen: the custom withholding tax report I test carries the title of <code class="tk">RFIDYYWT</code>, a standard program I had never studied on its own. So standard SAP comes before custom objects, and practice is display or simulate only. This page is the front door: the method, the ten lessons, and what is still only a plan.</p>
     <div class="et-nums" aria-label="The track in numbers">
       <div><b>10</b><span>lessons published here, with 100+ recreated screens</span></div>
       <div><b>8</b><span>modules in the curriculum, tax first</span></div>
       <div><b>2<i>/29</i></b><span>lab books finished; standard withholding tax is next</span></div>
-      <div><b>Dec 2026</b><span>started, alongside integration testing at work</span></div>
+      <div><b>0</b><span>postings in a study session: a lab stops at Simulate or reads a posted document</span></div>
     </div>
     <div class="xt-toc" role="navigation" aria-label="On this page">
       <a href="#why">Why it exists</a><a href="#method">The method</a><a href="#map">Lesson map</a><a href="#lessons">The ten lessons</a><a href="#curriculum">Curriculum and status</a><a href="#built">Try a sample</a><a href="#not">What this is not</a><a href="#next">Where next</a>
@@ -292,20 +295,20 @@
     <div class="xf" data-fig="graph"><script type="application/json">
     {"label":"Ten lessons and the story page as drums on four pads: Ground, Tax, Field craft and Story. Lines show which lesson prepares which.",
      "fallback":"Ground: the finance landscape, invoices and credit memos, payments and clearing, the tables behind a document. Tax: tax foundations, the standard VAT engine, the tax process map. Field craft: Validate Tax Posting, three currencies, segment derivation. Story: The Tax Machine.",
-     "hint":"drag to orbit · click a lesson","itemsLabel":"Choose a lesson",
-     "groups":[{"id":"field","label":"Field craft","color":"accentSoft"},{"id":"tax","label":"Tax","color":"navy"},{"id":"ground","label":"Ground","color":"steelDark"},{"id":"story","label":"Story","color":"brass"}],
+     "hint":"drag to orbit · click a lesson","itemsLabel":"Choose a lesson","radius":5.4,
+     "groups":[{"id":"story","label":"Story","color":"brass"},{"id":"tax","label":"Tax","color":"navy"},{"id":"ground","label":"Ground","color":"steelDark"},{"id":"field","label":"Field craft","color":"accentSoft"}],
      "nodes":[
-       {"id":"LAND","group":"ground","s":"landscape","y":0.95},
-       {"id":"INV","group":"ground","s":"invoices","y":0},
-       {"id":"PAY","group":"ground","s":"payments"},
-       {"id":"TAB","group":"ground","s":"tables"},
-       {"id":"TAXF","group":"tax","s":"tax codes"},
-       {"id":"VAT","group":"tax","s":"VAT engine"},
-       {"id":"MAP","group":"tax","s":"process map"},
-       {"id":"VAL","group":"field","s":"validate"},
-       {"id":"CUR","group":"field","s":"3 currencies"},
-       {"id":"SEG","group":"field","s":"segment"},
-       {"id":"STORY","group":"story","s":"tax machine"}],
+       {"id":"LAND","group":"ground","s":"landscape","pos":[-2.05, 0.4, 6.18]},
+       {"id":"INV","group":"ground","s":"invoices","pos":[-0.78, 1.3, 5.48]},
+       {"id":"PAY","group":"ground","s":"payments","pos":[0.49, 0.4, 4.79]},
+       {"id":"TAB","group":"ground","s":"tables","pos":[1.76, 1.3, 4.09]},
+       {"id":"TAXF","group":"tax","s":"tax codes","pos":[3.5, 0.4, 0.7]},
+       {"id":"VAT","group":"tax","s":"VAT engine","pos":[5.26, 1.3, -0.26]},
+       {"id":"MAP","group":"tax","s":"process map","pos":[7.01, 0.4, -1.22]},
+       {"id":"VAL","group":"field","s":"validate","pos":[-5.54, 1.3, -0.26]},
+       {"id":"CUR","group":"field","s":"3 currencies","pos":[-7.3, 0.4, 0.7]},
+       {"id":"SEG","group":"field","s":"segment","pos":[-3.79, 0.4, -1.22]},
+       {"id":"STORY","group":"story","s":"tax machine","pos":[-0.34, 0.4, -6.01]}],
      "links":[["LAND","INV"],["INV","PAY"],["INV","TAB"],["PAY","TAB"],["LAND","SEG"],["TAB","TAXF"],["INV","TAXF"],["TAXF","VAT"],["TAXF","MAP"],["VAT","MAP"],["TAXF","VAL"],["MAP","VAL"],["PAY","CUR"],["VAL","CUR"],["VAL","SEG"],["VAL","STORY"],["CUR","STORY"]],
      "paths":[
        {"t":"New to SAP finance","ids":["LAND","INV","PAY","TAB","TAXF"],"d":"Start with the landscape, enter and simulate an invoice on each side, follow its payment, then look underneath at the tables. Stop at tax codes. By then every later lesson has something to attach to."},
@@ -428,8 +431,8 @@
   <!-- ================= 6 · HOW A LESSON IS BUILT ================= -->
   <article class="xt-sec" id="built" aria-labelledby="built-h">
     <span class="xt-tag">Try a sample</span>
-    <h2 class="xt-h2" id="built-h">Each lesson is a lab manual you can operate. <em>Here is one document, three ways.</em></h2>
-    <p class="xt-p">The same six devices repeat in every lesson. Three of them are live below, all on one vendor invoice: 100,000.00 THB of consulting fees, 7% input VAT, and 3% withholding tax deducted at invoice.</p>
+    <h2 class="xt-h2" id="built-h">Each lesson is a lab manual you can operate. <em>Here is one document, four ways.</em></h2>
+    <p class="xt-p">The same six devices repeat in every lesson. Four of them are live below, all on one vendor invoice: 100,000.00 THB of consulting fees, 7% input VAT, and 3% withholding tax deducted at invoice.</p>
     <ul class="et-kit">
       <li><b>Recreated screens</b><span>real titles, field labels and messages, numbered callouts, a quiz mode</span></li>
       <li><b>Step players</b><span>one transaction, one screen per step, in keying order</span></li>
@@ -483,8 +486,34 @@
      "done":"107,000.00 on each side. The vendor receives 104,000.00. The other 3,000.00 goes to the tax office in the vendor's name."}
     </script></div>
 
-    <h3 class="xt-h3">3 · Put the check in order</h3>
-    <p class="xt-p">Reading the document is half of a review. The other half is doing it in an order someone else can follow.</p>
+    <h3 class="xt-h3">3 · Review a copy that went wrong</h3>
+    <p class="xt-p">The same invoice again, a week later on the test system. It balances in every currency and the VAT amount is right, so the totals will not help. Two values are wrong.</p>
+    <div class="xt-box is-tip"><b>Scenario</b>Company code TH01. Consulting fees of 100,000.00 THB on cost centre 101010, which belongs to SEG-A. Tax code V7 is claimable input VAT 7% and posts to 1540100; 1540200 is the deferred input VAT account that D7 uses. Withholding code S3, 3%, deducted at invoice.</div>
+    <figure class="sg-fig" id="sample-review">
+      <script type="application/json">
+      {"tcode":"FB03","title":"Display Document: General Ledger View",
+       "menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
+       "tools":[{"t":"Display Currency"},{"t":"Entry View"},{"t":"Other Ledger"},"|",{"t":"Taxes"}],
+       "body":[
+         {"form":[{"l":"Document Number","v":"1900000418","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1},{"l":"Document Date","v":"09.11.2026","ro":1},{"l":"Posting Date","v":"10.11.2026","ro":1},{"l":"Reference","v":"INV-2026-041","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":118},
+         {"grid":{"dense":1,
+           "cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy","Tx","BusPl","Segment",{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
+           "rows":[
+             ["1","31","2100100","Trade payables, domestic",{"v":"104,000.00-","r":1},"THB","V7","0001","SEG-A",{"v":"2,849.32-","r":1},{"v":"2,855.57-","r":1}],
+             ["2","40","6100100","Consulting fees",{"v":"100,000.00","r":1},"THB","V7","0001","SEG-A",{"v":"2,739.73","r":1},{"v":"2,745.74","r":1}],
+             ["3","40",{"v":"1540200","bug":"V7 is claimable input VAT and its account key posts to 1540100. 1540200 is the deferred input VAT account that D7 uses, so this tax line sits in the wrong account until the return is reconciled to the ledger.","fix":"1540100"},{"v":"Deferred input VAT","dep":1},{"v":"7,000.00","r":1},"THB","V7","0001",{"v":"SEG-B","bug":"The VAT line is generated from the expense line, so document splitting gives it the expense line's segment. A SEG-A expense with a SEG-B tax line means the split did not follow.","fix":"SEG-A"},{"v":"191.78","r":1},{"v":"192.20","r":1}],
+             ["4","50","2160100","WHT payable",{"v":"3,000.00-","r":1},"THB","","0001","SEG-A",{"v":"82.19-","r":1},{"v":"82.37-","r":1}],
+             {"total":1,"c":["","","","",{"v":"0.00","r":1},"THB","","","",{"v":"0.00","r":1},{"v":"0.00","r":1}]}
+           ]}}
+       ],
+       "status":false,
+       "review":{"ask":"Click each value where a defect starts, then submit. A description that only follows from a wrong account is not a defect of its own.","note":"Neither defect changes a total. The account is a configuration question for the person who owns the tax code, so the note carries the document number, the line and the expected account. The segment is a document-splitting question that no VAT total reveals. Both are found only by reading every line, which is why the check below boxes every value."},
+       "cap":"A second invoice from the same vendor for the same amount, posted on the test system a week later and shown in the general ledger view. Same sample rates as above."}
+      </script>
+    </figure>
+
+    <h3 class="xt-h3">4 · Put the check in order</h3>
+    <p class="xt-p">Finding the two defects is half of a review. The other half is doing it in an order someone else can follow.</p>
     <div class="xo" id="sample-xo"><script type="application/json">
     {"title":"Checking a posted document: put my six moves in order",
      "start":[3,0,5,1,4,2],"items":["Find the FI document from the source document","Open it in FB03 and switch to the general ledger view, ledger 0L","Zoom the layout out until tax code, business place and segment fit in one picture","Read every line and box each value that the result will name","Write the result: accounting document number first, then the verdict","Read the cell back after typing it"],

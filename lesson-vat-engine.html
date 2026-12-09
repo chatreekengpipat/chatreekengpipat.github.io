@@ -157,7 +157,7 @@
       <span class="xt-chip is-gold">~35 min · 5 labs</span>
     </div>
     <h1 class="xt-h1">Follow one tax line from the calculation procedure to the VAT return, <em>and account for every cent on the way.</em></h1>
-    <p class="xt-lede">Book T2 of my Expert Track. The rule behind it: <b>learn the standard parent before the custom child</b>, because every custom tax report I test is a child of a standard one. Everything here comes from display-only sessions on a practice client. Nothing was posted.</p>
+    <p class="xt-lede">Three things that get reported as VAT defects are usually the standard engine working as designed: a 0.00 THB line, an OB40 double-click that seems to do nothing, a return that is short by one deferred transfer. I <b>learn the standard parent before the custom child</b>, because every custom tax report I test is built on a standard one. Display-only sessions on a practice client; nothing was posted.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · Tax (VAT)</dd></div>
       <div><dt>Transactions</dt><dd>OBQ3 · OBBG · OB40 · FTXP · FS00 · S_ALR_87012357 · S_AC0_52000644 · FBL3N</dd></div>
@@ -165,7 +165,7 @@
       <div><dt>You will</dt><dd>predict a tax posting, run the return safely, reconcile it to the ledger</dd></div>
     </dl>
     <div class="xt-toc" role="navigation" aria-label="On this page">
-      <a href="#hook">A 0.00 line</a><a href="#map">Four points</a><a href="#lab-procedure">Lab 1 · Procedure</a><a href="#lab-ob40">Lab 2 · OB40</a><a href="#lab-fs00">Lab 3 · FS00</a><a href="#cycle">The month</a><a href="#lab-return">Lab 4 · RFUMSV00</a><a href="#lab-transfer">Lab 5 · RFUMSV50</a><a href="#reconcile">Reconcile</a><a href="#confirm">To confirm</a><a href="#check">Self-check</a>
+      <a href="#hook">A 0.00 line</a><a href="#map">Four points</a><a href="#lab-procedure">Lab 1 · Procedure</a><a href="#lab-ob40">Lab 2 · OB40</a><a href="#lab-fs00">Lab 3 · FS00</a><a href="#cycle">The month</a><a href="#lab-return">Lab 4 · Return</a><a href="#lab-transfer">Lab 5 · Transfer</a><a href="#reconcile">Reconcile</a><a href="#check">Self-check</a>
     </div>
   </div>
 </header>
@@ -374,7 +374,7 @@
            {"n":"3","t":"150 · XWVS · XST","d":"The credit side of a reverse charge: tax the company remits itself on a foreign supplier's behalf, the amount that PP36 reports."}
          ]}
         </script></figure>
-        <div class="xt-box is-trap"><b>Not confirmed</b>Both NAV and NVV end as cost, not as a claim. The posting indicator of each key decides whether the tax shows as a line of its own, which is how SAP delivers NAV, or is spread into the expense lines, as with NVV. I have not opened that setting on this system, so check it on yours.</div>
+        <div class="xt-box"><b>Not confirmed yet</b>Both NAV and NVV end as cost, not as a claim. The posting indicator of each key decides whether the tax shows as a line of its own, which is how SAP delivers NAV, or is spread into the expense lines, as with NVV. I have not opened that setting on this system, so check it on yours.</div>
       </div>
 
       <div class="sp-step" id="proc-5" data-k="5" data-t="Country to procedure">
@@ -501,7 +501,7 @@
                "rows":[["VST","1540100","For All C/Rs"]]}}],
              "btns":[{"t":"Continue","emph":1}]}}
          ],
-         "cap":"Tax Accounts of tax code V7, simplified to the one row that matters. Sample chart of accounts.",
+         "cap":"Tax code V7 with its Tax Accounts popup. The rate grid is cut to the first three of six steps, the popup to the one row that matters. Sample chart of accounts.",
          "callouts":[
            {"n":"1","t":"Tax Accounts","d":"The button next to Properties. It asks for the chart of accounts first."},
            {"n":"2","t":"Chart of accounts","d":"Tax accounts are defined per chart of accounts, not per company code."},
@@ -695,12 +695,6 @@
     <div class="xt-box is-trap"><b>Must not be skipped</b>Step 2 comes before step 3. If the return runs first, input tax on services already paid is still in the deferred account. The return cannot see it, and PP30 (ภ.พ.30) claims less than the company is entitled to.</div>
     <div class="xt-box"><b>Two Thai forms</b>PP30 is the monthly VAT return: output tax, input tax, the net. PP36 (ภ.พ.36) is the self-assessment for VAT remitted on behalf of a supplier abroad, fed by reverse-charge codes such as S7.</div>
   </div>
-
-  <div class="xo"><script type="application/json">
-  {"title":"Put the monthly VAT close in order",
-   "items":["Close the month's postings and check the tax reporting dates","Transfer deferred VAT: test run, then update run","Run the advance return, input and output, by branch","Reconcile the report with the tax ledger and the tax table","Prepare PP30 and PP36","Transfer the net tax to the tax payable account","Pay, and file the reports as evidence"],
-   "why":"The transfer comes before the return because the return can only count input tax that has already left the deferred account. Reconciliation comes before the forms because a form built on a total nobody has tied out is a form to redo."}
-  </script></div>
 </article>
 
 <!-- ================= 7 · LAB 4 RFUMSV00 ================= -->
@@ -877,6 +871,8 @@
       </div>
     </div>
   </div>
+
+  <p class="ve-chain"><b>June's return claims 70.00, from one invoice.</b> It can only count input tax that already sits on the claimable account. Tax on a service invoice is parked somewhere else until the vendor is paid, and the next lab follows it out.</p>
 </article>
 
 <!-- ================= 8 · LAB 5 RFUMSV50 ================= -->
@@ -911,7 +907,7 @@
          ],
          "cap":"First part of the selection screen of the deferred tax transfer, as I left it.",
          "callouts":[
-           {"n":"1","t":"Company Code","d":"Mandatory."},
+           {"n":"1","t":"Company Code","d":"Mandatory. The same company code as the return that runs after it, so both cover the same documents."},
            {"n":"2","t":"Time Frame","d":"Mandatory: the range of payment dates whose tax should be transferred. Normally the month, run at month-end before the return."},
            {"n":"3","t":"Execute","d":"Not pressed. This lab is a reading of the screen."}
          ]}
@@ -1022,7 +1018,8 @@
            ["TH01","40","7900100","Realised FX difference","0.00","THB","0.00","THB","0.02","USD","0.04",""],
            {"total":1,"c":["","","","","0.00","THB","0.00","THB","0.00","USD","0.00",""]}
          ]}}
-     ]}
+     ],
+     "cap":"A second transfer document from the late July run, in the entry view with all three currencies. Sample data."}
     </script>
   </figure>
 </article>
@@ -1114,7 +1111,8 @@
            {"total":1,"c":["","","","","434.00","THB","","","",""]}
          ]}}
      ],
-     "status":{"type":"S","text":"8 items displayed"}}
+     "status":{"type":"S","text":"8 items displayed"},
+     "cap":"The input VAT account for July, all items, listed on 05.08 with the entry date in the layout. Sample data."}
     </script>
   </figure>
 
@@ -1130,11 +1128,30 @@
   </table></div>
 </article>
 
-<!-- ================= 10 · TO CONFIRM ================= -->
-<article class="xt-sec" id="confirm" aria-labelledby="confirm-h">
-  <span class="xt-tag">Honest scope</span>
-  <h2 class="xt-h2" id="confirm-h">What I have not confirmed, <em>written down so nobody takes it for fact.</em></h2>
-  <p class="xt-p">A study session produces two lists: what I saw, and what I assumed. The second stays visible until each line is closed on a system.</p>
+<!-- ================= 11 · SELF-CHECK ================= -->
+<article class="xt-sec" id="check" aria-labelledby="check-h">
+  <span class="xt-tag">Self-check</span>
+  <h2 class="xt-h2" id="check-h">Put the close in order, then make eight calls. <em>Six right to pass.</em></h2>
+  <p class="xt-p">The order comes first, because the gap in the hunt above was an order problem. Then eight situations from a month-end review: each asks what I would check, not where a menu is.</p>
+  <div class="xo"><script type="application/json">
+  {"title":"Put the monthly VAT close in order",
+   "items":["Close the month's postings and check the tax reporting dates","Transfer deferred VAT: test run, then update run","Run the advance return, input and output, by branch","Reconcile the report with the tax ledger and the tax table","Prepare PP30 and PP36","Transfer the net tax to the tax payable account","Pay, and file the reports as evidence"],
+   "why":"The transfer comes before the return because the return can only count input tax that has already left the deferred account. Reconciliation comes before the forms because a form built on a total nobody has tied out is a form to redo."}
+  </script></div>
+
+  <div class="kq" data-pass="6"><script type="application/json">
+  [{"q":"A key user shows you a document with a line of 0.00 THB on an exchange-difference account and asks you to raise a defect. What do you do first?","a":["Raise it: a zero line is never intended","Read the group and LC3 columns of the same document and add each one up","Reverse the document and post it again"],"ok":1,"why":"A document must balance in every currency it carries. If its two tax lines were translated on different dates, the parallel currencies differ by cents and a third line has to carry them. Its local-currency amount is 0.00 by construction."},
+   {"q":"A V7 invoice posts its tax to an account nobody expected. Rate and amount are right. Which link of the chain do you open?","a":["Account determination for key VST: FTXP, Tax Accounts","The steps of the procedure in OBQ3","The tax category of the expense account"],"ok":0,"why":"Amount right, account wrong: the calculation worked and the key pointed somewhere else. The procedure would change what is calculated. The tax category would stop the posting, not redirect it."},
+   {"q":"In the procedure, step 100 has condition type BASB and no account key. What does that step add to the document?","a":["A base line on a clearing account","A statistical line","Nothing: without an account key there is no accounting line"],"ok":2,"why":"The condition type decides what is calculated, the account key decides where it posts. Step 100 exists so that later steps have a base to multiply."},
+   {"q":"On S/4HANA you double-click VST in OB40 and the status bar says: C/R-Specific Tax Accts: Maintenance with View Cluster VC_T030K (SM34). What do you conclude?","a":["The key has no account assigned","Tax accounts are kept per country or region in a view cluster. Read them there, or in FTXP under Tax Accounts","You lack the authorisation for OB40"],"ok":1,"why":"The message is a signpost, not an error. For one tax code the shortest route is FTXP, button Tax Accounts, which shows the account behind each key of that code."},
+   {"q":"You may only display on this client and you are about to run the advance return. What is the last thing you check before F8?","a":["That the output lists include the totals","That the translation date is today","That Batch Input Session Required in the Tax Payable Posting block is not ticked"],"ok":2,"why":"It is the one switch that turns a report into a posting run. With it off, and posting date and period empty, the program can only list."},
+   {"q":"PP30 for June claims less input tax than the tax team expected. The deferred input VAT account still shows service invoices that were paid in June. Most likely cause?","a":["The deferred transfer had not run when the return was produced","Tax code V7 has the wrong rate","The business place is missing on the invoices"],"ok":0,"why":"Tax on paid services stays in the deferred account until the transfer program moves it. A return produced before the transfer cannot count it, so the claim is short. Transfer first, return second."},
+   {"q":"Before an update run of the deferred tax transfer, what should already exist?","a":["Nothing: the other run types are only for audits","A test run whose amounts and accounts were checked, and an approval","A reversal of last month's transfer documents"],"ok":1,"why":"List first, simulate second, post third. The update run writes real documents, so it follows a test run and an approval."},
+   {"q":"The ledger list for the input VAT account shows more than the return total for the same dates. What is your first move?","a":["Change the figure on the form to the ledger balance","Raise a defect against the report","Sort the ledger rows by document type and entry date, and look for transfers, late postings and manual items"],"ok":2,"why":"A difference is a list of documents until proven otherwise. Find the rows the return could not have seen, add them up, and only what is left over is a question about the program."}]
+  </script></div>
+
+  <h3 class="xt-h3">What I have not confirmed</h3>
+  <p class="xt-p">A study session produces two lists: what I saw, and what I assumed. The second stays on the page until each line is closed on a system.</p>
   <div class="xt-tablewrap"><table class="xt-table">
     <thead><tr><th>Open point</th><th>Why it is open</th><th>How I will close it</th></tr></thead>
     <tbody>
@@ -1146,22 +1163,6 @@
     </tbody>
   </table></div>
   <div class="xt-box"><b>Scope</b>Display sessions and list runs only. I do not configure tax, and I did not post with either program. On the programme my part is to test, verify, document and train.</div>
-</article>
-
-<!-- ================= 11 · SELF-CHECK ================= -->
-<article class="xt-sec" id="check" aria-labelledby="check-h">
-  <span class="xt-tag">Self-check</span>
-  <h2 class="xt-h2" id="check-h">Eight questions. <em>Six to pass.</em></h2>
-  <div class="kq" data-pass="6"><script type="application/json">
-  [{"q":"A key user shows you a document with a line of 0.00 THB on an exchange-difference account and asks you to raise a defect. What do you do first?","a":["Raise it: a zero line is never intended","Read the group and LC3 columns of the same document and add each one up","Reverse the document and post it again"],"ok":1,"why":"A document must balance in every currency it carries. If its two tax lines were translated on different dates, the parallel currencies differ by cents and a third line has to carry them. Its local-currency amount is 0.00 by construction."},
-   {"q":"A V7 invoice posts its tax to an account nobody expected. Rate and amount are right. Which link of the chain do you open?","a":["Account determination for key VST: FTXP, Tax Accounts","The steps of the procedure in OBQ3","The tax category of the expense account"],"ok":0,"why":"Amount right, account wrong: the calculation worked and the key pointed somewhere else. The procedure would change what is calculated. The tax category would stop the posting, not redirect it."},
-   {"q":"In the procedure, step 100 has condition type BASB and no account key. What does that step add to the document?","a":["A base line on a clearing account","A statistical line","Nothing: without an account key there is no accounting line"],"ok":2,"why":"The condition type decides what is calculated, the account key decides where it posts. Step 100 exists so that later steps have a base to multiply."},
-   {"q":"On S/4HANA you double-click VST in OB40 and the status bar says: C/R-Specific Tax Accts: Maintenance with View Cluster VC_T030K (SM34). What do you conclude?","a":["The key has no account assigned","Tax accounts are kept per country or region in a view cluster. Read them there, or in FTXP under Tax Accounts","You lack the authorisation for OB40"],"ok":1,"why":"The message is a signpost, not an error. For one tax code the shortest route is FTXP, button Tax Accounts, which shows the account behind each key of that code."},
-   {"q":"You may only display on this client and you are about to run the advance return. What is the last thing you check before F8?","a":["That the output lists include the totals","That the translation date is today","That Batch Input Session Required in the Tax Payable Posting block is not ticked"],"ok":2,"why":"It is the one switch that turns a report into a posting run. With it off, and posting date and period empty, the program can only list."},
-   {"q":"PP30 for June claims less input tax than the tax team expected. The deferred input VAT account still shows service invoices that were paid in June. Most likely cause?","a":["The deferred transfer had not run when the return was produced","Tax code V7 has the wrong rate","The business place is missing on the invoices"],"ok":0,"why":"Tax on paid services stays in the deferred account until the transfer program moves it. A return produced before the transfer cannot count it, so the claim is short. Transfer first, return second."},
-   {"q":"Before an update run of the deferred tax transfer, what should already exist?","a":["Nothing: the other run types are only for audits","A test run whose amounts and accounts were checked, and an approval","A reversal of last month's transfer documents"],"ok":1,"why":"List first, simulate second, post third. The update run writes real documents, so it follows a test run and an approval."},
-   {"q":"The ledger list for the input VAT account shows more than the return total for the same dates. What is your first move?","a":["Change the figure on the form to the ledger balance","Raise a defect against the report","Sort the ledger rows by document type and entry date, and look for transfers, late postings and manual items"],"ok":2,"why":"A difference is a list of documents until proven otherwise. Find the rows the return could not have seen, add them up, and only what is left over is a question about the program."}]
-  </script></div>
 
   <h3 class="xt-h3">Where to go next</h3>
   <div class="xt-grid">

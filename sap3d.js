@@ -723,7 +723,8 @@
       }
       gl.depthMask(true);
 
-      // labels
+      // labels (widths are read once per canvas width, before any write, so this does not force layout every frame)
+      for (i = 0; i < view.labels.length; i++) { var L0 = view.labels[i]; if (L0.visible && L0._wk !== view._cssW) { L0._w = L0.el.offsetWidth; L0._wk = view._cssW; } }
       for (i = 0; i < view.labels.length; i++) {
         var L = view.labels[i];
         if (!L.visible) continue;
@@ -732,7 +733,9 @@
         var sp = view.project(wpos);
         var off = sp.behind || sp.x < -40 || sp.y < -40 || sp.x > view._cssW + 40 || sp.y > view._cssH + 40;
         L.el.style.opacity = off ? 0 : (L.node ? 1 - L.node.dim * 0.75 : 1);
-        L.el.style.transform = 'translate3d(' + (sp.x + L.dx).toFixed(1) + 'px,' + (sp.y + L.dy).toFixed(1) + 'px,0) translate(-50%,-100%)';
+        var lx = sp.x + L.dx, hw = (L._w || 0) / 2 + 4;
+        if (!off && L._w && view._cssW > hw * 2) lx = Math.max(hw, Math.min(view._cssW - hw, lx));   /* keep the whole label inside the figure */
+        L.el.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + (sp.y + L.dy).toFixed(1) + 'px,0) translate(-50%,-100%)';
         L.el.style.zIndex = String(1000 - Math.round(sp.depth * 10));
       }
     }

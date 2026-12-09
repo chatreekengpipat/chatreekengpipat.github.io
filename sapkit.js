@@ -21,7 +21,8 @@
   /* escaped text that may keep a few inline tags authors use for emphasis */
   function rich(s) { return esc(s).replace(/&lt;(\/?)(b|i|code|em|strong|br)&gt;/g, '<$1$2>'); }
   function co(n) { return n ? ' data-co="' + esc(n) + '"' : ''; }
-  function dot(n) { return n ? '<span class="sg-n" aria-hidden="true">' + esc(n) + '</span>' : ''; }
+  /* cop "r": the number sits at the right edge of its target instead of the top-left corner */
+  function dot(n, cop) { return n ? '<span class="sg-n' + (cop === 'r' ? ' is-cop-r' : '') + '" aria-hidden="true">' + esc(n) + '</span>' : ''; }
   /* a planted defect for review mode: bug = why it is wrong, fix = the right value */
   function bug(c) { return !c ? '' : (c.bug ? ' data-bug="' + esc(c.bug) + '"' + (c.fix != null ? ' data-fix="' + esc(c.fix) + '"' : '') : '') + (c.dep && !c.bug ? ' data-dep="1"' : ''); }
 
@@ -36,15 +37,15 @@
     return '<div class="sg-row"' + (f.lw ? ' style="--sg-lw:' + (+f.lw) + 'px"' : '') + '>' +
       '<span class="sg-l' + (f.req ? ' is-req' : '') + '">' + esc(f.l || '') + (f.l ? ':' : '') + '</span>' +
       '<span class="sg-vd"' + co(f.co) + bug(f) + '><span class="' + cls + '"' + w + '>' + esc(v) + '</span>' + v2 +
-      (f.d ? '<span class="sg-d' + (f.dm ? ' is-muted' : '') + '">' + esc(f.d) + '</span>' : '') + dot(f.co) + '</span></div>';
+      (f.d ? '<span class="sg-d' + (f.dm ? ' is-muted' : '') + '">' + esc(f.d) + '</span>' : '') + dot(f.co, f.cop) + '</span></div>';
   }
   function check(c) {
-    return '<span class="sg-chk' + (c.radio ? ' is-radio' : '') + (c.on ? ' is-on' : '') + '"' + co(c.co) + bug(c) + '><i></i>' + esc(c.chk) + dot(c.co) + '</span>';
+    return '<span class="sg-chk' + (c.radio ? ' is-radio' : '') + (c.on ? ' is-on' : '') + '"' + co(c.co) + bug(c) + '><i></i>' + esc(c.chk) + dot(c.co, c.cop) + '</span>';
   }
   function button(b) {
     if (b === '|') return '<span class="sg-sep"></span>';
     if (typeof b === 'string') b = { t: b };
-    return '<span class="sg-tb' + (b.emph ? ' is-emph' : '') + (b.ghost ? ' is-ghost' : '') + '"' + co(b.co) + '>' + (b.ic ? '<i class="sg-ic' + (b.ic === 'o' ? ' is-round' : '') + '"></i>' : '') + esc(b.t || '') + dot(b.co) + '</span>';
+    return '<span class="sg-tb' + (b.emph ? ' is-emph' : '') + (b.ghost ? ' is-ghost' : '') + '"' + co(b.co) + '>' + (b.ic ? '<i class="sg-ic' + (b.ic === 'o' ? ' is-round' : '') + '"></i>' : '') + esc(b.t || '') + dot(b.co, b.cop) + '</span>';
   }
   function cell(c, col, tag) {
     if (c == null) c = '';
@@ -58,21 +59,21 @@
     if (c.key) cls.push('is-key');
     if (c.dim) cls.push('is-dim');
     if (c['in']) cls.push('is-in');
-    return '<' + tag + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + co(c.co) + bug(c) + (c.span ? ' colspan="' + (+c.span) + '"' : '') + '>' + esc(c.v) + dot(c.co) + '</' + tag + '>';
+    return '<' + tag + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + co(c.co) + bug(c) + (c.span ? ' colspan="' + (+c.span) + '"' : '') + '>' + esc(c.v) + dot(c.co, c.cop) + '</' + tag + '>';
   }
   function grid(g) {
     var cols = (g.cols || []).map(function (c) { return typeof c === 'string' ? { t: c } : c; });
     var h = '<div class="sg-gridwrap">';
     if (g.bar) h += '<div class="sg-gridbar">' + g.bar.map(function (b) { return button(b === '' ? { ic: 1, ghost: 1 } : b); }).join('') + '</div>';
     h += '<table class="sg-grid' + (g.plain ? ' is-plain' : '') + (g.dense ? ' is-dense' : '') + '"><thead><tr>' + cols.map(function (c) {
-      return '<th' + (c.r ? ' class="is-r"' : c.c ? ' class="is-c"' : '') + co(c.co) + (c.w ? ' style="min-width:' + esc(c.w) + '"' : '') + '>' + esc(c.t) + dot(c.co) + '</th>';
+      return '<th' + (c.r ? ' class="is-r"' : c.c ? ' class="is-c"' : '') + co(c.co) + (c.w ? ' style="min-width:' + esc(c.w) + '"' : '') + '>' + esc(c.t) + dot(c.co, c.cop) + '</th>';
     }).join('') + '</tr></thead><tbody>';
     (g.rows || []).forEach(function (r) {
       var cells = Array.isArray(r) ? r : r.c, o = Array.isArray(r) ? {} : r;
-      var first = true;
+      var at = o.cop === 'r' ? cells.length - 1 : 0;   /* the row's number: first cell, or the last with cop "r" */
       h += '<tr' + (o.sel || o.total ? ' class="' + (o.sel ? 'is-sel ' : '') + (o.total ? 'is-total' : '') + '"' : '') + co(o.co) + '>' + cells.map(function (c, i) {
         var out = cell(c, cols[i], 'td');
-        if (first && o.co) { out = out.replace(/<\/td>$/, dot(o.co) + '</td>'); first = false; }
+        if (i === at && o.co) out = out.replace(/<\/td>$/, dot(o.co, o.cop) + '</td>');
         return out;
       }).join('') + '</tr>';
     });
@@ -88,16 +89,16 @@
   function block(b) {
     if (b.form) return '<div class="sg-form" style="--sg-cols:' + (b.cols || 1) + (b.lw ? ';--sg-lw:' + (+b.lw) + 'px' : '') + '">' + b.form.map(field).join('') + '</div>';
     if (b.h != null) return '<div class="sg-h">' + esc(b.h) + '</div>';
-    if (b.tabs) return '<div class="sg-tabs">' + b.tabs.map(function (t, i) { var n = b.co && b.co[i]; return '<span class="sg-tab' + (i === (b.on || 0) ? ' is-on' : '') + '"' + co(n) + '>' + esc(t) + dot(n) + '</span>'; }).join('') + '</div>';
+    if (b.tabs) return '<div class="sg-tabs">' + b.tabs.map(function (t, i) { var n = b.co && b.co[i]; return '<span class="sg-tab' + (i === (b.on || 0) ? ' is-on' : '') + '"' + co(n) + '>' + esc(t) + dot(n, b.cop) + '</span>'; }).join('') + '</div>';
     if (b.grid) return grid(b.grid);
-    if (b.tree) return '<div class="sg-tree">' + b.tree.map(function (n) { return '<span class="sg-node' + (n.open ? ' is-open' : '') + (n.leaf ? ' is-leaf' : '') + (n.hot ? ' is-cur' : '') + '" style="--d:' + (n.d || 0) + '"' + co(n.co) + '><i></i>' + esc(n.t) + dot(n.co) + '</span>'; }).join('') + '</div>';
+    if (b.tree) return '<div class="sg-tree">' + b.tree.map(function (n) { return '<span class="sg-node' + (n.open ? ' is-open' : '') + (n.leaf ? ' is-leaf' : '') + (n.hot ? ' is-cur' : '') + '" style="--d:' + (n.d || 0) + '"' + co(n.co) + '><i></i>' + esc(n.t) + dot(n.co, n.cop) + '</span>'; }).join('') + '</div>';
     if (b.list) return '<pre class="sg-list">' + b.list.map(listLine).join('\n') + '</pre>';
-    if (b.box != null) return '<div class="sg-box"' + co(b.co) + ' style="position:relative">' + (b.box ? '<div class="sg-box-t">' + esc(b.box) + '</div>' : '') + blocks(b.body) + dot(b.co) + '</div>';
+    if (b.box != null) return '<div class="sg-box"' + co(b.co) + ' style="position:relative">' + (b.box ? '<div class="sg-box-t">' + esc(b.box) + '</div>' : '') + blocks(b.body) + dot(b.co, b.cop) + '</div>';
     if (b.cols && Array.isArray(b.cols)) return '<div class="sg-cols" style="--sg-n:' + b.cols.length + '">' + b.cols.map(function (c) { return '<div style="display:grid;gap:10px;min-width:0;align-content:start">' + blocks(c) + '</div>'; }).join('') + '</div>';
-    if (b.text != null) return '<div class="sg-text' + (b.muted ? ' is-muted' : '') + '"' + co(b.co) + ' style="position:relative;width:max-content;max-width:100%">' + esc(b.text) + dot(b.co) + '</div>';
+    if (b.text != null) return '<div class="sg-text' + (b.muted ? ' is-muted' : '') + '"' + co(b.co) + ' style="position:relative;width:max-content;max-width:100%">' + esc(b.text) + dot(b.co, b.cop) + '</div>';
     if (b.btns) return '<div class="sg-btns">' + b.btns.map(button).join('') + '</div>';
     if (b.checks) return '<div class="sg-checks" style="--sg-cols:' + (b.cols || 1) + '">' + b.checks.map(check).join('') + '</div>';
-    if (b.pop) return '<div class="sg-dim"></div><div class="sg-pop"' + (b.pop.w ? ' style="--sg-pw:' + (+b.pop.w) + 'px"' : '') + co(b.pop.co) + '><div class="sg-pop-h"><span>' + esc(b.pop.title || '') + '</span></div><div class="sg-pop-b">' + blocks(b.pop.body) + '</div>' + (b.pop.btns ? '<div class="sg-pop-f">' + b.pop.btns.map(button).join('') + '</div>' : '') + dot(b.pop.co) + '</div>';
+    if (b.pop) return '<div class="sg-dim"></div><div class="sg-pop"' + (b.pop.w ? ' style="--sg-pw:' + (+b.pop.w) + 'px"' : '') + co(b.pop.co) + '><div class="sg-pop-h"><span>' + esc(b.pop.title || '') + '</span></div><div class="sg-pop-b">' + blocks(b.pop.body) + '</div>' + (b.pop.btns ? '<div class="sg-pop-f">' + b.pop.btns.map(button).join('') + '</div>' : '') + dot(b.pop.co, b.pop.cop) + '</div>';
     return '';
   }
   function hasPop(list) { return (list || []).some(function (b) { return !!b.pop; }); }
@@ -113,7 +114,7 @@
     h += '<div class="sg-body' + (s.tight ? ' is-tight' : '') + (hasPop(s.body) ? ' has-pop' : '') + '">' + blocks(s.body) + '</div>';
     if (st !== false) {
       h += '<div class="sg-status' + (st && st.type ? ' is-' + esc(st.type) : '') + '"' + co(st && st.co) + '>';
-      if (st && st.text) h += (st.type ? '<span class="sg-msg-ic">' + ({ S: '✓', W: '!', E: '!', I: 'i' }[st.type] || '') + '</span>' : '') + '<span>' + esc(st.text) + '</span>' + (st.link ? '<span class="sg-msg-link">' + esc(st.link) + '</span>' : '') + dot(st.co);
+      if (st && st.text) h += (st.type ? '<span class="sg-msg-ic">' + ({ S: '✓', W: '!', E: '!', I: 'i' }[st.type] || '') + '</span>' : '') + '<span>' + esc(st.text) + '</span>' + (st.link ? '<span class="sg-msg-link">' + esc(st.link) + '</span>' : '') + dot(st.co, st.cop);
       h += STAMP + '</div>';
     } else h += '<div class="sg-foot">' + STAMP + '</div>';
     h += '</div>';

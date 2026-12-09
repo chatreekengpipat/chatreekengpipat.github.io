@@ -147,10 +147,10 @@
     <div class="xt-kicker">
       <span class="xt-chip is-accent">Lesson 5 · Tax</span>
       <span class="xt-chip">Standard SAP · sample data</span>
-      <span class="xt-chip is-gold">~30 min · 2 labs · 11 things to play</span>
+      <span class="xt-chip is-gold">~30 min · 2 labs · 11 exercises</span>
     </div>
     <h1 class="xt-h1">Predict the four lines of a taxed invoice from configuration, <em>then prove them on the posted document.</em></h1>
-    <p class="xt-lede">This is Book T1 of my SAP Expert Track, the study track I keep beside my integration-test work, rebuilt as a web lesson. I worked every step in display mode on a practice client: nothing posted, nothing changed. The lesson follows one vendor invoice from its tax code and its withholding code to the four lines they produce, and ends with six checks that prove the document in three currencies.</p>
+    <p class="xt-lede">This is Book T1 of my SAP Expert Track, the study track I keep beside my integration-test work, rebuilt as a web lesson. I worked every step in display mode on a practice client: nothing posted, nothing changed. The lesson follows one vendor invoice, 100,000.00 THB with tax code V7 and withholding code S3, from configuration to the four lines it posts and the XX that <code class="tk">FB03</code> shows beside them. It ends with six checks that prove the document in three currencies.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · Tax (Thailand)</dd></div>
       <div><dt>Transactions</dt><dd>FTXP · SE16N · BP · FB03</dd></div>
@@ -158,7 +158,7 @@
       <div><dt>You will</dt><dd>predict four lines, then tie them out six ways</dd></div>
     </dl>
     <div class="xt-toc" role="navigation" aria-label="On this page">
-      <a href="#hook">Four lines and one XX</a><a href="#chain">The chain</a><a href="#lab-ftxp">Lab 1 · FTXP</a><a href="#wht">Withholding tables</a><a href="#master">Master data</a><a href="#lab-fb03">Lab 2 · FB03</a><a href="#tieout">Six-point tie-out</a><a href="#reports">Report to table</a><a href="#anomalies">Spot the anomaly</a><a href="#check">Self-check</a>
+      <a href="#hook">Four lines</a><a href="#chain">The chain</a><a href="#lab-ftxp">Lab · FTXP</a><a href="#wht">Withholding</a><a href="#master">Master data</a><a href="#lab-fb03">Lab · FB03</a><a href="#tieout">Tie-out</a><a href="#reports">Reports</a><a href="#anomalies">Anomalies</a><a href="#check">Self-check</a>
     </div>
   </div>
 </header>
@@ -216,6 +216,7 @@
    "done":"Balanced at 107,000.00. The user keyed the invoice amount, the expense line and two codes. The system wrote the tax line and the withholding line by itself."}
   </script></div>
 
+  <p class="xt-p">The chapters follow the order in which those lines are decided. The last two steps are where my own work sits: reading the posted document back and tying it out.</p>
   <ol class="xt-flow">
     <li><div class="st"><b>Configuration</b><small>FTXP · T059P · T059Z</small></div></li>
     <li><div class="st"><b>Master data</b><small>BP · business place</small></div></li>
@@ -249,15 +250,15 @@
   <div class="tf-web"><div class="xf" data-fig="graph"><script type="application/json">
   {"label":"The configuration web behind one tax line: VAT configuration, account determination, withholding configuration, master data and reports around the posted document, with the links between them",
    "fallback":"<b>Configuration, VAT:</b> T001 → T005 → TAXTH → T007A → KONP. <b>Account determination:</b> VST / XST → T030K → G/L account. <b>Configuration, withholding:</b> T059P → T059Z → WIT. <b>Master data:</b> LFBW, J_1BBRANCH. <b>Document:</b> BKPF, BSEG, BSET, WITH_ITEM, payment. <b>Reports:</b> RFUMSV00, RFIDYYWT.",
-   "radius":5.7,
-   "groups":[{"id":"doc","label":"Document","center":true},{"id":"wht","label":"Configuration · withholding"},{"id":"acc","label":"Account determination"},{"id":"vat","label":"Configuration · VAT"},{"id":"md","label":"Master data"},{"id":"rep","label":"Reports"}],
+   "radius":6.4,
+   "groups":[{"id":"doc","label":"Document","center":true},{"id":"wht","label":"WHT config"},{"id":"acc","label":"Accounts"},{"id":"vat","label":"VAT config"},{"id":"md","label":"Master data"},{"id":"rep","label":"Reports"}],
    "nodes":[
-     {"id":"BKPF","y":0.1,"group":"doc","s":"header"},{"id":"BSEG","y":1.1,"group":"doc","s":"lines"},{"id":"BSET","y":2.0,"group":"doc","s":"tax rows"},{"id":"WITH_ITEM","y":1.5,"group":"doc","s":"WHT rows"},{"id":"Payment","y":0.3,"group":"doc","s":"payment doc"},
-     {"id":"T059P","y":0.9,"group":"wht","s":"WHT type"},{"id":"T059Z","y":1.8,"group":"wht","s":"WHT code"},{"id":"WIT","y":0.2,"group":"wht","s":"WHT key","small":true},
-     {"id":"VST","y":1.8,"group":"acc","s":"account key"},{"id":"XST","y":1.5,"group":"acc","s":"second key","small":true},{"id":"T030K","y":0.2,"group":"acc","s":"tax accounts"},{"id":"G/L account","y":0.5,"group":"acc","s":"where it lands"},
-     {"id":"T001","y":1.9,"group":"vat","s":"company code"},{"id":"T005","y":0.9,"group":"vat","s":"country"},{"id":"TAXTH","y":0,"group":"vat","s":"procedure"},{"id":"T007A","y":0.5,"group":"vat","s":"tax code"},{"id":"KONP","y":1.6,"group":"vat","s":"rate record"},
-     {"id":"LFBW","y":1.2,"group":"md","s":"vendor WHT"},{"id":"J_1BBRANCH","y":0.3,"group":"md","s":"business place"},
-     {"id":"RFUMSV00","y":0.3,"group":"rep","s":"VAT return"},{"id":"RFIDYYWT","y":1.3,"group":"rep","s":"WHT return"}
+     {"id":"BKPF","y":0.1,"group":"doc","s":"header"},{"id":"BSEG","y":0.8,"group":"doc","s":"lines"},{"id":"BSET","y":0.4,"group":"doc","s":"tax rows"},{"id":"WITH_ITEM","y":0.9,"group":"doc","s":"WHT rows"},{"id":"Payment","y":0.2,"group":"doc","s":"payment doc"},
+     {"id":"T059P","y":0.6,"group":"wht","s":"WHT type"},{"id":"T059Z","y":0.1,"group":"wht","s":"WHT code"},{"id":"WIT","y":0.3,"group":"wht","s":"WHT key","small":true},
+     {"id":"VST","y":0.7,"group":"acc","s":"account key"},{"id":"XST","y":0.3,"group":"acc","s":"second key","small":true},{"id":"T030K","y":0.1,"group":"acc","s":"tax accounts"},{"id":"G/L account","y":0.5,"group":"acc","s":"where it lands"},
+     {"id":"T001","y":0.8,"group":"vat","s":"company code"},{"id":"T005","y":0.3,"group":"vat","s":"country"},{"id":"TAXTH","y":0,"group":"vat","s":"procedure"},{"id":"T007A","y":0.6,"group":"vat","s":"tax code"},{"id":"KONP","y":0.2,"group":"vat","s":"rate record"},
+     {"id":"LFBW","y":0.6,"group":"md","s":"vendor WHT"},{"id":"J_1BBRANCH","y":0.1,"group":"md","s":"business place"},
+     {"id":"RFUMSV00","y":0.2,"group":"rep","s":"VAT return"},{"id":"RFIDYYWT","y":0.7,"group":"rep","s":"WHT return"}
    ],
    "links":[["T001","T005"],["T005","TAXTH"],["TAXTH","T007A"],["T007A","KONP"],["KONP","VST"],["KONP","XST"],["VST","T030K"],["XST","T030K"],["T030K","G/L account"],["BSEG","T007A"],["BKPF","BSEG"],["BSEG","BSET"],["BSET","RFUMSV00"],["BKPF","RFUMSV00"],["LFBW","T059P"],["T059P","T059Z"],["LFBW","BSEG"],["BSEG","WITH_ITEM"],["T059Z","WITH_ITEM"],["T059Z","WIT"],["WIT","G/L account"],["WITH_ITEM","RFIDYYWT"],["T001","J_1BBRANCH"],["J_1BBRANCH","BSEG"],["BSEG","Payment"],["Payment","WITH_ITEM"]],
    "paths":[
@@ -316,6 +317,7 @@
       </tbody></table></div>
   </div>
 
+  <p class="xt-p">Now without the table. Rebuild the chain for V7 from the line to the account; it is also the order in which I check a tax line that landed somewhere unexpected.</p>
   <div class="xo"><script type="application/json">
   {"title":"Put the chain in order, from the line to the account",
    "items":["The line's company code gives the country: TH01 is in TH","The country gives the calculation procedure: TAXTH","The tax code on the line switches on its lines of the procedure: V7","The active line gives condition type, level and rate: MWVS, 110 from 100, 7%","The same line names the account key: VST","Key plus chart of accounts gives the G/L account: 1540100"],
@@ -524,6 +526,8 @@
     </script>
   </figure>
 
+  <p class="xt-p">The column headings are short labels, and a test note needs the field names behind them. I select the F15 row and press Details.</p>
+
   <figure class="sg-fig" data-rv>
     <script type="application/json">
     {"tcode":"SE16N","title":"T059Z: Display of Entries Found","menu":["Table Entry","Edit","Goto","System","Help"],
@@ -548,8 +552,8 @@
      "callouts":[
        {"n":"1","t":"Technical Field Name","d":"The names I type into an SE16N selection and quote in a test note, so that the next reader can repeat the query exactly."},
        {"n":"2","t":"WITHT W2 / WT_WITHCD F15","d":"The key of the code, together with the country."},
-       {"n":"3","t":"QPROZ 100.00","d":"The part of the amount taken as the base."},
-       {"n":"4","t":"QSATZ 15.0000","d":"The rate used in the calculation."}
+       {"n":"3","t":"QPROZ 100.00","d":"The field behind the heading % Rate. A note that says QPROZ can be repeated as a selection by anyone; a note that says % Rate cannot."},
+       {"n":"4","t":"QSATZ 15.0000","d":"Held as the percentage itself, with four decimals. The VAT rate is different: the condition record in KONP stores 7% as 70.00, so I never compare the two fields as raw numbers."}
      ],
      "tip":"<b>From practice:</b> Details is the fastest way to learn the field names of a table without opening the data dictionary."}
     </script>
@@ -750,7 +754,7 @@
 
       <div class="sp-step" id="fb03-3" data-k="3" data-t="Ledger view">
         <h3 class="sp-title">General Ledger View: what the ledger really holds</h3>
-        <p class="sp-note">Same document, other view. Three things change: the vendor becomes an account, every line gets a ledger line number, and every line now shows a profit centre.</p>
+        <p class="sp-note">Same document, other view. Three things change: every line gets a ledger line number, the vendor becomes its account, and every line now shows a profit centre.</p>
         <figure class="sg-fig"><script type="application/json">
         {"tcode":"FB03","title":"Display Document: General Ledger View","menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
          "tools":["Taxes","Display Currency","Entry View","Other Ledger"],
@@ -758,7 +762,7 @@
            {"text":"Ledger 0L","co":"1"},
            {"form":[{"l":"Fisc. Year","v":"2026","ro":1},{"l":"Period","v":"11","ro":1}],"cols":4,"lw":90},
            {"grid":{"dense":1,
-             "cols":["Key",{"t":"L.item","co":"3"},{"t":"Account","co":"2"},"Description",{"t":"Amount","r":1},"Crcy",{"t":"Group Curr","r":1,"co":"4"},{"t":"LC3 Amount","r":1},"BP","Tx",{"t":"WT","c":1,"w":"58px","co":"5"},"Profit Center"],
+             "cols":["Key",{"t":"L.item","co":"2"},{"t":"Account","co":"3"},"Description",{"t":"Amount","r":1},"Crcy",{"t":"Group Curr","r":1,"co":"4"},{"t":"LC3 Amount","r":1},"BP","Tx",{"t":"WT","c":1,"w":"58px","co":"5"},"Profit Center"],
              "rows":[
                ["31","000001",{"v":"2100100","b":1},"Trade payables, domestic",{"v":"104,000.00-","r":1},"THB",{"v":"2,849.32-","r":1},{"v":"2,849.33-","r":1,"co":"6"},"0001","V7",{"v":"XX","b":1,"c":1},"1010"],
                ["40","000002","6100100","Consulting expense",{"v":"100,000.00","r":1},"THB",{"v":"2,739.73","r":1},{"v":"2,739.73","r":1},"0001","V7","","1010"],
@@ -770,8 +774,8 @@
          "cap":"The specimen in the general ledger view, leading ledger. On the real screen the third currency column is headed by its currency type; I call it LC3 throughout.",
          "callouts":[
            {"n":"1","t":"Ledger 0L","d":"The leading ledger. Test evidence is taken from this ledger and says so."},
-           {"n":"2","t":"Account 2100100","d":"The vendor has been replaced by its reconciliation account, set in the business partner at company code level. The ledger view shows what the balance sheet sees."},
-           {"n":"3","t":"L.item 000001 to 000004","d":"Ledger line numbers. These are the numbers to quote when pointing at a line of the journal in a test note."},
+           {"n":"2","t":"L.item 000001 to 000004","d":"Ledger line numbers. These are the numbers to quote when pointing at a line of the journal in a test note."},
+           {"n":"3","t":"Account 2100100","d":"The vendor has been replaced by its reconciliation account, set in the business partner at company code level. The ledger view shows what the balance sheet sees."},
            {"n":"4","t":"Group Curr and LC3","d":"The posting is valued in three currencies at once. Each column has to total 0.00 on its own, and the total row proves it."},
            {"n":"5","t":"WT: XX and W1","d":"XX on the vendor line: more than one withholding type. W1 on the last line: the type actually used. Reading 5 and 6 open the vendor line."},
            {"n":"6","t":"82.19- against 82.18-","d":"Base and VAT are identical in the two parallel currencies. The withholding line is one cent apart, and the vendor line one cent the other way. Both columns still net to zero. Noted as <b>to confirm</b>, not as a defect."}
@@ -904,6 +908,7 @@
     </script>
   </figure>
 
+  <p class="xt-p">Checks A to C are three subtractions, and each must come out at zero. I keep them as a sheet beside the document; here is the same sheet as a calculator, filled with the specimen.</p>
   <div class="xc"><script type="application/json">
   {"title":"Run checks A, B and C on any taxed invoice",
    "inputs":[
@@ -1041,14 +1046,14 @@
   <p class="xt-p">Adapted from the quiz at the end of the book. My own pass mark there is nine out of ten before I move to the next one.</p>
   <div class="kq" data-pass="6"><script type="application/json">
   [
-   {"q":"In FB03 the vendor line of an invoice shows XX in the WT column. What do you do?","a":["Report a wrong withholding code","Open the vendor line and its Withholding Tax Data: the line carries more than one type, and the popup shows which one has a code","Nothing: XX means the vendor is exempt"],"ok":1,"why":"XX is a placeholder for more than one withholding type on the line. It says nothing about which type deducted tax. The popup does: only a type with a code has amounts."},
+   {"q":"In FB03 the vendor line of an invoice shows XX in the WT column. What do you do?","a":["Raise a defect: XX is not a valid withholding type, so the posting is wrong","Open the vendor line, then Withholding Tax Data, and see which type carries a code","Treat the vendor as exempt for this invoice and check the exemption number in BP"],"ok":1,"why":"XX is a placeholder for more than one withholding type on the line. It says nothing about which type deducted tax. The popup does: only a type with a code has amounts."},
    {"q":"Base 100,000.00 THB, tax code V7 (7%), withholding W1 / S3 (3%, at invoice). What is the vendor line?","a":["107,000.00","103,790.00","104,000.00"],"ok":2,"why":"100,000.00 + 7,000.00 − 3,000.00. The tempting 103,790.00 takes 3% of the gross 107,000.00, but withholding is calculated on the base."},
-   {"q":"Tax Accounts in FTXP shows two process keys for one tax code. What kind of code is it?","a":["A self-assessed code: two legs of the same rate that cancel, so the vendor is paid the base only","A code with a configuration error: one key must be deleted","A deferred code that will be transferred at payment"],"ok":0,"why":"One key against two is the pattern of self-assessment, the PP36 case: input VAT waiting to be claimed on one key, a payable to remit on the other."},
-   {"q":"The VAT return misses an invoice whose tax is clearly in the balance of the input VAT account. What do you check first?","a":["The print settings of the report","SE16N on BSET for that document: is there a tax row, with which code and key?","Whether the vendor has a branch code"],"ok":1,"why":"VAT reports read BSET. A line posted straight to the tax account with no tax code has no BSET row and can never reach the return, however correct the ledger looks."},
+   {"q":"Tax Accounts in FTXP shows two process keys for one tax code. What kind of code is it?","a":["A self-assessed code: two legs of the same rate that cancel inside the document","A configuration error: one of the two keys has to be removed in OB40","A deferred code: the second key moves the tax to its target code at payment"],"ok":0,"why":"One key against two is the pattern of self-assessment, the PP36 case: input VAT waiting to be claimed on one key, a payable to remit on the other."},
+   {"q":"The VAT return misses an invoice whose tax is clearly in the balance of the input VAT account. What do you check first?","a":["The output layout of the report: a filter or a hidden column","SE16N on BSET for that document: is there a tax row, with which code and key?","The vendor's tax number and branch code in the business partner"],"ok":1,"why":"VAT reports read BSET. A line posted straight to the tax account with no tax code has no BSET row and can never reach the return, however correct the ledger looks."},
    {"q":"A vendor record offers an at-invoice and an at-payment type. The posted invoice has no withholding line and the payment has none either. The most likely reason?","a":["The rate of the code is zero","The vendor is exempt by law","No code was keyed on either type at posting"],"ok":2,"why":"The master record only offers types. No code, no withholding. The opposite mistake exists too: a code on both rows deducts twice."},
-   {"q":"SE16N returns exactly 500 rows and the maximum number of hits is 500. What can you conclude about the table?","a":["Nothing yet: the list may be cut off, so raise the limit and run it again","It has exactly 500 rows","The selection was too narrow"],"ok":0,"why":"Hits equal to the maximum is the one result that cannot be trusted. Below the limit the list is complete."},
-   {"q":"An ordinary vendor invoice shows different amounts in the leading ledger and in the tax ledger. How do you read that?","a":["Normal: ledgers always differ","Suspect: one posting is written identically to every ledger, and only tax adjustment entries should differ","A display error in FB03"],"ok":1,"why":"For an ordinary invoice the lines in the second ledger are the same as in 0L. A difference is worth a closer look before anything else is checked."},
-   {"q":"Same base in both parallel currencies, withholding tax 82.19 in one and 82.18 in the other. Both columns net to zero. What do you write?","a":["A defect: the system calculates tax wrongly","Nothing: one cent is immaterial","To confirm: rounding or rate type. Evidence attached, currency settings and rate table to be checked before any conclusion"],"ok":2,"why":"It is real and it is unexplained, so it is neither ignored nor called a defect. It goes on the to-confirm list with the arithmetic."}
+   {"q":"SE16N returns exactly 500 rows and the maximum number of hits is 500. What can you conclude about the table?","a":["Nothing yet: the list may be cut off, so raise the limit and run it again","The table holds exactly 500 rows for that selection","The selection was too wide and has to be narrowed before reading"],"ok":0,"why":"Hits equal to the maximum is the one result that cannot be trusted. Below the limit the list is complete."},
+   {"q":"An ordinary vendor invoice shows different amounts in the leading ledger and in the tax ledger. How do you read that?","a":["Normal: the tax ledger applies its own valuation to every posting","Suspect: an ordinary invoice is identical in every ledger; only tax adjustments differ","A display effect: FB03 shows the second ledger in another currency"],"ok":1,"why":"For an ordinary invoice the lines in the second ledger are the same as in 0L. A difference is worth a closer look before anything else is checked."},
+   {"q":"Same base in both parallel currencies, withholding tax 82.19 in one and 82.18 in the other. Both columns net to zero. What do you write?","a":["A defect: the system converts the third currency wrongly","Nothing: one cent is below any materiality threshold","To confirm: rounding or rate type, with the arithmetic attached"],"ok":2,"why":"It is real and it is unexplained, so it is neither ignored nor called a defect. It goes on the to-confirm list with the arithmetic."}
   ]
   </script></div>
 
@@ -1058,8 +1063,8 @@
       <a class="xt-card" href="lesson-vat-engine.html"><span class="k">Lesson 6</span><h3>The standard VAT engine</h3><p>The calculation procedure level by level, deferred codes and their target code, and the standard VAT return against the tax table.</p></a>
       <a class="xt-card" href="lesson-validate-tax-posting.html"><span class="k">Lesson 8</span><h3>Validate Tax Posting, field by field</h3><p>The reading from Lab 2 turned into a fixed check, with the evidence format I use in integration test.</p></a>
       <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Lesson 9</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>Where the two parallel currencies get their rates, and what happens to withholding tax when the payment rate differs.</p></a>
+      <a class="xt-card" href="sap-tax-machine.html"><span class="k">Story</span><h3>The Tax Machine</h3><p>The whole flow in one story, from the invoice to the monthly returns.</p></a>
     </div>
-    <p class="xt-p">The whole flow in one story, from the invoice to the monthly returns, is on <a href="sap-tax-machine.html">The Tax Machine</a>.</p>
   </div>
 </article>
 

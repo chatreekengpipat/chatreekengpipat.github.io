@@ -498,7 +498,7 @@
                  ["Document Number","1900000412","1900000412","BELNR"],
                  ["Fiscal Year","2026","2026","GJAHR"],
                  ["Item","001","001","BUZEI"],
-                 ["Withholding Tax Type",{"v":"W2","co":"3"},"W2","WITHT"],
+                 ["Withholding Tax Type",{"v":"W2","r":1,"co":"3"},"W2","WITHT"],
                  ["Withholding Tax Code","S3","S3","WT_WITHCD"],
                  ["W/Tax Base Amnt in LC",{"v":"100,000.00-","r":1},"100000.00-","WT_QSSHH"],
                  ["W/Tax Base Amt in DC",{"v":"100,000.00-","r":1},"100000.00-","WT_QSSHB"]]}}],
@@ -640,13 +640,13 @@
              "rows":[
                ["BSEG","A",{"v":"TRANSP","co":"1"}],
                ["INVFO","A",{"v":"INTTAB","co":"2"}],
-               [{"v":"RF05A","co":"3"},"A","INTTAB"]]}}],
+               ["RF05A","A",{"v":"INTTAB","co":"3"}]]}}],
          "status":false,
          "cap":"DD02L for three names met in this lesson's screens.",
          "callouts":[
            {"n":"1","t":"TRANSP","d":"A transparent table. Rows exist and SE16N reads them."},
            {"n":"2","t":"INTTAB","d":"A structure: no rows, ever. When F1 lands on one, I search the field name in DD03L, or an SQL trace of one run lists every table actually read."},
-           {"n":"3","t":"RF05A","d":"The work area behind the classic posting and clearing screens, a structure as well. How the dictionary classifies a compatibility name such as BSAK depends on the release, so I read it in SE11 rather than assume."}]}
+           {"n":"3","t":"RF05A, INTTAB too","d":"The work area behind the classic posting and clearing screens, a structure as well. How the dictionary classifies a compatibility name such as BSAK depends on the release, so I read it in SE11 rather than assume."}]}
         </script></figure>
         <div class="xt-box is-tip"><b>From practice</b><code>DD03L</code> holds every field of every table. <code>TABNAME</code> = WITH_ITEM with <code>KEYFLAG</code> = X returns the primary key without opening the dictionary. <code>FIELDNAME</code> = PRCTR lists every table that carries a profit centre.</div>
       </div>
@@ -912,7 +912,7 @@
          {"grid":{"dense":1,"cols":["Fld Name",{"t":"Value","w":"128px","co":"1"},{"t":"Value Unconverted","co":"2"},"Technical Field Name"],
            "rows":[
              ["Client","100","100","MANDT"],
-             ["Exchange Rate Type",{"v":"M","co":"3"},"M","KURST"],
+             ["Exchange Rate Type",{"v":"M","r":1,"co":"3"},"M","KURST"],
              ["From currency","USD","USD","FCURR"],
              ["To-currency","THB","THB","TCURR"],
              {"sel":1,"c":["Valid from","21.09.2026","79739078","GDATU"]},
