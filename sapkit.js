@@ -434,6 +434,177 @@
     setTimeout(function () { els.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.top < window.innerHeight) e.classList.add('is-in'); }); }, 1800);
   }
 
+
+  /* ---------------- declarative 3D figure + side panel (.xf) ----------------
+     <div class="xf" data-fig="document|engine|graph"><script type="application/json">{…}</script></div>
+     The JSON carries the figure options plus "info" (what to show for each
+     item) and, for a graph, "paths" (named join paths to trace). Without
+     WebGL the panel and its buttons still work. */
+  function infoHTML(o) {
+    if (!o) return '';
+    return (o.h ? '<h3>' + rich(o.h) + '</h3>' : '') + (o.sub ? '<div class="sub">' + rich(o.sub) + '</div>' : '') +
+      (o.f && o.f.length ? '<table class="xf-fields"><tbody>' + o.f.map(function (r) { return '<tr><td>' + rich(r[0]) + '</td><td>' + rich(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
+      (o.p ? '<p>' + rich(o.p) + '</p>' : '') + (o.more ? '<p><a class="xf-more" href="' + esc(o.more.href) + '">' + rich(o.more.t) + ' →</a></p>' : '');
+  }
+  function mountXFig(xf) {
+    if (xf._xf) return;
+    var src = xf.querySelector('script[type="application/json"]'); if (!src) return;
+    var C; try { C = JSON.parse(src.textContent); } catch (e) { return; }
+    xf._xf = C;
+    var kind = xf.getAttribute('data-fig'), F = window.SAPFig || {}, info = C.info || {};
+    var host = d.createElement('div');
+    host.className = 's3d-host xf-host'; host.setAttribute('role', 'img'); host.setAttribute('aria-label', C.label || 'Interactive figure');
+    host.innerHTML = '<div class="s3d-fallback">' + rich(C.fallback || C.label || '') + '</div>';
+    var side = d.createElement('div'); side.className = 'xf-side';
+    var items = kind === 'document' ? (C.layers || [{ id: 'BKPF' }, { id: 'BSEG' }, { id: 'BSET' }, { id: 'WITH_ITEM' }, { id: 'ACDOCA' }]).map(function (L) { return { id: L.id, t: L.id }; })
+      : kind === 'engine' ? (C.outputs || []).map(function (o, i) { return { id: i, t: o.h || o.k, key: o.k }; })
+      : (C.nodes || []).filter(function (n) { return !n.small || info[n.id]; }).map(function (n) { return { id: n.id, t: n.id }; });
+    var h = '';
+    if (kind === 'document' && C.explode !== false) h += '<label class="xf-range"><span>stacked</span><input type="range" min="0" max="100" value="100" aria-label="Pull the layers apart"><span>exploded</span></label>';
+    if (C.paths && C.paths.length) h += '<div class="xf-paths" role="group" aria-label="Trace a path"><span class="xf-k">Trace</span>' + C.paths.map(function (p2, i) { return '<button type="button" class="xf-chip" data-path="' + i + '" aria-pressed="false">' + rich(p2.t) + '</button>'; }).join('') + '</div>';
+    h += '<div class="xf-items' + (kind === 'engine' ? ' is-list' : '') + '" role="group" aria-label="' + esc(C.itemsLabel || 'Choose an item') + '">' + items.map(function (it, i) { return '<button type="button" class="xf-chip" data-i="' + i + '" aria-pressed="false">' + rich(it.t) + '</button>'; }).join('') + '</div>';
+    h += '<div class="xf-panel" aria-live="polite"></div>';
+    side.innerHTML = h;
+    xf.appendChild(host); xf.appendChild(side);
+    var panel = side.querySelector('.xf-panel'), chips = [].slice.call(side.querySelectorAll('.xf-items .xf-chip')), pchips = [].slice.call(side.querySelectorAll('.xf-paths .xf-chip'));
+    var homeHTML = infoHTML(C.home || { h: 'Pick one', p: 'Use the buttons, or click the figure.' });
+    function show(id) {
+      var idx = -1; items.forEach(function (it, i) { if (it.id === id) idx = i; });
+      chips.forEach(function (c, i) { c.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
+      pchips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+      var o = idx < 0 ? null : (info[items[idx].id] || info[items[idx].key] || info[items[idx].t]);
+      panel.innerHTML = o ? infoHTML(o) : homeHTML;
+    }
+    var fig = null;
+    function build() {
+      if (fig || !F[kind]) return;
+      var opt = {}; for (var k in C) if (k !== 'info' && k !== 'paths' && k !== 'home') opt[k] = C[k];
+      if (kind === 'engine') opt.outputs = (C.outputs || []).map(function (o) { return { k: o.k, s: o.s }; });
+      if (kind === 'document') opt.explode = 1;
+      fig = F[kind](host, opt);
+      if (!fig) { var r = side.querySelector('.xf-range'); if (r) r.hidden = true; return; }
+      fig.on('select', function (id) { show(id); });
+    }
+    function pick(id) {
+      if (!fig) { show(id); return; }
+      if (kind === 'document') fig.select(id); else if (kind === 'engine') fig.select(id); else fig.focus(id);
+    }
+    chips.forEach(function (c, i) { c.addEventListener('click', function () {
+      var id = items[i].id, on = c.getAttribute('aria-pressed') === 'true';
+      if (kind === 'document' && on) pick(null); else pick(id);
+    }); });
+    pchips.forEach(function (c) { c.addEventListener('click', function () {
+      var p2 = C.paths[+c.getAttribute('data-path')];
+      chips.forEach(function (x) { x.setAttribute('aria-pressed', p2.ids.indexOf(items[+x.getAttribute('data-i')].id) >= 0 ? 'true' : 'false'); });
+      pchips.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+      if (fig && fig.trace) fig.trace(p2.ids);
+      panel.innerHTML = infoHTML({ h: p2.t, sub: p2.ids.join(' → '), p: p2.d, f: p2.f });
+    }); });
+    var range = side.querySelector('.xf-range input');
+    if (range) range.addEventListener('input', function () { if (fig) fig.explode(range.value / 100); });
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { io.disconnect(); build(); if (kind === 'engine') show(C.selected || 0); } }); }, { rootMargin: '300px' });
+      io.observe(xf);
+    } else build();
+    if (kind === 'engine') show(C.selected || 0); else panel.innerHTML = homeHTML;
+  }
+
+  /* ---------------- calculator (.xc) ----------------
+     inputs: [{k,l,v,step,unit}] or [{k,l,opts:[[label,value],…]}]
+     out:    [{k?,l,f,dec,unit,cls,text}]  f is an expression over the input
+             keys and earlier outputs; round(x,n) min max abs floor ceil exist. */
+  function mountCalc(xc) {
+    if (xc._xc) return;
+    var src = xc.querySelector('script[type="application/json"]'); if (!src) return;
+    var C; try { C = JSON.parse(src.textContent); } catch (e) { return; }
+    xc._xc = C;
+    var ins = C.inputs || [], outs = C.out || [];
+    var h = (C.title ? '<div class="xc-title">' + rich(C.title) + '</div>' : '') + '<div class="xc-in">' + ins.map(function (i, n) {
+      var id = 'xc' + Math.abs(hash(src.textContent)) + '-' + n;
+      return '<label for="' + id + '"><span>' + rich(i.l) + '</span>' + (i.opts
+        ? '<select id="' + id + '" data-k="' + esc(i.k) + '">' + i.opts.map(function (o, k) { return '<option value="' + k + '"' + (k === (i.sel || 0) ? ' selected' : '') + '>' + esc(o[0]) + '</option>'; }).join('') + '</select>'
+        : '<span class="xc-num"><input id="' + id + '" type="number" inputmode="decimal" data-k="' + esc(i.k) + '" value="' + esc(i.v) + '" step="' + esc(i.step || 'any') + '"' + (i.min != null ? ' min="' + esc(i.min) + '"' : '') + '>' + (i.unit ? '<i>' + esc(i.unit) + '</i>' : '') + '</span>') + '</label>';
+    }).join('') + '</div><div class="xc-out" aria-live="polite"></div>' + (C.note ? '<p class="xc-note">' + rich(C.note) + '</p>' : '');
+    xc.insertAdjacentHTML('beforeend', h);
+    var out = xc.querySelector('.xc-out');
+    var lib = { round: function (x, n) { var m = Math.pow(10, n == null ? 2 : n); return Math.round((x + Number.EPSILON) * m) / m; }, min: Math.min, max: Math.max, abs: Math.abs, floor: Math.floor, ceil: Math.ceil };
+    var fns = outs.map(function (o) {
+      if (/[;{}`\\]|=>|\b(function|new|this|window|document|eval|import|constructor|prototype)\b/.test(o.f)) return null;
+      try { return new Function('s', 'L', 'with (L) { with (s) { return (' + o.f + '); } }'); } catch (e) { return null; }
+    });
+    function calc() {
+      var s = {}, bad = false;
+      xc.querySelectorAll('[data-k]').forEach(function (el, n) {
+        var i = ins[n];
+        if (i.opts) s[i.k] = i.opts[+el.value][1]; else { var v = parseFloat(el.value); if (isNaN(v)) bad = true; s[i.k] = v; }
+      });
+      if (bad) { out.innerHTML = '<div class="xc-row"><span>Enter a number in every field.</span></div>'; return; }
+      out.innerHTML = outs.map(function (o, n) {
+        var v; try { v = fns[n] ? fns[n](s, lib) : ''; } catch (e) { v = ''; }
+        if (o.k) s[o.k] = v;
+        if (o.hide) return '';
+        var txt = typeof v === 'number' ? fmt(v, o.dec == null ? 2 : o.dec) + (o.unit ? ' ' + esc(o.unit) : '') : rich(v);
+        return '<div class="xc-row' + (o.cls ? ' is-' + esc(o.cls) : '') + (o.text ? ' is-text' : '') + '"><span>' + rich(o.l) + '</span><b>' + txt + '</b></div>';
+      }).join('');
+    }
+    xc.addEventListener('input', calc); xc.addEventListener('change', calc);
+    calc();
+  }
+  function hash(str) { var h2 = 0; for (var i = 0; i < str.length; i++) h2 = (h2 * 31 + str.charCodeAt(i)) | 0; return h2; }
+
+  /* ---------------- put the steps in order (.xo) ----------------
+     {"title","items":[…in the right order…],"why","start":[2,0,3,1]} */
+  function mountOrder(xo) {
+    if (xo._xo) return;
+    var src = xo.querySelector('script[type="application/json"]'); if (!src) return;
+    var C; try { C = JSON.parse(src.textContent); } catch (e) { return; }
+    xo._xo = C;
+    var n = C.items.length, order = (C.start && C.start.length === n) ? C.start.slice() : C.items.map(function (_, i) { return (i * 3 + 2) % n; });
+    if (order.slice().sort(function (a, b) { return a - b; }).join() !== C.items.map(function (_, i) { return i; }).join()) order = C.items.map(function (_, i) { return n - 1 - i; });
+    xo.insertAdjacentHTML('beforeend', (C.title ? '<div class="xo-title">' + rich(C.title) + '</div>' : '') + '<ol class="xo-list"></ol><div class="xo-bar"><button type="button" class="sg-quizbtn xo-check">Check the order</button><button type="button" class="sg-quizbtn xo-show">Show the answer</button><span class="xo-msg" aria-live="polite"></span></div>');
+    var list = xo.querySelector('.xo-list'), msg = xo.querySelector('.xo-msg'), checked = false;
+    function draw(focus) {
+      list.innerHTML = order.map(function (id, pos) {
+        var st = checked ? (id === pos ? ' is-right' : ' is-wrong') : '';
+        return '<li class="xo-item' + st + '"><span class="xo-t">' + rich(C.items[id]) + '</span><span class="xo-mv"><button type="button" data-mv="-1" data-pos="' + pos + '" aria-label="Move up"' + (pos === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-mv="1" data-pos="' + pos + '" aria-label="Move down"' + (pos === n - 1 ? ' disabled' : '') + '>↓</button></span></li>';
+      }).join('');
+      if (focus) { var b = list.querySelector('[data-pos="' + focus[0] + '"][data-mv="' + focus[1] + '"]'); if (b && !b.disabled) b.focus(); else { var alt = list.querySelector('[data-pos="' + focus[0] + '"]:not([disabled])'); if (alt) alt.focus(); } }
+    }
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mv]'); if (!b) return;
+      var pos = +b.getAttribute('data-pos'), to = pos + (+b.getAttribute('data-mv'));
+      if (to < 0 || to >= n) return;
+      var t = order[pos]; order[pos] = order[to]; order[to] = t; checked = false; msg.textContent = '';
+      draw([to, b.getAttribute('data-mv')]);
+    });
+    xo.querySelector('.xo-check').addEventListener('click', function () {
+      checked = true; draw();
+      var ok = order.filter(function (id, pos) { return id === pos; }).length;
+      msg.innerHTML = ok === n ? '<b>Correct.</b> ' + rich(C.why || '') : ok + ' of ' + n + ' in the right place.';
+    });
+    xo.querySelector('.xo-show').addEventListener('click', function () { order = C.items.map(function (_, i) { return i; }); checked = true; draw(); msg.innerHTML = rich(C.why || ''); });
+    draw();
+  }
+
+
+  /* ---------------- in-page anchors ----------------
+     The site's own handler scrolls to offsetTop - 80, which ignores sticky
+     bars and scroll-margin. Inside .xt-main we take the click first. */
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || a.getAttribute('href').length < 2 || !a.closest('.xt-main')) return;
+    var t = d.getElementById(a.getAttribute('href').slice(1));
+    if (!t) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    e.preventDefault(); e.stopPropagation();
+    var step = t.closest('.sp-step'), sp = step && step.closest('.sp.is-on');
+    if (sp) { location.hash = a.getAttribute('href'); return; }      /* the step player listens for hashchange */
+    t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    try { history.replaceState(null, '', a.getAttribute('href')); } catch (err) {}
+    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+    try { t.focus({ preventScroll: true }); } catch (err) {}
+  }, true);
+
   /* ---------------- boot ---------------- */
   function boot(root) {
     root = root || d;
@@ -446,6 +617,9 @@
     root.querySelectorAll('.kq').forEach(mountQuiz);
     root.querySelectorAll('.jx').forEach(mountJournal);
     root.querySelectorAll('.sx').forEach(mountScrolly);
+    root.querySelectorAll('.xf').forEach(mountXFig);
+    root.querySelectorAll('.xc').forEach(mountCalc);
+    root.querySelectorAll('.xo').forEach(mountOrder);
     mountReveal(root);
     window.addEventListener('beforeprint', function () { figs.forEach(mountFig); });
   }

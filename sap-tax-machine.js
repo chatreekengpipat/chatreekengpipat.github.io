@@ -52,19 +52,6 @@
     return { select: select, btns: btns };
   }
 
-  /* ---------------- in-page anchors: land below the sticky strip ---------------- */
-  d.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (!a || a.getAttribute('href').length < 2 || !a.closest('.xt-main')) return;
-    var t = d.getElementById(a.getAttribute('href').slice(1));
-    if (!t) return;
-    e.preventDefault(); e.stopPropagation();
-    t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    try { history.replaceState(null, '', a.getAttribute('href')); } catch (err) {}
-    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
-    try { t.focus({ preventScroll: true }); } catch (err) {}
-  }, true);
-
   /* ---------------- count-ups and bars ---------------- */
   $$('[data-count]').forEach(function (b) {
     var to = parseFloat(b.getAttribute('data-count')), suf = b.getAttribute('data-suffix') || '';

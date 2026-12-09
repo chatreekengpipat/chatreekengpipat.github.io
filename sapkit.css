@@ -372,7 +372,10 @@
 .s3d-axes { position: absolute; left: .8rem; top: .7rem; z-index: 3; font: 600 .6rem/1.5 'JetBrains Mono', monospace; letter-spacing: .06em; color: var(--text-subtle); pointer-events: none; text-transform: uppercase; }
 .s3d-fallback { display: none; }
 .s3d-nogl .s3d-canvas, .s3d-nogl .s3d-labels, .s3d-nogl .s3d-tools, .s3d-nogl .s3d-hint { display: none; }
-.s3d-nogl .s3d-fallback { display: grid; place-items: center; min-height: 280px; padding: 2rem; text-align: center; color: var(--text-muted); font-size: .9rem; }
+.s3d-host.s3d-nogl { min-height: 0 !important; height: auto !important; aspect-ratio: auto !important; flex: 0 0 auto !important; }
+.s3d-nogl .s3d-fallback { display: block; padding: 1.05rem 1.25rem 1.15rem; color: var(--text-muted); font-size: .92rem; line-height: 1.6; }
+.s3d-nogl .s3d-fallback::before { content: '3D view unavailable on this device \00b7 text version'; display: block; margin-bottom: .45rem; font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .09em; text-transform: uppercase; color: var(--gold-text); }
+.xf:has(.s3d-nogl) { grid-template-columns: minmax(0, 1fr); }
 
 /* ============================================================
    Lesson layout (Expert Track + story page shared pieces)
@@ -615,3 +618,79 @@ a.xt-card:hover { border-color: var(--accent); transform: translateY(-3px); box-
 
 /* small hosts: keep 3D labels to their first line */
 @media (max-width: 640px) { .s3d-label small { display: none; } .s3d-label { padding: 3px 6px; } }
+
+/* ============================================================
+   .xf  — a 3D figure with its side panel
+   ============================================================ */
+.xf { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.3rem; margin: 1.4rem 0; align-items: stretch; }
+.xf-host { min-height: 470px; }
+.xf-side { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+.xf-range { display: grid; grid-template-columns: auto 1fr auto; gap: .7rem; align-items: center; font: 500 .7rem/1 'JetBrains Mono', monospace; color: var(--text-muted); padding: .7rem .9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.xf-range input { width: 100%; accent-color: var(--accent); }
+.xf-items, .xf-paths { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.xf-items.is-list { display: grid; }
+.xf-k { font: 600 .6rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); margin-right: .3rem; }
+.xf-chip { font: 600 .7rem/1.2 'JetBrains Mono', monospace; padding: .46rem .6rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; text-align: left; transition: border-color .2s, background .2s, color .2s; }
+.xf-chip:hover { border-color: var(--accent); }
+.xf-chip[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.xf-paths .xf-chip { border-radius: 100px; font-weight: 500; }
+.xf-paths .xf-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); border-color: var(--gold); color: var(--text-strong); }
+.xf-items.is-list .xf-chip { font: 500 .86rem/1.3 'Inter', system-ui, sans-serif; padding: .5rem .7rem; }
+.xf-items.is-list .xf-chip[aria-pressed="true"] { background: var(--accent-bg); border-color: var(--accent); color: var(--text-strong); font-weight: 600; }
+.xf-panel { flex: 1 1 auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 1.1rem 1.2rem; }
+.xf-panel h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-strong); letter-spacing: -.015em; }
+.xf-panel .sub { font: 500 .7rem/1.4 'JetBrains Mono', monospace; color: var(--gold-text); margin: .25rem 0 .7rem; }
+.xf-panel p { font-size: .9rem; line-height: 1.6; color: var(--text); margin: .7rem 0 0; }
+.xf-fields { width: 100%; border-collapse: collapse; font-size: .82rem; margin-top: .5rem; }
+.xf-fields td { padding: .38rem 0; border-top: 1px solid var(--border); vertical-align: top; line-height: 1.45; }
+.xf-fields td:first-child { font: 600 .72rem/1.6 'JetBrains Mono', monospace; color: var(--accent); white-space: nowrap; padding-right: .9rem; width: 1%; }
+.xf-more { font-weight: 600; font-size: .86rem; color: var(--accent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+@media (max-width: 900px) { .xf { grid-template-columns: minmax(0, 1fr); } .xf-host { min-height: 360px; } .xf-fields td:first-child { white-space: normal; } }
+
+/* ============================================================
+   .xc  — calculator
+   ============================================================ */
+.xc { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 1.1rem 1.2rem; margin: 1.2rem 0; display: grid; gap: .9rem; grid-template-columns: minmax(0, 1fr); max-width: 860px; }
+.xc-title { font-weight: 800; font-size: 1rem; color: var(--text-strong); letter-spacing: -.01em; }
+.xc-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: .7rem 1rem; }
+.xc-in label { display: grid; gap: .3rem; font-size: .8rem; color: var(--text-muted); }
+.xc-num { display: flex; align-items: center; gap: .4rem; }
+.xc-num i { font: 500 .72rem/1 'JetBrains Mono', monospace; font-style: normal; color: var(--text-muted); }
+.xc input[type="number"], .xc select { font: 500 .9rem/1 'JetBrains Mono', monospace; padding: .5rem .55rem; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text-strong); width: 100%; min-width: 0; }
+.xc select { font-family: 'Inter', system-ui, sans-serif; }
+.xc-out { display: grid; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
+.xc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .55rem .8rem; border-top: 1px solid var(--border); font-size: .88rem; color: var(--text-muted); }
+.xc-row:first-child { border-top: 0; }
+.xc-row b { font: 600 .92rem/1.3 'JetBrains Mono', monospace; color: var(--text-strong); font-variant-numeric: tabular-nums; text-align: right; }
+.xc-row.is-text b { font: 600 .88rem/1.45 'Inter', system-ui, sans-serif; max-width: 60ch; }
+.xc-row.is-good b { color: var(--success); }
+.xc-row.is-bad b { color: var(--danger); }
+.xc-row.is-key { background: var(--accent-bg); }
+.xc-row.is-key b { color: var(--accent); }
+.xc-note { margin: 0; font-size: .82rem; line-height: 1.55; color: var(--text-muted); }
+
+/* ============================================================
+   .xo  — put the steps in order
+   ============================================================ */
+.xo { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 1.1rem 1.2rem; margin: 1.2rem 0; max-width: 760px; }
+.xo-title { font-weight: 800; font-size: 1rem; color: var(--text-strong); margin-bottom: .8rem; }
+.xo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; counter-reset: xo; }
+.xo-item { counter-increment: xo; display: flex; align-items: center; gap: .7rem; padding: .5rem .6rem .5rem .7rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); font-size: .9rem; line-height: 1.4; color: var(--text); transition: border-color .2s, background .2s; }
+.xo-item::before { content: counter(xo); font: 600 .7rem/1 'JetBrains Mono', monospace; color: var(--text-muted); width: 1.2rem; flex: none; }
+.xo-t { flex: 1 1 auto; min-width: 0; }
+.xo-mv { display: inline-flex; gap: .25rem; flex: none; }
+.xo-mv button { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: 600 .9rem/1 'Inter', sans-serif; cursor: pointer; }
+.xo-mv button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.xo-mv button:disabled { opacity: .35; cursor: default; }
+.xo-item.is-right { border-color: color-mix(in srgb, var(--success) 55%, var(--border)); background: color-mix(in srgb, var(--success) 8%, var(--bg)); }
+.xo-item.is-wrong { border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); background: color-mix(in srgb, var(--danger) 6%, var(--bg)); }
+.xo-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .8rem; }
+.xo-msg { font-size: .86rem; line-height: 1.5; color: var(--text); flex: 1 1 240px; }
+@media print { .xo-mv, .xo-bar button, .xf-range { display: none; } }
+
+/* phone: the status message keeps the full bar width; the stamp drops to its own line */
+@media (max-width: 640px) {
+  .sg-status { flex-wrap: wrap; row-gap: 3px; }
+  .sg-status > span:not(.sg-msg-ic):not(.sg-stamp) { flex: 1 1 0; min-width: 0; }
+  .sg-status .sg-stamp { flex: 1 0 100%; margin-left: 0; text-align: right; white-space: normal; }
+}
