@@ -201,6 +201,7 @@
         '<span class="kb-sep" aria-hidden="true" hidden>/</span><span class="kb-sec" hidden></span>' +
       "</button>" +
       '<span class="kb-sp"></span><a class="kb-port" href="../index.html" title="Back to the portfolio">← Portfolio</a>' +
+      '<a class="kb-port kb-track" href="../sap-expert-track.html" title="SAP Expert Track: ten lessons on recreated SAP screens">Expert Track</a>' +
       '<button type="button" class="kb-search" aria-label="ค้นหา (' + MOD + ' K)" aria-haspopup="dialog">' + svg(IC.search, 16) +
         '<span class="kb-ph">ค้นหน้า · หัวข้อ · ศัพท์</span><kbd class="kk">' + MOD + " K</kbd></button>" +
       '<button type="button" class="kb-btn kb-keys" aria-label="คีย์ลัดทั้งหมด (?)" title="คีย์ลัด (?)" aria-haspopup="dialog">' + svg(IC.keys, 19) + "</button>";
@@ -429,7 +430,7 @@
       '<div class="kd-h"><a class="kb-brand" href="' + BASE + 'index.html">' + LOGO + '<span class="kb-name"><b>FI·TAX</b> <i>Lab</i></span></a>' +
       '<button type="button" class="kb-btn" data-close aria-label="ปิดเมนู">' + svg(IC.close, 20) + "</button></div>" +
       '<nav class="kd-b" aria-label="ทุกหน้า">' + body + "</nav>" +
-      '<div class="kd-f"><a class="kd-port" href="../index.html">← Portfolio</a><span><kbd class="kk">' + MOD + ' K</kbd> ค้นหา</span><span><kbd class="kk">?</kbd> คีย์ลัด</span><span><span class="kd-v seen" style="display:inline-block;vertical-align:1px"></span> เคยเปิดแล้ว</span></div>';
+      '<div class="kd-f"><a class="kd-port" href="../index.html">← Portfolio</a><a class="kd-port kd-more" href="../sap-tax-machine.html">The Tax Machine</a><a class="kd-port kd-more" href="../sap-expert-track.html">SAP Expert Track</a><span><kbd class="kk">' + MOD + ' K</kbd> ค้นหา</span><span><kbd class="kk">?</kbd> คีย์ลัด</span><span><span class="kd-v seen" style="display:inline-block;vertical-align:1px"></span> เคยเปิดแล้ว</span></div>';
     d.body.appendChild(drawer);
     wireDialog(drawer);
     drawerToc = $$(".kd-toc a", drawer);
@@ -636,7 +637,9 @@
       { title: "เปิดเมนูทุกหน้า", sub: "Drawer", key: "m", ic: IC.menu, run: function () { setTimeout(openDrawer, 30); } },
       { title: "คีย์ลัดทั้งหมด", sub: "Keyboard shortcuts", key: "?", ic: IC.keys, run: function () { setTimeout(openKeys, 30); } },
       { title: "ทำ Quiz", sub: "FI-TAX Quiz · active recall", ic: IC.target, href: BASE + "quiz.html" },
-      { title: "Flashcards ศัพท์", sub: "Glossary · flashcard mode", ic: IC.cards, href: BASE + "glossary.html" }
+      { title: "Flashcards ศัพท์", sub: "Glossary · flashcard mode", ic: IC.cards, href: BASE + "glossary.html" },
+      { title: "The Tax Machine", sub: "Portfolio · งาน FI-Tax ปัจจุบัน ไล่ตามบรรทัดภาษีหนึ่งบรรทัด", ic: IC.target, href: "../sap-tax-machine.html" },
+      { title: "SAP Expert Track", sub: "Portfolio · บทเรียน 10 บทบนจอ SAP จำลอง", ic: IC.book, href: "../sap-expert-track.html" }
     ];
     if (nb.prev) a.push({ title: "หน้าก่อนหน้า: " + nb.prev.s, sub: groupOf(nb.prev), key: "[", ic: IC.left, href: href(nb.prev) });
     if (nb.next) a.push({ title: "หน้าถัดไป: " + nb.next.s, sub: groupOf(nb.next), key: "]", ic: IC.right, href: href(nb.next) });

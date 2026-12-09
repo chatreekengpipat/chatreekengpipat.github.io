@@ -52,7 +52,7 @@
   var THAI = /[\u0E00-\u0E7F]/, THAI_ALL = /[\u0E00-\u0E7F]/g;
   var KEEP = 'script,style,noscript,template,svg,math,pre,code,kbd,samp,textarea,select,button,nav,table,label,' +
     'summary,figcaption,h1,h2,h3,h4,h5,h6,dt,[contenteditable],[data-tdist="off"],.no-tdist,.cks-ov,' +
-    '[role="tablist"],[role="dialog"],[role="menu"],[aria-hidden="true"]';
+    '[role="tablist"],[role="dialog"],[role="menu"],[aria-hidden="true"],.sg,.xt-strip';
 
   var MONO = /mono|courier|consolas/i;
   var CLEAR = /^(?:transparent|rgba\(0, 0, 0, 0\))$/;
@@ -180,13 +180,15 @@
   /* Diagrams that draw their own lines from measured boxes (the home tax-flow
      map) keep the page's flat reveal: measured mid-tilt, the lines would be
      drawn foreshortened and stay that way. */
-  var KEEP = '#taxflow, [data-d3-off]';
+  /* (its own name: an earlier `var KEEP` above lists what Thai Distributed leaves alone,
+     and reusing the name replaced that list for the whole page) */
+  var KEEP3D = '#taxflow, [data-d3-off], .sg-fig, .sp, .xf, .jx, .xc, .xo, .kq, .sx, .s3d-host';
 
   function stage() {
     if (reduced() || !hasView || !hasIO || mqPlain.matches) return;
     var els = [], vh = w.innerHeight || root.clientHeight;
     each(d.querySelectorAll('[data-reveal]'), function (el) {
-      if (el.closest(KEEP) || el.querySelector(KEEP)) return;
+      if (el.closest(KEEP3D) || el.querySelector(KEEP3D)) return;
       var k = el.getAttribute('data-reveal');
       el.removeAttribute('data-reveal');
       el.setAttribute('data-d3', k === 'grid' ? 'grid' : k === 'media' ? 'media' : 'rise');
@@ -194,12 +196,12 @@
       els.push(el);
     });
     each(d.querySelectorAll(BLOCKS), function (el) {
-      if (el.hasAttribute('data-d3') || el.matches(NOT_BLOCK) || el.closest('[data-d3]') || el.closest(KEEP) || el.querySelector(KEEP)) return;
+      if (el.hasAttribute('data-d3') || el.matches(NOT_BLOCK) || el.closest('[data-d3]') || el.closest(KEEP3D) || el.querySelector(KEEP3D)) return;
       el.setAttribute('data-d3', el.matches(MEDIA) ? 'media' : 'rise');
       els.push(el);
     });
     each(d.querySelectorAll(ROWS), function (el) {
-      if (el.hasAttribute('data-d3') || el.closest('[data-d3]') || el.closest(KEEP) || el.querySelector(KEEP)) return;
+      if (el.hasAttribute('data-d3') || el.closest('[data-d3]') || el.closest(KEEP3D) || el.querySelector(KEEP3D)) return;
       el.setAttribute('data-d3', 'grid');
       els.push(el);
     });
@@ -262,7 +264,7 @@
      ========================================================================== */
   var CARD = /^(?:[\w-]*card|[\w-]*cell|[\w-]+-stat|stat|callout|kpi|imgleaf|saythis|keybox|qbox|doc|award-shot|d3-frame|d3-hd)$/;
   var NOT_IN = '#sap-tax, #playground, .pg-band, .tool, .cks-ov, nav, table, form, [role="dialog"], ' +
-    '[data-d3-off], [class*="sim-"], [class*="kanban"], .portrait-deck .deck-card';
+    '[data-d3-off], [class*="sim-"], [class*="kanban"], .portrait-deck .deck-card, .sg-fig, .sp, .xf, .jx, .xc, .xo, .kq, .sx';
   var verdict = new WeakMap();
   var live = [];                 /* elements currently driven */
   var glare = null, glareFor = null, raf = 0;
