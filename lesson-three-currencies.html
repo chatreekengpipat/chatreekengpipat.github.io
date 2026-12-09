@@ -213,7 +213,7 @@
   "BKPF":{"h":"BKPF · the header: rates and dates","sub":"invoice 1900000447 · TH01 · 2026","f":[["BLDAT 09.10.2026","document date, the vendor's date"],["BUDAT 12.10.2026","posting date"],["WWERT 12.10.2026","translation date: the day the rates were read"],["WAERS EUR · KURSF 42.60000","document currency and the rate to LC1"],["KURS2 1.16650 · KURS3 1.16700","EUR to USD for the group and the tax currency"]],"p":"Standard SAP keeps one rate per currency in the header and uses it for every line. A design that picks a rate type per line can leave lines that do not divide to KURSF, so I check DMBTR ÷ WRBTR line by line."},
   "BSEG":{"h":"BSEG · four amounts per line","sub":"line 2 · 6100100 consulting fees","f":[["WRBTR","8,150.00 EUR"],["DMBTR","347,190.00 THB"],["DMBE2","9,506.98 USD"],["DMBE3","9,511.05 in the tax currency"]],"p":"Each amount is a separate translation of WRBTR and is rounded on its own. The vendor line is translated as one amount, which is why the columns can miss each other by a cent."},
   "BSET":{"h":"BSET · tax base and tax, in every currency","sub":"tax code V7 · 7%","f":[["FWBAS · FWSTE","8,150.00 · 570.50 EUR"],["HWBAS · HWSTE","347,190.00 · 24,303.30 THB"],["H2BAS · H2STE","9,506.98 · 665.49 USD"],["H3BAS · H3STE","9,511.05 · 665.77 tax currency"]],"p":"A VAT return in THB reads HWBAS and HWSTE. If the VAT line used another rate or date from the base line, HWSTE is not 7% of the THB expense, and that is design, not a defect."},
-  "WITH_ITEM":{"h":"WITH_ITEM · withholding base and amount","sub":"the USD payment from chapter 6 · type W2, code S3","f":[["WT_QSSHB · WT_QBSHB","12,480.00 · 374.40 USD"],["WT_QSSHH · WT_QBSHH","455,520.00 · 13,665.60 THB as booked"],["WT_QSSH2 · WT_QBSH2","12,480.00 · 374.40 in LC2"],["WT_QSSH3 · WT_QBSH3","12,480.00 · 374.40 in LC3"]],"p":"The certificate and the withholding returns read these fields. The WHT FX adjustment overwrites the THB pair with 451,963.20 and 13,558.90 and keeps the old values aside, so a reversal can put them back.","more":{"href":"#whtfx","t":"The adjustment"}},
+  "WITH_ITEM":{"h":"WITH_ITEM · withholding base and amount","sub":"the sample USD payment · type W2, code S3","f":[["WT_QSSHB · WT_QBSHB","12,480.00 · 374.40 USD"],["WT_QSSHH · WT_QBSHH","455,520.00 · 13,665.60 THB as booked"],["WT_QSSH2 · WT_QBSH2","12,480.00 · 374.40 in LC2"],["WT_QSSH3 · WT_QBSH3","12,480.00 · 374.40 in LC3"]],"p":"The certificate and the withholding returns read these fields. The WHT FX adjustment overwrites the THB pair with 451,963.20 and 13,558.90 and keeps the old values aside, so a reversal can put them back.","more":{"href":"#whtfx","t":"The adjustment"}},
   "ACDOCA":{"h":"ACDOCA · the journal, once per ledger","sub":"ledgers 0L and 2L","f":[["WSL","amount in document currency"],["HSL","LC1, company code currency"],["KSL","LC2, group currency"],["OSL","LC3, the tax currency"]],"p":"The G/L view of FB03 is this table. Every currency column has to sum to zero per document and ledger on its own: that is the first check I make on any document with a currency question."}},
  "home":{"h":"Pick a plate","p":"Or drag the slider to stack and pull the document apart. The strata under the journal are LC1, LC2 and LC3."}}
   </script></div>
@@ -228,12 +228,12 @@
   <div class="xt-box is-tip"><b>Remember the bank counter</b>Rates are named from the bank's side. Revenue and assets use the lower buying rate, because the company sells the foreign currency to the bank. Expenses and liabilities use the higher selling rate, because the company must buy it. For the tax currency the target is USD, not THB, so the direction flips: on a THB document revenue takes the selling side and expenses the buying side. Ask which currency you hold and which you must exchange it into.</div>
 
   <div class="xt-tablewrap"><table class="xt-table">
-    <thead><tr><th>Line</th><th>LC1 rate</th><th>Date the rate is read for</th><th>In the design I studied</th></tr></thead>
+    <thead><tr><th>Line</th><th>LC1 rate</th><th>Date the rate is read for</th><th>What I check on the document</th></tr></thead>
     <tbody>
-      <tr><td>Expense, liability, payable, withholding</td><td>selling side</td><td>posting date</td><td>the normal case</td></tr>
-      <tr><td>Revenue, asset, receivable</td><td>buying side</td><td>posting date</td><td>the normal case</td></tr>
-      <tr class="is-hl"><td>Input VAT</td><td>buying side</td><td>the tax invoice date minus one day</td><td>VAT in THB is not 7% of the THB base</td></tr>
-      <tr><td>Any reversal</td><td>historical</td><td>the original document's rates</td><td>never translated again</td></tr>
+      <tr><td>Expense, liability, payable, withholding</td><td>selling side</td><td>posting date</td><td>DMBTR ÷ WRBTR is the selling rate for BUDAT</td></tr>
+      <tr><td>Revenue, asset, receivable</td><td>buying side</td><td>posting date</td><td>DMBTR ÷ WRBTR is the buying rate for BUDAT</td></tr>
+      <tr class="is-hl"><td>Input VAT</td><td>buying side</td><td>the tax invoice date minus one day</td><td>VAT in THB need not be 7% of the THB base: design, not a defect</td></tr>
+      <tr><td>Any reversal</td><td>historical</td><td>the original document's rates</td><td>mirrors the original to the satang, never translated again</td></tr>
     </tbody>
   </table></div>
 
@@ -248,7 +248,7 @@
  "menu":["Table View","Edit","Goto","Selection","Utilities","System","Help"],
  "tools":["Display → Change","|","Select All","Position..."],
  "body":[
-  {"grid":{"dense":1,"cols":[{"t":"ExRt","co":"1"},{"t":"ValidFrom","co":"2"},"Indir.quot.","X","Ratio(from)",{"t":"From","co":"4"},"=",{"t":"Dir.quot.","r":1,"co":"3"},"X","Ratio (to)","To"],
+  {"grid":{"dense":1,"cols":[{"t":"ExRt","co":"1"},{"t":"ValidFrom","co":"2"},"Indir.quot.","X","Ratio(from)",{"t":"From","co":"3"},"=",{"t":"Dir.quot.","r":1,"co":"4"},"X","Ratio (to)","To"],
    "rows":[
     ["M","28.10.2026","","","1","USD","=",{"v":"36.28000","r":1},"","1","THB"],
     {"sel":1,"c":["M","27.10.2026","","","1","USD","=",{"v":"36.21500","r":1},"","1","THB"]},
@@ -267,13 +267,13 @@
  "callouts":[
   {"n":"1","t":"Rate type","d":"The first key field. M is SAP's standard type. GRP and TAX stand in for the two custom types of the design I studied: a daily mid rate for the group currency and a monthly average rate for the tax currency, loaded once a month, valid from the first of the month."},
   {"n":"2","t":"Valid from, not valid on","d":"A row is valid from its date until the next row for the same type and pair. Asked for Sunday 25.10, the standard lookup returns Friday 23.10. It never reports a missing rate while any older row exists. In TCURR the date is stored inverted, so the newest row sorts first."},
-  {"n":"3","t":"Direct quotation","d":"THB per one unit of foreign currency, to five decimals. The indirect column would hold USD per THB: for 36.50 that is 0.02740, and five decimals of a small number lose precision on large amounts."},
-  {"n":"4","t":"Every pair ends in THB","d":"There is no EUR to USD row. The group and tax amounts of a EUR document are cross rates through THB: 42.4606 ÷ 36.40 = 1.16650."}]}
+  {"n":"3","t":"Every pair ends in THB","d":"There is no EUR to USD row. The group and tax amounts of a EUR document are cross rates through THB: 42.4606 ÷ 36.40 = 1.16650."},
+  {"n":"4","t":"Direct quotation","d":"THB per one unit of foreign currency, to five decimals. The indirect column would hold USD per THB: for 36.50 that is 0.02740, and five decimals of a small number lose precision on large amounts."}]}
         </script></figure>
       </div>
       <div class="sp-step" id="rates-2" data-k="2" data-t="F-53 header">
         <h3 class="sp-title">Leave the rate and the translation date alone</h3>
-        <p class="sp-note">A test payment for the USD invoice of chapter 6. Two fields decide the rate of the whole document; in test data I leave both empty.</p>
+        <p class="sp-note">A test payment for the USD invoice used in <a href="#whtfx">the WHT FX chapter</a>. Two fields decide the rate of the whole document; in test data I leave both empty.</p>
         <figure class="sg-fig"><script type="application/json">
 {"tcode":"F-53","title":"Post Outgoing Payments: Header Data",
  "menu":["Document","Edit","Goto","Settings","System","Help"],
@@ -371,22 +371,22 @@
         <figure class="sg-fig"><script type="application/json">
 {"tcode":"FB03","title":"Display Document: Data Entry View",
  "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
- "tools":[{"t":"Display Currency","co":"3"},"General Ledger View","|","Taxes","Withholding Tax"],
+ "tools":[{"t":"Display Currency","co":"1"},"General Ledger View","|","Taxes","Withholding Tax"],
  "body":[
-  {"form":[{"l":"Document Number","v":"1900000447","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Document Date","v":"09.10.2026","ro":1},{"l":"Posting Date","v":"12.10.2026","ro":1},{"l":"Reference","v":"EU-2026-118","ro":1},{"l":"Currency","v":"EUR","ro":1,"co":"1"},{"l":"Texts exist","v":"","ro":1}],"cols":4,"lw":118},
-  {"grid":{"dense":1,"cols":["CoCd","Itm","PK","Account","Description",{"t":"Amount","r":1,"co":"2"},"Curr.","Tx"],
+  {"form":[{"l":"Document Number","v":"1900000447","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Document Date","v":"09.10.2026","ro":1},{"l":"Posting Date","v":"12.10.2026","ro":1},{"l":"Reference","v":"EU-2026-118","ro":1},{"l":"Currency","v":"EUR","ro":1,"co":"2"},{"l":"Texts exist","v":"","ro":1}],"cols":4,"lw":118},
+  {"grid":{"dense":1,"cols":["CoCd","Itm","PK","Account","Description",{"t":"Amount","r":1},"Curr.","Tx"],
    "rows":[
     ["TH01","1","31","1000234","Domestic vendor (sample)",{"v":"8,720.50-","r":1},"EUR",""],
     ["TH01","2","40","6100100","Consulting fees",{"v":"8,150.00","r":1},"EUR","V7"],
     ["TH01","3","40","1540100","Input VAT",{"v":"570.50","r":1},"EUR","V7"],
-    ["TH01","4","50","7900100","Realised FX difference",{"v":"0.00","r":1,"co":"2"},"EUR",""],
+    ["TH01","4","50","7900100","Realised FX difference",{"v":"0.00","r":1,"co":"3"},"EUR",""],
     {"total":1,"c":["","","","","",{"v":"0.00","r":1},"EUR",""]}]}}],
  "status":false,
  "cap":"Entry view in EUR. Sample vendor invoice with 7% input VAT.",
  "callouts":[
-  {"n":"1","t":"Document currency","d":"EUR, the currency the vendor billed. Every other amount on this document is a translation of these."},
-  {"n":"2","t":"A line of nothing","d":"0.00 EUR on the exchange-difference account. In this currency it carries nothing. Keep it in mind for step 4."},
-  {"n":"3","t":"Display Currency","d":"Switches between the document currency and LC1. Only LC1: this button never shows the group or the tax currency."}]}
+  {"n":"1","t":"Display Currency","d":"Switches between the document currency and LC1. Only LC1: this button never shows the group or the tax currency."},
+  {"n":"2","t":"Document currency","d":"EUR, the currency the vendor billed. Every other amount on this document is a translation of these."},
+  {"n":"3","t":"A line of nothing","d":"0.00 EUR on the exchange-difference account. In this currency it carries nothing. Keep it in mind for step 4."}]}
         </script></figure>
       </div>
       <div class="sp-step" id="fb03-3" data-k="3" data-t="Entry view · THB">
@@ -436,7 +436,7 @@
   {"n":"2","t":"LC1","d":"Type M, EUR to THB: 8,150.00 × 42.60 = 347,190.00. The vendor line shows the reconciliation account 2100100 in this view."},
   {"n":"3","t":"LC2","d":"Group rate type, EUR to USD through THB: 8,150.00 × 42.4606 ÷ 36.40 = 9,506.98. Not 347,190.00 ÷ 36.40."},
   {"n":"4","t":"LC3","d":"Tax rate type, monthly: 8,150.00 × 42.2454 ÷ 36.20 = 9,511.05. A second USD-based column with a different number, by design."},
-  {"n":"5","t":"The cent","d":"0.00 EUR, 0.00 THB, 0.01 credit in LC2 only. Without it the LC2 column would not sum to zero. Chapter 5 shows where it comes from."}]}
+  {"n":"5","t":"The cent","d":"0.00 EUR, 0.00 THB, 0.01 credit in LC2 only. Without it the LC2 column would not sum to zero. The rounding chapter below shows where it comes from."}]}
         </script></figure>
       </div>
       <div class="sp-step" id="fb03-5" data-k="5" data-t="Header rates">
@@ -505,7 +505,8 @@
 <article class="xt-sec" id="whtfx" aria-labelledby="whtfx-h">
   <span class="xt-tag">The WHT FX adjustment</span>
   <h2 class="xt-h2" id="whtfx-h">The return wants withholding in THB at the payment-date rate. <em>The ledger booked it at the invoice rate.</em></h2>
-  <p class="xt-p">Thai withholding returns and the 50 Tawi certificate (หนังสือรับรองการหักภาษี ณ ที่จ่าย) are in THB, and the rules value withholding on a foreign-currency payment at the rate in force on the payment date, not the invoice date. In the set-up I studied, for Thai paper filing that meant the rate for the previous business day, because the day's rates are published the evening before. Malaysia has the same rule and used the payment date itself. In the set-up I studied, a payment's withholding line carries its THB value from the invoice translation, so ledger and return disagree by the rate move. A custom program, the WHT FX adjustment, closes the gap.</p>
+  <p class="xt-p">Thai withholding returns and the 50 Tawi certificate (หนังสือรับรองการหักภาษี ณ ที่จ่าย) are in THB, and withholding on a foreign-currency payment is valued at the rate in force on the payment date, not the invoice date. For Thai paper filing, the set-up I studied took that as the previous business day's rate, because the day's rates are published the evening before. Malaysia has the same rule and used the payment date itself.</p>
+  <p class="xt-p">The ledger does not follow on its own. In that set-up a payment's withholding line carries its THB value from the invoice translation, so ledger and return disagree by exactly the rate move. A custom program, the WHT FX adjustment, closes the gap, and the reports I test read what it writes.</p>
 
   <ol class="xt-flow">
     <li><div class="st"><b>Invoice</b><small>FB60 · MIRO</small></div></li>
@@ -752,6 +753,7 @@
   <div class="xt-box is-tip"><b>Scenario</b>Company code TH01, a THB invoice: 240,000.00 consulting plus 7% input VAT (V7), document date 09.10.2026, posting date 12.10.2026. In this set-up every line is translated at its rate type's rate for the posting date. Group rate type, THB per USD: 36.40 for 12.10.2026, 36.55 for 09.10.2026. Tax rate type: 36.20, valid from 01.10.2026. LC1 is the document amount.</div>
   <figure class="sg-fig"><script type="application/json">
 {"tcode":"FB03","title":"Display Document: General Ledger View",
+ "cap":"A THB invoice in the general ledger view, as it reached me for sign-off. Sample data.",
  "review":{"ask":"Recompute every LC2 and LC3 amount from the rates in the scenario, click each value you would not sign off, then submit. Flag a wrong amount where it starts: a value that exists only because of it is not counted either way.",
   "note":"The VAT line's LC2 was translated at 36.55, the rate for the document date: 16,800.00 ÷ 36.55 = 459.64. At the posting-date rate it is 16,800.00 ÷ 36.40 = 461.54. The 1.90 on the exchange-difference line exists only to balance that error, so it disappears with the fix. Every other amount divides back to its rate: 240,000.00 ÷ 36.40 = 6,593.41, 256,800.00 ÷ 36.40 = 7,054.95, and in LC3 ÷ 36.20 gives 6,629.83, 464.09 and 7,093.92.",
   "clean":"Every amount divides back to the posting-date rate of its rate type."},
@@ -806,7 +808,7 @@
  {"q":"The LC2 lines of a posted invoice add up to 0.01 more debit than credit, and there is a line of 0.00 THB on the exchange-difference account. What is it?","a":["The cent that per-line rounding left over, carried so LC2 sums to zero","A posting error: a line of 0.00 THB should never be posted","A wrong LC2 rate type on one line, balanced by the system"],"ok":0,"why":"Each line is rounded on its own and the vendor line once. Two half-cents can leave one cent; the document must balance in every currency, so a line carries it. A gap larger than the rounding of the lines can explain is the one to trace."},
  {"q":"A THB payment from TH01 is selected by the WHT FX adjustment. Which columns can it move?","a":["LC1 only","LC2 and LC3: LC1 is the payment currency and stays","None: a THB payment needs no adjustment"],"ok":1,"why":"The local currency that equals the payment currency stays; the others are revalued. For THB that is LC2 with the group rate type and LC3 with the rate type its segment uses; a monthly tax rate can still leave LC3 at 0.00."},
  {"q":"The test run shows a red line, rate not found, for a payment posted on Monday 02.11.2026. What do you check first?","a":["Rerun in update mode, the batch will pick it up","Post the adjustment by hand at Thursday's rate","Whether type M for the pair exists for Friday 30.10.2026, the rate date after the weekend roll-back"],"ok":2,"why":"The rate date for a Monday payment is the previous Friday. The program does not fall back to an older rate, by design; the fix is to load the missing rate and run again, not to work around it."},
- {"q":"A THB payment with gross-up code G3 is adjusted on a day when the group rate equals the invoice rate, and the program posts 0.51 USD. Your verdict?","a":["Correct: gross-up always produces a small difference","Worth tracing: at an unchanged rate the difference must be 0.00, and 0.51 is what base × 3% instead of base × 3 ÷ 97 would give","Correct: it is rounding"],"ok":1,"why":"618.56 ÷ 36.40 = 16.99 booked and revalued, so 0.00. 600.00 ÷ 36.40 = 16.48 is the normal-code formula applied to a gross-up line. Holding the rate still is what separates a formula error from a rate move."},
+ {"q":"A THB payment with gross-up code G3 is adjusted on a day when the group rate equals the invoice rate, and the program posts 0.51 USD. Your verdict?","a":["Expected: a grossed-up line always leaves a small residue when it is revalued","Worth tracing: at an unchanged rate it must be 0.00; 0.51 is base × 3% used in place of base × 3 ÷ 97","Rounding: LC2 amounts are small, so the cents of several lines add up"],"ok":1,"why":"618.56 ÷ 36.40 = 16.99 booked and revalued, so 0.00. 600.00 ÷ 36.40 = 16.48 is the normal-code formula applied to a gross-up line. Holding the rate still is what separates a formula error from a rate move."},
  {"q":"A 50 Tawi certificate printed this morning shows 13,665.60 THB withheld; the adjustment ran at noon. Why, and what now?","a":["The certificate reads WITH_ITEM, which the adjustment overwrites; it was printed before the run, so reprint after it","The certificate uses the invoice rate by design; nothing to do","The adjustment failed; reverse it"],"ok":0,"why":"Run order: the adjustment writes the filing values into WITH_ITEM, and every certificate and report reads them from there. Anything printed before the run carries the booked value."},
  {"q":"A test payment's header rate is 36.41, but type M for its posting date is 36.28. First check?","a":["Whether someone changed the rate table after posting","Whether the translation date WWERT equals the posting date BUDAT","Whether the report reads the wrong field"],"ok":1,"why":"The header rate is read for the translation date. A translation date copied from the document date gives a rate from another day, and every comparison measured from the posting date fails for a reason that is in the test data."}]
   </script></div>

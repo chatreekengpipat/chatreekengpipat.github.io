@@ -61,9 +61,6 @@
 
 /* on screens whose callouts sit on checkboxes, put the number after the label so the tick stays visible */
 .pc-dotr .sg-chk > .sg-n { left: auto; right: -26px; top: 1px; }
-
-/* table caption above the F-04 comparison */
-.pc-cap { caption-side: top; text-align: left; padding: .7rem 1rem; font-weight: 600; font-size: .9rem; line-height: 1.4; color: var(--text-strong); border-bottom: 1px solid var(--border); }
 </style>
 </head>
 <body data-page="lesson">
@@ -847,14 +844,15 @@
     </div>
   </div>
 
-  <div class="xt-tablewrap pc-gap"><table class="xt-table">
-    <caption class="pc-cap">What F-53 had been choosing for me, and what F-04 asked me to choose</caption>
+  <h3 class="xt-h3 pc-gap">What F-53 had been choosing for me</h3>
+  <p class="xt-p">Laid side by side, the four settings that F-53 fixes for me and F-04 leaves to me. The first one cost me a restart.</p>
+  <div class="xt-tablewrap"><table class="xt-table">
     <thead><tr><th>Setting</th><th>F-53 proposes</th><th>F-04 opened with</th><th>What it decides</th></tr></thead>
     <tbody>
-      <tr class="is-hl"><td>Document type</td><td class="m">KZ</td><td class="m">SA</td><td>Which account types may be posted: SA stopped the vendor account</td></tr>
-      <tr><td>Transaction to be processed</td><td>Outgoing payment, fixed</td><td>The last one chosen</td><td>Which kind of clearing it is: payment out, payment in, credit memo or transfer</td></tr>
-      <tr><td>Bank line</td><td>Bank data box</td><td>First line item, key 50 typed by me</td><td>Where the money leaves, and the amount the bank statement must show</td></tr>
-      <tr><td>Account type</td><td class="m">K</td><td class="m">S</td><td>Which sub-ledger the open items come from</td></tr>
+      <tr class="is-hl"><td>Document type</td><td class="m">KZ</td><td class="m">SA</td><td>Which account types may be posted</td></tr>
+      <tr><td>Transaction to be processed</td><td>Outgoing payment, fixed</td><td>The last one chosen</td><td>The kind of clearing: out, in, credit memo, transfer</td></tr>
+      <tr><td>Bank line</td><td>Bank data box</td><td>First line item, key 50, typed by me</td><td>Where the money leaves</td></tr>
+      <tr><td>Account type</td><td class="m">K</td><td class="m">S</td><td>Which sub-ledger is read</td></tr>
     </tbody>
   </table></div>
 </article>
@@ -1127,8 +1125,8 @@
   <div class="kq" data-pass="6"><script type="application/json">
   [
    {"q":"You open F-53 for one invoice of 1,070.00. Not assigned shows 5,317,390.25. What do you do first?",
-    "a":["Raise the amount in the bank data until the difference disappears","Select all items, deactivate them, then activate only what you are paying","Post, and clear the difference afterwards"],"ok":1,
-    "why":"Nothing is wrong with the data: every open item arrived active, so Assigned is the vendor's whole balance. Deactivate everything and choose again. The amount in the bank data is what really leaves the bank and is not a balancing figure."},
+    "a":["Raise the amount in the bank data until the difference disappears","Select all items, deactivate them, then activate only what you are paying","Use Charge Off Difference so that Not assigned reads 0.00"],"ok":1,
+    "why":"Nothing is wrong with the data: every open item arrived active, so Assigned is the vendor's whole balance. Deactivate everything and choose again. The amount in the bank data is what really leaves the bank and is not a balancing figure, and charging off the difference would clear all 216 items and book the rest as a difference."},
    {"q":"The Amount button brings Not assigned to 0.00. What has been proven?",
     "a":["That the intended invoice is selected","That the payment will post without messages","Only that the active items add up to the payment amount"],"ok":2,
     "why":"Zero proves the sum. With 57 open invoices of the same amount, the system may have activated any of them. The document number proves the choice, and the simulation proves the posting."},
@@ -1142,8 +1140,8 @@
     "a":["Set the account type back to S and continue","Ask for a larger tolerance","Leave without saving and start again with a document type that allows vendor accounts, such as KZ"],"ok":2,
     "why":"The document type lists the account types it may post to, and it sits on a header that can no longer be reached. Changing the account type to S would make the error disappear and select G/L items in place of the vendor's."},
    {"q":"After FBR2 has copied a vendor invoice, which header field is empty and has to be typed every time?",
-    "a":["Reference","Posting date","Document type"],"ok":0,
-    "why":"Dates, period and type are copied, which is why the dates must be changed. Reference is not copied: it holds the vendor's invoice number, and it is one of the fields the duplicate check compares."},
+    "a":["Reference","Tax reporting date","Translation date"],"ok":0,
+    "why":"Dates are copied, the translation date and the tax reporting date included, which is why every date is read before saving. Reference is not copied: it holds the vendor's invoice number, and it is one of the fields the duplicate check compares."},
    {"q":"A vendor invoice was paid yesterday through F-53. Today its amount turns out to be wrong. The period is open. Which order works?",
     "a":["FB08 on the invoice, then FBRA on the payment","FBRA on the clearing document with reset and reverse, then FB08 on the invoice","FBR2 with Generate Inverse Posting for both documents"],"ok":1,
     "why":"FB08 refuses a document with a cleared line, so the clearing goes first. Because the clearing document is a payment, reset and reverse takes the cash posting back as well. An inverse posting from FBR2 is a new, unlinked document and leaves the clearing untouched."},

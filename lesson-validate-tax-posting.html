@@ -68,6 +68,13 @@
   .vt-check td:nth-child(4)::before { content: 'Usual failure: '; font-weight: 600; color: var(--text-muted); }
   .vt-out { font-size: .78rem; }
 }
+
+/* five rule cards: three on the first row, two wider on the second (no orphan card) */
+@media (min-width: 1000px) {
+  .xt-grid.vt-five { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .xt-grid.vt-five > :nth-child(-n+3) { grid-column: span 2; }
+  .xt-grid.vt-five > :nth-child(n+4) { grid-column: span 3; }
+}
 </style>
 </head>
 <body data-page="lesson">
@@ -155,7 +162,7 @@
       <span class="xt-chip is-gold">~35 min · 4 practice documents</span>
     </div>
     <h1 class="xt-h1">Check a posted FI document the way a tax reviewer does: <em>work out what it should say, then prove what it says.</em></h1>
-    <p class="xt-lede">In integration testing on an energy-sector S/4HANA migration, other workstreams post the documents and I check the tax on them. This is my method: the views I open, the fields I read, the arithmetic I do first, how I decide whether a difference is a defect, and how I write it up. Screens are recreated with sample data.</p>
+    <p class="xt-lede">In integration testing on an energy-sector S/4HANA migration, other workstreams post the documents and I sign off the tax on them. This is the method: the six FB03 views I open, the sixteen fields I read, the numbers I compute before I look, how I tell a defect from a design decision, and how I word the verdict. It ends with four posted documents for you to review.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · Tax · integration test</dd></div>
       <div><dt>Transactions</dt><dd>FB03 · SE16N · FTXP · BP</dd></div>
@@ -194,7 +201,7 @@
          {"form":[{"l":"Document Number","v":"1900000476","ro":1},{"l":"Display In","v":"THB","ro":1}],"cols":2,"lw":130},
          {"h":"Tax items"},
          {"grid":{"cols":["G/L",{"t":"Tax Amount","r":1},{"t":"Tax Base","r":1},"Tx",{"t":"Tax Rate","r":1}],
-           "rows":[[{"v":"1540100","co":"4"},{"v":"7,000.00","r":1,"co":"2"},{"v":"120,000.00","r":1,"co":"1"},"V7",{"v":"7.000000","r":1,"co":"3"}]]}}
+           "rows":[[{"v":"1540100","co":"4","cop":"r"},{"v":"7,000.00","r":1,"co":"2"},{"v":"120,000.00","r":1,"co":"1"},"V7",{"v":"7.000000","r":1,"co":"3"}]]}}
        ],"btns":[{"t":"Continue","emph":1}]}}
      ],
      "status":false,
@@ -267,7 +274,7 @@
        {"grid":{"dense":1,"cols":["Fld Name","Frm-Val.","To-Value","More","Output","Technical Name"],
          "rows":[
            ["Company Code",{"v":"TH01","in":1},{"v":"","in":1},"","✓","BUKRS"],
-           {"co":"2","c":["Document Number",{"v":"5000000318","in":1},{"v":"","in":1},"","✓","BELNR"]},
+           {"co":"2","cop":"r","c":["Document Number",{"v":"5000000318","in":1},{"v":"","in":1},"","✓","BELNR"]},
            ["Fiscal Year",{"v":"2026","in":1},{"v":"","in":1},"","✓","GJAHR"]]}}
      ],
      "status":{"type":"S","text":"No values found","co":"3"},
@@ -286,7 +293,7 @@
 <article class="xt-sec" id="views" aria-labelledby="views-h">
   <span class="xt-tag">Lab · FB03</span>
   <h2 class="xt-h2" id="views-h">Each view of FB03 shows one truth <em>and hides another.</em></h2>
-  <p class="xt-p">One sample document, opened in my usual order: a consulting invoice of 200,000.00 THB plus 7% deferred input VAT (D7), shared by two cost centres in two segments, with 3% withholding deducted at payment. Every view answers some questions and hides others.</p>
+  <p class="xt-p">One sample document, opened in my usual order: a consulting invoice of 200,000.00 THB plus 7% deferred input VAT (D7), shared by two cost centres in two segments, with 3% withholding deducted at payment. Click through the six views; each step says what that view proves and what it cannot.</p>
   <div class="xt-box is-tip"><b>Scenario of the sample</b>Company code TH01, vendor 1000234, document 1900000481. Lines: 150,000.00 on cost centre 101010 (profit centre 1010, SEG-A) and 50,000.00 on cost centre 201010 (profit centre 2010, SEG-B). Business place 0001. Withholding type W2 (at payment), code S3.</div>
 
   <div class="sp" data-label="FB03 in my order" data-next="Next view" data-all="Show all views" id="lab-fb03">
@@ -326,9 +333,9 @@
              {"grid":{"dense":1,"cols":["Itm",{"t":"PK","co":"1"},"Account","Description",{"t":"Amount","r":1},"Tx","Cost Center",{"t":"Segment","co":"4"}],
                "rows":[
                  ["1","31","1000234","Domestic service company",{"v":"214,000.00-","r":1},"","",""],
-                 ["2","40","6100100","Consulting expense",{"v":"150,000.00","r":1},{"v":"D7","co":"2"},"101010","SEG-A"],
+                 ["2","40","6100100","Consulting expense",{"v":"150,000.00","r":1},{"v":"D7","co":"2","cop":"r"},"101010","SEG-A"],
                  ["3","40","6100100","Consulting expense",{"v":"50,000.00","r":1},"D7","201010","SEG-B"],
-                 {"co":"3","c":["4","40","1540200","Deferred input VAT",{"v":"14,000.00","r":1},"D7","",""]}
+                 ["4","40","1540200","Deferred input VAT",{"v":"14,000.00","r":1,"co":"3"},"D7","",""]
                ]}}
            ],
            "status":false,
@@ -377,7 +384,7 @@
           {"tcode":"FB03","title":"Display Document: General Ledger View","menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
            "tools":[{"t":"Taxes","co":"6"},"Display Currency","Entry View","Other Ledger"],
            "body":[
-             {"text":"Ledger 0L","co":"1"},
+             {"text":"Ledger 0L","co":"1","cop":"r"},
              {"form":[{"l":"Fisc. Year","v":"2026","ro":1},{"l":"Period","v":"11","ro":1}],"cols":4,"lw":90},
              {"grid":{"dense":1,
                "cols":["L.item","PK","Account","Description",{"t":"Amount","r":1},{"t":"Tx","co":"3"},{"t":"BusPl","co":"4"},"Cost Ctr","Profit Ctr",{"t":"Segment","co":"2"},{"t":"LC2 Amount","r":1,"co":"5"},{"t":"LC3 Amount","r":1}],
@@ -386,8 +393,8 @@
                  ["000002","31","2100100","Trade payables, domestic",{"v":"53,500.00-","r":1},"","0001","","2010","SEG-B",{"v":"1,465.75-","r":1},{"v":"1,465.75-","r":1}],
                  ["000003","40","6100100","Consulting expense",{"v":"150,000.00","r":1},"D7","0001","101010","1010","SEG-A",{"v":"4,109.59","r":1},{"v":"4,109.59","r":1}],
                  ["000004","40","6100100","Consulting expense",{"v":"50,000.00","r":1},"D7","0001","201010","2010","SEG-B",{"v":"1,369.86","r":1},{"v":"1,369.86","r":1}],
-                 {"co":"2","c":["000005","40","1540200","Deferred input VAT",{"v":"10,500.00","r":1},"D7","0001","","1010","SEG-A",{"v":"287.67","r":1},{"v":"287.67","r":1}]},
-                 {"co":"2","c":["000006","40","1540200","Deferred input VAT",{"v":"3,500.00","r":1},"D7","0001","","2010","SEG-B",{"v":"95.89","r":1},{"v":"95.89","r":1}]},
+                 ["000005","40","1540200","Deferred input VAT",{"v":"10,500.00","r":1,"co":"2"},"D7","0001","","1010","SEG-A",{"v":"287.67","r":1},{"v":"287.67","r":1}],
+                 ["000006","40","1540200","Deferred input VAT",{"v":"3,500.00","r":1,"co":"2"},"D7","0001","","2010","SEG-B",{"v":"95.89","r":1},{"v":"95.89","r":1}],
                  {"total":1,"c":["","","","",{"v":"0.00","r":1},"","","","","",{"v":"0.00","r":1},{"v":"0.00","r":1}]}
                ]}}
            ],
@@ -418,7 +425,7 @@
                {"form":[{"l":"Document Number","v":"1900000481","ro":1},{"l":"Display In","v":"THB","ro":1}],"cols":2,"lw":130},
                {"h":"Tax items"},
                {"grid":{"cols":["G/L",{"t":"Tax Amount","r":1},{"t":"Tax Base","r":1},"Tx",{"t":"Tax Rate","r":1}],
-                 "rows":[[{"v":"1540200","co":"4"},{"v":"14,000.00","r":1,"co":"2"},{"v":"200,000.00","r":1,"co":"1"},{"v":"D7","co":"3"},{"v":"7.000000","r":1}]]}}
+                 "rows":[[{"v":"1540200","co":"4","cop":"r"},{"v":"14,000.00","r":1,"co":"2"},{"v":"200,000.00","r":1,"co":"1"},{"v":"D7","co":"3","cop":"r"},{"v":"7.000000","r":1}]]}}
              ],"btns":[{"t":"Continue","emph":1},"Display Currency"]}}
            ],
            "status":false,
@@ -446,7 +453,7 @@
                {"grid":{"dense":1,"cols":["Name of WTax Type","W/tax code",{"t":"W/Tax Base","r":1},{"t":"W/Tax Amt","r":1},{"t":"W/Tax Base LC","r":1},{"t":"W/Tax Amnt LC","r":1}],
                  "rows":[
                    ["Deduct at invoice (W1)","",{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}],
-                   {"sel":1,"c":[{"v":"Deduct at payment (W2)","co":"2"},{"v":"S3","co":"2"},{"v":"200,000.00","r":1,"co":"3"},{"v":"0.00","r":1,"co":"4"},{"v":"200,000.00","r":1},{"v":"0.00","r":1}]}
+                   {"sel":1,"c":[{"v":"Deduct at payment (W2)","co":"2","cop":"r"},{"v":"S3","co":"2","cop":"r"},{"v":"200,000.00","r":1,"co":"3"},{"v":"0.00","r":1,"co":"4"},{"v":"200,000.00","r":1},{"v":"0.00","r":1}]}
                  ]}}
              ],"btns":[{"t":"Continue","emph":1},"Cancel"]}}
            ],
@@ -470,8 +477,8 @@
 <!-- ================= 5 · FIELD CHECKLIST ================= -->
 <article class="xt-sec" id="fields" aria-labelledby="fields-h">
   <span class="xt-tag">Field checklist</span>
-  <h2 class="xt-h2" id="fields-h">Sixteen fields in five tables, <em>one rule for each.</em></h2>
-  <p class="xt-p">Every field I check lives in one of five tables and has one rule. Pick a layer in the figure; the table below is the same list in reading order, with the failure I meet most often.</p>
+  <h2 class="xt-h2" id="fields-h">Sixteen fields, from header to universal journal, <em>one rule for each.</em></h2>
+  <p class="xt-p">All but one of the fields I check live in five tables; the partner's branch code comes from the business partner. Pick a layer in the figure to see what I read there. The table below is the same list in reading order, with the failure I meet most often.</p>
 
   <div class="xf" data-fig="document"><script type="application/json">
   {"label":"What I check on each layer of an FI document: header, line items, tax data, withholding data and the universal journal with three currencies","fallback":"BKPF header: key, document type, dates, reference, reversal. BSEG line items: posting key, tax code, business place, cost object. BSET tax data: code, base, amount, account in three currencies. WITH_ITEM withholding: type, code, recipient type, base, amount. ACDOCA universal journal: ledger, profit centre, segment, LC1, LC2, LC3.",
@@ -599,7 +606,7 @@
   <span class="xt-tag">Expected values</span>
   <h2 class="xt-h2" id="expected-h">Expected values are computed, <em>never read off the screen you are checking.</em></h2>
   <p class="xt-p">If I open the document first, I end up agreeing with it. So I compute every number from the scenario before I look. Five rules cover almost every posting.</p>
-  <div class="xt-grid">
+  <div class="xt-grid vt-five">
     <div class="xt-card"><span class="k">Rule 1</span><h3>VAT from the base</h3><p>Tax = base × rate, rounded to two decimals; the posted amount may differ by 0.01 at most. 200,000.00 × 7% = 14,000.00.</p></div>
     <div class="xt-card"><span class="k">Rule 2</span><h3>Withholding from the base, never the gross</h3><p>3% of 200,000.00 is 6,000.00. 3% of 214,000.00 is 6,420.00, which is wrong by 420.00, the withholding on the VAT.</p></div>
     <div class="xt-card"><span class="k">Rule 3</span><h3>Divide, then round</h3><p>LC2 = 214,000.00 ÷ 36.50 = 5,863.01. Multiplying back, 5,863.01 × 36.50 = 213,999.865: the rounded value hides about 0.13 THB. I never check a conversion in reverse.</p></div>
@@ -646,6 +653,8 @@
    "done":"Balanced: 214,000.00 on each side. The deferred VAT of 14,000.00 does not move in this document; a separate transfer document moves it to input VAT, and I check that one as its own Pattern 3 document."}
   </script></div>
 
+  <p class="xt-p">The beam proves the arithmetic; it does not prove the split. For that I read the payment in <code class="tk is-t">ACDOCA</code>, filtered on the leading ledger, and compare each line with the shares I wrote down before.</p>
+
   <figure class="sg-fig">
     <script type="application/json">
     {"tcode":"SE16N","title":"Display of Entries Found","menu":["Table Entry","Edit","Goto","Settings","System","Help"],
@@ -658,8 +667,8 @@
            ["0L","1500000252","000002","2100100","","2010","SEG-B",{"v":"53,500.00","r":1},{"v":"1,465.75","r":1}],
            ["0L","1500000252","000003","1110100","","1010","SEG-A",{"v":"156,000.00-","r":1},{"v":"4,273.97-","r":1}],
            ["0L","1500000252","000004","1110100","","2010","SEG-B",{"v":"52,000.00-","r":1},{"v":"1,424.65-","r":1,"co":"4"}],
-           {"co":"3","c":["0L","1500000252","000005","2160100","WIT","1010","SEG-A",{"v":"4,500.00-","r":1},{"v":"123.29-","r":1}]},
-           {"co":"3","c":["0L","1500000252","000006","2160100","WIT","2010","SEG-B",{"v":"1,500.00-","r":1},{"v":"41.10-","r":1}]},
+           ["0L","1500000252","000005","2160100","WIT","1010","SEG-A",{"v":"4,500.00-","r":1,"co":"3"},{"v":"123.29-","r":1}],
+           ["0L","1500000252","000006","2160100","WIT","2010","SEG-B",{"v":"1,500.00-","r":1,"co":"3"},{"v":"41.10-","r":1}],
            {"total":1,"c":["","","","","","","",{"v":"0.00","r":1},{"v":"0.00","r":1}]}
          ]}}
      ],
@@ -693,8 +702,8 @@
   <div class="xc"><script type="application/json">
   {"title":"Variance found: what is it?",
    "inputs":[
-     {"k":"design","l":"Does the posted value match the functional design?","opts":[["No, the design says otherwise",0],["Yes, the system did what the design says",1],["I have not read the design yet",2]]},
-     {"k":"data","l":"Was the step posted with the data the script prescribes?","opts":[["Yes",1],["No, other data was keyed",0]]},
+     {"k":"design","l":"Does the posted value match the functional design?","opts":[["No, design differs",0],["Yes, as designed",1],["Design not read yet",2]]},
+     {"k":"data","l":"Was the step posted with the data the script prescribes?","opts":[["Yes",1],["No, other data",0]]},
      {"k":"agreed","l":"Is it on the list of agreed decisions?","opts":[["No",0],["Yes",1]]},
      {"k":"repro","l":"Does a second document, differing in one variable, show it too?","opts":[["Yes",1],["No",0],["Not tried yet",2]]}],
    "out":[
@@ -717,6 +726,7 @@
     <li><b>Tight red boxes.</b> Each box frames the value named in the text and nothing else.</li>
     <li><b>One-line captions.</b> Ending “as expected result” when it passes. “FI document”, not an abbreviation.</li>
   </ul>
+  <p class="xt-p">The fourth rule needs one piece of preparation. A default layout rarely shows every tax field in one picture, so I build my own once and use it for every capture.</p>
 
   <figure class="sg-fig">
     <script type="application/json">
@@ -727,8 +737,8 @@
        {"pop":{"title":"Change Layout","w":640,"body":[
          {"tabs":["Displayed Columns","Sort Order","Filter","View","Display"],"on":0},
          {"cols":[
-           [{"h":"Column Content"},{"grid":{"dense":1,"cols":["Column Name"],"rows":[["Account"],["Description"],["Amount"],{"co":"1","c":["Tax Code"]},{"co":"1","c":["Withholding Tax"]},{"co":"1","c":["Business Place"]},["Cost Center"],["Profit Center"],{"co":"1","c":["Segment"]},["Amount in LC2"],["Amount in LC3"]]}}],
-           [{"h":"Column Set"},{"grid":{"dense":1,"cols":["Column Name"],"rows":[{"co":"2","c":["Order"]},{"co":"2","c":["WBS Element"]},{"co":"2","c":["Network"]},["Assignment"],["Text"],["Partner Profit Center"]]}}]
+           [{"h":"Column Content"},{"grid":{"dense":1,"cols":["Column Name"],"rows":[["Account"],["Description"],["Amount"],{"co":"1","cop":"r","c":["Tax Code"]},{"co":"1","cop":"r","c":["Withholding Tax"]},{"co":"1","cop":"r","c":["Business Place"]},["Cost Center"],["Profit Center"],{"co":"1","cop":"r","c":["Segment"]},["Amount in LC2"],["Amount in LC3"]]}}],
+           [{"h":"Column Set"},{"grid":{"dense":1,"cols":["Column Name"],"rows":[{"co":"2","cop":"r","c":["Order"]},{"co":"2","cop":"r","c":["WBS Element"]},{"co":"2","cop":"r","c":["Network"]},["Assignment"],["Text"],["Partner Profit Center"]]}}]
          ]}
        ],"btns":[{"t":"Transfer","emph":1},{"t":"Save Layout","co":"3"},"Cancel"]}}
      ],
@@ -742,6 +752,7 @@
     </script>
   </figure>
 
+  <p class="xt-p">With the layout in place, the captures go into the evidence block in the order of the argument. Here are the six parts of the block for the sample invoice, shuffled: put them back in order.</p>
   <div class="xo"><script type="application/json">
   {"title":"Capture the evidence in order",
    "items":["Source document screen that shows the FI document number","FB03 document header: reference key, reversed-with blank","FB03 general ledger view, ledger 0L, tax fields in one picture","Taxes popup and vendor-line withholding data: code, base, amount","Configuration proof: rate and tax account of the code","Actual result typed, then read back"],
@@ -883,14 +894,14 @@
   <span class="xt-tag">Self-check</span>
   <h2 class="xt-h2" id="check-h">Eight judgement calls, <em>six to pass.</em></h2>
   <div class="kq" data-pass="6"><script type="application/json">
-  [{"q":"An invoice shows withholding type W2, code S3, base 200,000.00 and amount 0.00. What do you write?","a":["Defect: the withholding was not calculated","WHT type and code correct; amount posts at payment. Then check the payment.","Test-data problem: the vendor master is wrong"],"ok":1,"why":"An at-payment type always shows zero on the invoice. The amount is created by the payment, so that is where you check it. Calling the zero a defect is the most common false finding on invoices."},
-   {"q":"The entry view shows one VAT line of 14,000.00; the ledger view shows two, 10,500.00 and 3,500.00. Which view do you sign off from?","a":["The ledger view, ledger 0L: the split lines carry the segments you have to check","The entry view, because it matches the tax invoice","Either, as long as the total is 14,000.00"],"ok":0,"why":"Document splitting happens after entry. Only the ledger view shows each split line with its profit centre and segment, and only ledger 0L is accepted as evidence."},
+  [{"q":"An invoice shows withholding type W2, code S3, base 200,000.00 and amount 0.00. What do you write?","a":["Defect: the 3% withholding of 6,000.00 is missing from the invoice","Type and code correct; amount posts at payment. Then check the payment","Test-data problem: the vendor master offers the wrong withholding type"],"ok":1,"why":"An at-payment type always shows zero on the invoice. The amount is created by the payment, so that is where you check it. Calling the zero a defect is the most common false finding on invoices."},
+   {"q":"The entry view shows one VAT line of 14,000.00; the ledger view shows two, 10,500.00 and 3,500.00. Which view do you sign off from?","a":["The ledger view in 0L: only the split lines show each segment","The entry view: it matches the vendor's tax invoice line for line","Either view: both show the same 14,000.00 of VAT in total"],"ok":0,"why":"Document splitting happens after entry. Only the ledger view shows each split line with its profit centre and segment, and only ledger 0L is accepted as evidence."},
    {"q":"Taxes shows code V7, base 120,000.00, tax 7,000.00. The paper invoice says 100,000.00 at 7% plus 20,000.00 without VAT. What do you look for first?","a":["A rounding difference","A wrong rate in the tax code","A line carrying V7 that should carry another code"],"ok":2,"why":"The base is the sum of all lines with the code. 120,000.00 is the taxed and the untaxed line together, so one line has the wrong code. The rate is fine: 7,000.00 was keyed from the paper."},
    {"q":"A consulting invoice of 120,000.00 plus 8,400.00 VAT is paid with 3% withholding. What withholding amount do you expect?","a":["3,852.00","3,600.00","3,729.00"],"ok":1,"why":"Withholding is computed on the base before VAT: 120,000.00 × 3% = 3,600.00. 3,852.00 is 3% of the gross; the extra 252.00 is withholding on the VAT."},
-   {"q":"Every LC1 value on a USD invoice divided by its amount gives 35.80. The posting-date rate is 36.50. Where do you flag it?","a":["On the header: the translation date or rate that produced the whole column","On every LC1 cell, one finding each","On the vendor line only, because it is the total"],"ok":0,"why":"One cause, one finding. All LC1 values follow from the header rate, so the finding is the translation date. Listing every cell makes one problem look like four."},
-   {"q":"You are sure a value is wrong and the input data matches the script. What do you do before writing a defect?","a":["Write it now, while it is fresh","Ask in chat whether others have seen it","Check the list of agreed decisions and reproduce it on a second document"],"ok":2,"why":"An agreed design decision is not a defect, and a variance seen on one document may come from that document's data. Two checks, then one defect with one anchor document."},
-   {"q":"The day after you raised a defect, you find the step was posted with another tax code than the script prescribes. What now?","a":["Keep the defect open, the result is still wrong","Withdraw it at once, in the same thread, and ask the step owner to post again with the prescribed code","Close it quietly and say nothing"],"ok":1,"why":"It is a test-data problem: the system did what it was told. Retracting fast and in writing keeps the defect list honest and your next finding credible."},
-   {"q":"Which capture counts as evidence for segment?","a":["FB03 entry view with the segment column","FB03 general ledger view in ledger 2L","FB03 general ledger view in ledger 0L, full screen, segment boxed"],"ok":2,"why":"The entry view shows segment only on some lines, and 2L is the tax ledger. The leading ledger, with the value boxed and the screen whole, is what a stranger can verify."}]
+   {"q":"Every LC1 value on a USD invoice divided by its amount gives 35.80. The posting-date rate is 36.50. Where do you flag it?","a":["On the header's translation date: it set the rate for every line","On every LC1 cell: each value is wrong, so each is a finding","On the vendor line's LC1: it is the total the others build"],"ok":0,"why":"One cause, one finding. All LC1 values follow from the header rate, so the finding is the translation date. Listing every cell makes one problem look like four."},
+   {"q":"You are sure a value is wrong and the input data matches the script. What do you do before writing a defect?","a":["Write it at once, with the evidence, while the details are fresh","Ask the configuration owner in chat whether a setting changed","Check the agreed decisions and reproduce it on a second document"],"ok":2,"why":"An agreed design decision is not a defect, and a variance seen on one document may come from that document's data. Two checks, then one defect with one anchor document."},
+   {"q":"The day after you raised a defect, you find the step was posted with another tax code than the script prescribes. What now?","a":["Keep it open: the posted result is still wrong, whatever the cause","Withdraw it in the same thread and ask for a new posting with the script's code","Lower its priority and wait for the developer's analysis"],"ok":1,"why":"It is a test-data problem: the system did what it was told. A defect left open, even at low priority, sends a developer looking for a bug that does not exist. Retracting fast and in writing keeps the defect list honest and your next finding credible."},
+   {"q":"Which capture counts as evidence for segment?","a":["FB03 entry view with the segment column added, full screen, segment boxed","FB03 general ledger view in ledger 2L, full screen, segment boxed","FB03 general ledger view in ledger 0L, full screen, segment boxed"],"ok":2,"why":"The entry view shows segment only on some lines, and 2L is the tax ledger. The leading ledger, with the value boxed and the screen whole, is what a stranger can verify."}]
   </script></div>
 
   <h3 class="xt-h3">Where to go next</h3>

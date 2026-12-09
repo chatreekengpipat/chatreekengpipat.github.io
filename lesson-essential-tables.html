@@ -39,7 +39,7 @@
 
   /* German roots: technical name, German word, meaning */
   .et-roots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 268px), 1fr)); gap: .5rem; margin: 1rem 0 1.2rem; padding: 0; list-style: none; }
-  .et-roots li { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); gap: .1rem .7rem; align-items: baseline; padding: .55rem .8rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); min-width: 0; }
+  .et-roots li { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); gap: .1rem .7rem; align-items: baseline; padding: .55rem .8rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); min-width: 0; align-content: center; }
   .et-roots code { grid-row: span 2; align-self: center; font: 600 .8rem/1.2 'JetBrains Mono', monospace; color: var(--accent); }
   .et-roots i { font-style: normal; font-size: .86rem; font-weight: 600; color: var(--text-strong); overflow-wrap: break-word; }
   .et-roots span { font-size: .78rem; line-height: 1.35; color: var(--text-muted); }
@@ -209,6 +209,7 @@
   </table></div>
   <div class="xt-box is-tip"><b>From practice</b>Clearing adds no row. A payment does not point at its invoice: the invoice's vendor line receives the payment's number in <code>AUGBL</code>, with <code>AUGDT</code> and <code>AUGGJ</code>, and moves from the open items (<code>BSIK</code>) to the cleared items (<code>BSAK</code>). That one update is the only bridge between the two documents.</div>
 
+  <p class="xt-p">The 13 is not a constant. Change the vendor or the document and count again: each choice below adds rows to a different table, and that is exactly where a report that assumes "one row per document" starts to double count.</p>
   <div class="xc"><script type="application/json">
   {"title":"Rows written by one vendor invoice",
    "inputs":[
@@ -233,7 +234,7 @@
 <article class="xt-sec" id="names" aria-labelledby="names-h">
   <span class="xt-tag">Reading the names</span>
   <h2 class="xt-h2" id="names-h">Table names look like noise until you see the pattern. <em>Then BSAK reads like a sentence.</em></h2>
-  <p class="xt-p">I need roughly 150 tables, and more than their names I need to know how they join. Every table answers one of three questions, and a report is a join across the three layers.</p>
+  <p class="xt-p">My field guide lists roughly 150 tables. Knowing how they join matters more than knowing their names, and the names help: every table answers one of three questions, and a report is a join across the three layers.</p>
   <div class="xt-grid">
     <div class="xt-card"><span class="k">Who or what</span><h3>Master data</h3><p><code class="tk is-t">LFA1</code> <code class="tk is-t">LFBW</code> <code class="tk is-t">BUT000</code> <code class="tk is-t">CSKS</code>. The vendor, the partner, the cost centre. A wrong value here repeats on every document.</p></div>
     <div class="xt-card"><span class="k">What happened</span><h3>Transaction data</h3><p><code class="tk is-t">BKPF</code> <code class="tk is-t">BSEG</code> <code class="tk is-t">BSET</code> <code class="tk is-t">WITH_ITEM</code> <code class="tk is-t">ACDOCA</code>. Written by a posting, one document at a time.</p></div>
@@ -315,20 +316,20 @@
      {"id":"ACDOCA","group":"led","s":"universal journal","pos":[4.9,1.1,-4.64]},
      {"id":"CSKS","group":"led","small":true,"pos":[6.46,0.4,-4.9]},
      {"id":"CEPC","group":"led","small":true,"pos":[4.38,0.4,-2.82]},
-     {"id":"LFA1","group":"md","s":"supplier","pos":[3.64,0.75,4.65]},
+     {"id":"LFA1","group":"md","pos":[3.64,0.75,4.65]},
      {"id":"LFBW","group":"md","small":true,"pos":[1.3,0.4,5.95]},
      {"id":"CVI_VEND_LINK","group":"md","small":true,"pos":[2.08,0.4,7.25]},
-     {"id":"BUT000","group":"md","s":"partner","pos":[1.82,0.75,4.91]},
+     {"id":"BUT000","group":"md","pos":[1.82,0.75,4.91]},
      {"id":"DFKKBPTAXNUM","group":"md","small":true,"pos":[4.42,0.4,5.95]},
-     {"id":"T059P","group":"wcf","s":"types","pos":[-3.12,0.4,5.69]},
-     {"id":"T059Z","group":"wcf","s":"codes","pos":[-3.9,0.75,6.99]},
+     {"id":"T059P","group":"wcf","pos":[-3.12,0.4,5.69]},
+     {"id":"T059Z","group":"wcf","pos":[-3.9,0.75,6.99]},
      {"id":"T030","group":"wcf","small":true,"pos":[-2.08,0.4,4.65]},
-     {"id":"T007A","group":"vcf","s":"tax codes","pos":[-6.43,0.4,3.03]},
+     {"id":"T007A","group":"vcf","pos":[-6.43,0.4,3.03]},
      {"id":"A003","group":"vcf","small":true,"pos":[-5.13,0.4,0.95]},
      {"id":"KONP","group":"vcf","small":true,"pos":[-6.43,0.75,-0.09]},
-     {"id":"T030K","group":"vcf","s":"tax accounts","pos":[-7.73,1.1,1.99]},
-     {"id":"T001","group":"org","s":"company code","pos":[5.39,1.45,2.51]},
-     {"id":"TCURR","group":"org","s":"rates","pos":[7.47,0.75,0.43]},
+     {"id":"T030K","group":"vcf","pos":[-7.73,1.1,1.99]},
+     {"id":"T001","group":"org","pos":[5.39,1.45,2.51]},
+     {"id":"TCURR","group":"org","pos":[7.47,0.75,0.43]},
      {"id":"TCURX","group":"org","small":true,"pos":[6.43,0.4,1.73]}],
    "links":[
      ["BKPF","BSEG"],["BSEG","BSAK"],["BSAK","BKPF"],["BSEG","BSEC"],
@@ -560,6 +561,7 @@
   </div>
 
   <h3 class="xt-h3" id="lab-f1">Lab 2 · From a screen field to its table</h3>
+  <p class="xt-p">Lab 1 started from a table name I already knew. Usually I start from a field on a screen and a question about it, and the label on the screen is no help.</p>
   <div class="sp" data-label="F1 steps" data-next="Next screen" data-all="Show all screens">
     <div class="sp-stage">
       <div class="sp-step" id="f1-1" data-k="1" data-t="Field">
@@ -892,12 +894,12 @@
   {"title":"Inverted date: what TCURR stores",
    "inputs":[
      {"k":"d","l":"Day","v":21,"step":1,"min":1},
-     {"k":"m","l":"Month","v":9,"step":1,"min":1},
+     {"k":"m","l":"Month","opts":[["01 · January",1],["02 · February",2],["03 · March",3],["04 · April",4],["05 · May",5],["06 · June",6],["07 · July",7],["08 · August",8],["09 · September",9],["10 · October",10],["11 · November",11],["12 · December",12]],"sel":8},
      {"k":"y","l":"Year","v":2026,"step":1,"min":1900}],
    "out":[
      {"k":"ymd","l":"YYYYMMDD","f":"y * 10000 + m * 100 + d","hide":true},
      {"l":"Date as YYYYMMDD","f":"'' + ymd","text":true},
-     {"l":"Stored in GDATU: 99999999 − YYYYMMDD","f":"'' + (99999999 - ymd)","text":true,"cls":"key"},
+     {"l":"Stored in GDATU: 99999999 − YYYYMMDD","f":"d >= 1 && d <= 31 && d == floor(d) ? '' + (99999999 - ymd) : 'Enter a day from 1 to 31'","text":true,"cls":"key"},
      {"l":"Against 01.01.2026, stored as 79739898","f":"99999999 - ymd < 79739898 ? 'Smaller number, newer date: it sorts first.' : 99999999 - ymd > 79739898 ? 'Larger number, older date: it sorts after.' : 'The same day.'","text":true}],
    "note":"The system uses the most recent rate whose valid-from date is on or before the translation date."}
   </script></div>
@@ -912,7 +914,7 @@
          {"grid":{"dense":1,"cols":["Fld Name",{"t":"Value","w":"128px","co":"1"},{"t":"Value Unconverted","co":"2"},"Technical Field Name"],
            "rows":[
              ["Client","800","800","MANDT"],
-             ["Exchange Rate Type",{"v":"M","r":1,"co":"3"},"M","KURST"],
+             ["Exchange Rate Type",{"v":"M","co":"3","cop":"r"},"M","KURST"],
              ["From currency","USD","USD","FCURR"],
              ["To-currency","THB","THB","TCURR"],
              {"sel":1,"c":["Valid from","21.09.2026","79739078","GDATU"]},
@@ -1028,8 +1030,8 @@
   <p class="xt-p">Six right answers pass. Each explanation names the read that settles it.</p>
   <div class="kq" data-pass="6"><script type="application/json">
   [{"q":"A withholding report lists invoice 1900000425 with a base of 25,000.00 and a tax of 0.00. What do you check first?",
-    "a":["The rate of the withholding code in T059Z","The posting time of the type in T059P, then whether the invoice is cleared","The source code of the report"],"ok":1,
-    "why":"An at-payment type leaves zero tax on the invoice row by design. If the invoice is still open there is no payment row yet, so 0.00 is complete and correct. The rate only matters once a tax amount exists."},
+    "a":["The rate of the withholding code in T059Z","The posting time of the type in T059P, then whether the invoice is cleared","The vendor's liability in LFBW"],"ok":1,
+    "why":"An at-payment type leaves zero tax on the invoice row by design. If the invoice is still open there is no payment row yet, so 0.00 is complete and correct. The rate only matters once a tax amount exists, and LFBW is not the issue either: without the liability there would be no WITH_ITEM row at all, not a row with a base."},
    {"q":"The input VAT account shows 8,400.00 more than the VAT return for the month. Which read finds the cause fastest?",
     "a":["BSET for the period, set against the postings on the tax account","TCURR for the month-end rate","LFA1 for the vendors' tax numbers"],"ok":0,
     "why":"The return is built from BSET. A manual posting to the tax account without a tax code moves the balance and writes no BSET row, so the document that is in the account and not in BSET is the answer."},
@@ -1037,11 +1039,11 @@
     "a":["LFBW is missing the withholding type","WITH_ITEM has two rows for the document","The program reads the vendor from the WIT line in BSEG, which carries no LIFNR"],"ok":2,
     "why":"The withholding payable line is a G/L line. With no supplier number on it, a loop keeps the previous value. The vendor is WITH_ITEM-WT_ACCO, joined by the document key."},
    {"q":"A profit-centre report shows 1,200.00 of withholding tax for a payment whose certificate says 3,000.00. Your first move?",
-    "a":["Raise a defect: the report lost 1,800.00","Read ACDOCA for the payment with RLDNR = 0L and KTOSL = WIT, and add up the non-zero lines","Recalculate 3% of the invoice base"],"ok":1,
+    "a":["Raise a defect: the report lost 1,800.00","Recalculate 3% of the invoice base","Read ACDOCA for the payment with RLDNR = 0L and KTOSL = WIT, and add up the non-zero lines"],"ok":2,
     "why":"Document splitting can turn one withholding line into several ledger lines, one per profit centre. 1,200.00 on one profit centre and 1,800.00 on another add up to the 3,000.00 in BSEG. Both reports can be right."},
    {"q":"An amount extract for the Omani company code is exactly ten times the amounts on screen. Which table explains it?",
-    "a":["TCURX","TCURR","T001"],"ok":0,
-    "why":"Amounts are stored as if every currency had two decimals. OMR has three, listed in TCURX, so the stored value must be divided by ten. Screens do it; a raw extract does not."},
+    "a":["TCURR: the extract applied a rate","TCURX: the decimal places of the currency","T001: the local currency of the company code"],"ok":1,
+    "why":"Amounts are stored as if every currency had two decimals. OMR has three, listed in TCURX, so the stored value must be divided by ten. Screens do it; a raw extract does not. A rate would not give exactly ten on every line, and T001 only says the currency is OMR, not how it is stored."},
    {"q":"A withholding certificate prints the vendor master's name, but the payment went to an individual typed into the invoice. Which table holds the name that should print?",
     "a":["BUT000","LFA1","BSEC"],"ok":2,
     "why":"A payee typed into the document is stored in BSEC against the vendor line and overrides the master data for that document only. LFA1 shows the account holder."},

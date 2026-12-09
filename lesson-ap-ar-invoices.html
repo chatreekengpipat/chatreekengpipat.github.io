@@ -54,6 +54,17 @@
   .iv-mirror td b { color: var(--text-strong); }
   .iv-fine { font-size: .84rem; line-height: 1.55; color: var(--text-muted); max-width: 78ch; margin: .6rem 0 1.5rem; }
   .iv-lead { font-size: 1.06rem; }
+
+  /* on a phone the two message tables become one card per row: type chip on the left, the text stacked beside it */
+  @media (max-width: 600px) {
+    .iv-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .iv-stack tbody tr { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); column-gap: .7rem; row-gap: .2rem; padding: .7rem .8rem; border-bottom: 1px solid var(--border); }
+    .iv-stack tbody tr:last-child { border-bottom: 0; }
+    .iv-stack tbody tr.is-hl { background: var(--accent-bg); }
+    .iv-stack td { display: block; padding: 0; border: 0; grid-column: 2; min-width: 0; background: none !important; }
+    .iv-stack td.iv-tc { grid-column: 1; grid-row: 1 / span 3; }
+    .iv-stack td:nth-child(3) { color: var(--text-muted); font-size: .8rem; }
+  }
 </style>
 </head>
 <body data-page="lesson">
@@ -649,31 +660,31 @@
   <h2 class="xt-h2" id="messages-h">A warning is a question from the system. <em>I should be able to say why I pressed Enter.</em></h2>
   <p class="xt-p">The status bar speaks in four types, each asking for a different reaction. The yellow one gets people into trouble, because Enter makes it go away.</p>
 
-  <div class="xt-tablewrap"><table class="xt-table">
+  <div class="xt-tablewrap"><table class="xt-table iv-stack">
     <thead><tr><th>Type</th><th>What it is</th><th>What the screen does</th><th>What I do</th></tr></thead>
     <tbody>
-      <tr><td><span class="iv-type is-s">S</span></td><td>Success or status, green</td><td>nothing is held</td><td>carry on</td></tr>
-      <tr class="is-hl"><td><span class="iv-type is-w">W</span></td><td>Warning, yellow</td><td>cells stay locked until acknowledged</td><td>read it to the end, decide, then Enter</td></tr>
-      <tr><td><span class="iv-type is-e">E</span></td><td>Error, red</td><td>only the faulty field stays open</td><td>fix that field, then Enter</td></tr>
-      <tr><td><span class="iv-type is-i">I</span></td><td>Information, a popup</td><td>waits for the confirm button</td><td>read it, then confirm</td></tr>
+      <tr><td class="iv-tc"><span class="iv-type is-s">S</span></td><td>Success or status, green</td><td>nothing is held</td><td>carry on</td></tr>
+      <tr class="is-hl"><td class="iv-tc"><span class="iv-type is-w">W</span></td><td>Warning, yellow</td><td>cells stay locked until acknowledged</td><td>read it to the end, decide, then Enter</td></tr>
+      <tr><td class="iv-tc"><span class="iv-type is-e">E</span></td><td>Error, red</td><td>only the faulty field stays open</td><td>fix that field, then Enter</td></tr>
+      <tr><td class="iv-tc"><span class="iv-type is-i">I</span></td><td>Information, a popup</td><td>waits for the confirm button</td><td>read it, then confirm</td></tr>
     </tbody>
   </table></div>
 
   <h3 class="xt-h3">Every message I met in these four transactions</h3>
-  <div class="xt-tablewrap"><table class="xt-table">
+  <div class="xt-tablewrap"><table class="xt-table iv-stack">
     <thead><tr><th>Message</th><th>Type</th><th>Where</th><th>What it meant, and what I did</th></tr></thead>
     <tbody>
-      <tr><td class="iv-msg">Account 6100100 requires an account assignment relevant to cost accounting</td><td><span class="iv-type is-e">E</span></td><td>FB60, FB65 item</td><td>The expense account is a cost element. Cost centre on the same line.</td></tr>
-      <tr><td class="iv-msg">Entry is not numeric</td><td><span class="iv-type is-e">E</span></td><td>item table</td><td>A cost centre typed into the frozen Amount column.</td></tr>
-      <tr><td class="iv-msg">Make an entry in mandatory field "Bus.Place/Sectn"</td><td><span class="iv-type is-e">E</span></td><td>FB70 header</td><td>Business place empty. Key the branch that issues the tax invoice.</td></tr>
-      <tr><td class="iv-msg">Country/region of declaration tax ID TH01 V7 not filled for plants abroad</td><td><span class="iv-type is-w">W</span></td><td>FB60; with DO on FB70 and FB75</td><td>Changed no amount. Read, Enter. <span class="iv-tbc">to confirm</span> whether it should appear at all.</td></tr>
-      <tr><td>A custom warning that the tax code is not the one the vendor master allows</td><td><span class="iv-type is-w">W</span></td><td>FB60, at simulation</td><td>A project check of my code against the vendor. In real work, the moment to ask whether V7 or D7 is right.</td></tr>
-      <tr><td class="iv-msg">Data was copied</td><td><span class="iv-type is-w">W</span></td><td>FB65, after Inv. Ref.</td><td>Payment terms were taken from the referenced invoice. Enter.</td></tr>
-      <tr><td class="iv-msg">Net due date on 15.06.2026 is in the past</td><td><span class="iv-type is-w">W</span></td><td>FB65</td><td>The referenced invoice is already due. Enter.</td></tr>
-      <tr><td class="iv-msg">Tax entered incorrect (code V7, amount 0.00), correct 7.49 THB</td><td><span class="iv-type is-w">W</span></td><td>Check Tax Data</td><td>Calculate tax not ticked. Do not accept: go back and tick it.</td></tr>
-      <tr><td class="iv-msg">Item 001 must be corrected <span class="iv-fine">(F5A049)</span></td><td><span class="iv-type is-s">S</span></td><td>FB65</td><td>Success icon, yet Simulate stayed shut. Item 001 is the vendor line. Story below.</td></tr>
-      <tr><td class="iv-msg">Automatically created line items will be deleted</td><td><span class="iv-type is-i">I</span></td><td>back from a simulation</td><td>Tax and withholding lines are rebuilt next time. Confirm.</td></tr>
-      <tr><td class="iv-msg">Data will be lost. Do you want to exit editing?</td><td><span class="iv-type is-i">I</span></td><td>Shift+F3</td><td>Yes, at the end of every practice run.</td></tr>
+      <tr><td class="iv-msg">Account 6100100 requires an account assignment relevant to cost accounting</td><td class="iv-tc"><span class="iv-type is-e">E</span></td><td>FB60, FB65 item</td><td>The expense account is a cost element. Cost centre on the same line.</td></tr>
+      <tr><td class="iv-msg">Entry is not numeric</td><td class="iv-tc"><span class="iv-type is-e">E</span></td><td>item table</td><td>A cost centre typed into the frozen Amount column.</td></tr>
+      <tr><td class="iv-msg">Make an entry in mandatory field "Bus.Place/Sectn"</td><td class="iv-tc"><span class="iv-type is-e">E</span></td><td>FB70 header</td><td>Business place empty. Key the branch that issues the tax invoice.</td></tr>
+      <tr><td class="iv-msg">Country/region of declaration tax ID TH01 V7 not filled for plants abroad</td><td class="iv-tc"><span class="iv-type is-w">W</span></td><td>FB60; with DO on FB70 and FB75</td><td>Changed no amount. Read, Enter. <span class="iv-tbc">to confirm</span> whether it should appear at all.</td></tr>
+      <tr><td>A custom warning that the tax code is not the one the vendor master allows</td><td class="iv-tc"><span class="iv-type is-w">W</span></td><td>FB60, at simulation</td><td>A project check of my code against the vendor. In real work, the moment to ask whether V7 or D7 is right.</td></tr>
+      <tr><td class="iv-msg">Data was copied</td><td class="iv-tc"><span class="iv-type is-w">W</span></td><td>FB65, after Inv. Ref.</td><td>Payment terms were taken from the referenced invoice. Enter.</td></tr>
+      <tr><td class="iv-msg">Net due date on 15.06.2026 is in the past</td><td class="iv-tc"><span class="iv-type is-w">W</span></td><td>FB65</td><td>The referenced invoice is already due. Enter.</td></tr>
+      <tr><td class="iv-msg">Tax entered incorrect (code V7, amount 0.00), correct 7.49 THB</td><td class="iv-tc"><span class="iv-type is-w">W</span></td><td>Check Tax Data</td><td>Calculate tax not ticked. Do not accept: go back and tick it.</td></tr>
+      <tr><td class="iv-msg">Item 001 must be corrected <span class="iv-fine">(F5A049)</span></td><td class="iv-tc"><span class="iv-type is-s">S</span></td><td>FB65</td><td>Success icon, yet Simulate stayed shut. Item 001 is the vendor line. Story below.</td></tr>
+      <tr><td class="iv-msg">Automatically created line items will be deleted</td><td class="iv-tc"><span class="iv-type is-i">I</span></td><td>back from a simulation</td><td>Tax and withholding lines are rebuilt next time. Confirm.</td></tr>
+      <tr><td class="iv-msg">Data will be lost. Do you want to exit editing?</td><td class="iv-tc"><span class="iv-type is-i">I</span></td><td>Shift+F3</td><td>Yes, at the end of every practice run.</td></tr>
     </tbody>
   </table></div>
 
