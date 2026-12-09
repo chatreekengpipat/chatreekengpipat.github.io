@@ -486,7 +486,9 @@
     groups.forEach(function (G) {
       var c = gi[G.id].c, pr2 = (gi[G.id].total || 1) > 7 ? 3.3 : 2.1;
       view.add(g.ring(pr2, pr2 - 0.06, 0.04, 56), { pos: [c[0], 0.02, c[2]], color: 'steel', edge: 'border' });
-      view.label([c[0], 0.1, c[2]], G.label, { cls: 'is-plain s3d-glabel', offset: [0, 26] });
+      /* the group name sits just outside its ring, on the side away from the middle, where no drum stands */
+      var gl = Math.hypot(c[0], c[2]), ux = gl > 0.01 ? c[0] / gl : 0, uz = gl > 0.01 ? c[2] / gl : 1, gr = pr2 + 0.5;
+      view.label([c[0] + ux * gr, 0.1, c[2] + uz * gr], G.label, { cls: 'is-plain s3d-glabel', offset: [0, 8] });
     });
     nodes.forEach(function (nd) {
       var G = gi[nd.group] || { c: [0, 0, 0], count: 0, a: 0, G: {} }, k = G.count++;
