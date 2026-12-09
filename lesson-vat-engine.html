@@ -160,7 +160,7 @@
     <p class="xt-lede">Book T2 of my Expert Track. The rule behind it: <b>learn the standard parent before the custom child</b>, because every custom tax report I test is a child of a standard one. Everything here comes from display-only sessions on a practice client. Nothing was posted.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · Tax (VAT)</dd></div>
-      <div><dt>Transactions</dt><dd>OBQ3 · OBBG · OB40 · FS00 · S_ALR_87012357 · S_AC0_52000644 · FBL3N</dd></div>
+      <div><dt>Transactions</dt><dd>OBQ3 · OBBG · OB40 · FTXP · FS00 · S_ALR_87012357 · S_AC0_52000644 · FBL3N</dd></div>
       <div><dt>Programs and tables</dt><dd>RFUMSV00 · RFUMSV50 · BSET · T007A · SKB1</dd></div>
       <div><dt>You will</dt><dd>predict a tax posting, run the return safely, reconcile it to the ledger</dd></div>
     </dl>
@@ -268,7 +268,7 @@
 <article class="xt-sec" id="lab-procedure" aria-labelledby="lab-procedure-h">
   <span class="xt-tag">Lab 1 · OBQ3 and OBBG</span>
   <h2 class="xt-h2" id="lab-procedure-h">The procedure is six steps, <em>and a step without an account key never posts.</em></h2>
-  <p class="xt-p">Display only. The practice client is not modifiable and says so when I enter a customizing view; for a reading session that lock is a feature. The sample screens call the procedure <b>TAXTH</b>. A project may run its own copy under another name, and it reads the same way.</p>
+  <p class="xt-p">Display only. The practice client is not modifiable and says so when I enter a customizing view; for a reading session that lock is a feature. The sample screens call the procedure <b>TAXTH</b>. A project may run its own copy under another name, and it reads the same way. The step numbers and account keys below are the ones I read on the practice client; check the procedure on your own system before you quote a step number.</p>
 
   <div class="sp" data-label="Procedure steps" data-next="Next screen" data-all="Show all screens">
     <div class="sp-stage">
@@ -484,7 +484,7 @@
         <h3 class="sp-title">Read the account from the tax code</h3>
         <p class="sp-note"><code class="tk">FTXP</code>, country TH, tax code V7, button <b>Tax Accounts</b>, then the chart of accounts.</p>
         <figure class="sg-fig"><script type="application/json">
-        {"tcode":"FTXP","title":"Display Tax Code: Tax Rates",
+        {"tcode":"FTXP","title":"Maintain Tax Code: Tax Rates",
          "menu":["Tax Code","Goto","Environment","System","Help"],
          "tools":["Properties",{"t":"Tax Accounts","emph":1,"co":"1"}],
          "body":[
@@ -496,17 +496,17 @@
                ["Input tax","VST","7.000","110","100","MWVS"],
                ["Output Tax","MWS","","120","100","MWAS"]]}},
            {"pop":{"title":"Tax Accounts","w":440,"body":[
-             {"form":[{"l":"Chart of Accts","v":"YCOA","ro":1,"w":5,"co":"2"},{"l":"Tax Code","v":"V7","ro":1,"w":3}],"lw":110},
+             {"form":[{"l":"Chart of Accts","v":"INT","ro":1,"w":5,"co":"2"},{"l":"Tax Code","v":"V7","ro":1,"w":3}],"lw":110},
              {"grid":{"cols":[{"t":"Process","co":"3"},"G/L Acct",{"t":"Additional Information","co":"4"}],
-               "rows":[["VST","","For All C/Rs:1540100"]]}}],
+               "rows":[["VST","1540100","For All C/Rs"]]}}],
              "btns":[{"t":"Continue","emph":1}]}}
          ],
-         "cap":"The Tax Accounts popup of tax code V7. Sample chart of accounts.",
+         "cap":"Tax Accounts of tax code V7, simplified to the one row that matters. Sample chart of accounts.",
          "callouts":[
            {"n":"1","t":"Tax Accounts","d":"The button next to Properties. It asks for the chart of accounts first."},
            {"n":"2","t":"Chart of accounts","d":"Tax accounts are defined per chart of accounts, not per company code."},
            {"n":"3","t":"Process: VST","d":"The account key of the step that carries the rate. A code with two rated steps shows two rows here."},
-           {"n":"4","t":"For All C/Rs:1540100","d":"The account, with the country and region wording the OB40 message announced. A document line on 1540100 with code V7 is this row at work."}
+           {"n":"4","t":"1540100, for all C/Rs","d":"The account behind the key, kept for all countries and regions: the wording the OB40 message announced. A document line on 1540100 with code V7 is this row at work."}
          ]}
         </script></figure>
       </div>
@@ -630,7 +630,7 @@
    "note":"The default is the first prediction above: an output code on an expense account with category -."}
   </script></div>
 
-  <div class="xt-box is-tip"><b>From practice</b>On a test system I met this gate as warning FF843, with reverse-charge codes on an account whose category did not expect them. The document posted on the second save. I kept the message number, not its wording, so I quote only the number.</div>
+  <div class="xt-box is-tip"><b>From practice</b>On a test system I met this gate as warning FF843: a tax category that did not match the input tax codes on the line. I kept the message number, not its wording, so I quote only the number.</div>
 </article>
 
 <!-- ================= 6 · THE MONTH ================= -->
@@ -797,7 +797,7 @@
 
       <div class="sp-step" id="ret-4" data-k="4" data-t="Input tax line">
         <h3 class="sp-title">Read the input tax line</h3>
-        <p class="sp-note">One document, one tax code, one line. Every column maps to a field of the tax table.</p>
+        <p class="sp-note">One document, one tax code, one line. Code, key, base and tax map to fields of the tax table; the dates come from the document header.</p>
         <figure class="sg-fig"><script type="application/json">
         {"tcode":"S_ALR_87012357","title":"Tax on Sls/Purch. Adv. Ret.: Posting Date 01.06.2026 to 30.06.2026",
          "menu":["List","Edit","Goto","Settings","System","Help"],
@@ -1096,7 +1096,7 @@
   <figure class="sg-fig">
     <script type="application/json">
     {"tcode":"FBL3N","title":"G/L Account Line Item Display",
-     "review":{"ask":"Click the amount of each row that explains the 245.00, then submit.","note":"70.00 + 140.00 + 35.00 = 245.00. Neither the report nor the ledger is wrong: the report is a snapshot, and the period was still moving when it was taken. The transfer of 29.07 was entered before the return ran, so the return already counts it. The fix is the order of the month-end, then a fresh run of the return."},
+     "review":{"ask":"Click the amount of each row that explains the 245.00, then submit.","noun":"explaining row","nouns":"explaining rows","note":"70.00 + 140.00 + 35.00 = 245.00. Neither the report nor the ledger is wrong: the report is a snapshot, and the period was still moving when it was taken. The transfer of 29.07 was entered before the return ran, so the return already counts it. The fix is the order of the month-end, then a fresh run of the return."},
      "menu":["List","Edit","Goto","Extras","Environment","Settings","System","Help"],
      "body":[
        {"form":[{"l":"G/L Account","v":"1540100","ro":1,"d":"Input VAT"},{"l":"Company Code","v":"TH01","ro":1}],"cols":2,"lw":110},

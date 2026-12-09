@@ -128,11 +128,11 @@
      ============================================================ */
   var MONTHS = [
     { m: 'Joining', s: 'defect fixing', ph: 'Joining · the build phase, during unit test', h: 'Joining during unit-test defect fixing', li: [
-      'First object: a custom Oman VAT return that also has to show joint-venture cash calls. Runs with JV splitting off and on showed the report had two independent data paths; a one-day run isolated the cash-call path.',
+      'First object: a custom Oman VAT return that also has to show joint-venture cash calls, the funding requests between a venture’s operator and its partners. Running it with the joint-venture split of tax lines off and then on showed that the report reads two independent data paths; a one-day run isolated the cash-call path.',
       'Listed every Oman tax code from the tax-code configuration before trusting any report total.',
       'Learned the defect format the programme uses: description, current result, steps to reproduce, expected result, proposed fix.'] },
     { m: 'Unit test', s: 'primary report', ph: 'Unit test · the primary report', h: 'The primary report: exchange rates, evidence, nine test cases', li: [
-      'Kept the two exchange-rate columns of the PND54 ↔ VAT36 reconciliation report apart in the analysis, with expected values computed by hand first, until the open design question was decided.',
+      'The primary object, the PND54 ↔ VAT36 reconciliation report, sets withholding tax on payments abroad against the self-assessed VAT on the same payments, each at its own exchange rate. I computed expected values for both by hand and kept them apart until the open question, which rate the self-assessed-VAT column uses, was decided: the table rate of the day before payment.',
       'Proved that one currency defect sat in the posting, not in the report: on a third-currency invoice paid in USD with a withholding line, the bank line was converted at the invoice-date rate.',
       'Wrote nine unit-test cases. The filter case uses four runs: baseline, a filter that should match, a filter that should match nothing, and a second filter field.',
       'The report passed its unit-test review.'] },
@@ -148,7 +148,7 @@
       'Then asked to work out how the tax team should write its own integration scripts.'] },
     { m: 'Scripts', s: 'data · training', ph: 'Integration test · scripts, test data, training', h: 'Three jobs at once', li: [
       'Tax integration scenarios scripted for Thailand, Malaysia, Myanmar, Oman and the overseas report.',
-      'A two-day test-data session: 11 vendors, about 79 invoices and 56 payments, then three pairs reversed on purpose.',
+      'A two-day test-data session to feed them (the numbers are under Building tests).',
       'Six key-user training decks and five quizzes; three sessions delivered, two of them with my own objects presented live.',
       'Two impact analyses: a transport that fixed one report but would have broken another, and a change of decimal places for one currency across four objects.'] },
     { m: 'Now', s: 'five months in', now: 1, ph: 'Now · five months in', h: 'Execution, retests, and the long study track', li: [
@@ -183,9 +183,9 @@
       'A statutory date. Everything before this exists to make it safe.'] },
     a: { name: 'Thai vendor · WHT 3%', live: [0, 1, 2, 3, 4, 5], out: 1, day: 7, t: [
       'The vendor master carries a PND53 withholding type that deducts at payment. The code holds the 3% rate.',
-      'Invoice: expense 100, input VAT 7, vendor 107. Payment: vendor 107, bank 104, withholding payable 3.',
+      'Invoice: expense 100,000.00, input VAT 7,000.00, vendor 107,000.00 (the document under The review). Payment: vendor 107,000.00, bank 104,000.00, withholding payable 3,000.00.',
       'A THB payment is not revalued in THB, but its withholding line is revalued in the group and tax currencies.',
-      'The withholding report lists the payment under PND53, base 100, tax 3.',
+      'The withholding report lists the payment under PND53, base 100,000.00, tax 3,000.00.',
       'A certificate (50 Tawi) for the vendor; the PND53 attachment and the e-filing text file for the return.',
       'PND53 by the 7th of the next month, the 15th when e-filed.'] },
     b: { name: 'Foreign service · PND54 + VAT36', live: [0, 1, 2, 3, 4, 5], out: 0, day: 7, t: [
@@ -280,14 +280,14 @@
       ['QSATZ', 'The rate.'],
       ['CTNUMBER', 'Certificate number, once certificates are numbered.'],
       ['WT_ACCO', 'The vendor account the tax belongs to.']],
-      p: 'What I read here: whether the amount sits on the invoice or the payment, and the certificate number. The FX adjustment rewrites this table after payment, so report amounts must come from here. A version of one report that took them from the journal instead lost the adjustment; that is how I found it.' },
+      p: 'What I read here: whether the amount sits on the invoice or the payment, and the certificate number. The FX adjustment rewrites this table after payment, so report amounts must come from here. The first split-line version of my report read them from the journal, the source I had first advised myself, and lost the adjustment. Testing it against adjusted payments is how I found out, and why that advice was withdrawn.' },
     { id: 'ACDOCA', h: 'ACDOCA · universal journal', sub: 'the general ledger view, after document splitting', f: [
       ['RLDNR · RBUKRS · BELNR · DOCLN', 'Ledger, company code, document, six-digit line.'],
       ['RACCT · KTOSL', 'Account, and the transaction key that marks a tax or withholding line.'],
       ['WSL', 'Amount in transaction currency.'],
       ['HSL · KSL · OSL', 'LC1 company-code currency, LC2 group currency, LC3 the third currency kept for Thai company codes.'],
       ['PRCTR · SEGMENT · RCNTR', 'Profit centre, segment, cost centre on every line.'],
-      ['RECID', 'Joint-venture recovery indicator.']],
+      ['RECID', 'Joint-venture recovery indicator: whether and how a line is billed on to the partners.']],
       p: 'What I read here: each currency column sums to zero on its own; a USD document repeats its amount in LC2 and LC3; the segment follows the line’s real cost object. For split payments, this is the only place that knows how much of a withholding line belongs to each profit centre.' }
   ];
   (function () {
@@ -396,13 +396,13 @@
     { v: 'Fixed · verified', c: 'is-fixed', t: 'The right amount on the wrong profit centre', html: function () {
       return '<p>The Myanmar withholding-tax report shows each payment with its profit centre and joint-venture recovery indicator. It was taking both from the wrong G/L line of the payment instead of the withholding line, so a payment was reported under an indicator it did not belong to.</p>' +
         '<div class="tm-pair"><div class="is-bad"><small>Before</small>Amounts correct. Profit centre and recovery indicator read from another line of the same document.</div><div class="is-good"><small>After</small>Both read from the withholding line of the payment. Verified on five invoices across two profit centres, two indicators and two ventures.</div></div>' +
-        '<h4>The part that needed judgement</h4><p>The fix travelled in the same transport as a new split-line version of my Thai reconciliation report, and that version had two regressions I had already proven: it read the withholding amount from the journal and so dropped the FX adjustment (on one payment 6,620.00 in the withholding table against 6,596.00 on the report; 16 of 37 adjusted payments differed), and it stamped one withholding code on every row of a payment.</p>' +
-        '<p>Importing the transport as it stood would have fixed Myanmar and broken evidence already signed off for Thailand. I listed the test steps at risk and raised the option that was taken: switch the new logic on for the Myanmar output only, and keep the Thai output on the old version until its regressions are fixed.</p>' +
+        '<h4>The part that needed judgement</h4><p>The fix travelled in the same transport (the package that carries a code change into the test system) as a new split-line version of my Thai reconciliation report, and I had already proven two faults in that version. It read the withholding amount from the journal, which had also been my own first advice (see Method), and so dropped the FX adjustment: on one payment 6,620.00 in the withholding table against 6,596.00 on the report, and 16 of 37 adjusted payments differed. It also stamped one withholding code on every row of a payment.</p>' +
+        '<p>Importing the transport as it stood would have fixed Myanmar and broken evidence already signed off for Thailand. I listed the test steps at risk and raised the option that was taken: switch the new logic on for the Myanmar output only, and keep the Thai output on the old version until both faults are fixed.</p>' +
         '<h4>Outcome</h4><p>Myanmar fix verified and the step recaptured. For the Thai report I proposed a new amount rule, still being confirmed: amounts from the withholding table, shared out by each split line’s ratio in the journal.</p>';
     } },
     { v: 'My error · retracted', c: 'is-mine', t: 'An empty report that was my own test set-up', html: function () {
       return '<p>Two runs of the Oman report came back empty. I read that as a program fault in the venture selection and said so.</p>' +
-        '<h4>What it was</h4><p>Placeholder text was sitting in two selection fields from an earlier variant. The program was doing exactly what it was asked: selecting ventures that do not exist.</p>' +
+        '<h4>What it was</h4><p>Placeholder text was sitting in two selection fields, left over from an earlier saved selection (a variant). The program was doing exactly what it was asked: selecting ventures that do not exist.</p>' +
         '<h4>What I did</h4><p>Withdrew the statement as soon as I saw the cause, and reran with clean fields. The real findings from that investigation survived because they were anchored to documents, not to an impression.</p>' +
         '<h4>What changed</h4><p>Every run now starts from the selection screen: clear the variant, read each field, then execute. The same pattern came back months later, when extra pages in a certificate run turned out to be leftover values in a multiple selection. That time the selection screen was the first place I looked.</p>';
     } }

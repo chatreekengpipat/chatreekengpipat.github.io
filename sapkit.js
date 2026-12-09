@@ -249,7 +249,7 @@
       steps[cur].querySelectorAll('.sg-fig').forEach(mountFig);
       if (focus) {
         var top = sp.getBoundingClientRect().top;
-        if (top < 0 || top > window.innerHeight * 0.6) sp.scrollIntoView({ behavior: 'auto', block: 'start' });
+        if (top < 0 || top > window.innerHeight * 0.6) { prepTo(sp); sp.scrollIntoView({ behavior: 'auto', block: 'start' }); }
         if (steps[cur].id && history.replaceState) history.replaceState(null, '', '#' + steps[cur].id);
       }
     }
@@ -600,6 +600,13 @@
   }
 
 
+  /* screens mount lazily and only then get their height: before any jump,
+     mount every screen above the target so its offset is final */
+  function prepTo(t) {
+    if (!t || !t.compareDocumentPosition) return;
+    d.querySelectorAll('.sg-fig').forEach(function (f) { if (!f._sg && (f.compareDocumentPosition(t) & 4)) mountFig(f); });
+  }
+
   /* ---------------- in-page anchors ----------------
      The site's own handler scrolls to offsetTop - 80, which ignores sticky
      bars and scroll-margin. Inside .xt-main we take the click first. */
@@ -612,6 +619,7 @@
     e.preventDefault(); e.stopPropagation();
     var step = t.closest('.sp-step'), sp = step && step.closest('.sp.is-on');
     if (sp) { location.hash = a.getAttribute('href'); return; }      /* the step player listens for hashchange */
+    prepTo(t);
     t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     try { history.replaceState(null, '', a.getAttribute('href')); } catch (err) {}
     if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
@@ -676,6 +684,20 @@
     root.querySelectorAll('.xo').forEach(mountOrder);
     mountReveal(root);
     window.addEventListener('beforeprint', function () { figs.forEach(mountFig); });
+    if (root === d) deepLink();
+  }
+  /* a URL with #id: the browser aimed before the screens above it had their height */
+  function deepLink() {
+    var id = location.hash.slice(1), t = null;
+    if (!id) return;
+    try { t = d.getElementById(decodeURIComponent(id)); } catch (e) {}
+    if (!t || t.closest('.sp-step')) return;        /* the step player opens its own step */
+    var nav = window.performance && performance.getEntriesByType ? (performance.getEntriesByType('navigation')[0] || {}).type : '';
+    if (nav === 'reload' || nav === 'back_forward') return;   /* the browser restores the reader's place */
+    prepTo(t);
+    function go() { if (location.hash.slice(1) === id) t.scrollIntoView({ block: 'start' }); }
+    go();
+    if (d.readyState !== 'complete') window.addEventListener('load', function () { setTimeout(go, 0); });
   }
   window.SAPKit = { screenHTML: screenHTML, legendHTML: legendHTML, mount: boot, mountFig: mountFig, mountJournal: mountJournal, esc: esc, rich: rich, fmt: fmt };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { boot(); }); else boot();

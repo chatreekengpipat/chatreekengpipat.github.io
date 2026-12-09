@@ -141,7 +141,7 @@
       <span class="xt-chip is-gold">~40 min · 4 labs · 28 screens</span>
     </div>
     <h1 class="xt-h1">Key an invoice or a credit memo on either side, <em>and know which field made each tax line before you press Simulate.</em></h1>
-    <p class="xt-lede">My lab manual for the four Enjoy transactions and the business partner they read their defaults from. I keyed every step in a practice client, display or simulate only, met the messages below and worked out why each one appeared.</p>
+    <p class="xt-lede">My lab manual for the four Enjoy transactions and the business partner they read their defaults from. I keyed every step in a practice client, display or simulate only, met the messages below and worked out why most of them appeared; the rest are marked as open.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · AP / AR · Tax</dd></div>
       <div><dt>Transactions</dt><dd>BP · FB60 · FB65 · FB70 · FB75</dd></div>
@@ -196,7 +196,7 @@
           {"k":"tax","l":"Tax SAP calculates","f":"calc ? round(amt-base,2) : round(amt*rate/100,2)","unit":"THB","cls":"key"},
           {"l":"Tax it finds on the document","f":"calc ? tax : 0","unit":"THB"},
           {"l":"Invoice total on that reading","f":"round(base+tax,2)","unit":"THB"},
-          {"l":"Status bar","f":"(calc || tax == 0) ? 'No tax message. SAP makes the split itself.' : 'Tax entered incorrect (code V7, amount 0.00), correct ' + tax.toFixed(2) + ' THB'","text":true}],
+          {"l":"Status bar","f":"calc ? 'No tax message. SAP makes the split itself.' : (tax == 0 ? 'No tax message: at 0% there is no tax to check.' : 'Tax entered incorrect (code V7, amount 0.00), correct ' + tax.toFixed(2) + ' THB')","text":true}],
    "note":"Defaults reproduce my session: 107.00, not ticked, 7%. The paper said 107.00 in total; on SAP's reading it would have been 114.49."}
   </script></div>
 
@@ -437,14 +437,14 @@
            {"form":[{"l":"Transactn","v":"R Invoice","f4":1},{"l":"Bal.","v":"0.00","ro":1,"num":1}],"cols":2,"lw":110},
            {"tabs":["Basic data","Payment","Details","Tax","Withholding tax","Amount split","Notes"],"on":1},
            {"form":[
-             {"l":"BaselineDt","v":"13.11.2026","f4":1,"co":"1"},{"l":"Pyt Terms","v":"0001","co":"3"},
-             {"l":"Due on","v":"13.11.2026","ro":1,"co":"2"},{"l":"Pmnt block","v":"Free for payment","f4":1,"co":"5"},
+             {"l":"BaselineDt","v":"12.11.2026","f4":1,"co":"1"},{"l":"Pyt Terms","v":"0001","co":"3"},
+             {"l":"Due on","v":"12.11.2026","ro":1,"co":"2"},{"l":"Pmnt block","v":"Free for payment","f4":1,"co":"5"},
              {"l":"Payt Meth.","v":"","co":"4"},{"l":"Inv. Ref.","v":"","v2":""},
              {"l":"Part. bank","v":""},{"l":"House Bank","v":""}],"cols":2,"lw":110}
          ],
          "cap":"Payment tab. Bal. is 0.00 now that the expense line is in.",
          "callouts":[
-           {"n":"1","t":"Baseline date","d":"Where the credit period starts. It showed one day after my invoice date. I have not confirmed which setting of the terms does that, so I note it and do not explain it."},
+           {"n":"1","t":"Baseline date","d":"Where the credit period starts. The payment terms decide which date is proposed; with SAP's sample terms 0001 it is the document date, as here. In my practice session it showed one day after the invoice date, under terms I could not inspect: still to confirm."},
            {"n":"2","t":"Due on","d":"Baseline date plus terms. The payment run selects open items by this date."},
            {"n":"3","t":"Payment terms","d":"From the vendor's FI role."},
            {"n":"4","t":"Payment method, empty","d":"Left empty on purpose: the run then chooses from the vendor's list. Fill it only to force one method."},
@@ -494,7 +494,7 @@
          "body":[
            {"form":[{"l":"Transactn","v":"R Invoice","f4":1},{"l":"Bal.","v":"0.00","ro":1,"num":1}],"cols":2,"lw":110},
            {"tabs":["Basic data","Payment","Details","Tax","Withholding tax","Amount split","Notes"],"on":1},
-           {"form":[{"l":"BaselineDt","v":"13.11.2026"},{"l":"Pyt Terms","v":"0001"},{"l":"Due on","v":"13.11.2026","ro":1},{"l":"Pmnt block","v":"Free for payment"}],"cols":2,"lw":110},
+           {"form":[{"l":"BaselineDt","v":"12.11.2026"},{"l":"Pyt Terms","v":"0001"},{"l":"Due on","v":"12.11.2026","ro":1},{"l":"Pmnt block","v":"Free for payment"}],"cols":2,"lw":110},
            {"pop":{"title":"Exit Editing","w":380,"co":"1","body":[{"text":"Data will be lost."},{"text":"Do you want to exit editing?"}],"btns":[{"t":"Yes","emph":1,"co":"2"},{"t":"No","co":"3"}]}}
          ],
          "cap":"The last screen of every lab on this page.",
@@ -528,7 +528,7 @@
   <span class="xt-tag">Lab 3 · FB65</span>
   <h2 class="xt-h2" id="lab-fb65-h">A credit memo is the invoice in a mirror, <em>plus one field that ties it to the original.</em></h2>
   <p class="xt-p"><code class="tk">FB65</code> opens the same screen with Transactn set to G Credit memo. The date label becomes Document date, the item rows propose H Credit, and Bal. turns positive after the header because the vendor line is now a debit. I use the tax code of the original invoice.</p>
-  <p class="xt-p">The field that matters is on the Payment tab. Thai law wants a credit note to refer to the tax invoice it corrects (Revenue Code, section 86/10). In SAP that link is <b>Inv. Ref.</b>: document number, fiscal year, line item.</p>
+  <p class="xt-p">The field that matters is on the Payment tab. Thai law wants a credit note to refer to the tax invoice it corrects (Revenue Code, section 86/10). The SAP field that ties the two documents together is <b>Inv. Ref.</b>: document number, fiscal year, line item of the invoice.</p>
 
   <figure class="sg-fig">
     <script type="application/json">
@@ -540,7 +540,7 @@
        {"form":[
          {"l":"BaselineDt","v":"15.06.2026","co":"2"},{"l":"Pyt Terms","v":"0001","co":"2"},
          {"l":"Due on","v":"15.06.2026","ro":1},{"l":"Pmnt block","v":"Free for payment","f4":1},
-         {"l":"Inv. Ref.","v":"1900000398","v2":"2026 / 1","co":"1"},{"l":"Part. bank","v":"","ro":1,"co":"4"},
+         {"l":"Inv. Ref.","v":"1900000401","v2":"2026 / 1","co":"1"},{"l":"Part. bank","v":"","ro":1,"co":"4"},
          {"l":"Payt Meth.","v":""},{"l":"House Bank","v":""}],"cols":2,"lw":110}
      ],
      "status":{"type":"W","text":"Net due date on 15.06.2026 is in the past","co":"3"},
@@ -570,7 +570,7 @@
         {"tcode": "FB65", "title": "Simulate General Ledger", "menu": ["Document", "Edit", "Goto", "Settings", "System", "Help"], "body": [{"form": [{"l": "Document Date", "v": "12.11.2026", "ro": 1}, {"l": "Posting Date", "v": "12.11.2026", "ro": 1}, {"l": "Fiscal Year", "v": "2026", "ro": 1}], "cols": 3, "lw": 110}, {"grid": {"cols": ["", "CoCd", "Itm", "PK", "G/L Account", "G/L Account Name", {"t": "Amount", "r": 1}, "Crcy", {"t": "LC2 Amount", "r": 1, "co": "4"}, "LCur2"], "rows": [{"co": "1", "c": ["", "TH01", "1", "21", "2100100", "Trade payables, domestic", {"v": "107.00", "r": 1}, "THB", {"v": "2.93", "r": 1}, "USD"]}, {"co": "2", "c": ["", "", "2", "50", "6100100", "Consulting expense", {"v": "100.00-", "r": 1}, "THB", {"v": "2.74-", "r": 1}, "USD"]}, {"co": "3", "c": ["", "", "3", "50", "1540100", "Input VAT", {"v": "7.00-", "r": 1}, "THB", {"v": "0.19-", "r": 1}, "USD"]}]}}], "cap": "Supplier credit memo, 107.00 THB with Calculate tax ticked. Sample rate 36.50 THB per USD.", "callouts": [{"n": "1", "t": "PK 21 · vendor, debit", "d": "The payable goes down by 107.00. Same reconciliation account as an invoice, opposite side."}, {"n": "2", "t": "PK 50 · expense, credit", "d": "The cost of cost centre 101010 goes down by the base, 100.00."}, {"n": "3", "t": "PK 50 · input VAT, credit", "d": "7.00 less input tax to claim, in the month the credit note is received."}, {"n": "4", "t": "Second currency", "d": "Translated by the system at the rate of the day: 2.93 less 2.74 less 0.19 is zero as well. Each currency has to balance on its own."}]}
         </script>
   </figure>
-  <div class="xt-box is-tip"><b>From practice</b>No withholding line here, because no withholding code was keyed. And this lab took two attempts: the first vendor's line was refused until one field on the Payment tab was filled. <a href="#trail-1">The trail is in the messages chapter</a>.</div>
+  <div class="xt-box is-tip"><b>From practice</b>No withholding line here, because no withholding code was keyed. And this lab took two attempts: the first vendor's line was refused, and the credit memo only went through with a second vendor once one field on the Payment tab was filled. <a href="#trail-1">The trail is in the messages chapter</a>.</div>
 </article>
 
 <!-- ================= 6 · LAB FB70 / FB75 ================= -->
@@ -595,7 +595,7 @@
          ],
          "cap":"FB70 as it opened, and the popup behind the Company Code button.",
          "callouts":[
-           {"n":"1","t":"Company Code button","d":"The way to change it. The company code is not a field on the entry screen itself."},
+           {"n":"1","t":"Company Code button","d":"The way to change it. The entry screen shows the company code but does not let you type over it."},
            {"n":"2","t":"MMK","d":"The tell-tale. A document in the wrong company code cannot be repaired: it has to be reversed as a whole."},
            {"n":"3","t":"TH01, Enter","d":"The title changes to Company Code TH01 and the currency to THB. Only then do I key the customer."}
          ]}
@@ -622,7 +622,7 @@
         <h3 class="sp-title">Customer credit memo: one more mandatory field</h3>
         <p class="sp-note">FB75 is the same screen with Transactn set to G Credit memo. On the system I practised on, it would not continue without a reason for the credit.</p>
         <figure class="sg-fig"><script type="application/json">
-        {"tcode": "FB75", "title": "Enter Customer Credit Memo: Company Code TH01", "menu": ["Document", "Edit", "Goto", "Extras", "Settings", "Environment", "System", "Help"], "tools": ["Tree On", "Company Code", "Hold", {"t": "Simulate", "emph": 1}, "Park", "Editing Options"], "body": [{"form": [{"l": "Transactn", "v": "G Credit memo", "f4": 1, "co": "1"}, {"l": "Bal.", "v": "535.00-", "ro": 1, "num": 1, "co": "1"}], "cols": 2, "lw": 110}, {"tabs": ["Basic data", "Payment", "Details", "Tax", "Withholding tax", "Amount split", "Notes"], "on": 0}, {"form": [{"l": "Customer", "v": "2000118", "ro": 1}, {"l": "Reference", "v": "ACN-2026-003", "ro": 1}, {"l": "Document date", "v": "12.11.2026", "ro": 1, "co": "2"}, {"l": "Amount", "v": "535.00", "v2": "THB", "num": 1, "ro": 1, "co": "3"}, {"l": "Posting Date", "v": "12.11.2026", "ro": 1}, {"chk": "Calculate Tax", "on": 1}, {"l": "Bus.Place/Sectn", "v": "0001", "ro": 1}, {"l": "Tax Amount", "v": "", "v2": "DO (7% deferred output VAT)", "ro": 1, "co": "3"}, {"l": "Order Reason", "v": "", "req": 1, "focus": 1, "f4": 1, "co": "4"}, {"l": "Branch Code", "v": "00000", "ro": 1}], "cols": 2, "lw": 128}], "status": {"type": "E", "text": "Make an entry in mandatory field \"Order Reason\"", "co": "5"}, "cap": "Customer credit memo header after the first Enter.", "callouts": [{"n": "1", "t": "G Credit memo, Bal. 535.00-", "d": "Negative now: the customer line is a credit, waiting for the revenue line on the debit side."}, {"n": "2", "t": "Document date", "d": "The label FB70 calls Invoice date. Same field, the date of the credit note."}, {"n": "3", "t": "Amount and tax code", "d": "535.00 is 500.00 plus 35.00. The tax code is the one on the invoice being reduced, deferred here as well."}, {"n": "4", "t": "Reason for the credit", "d": "A field the project had made mandatory, with its own list of reasons. I pick the reason that matches the paper, never the catch-all entry: auditors and the customer read it."}, {"n": "5", "t": "The error locks the rest", "d": "While an error is pending, every other field is grey. Only the faulty one stays open."}]}
+        {"tcode": "FB75", "title": "Enter Customer Credit Memo: Company Code TH01", "menu": ["Document", "Edit", "Goto", "Extras", "Settings", "Environment", "System", "Help"], "tools": ["Tree On", "Company Code", "Hold", {"t": "Simulate", "emph": 1}, "Park", "Editing Options"], "body": [{"form": [{"l": "Transactn", "v": "G Credit memo", "f4": 1, "co": "1"}, {"l": "Bal.", "v": "535.00-", "ro": 1, "num": 1, "co": "1"}], "cols": 2, "lw": 110}, {"tabs": ["Basic data", "Payment", "Details", "Tax", "Withholding tax", "Amount split", "Notes"], "on": 0}, {"form": [{"l": "Customer", "v": "2000118", "ro": 1}, {"l": "Reference", "v": "ACN-2026-003", "ro": 1}, {"l": "Document date", "v": "12.11.2026", "ro": 1, "co": "2"}, {"l": "Amount", "v": "535.00", "v2": "THB", "num": 1, "ro": 1, "co": "3"}, {"l": "Posting Date", "v": "12.11.2026", "ro": 1}, {"chk": "Calculate Tax", "on": 1}, {"l": "Bus.Place/Sectn", "v": "0001", "ro": 1}, {"l": "Tax Amount", "v": "", "v2": "DO (7% deferred output VAT)", "ro": 1, "co": "3"}, {"l": "Order Reason", "v": "", "req": 1, "focus": 1, "f4": 1, "co": "4"}, {"l": "Branch Code", "v": "00000", "ro": 1}], "cols": 2, "lw": 128}], "status": {"type": "E", "text": "Make an entry in mandatory field \"Order Reason\"", "co": "5"}, "cap": "Customer credit memo header after the first Enter.", "callouts": [{"n": "1", "t": "G Credit memo, Bal. 535.00-", "d": "Negative now: the customer line is a credit, waiting for the revenue line on the debit side."}, {"n": "2", "t": "Document date", "d": "The label FB70 calls Invoice date. Same field, the date of the credit note."}, {"n": "3", "t": "Amount and tax code", "d": "535.00 is 500.00 plus 35.00. The tax code is the one on the invoice being reduced, deferred here as well."}, {"n": "4", "t": "Reason for the credit", "d": "Nothing in standard FB75 forces a reason here; on the system I practised on this field was mandatory, with its own list of reasons. I pick the reason that matches the paper, never the catch-all entry: auditors and the customer read it."}, {"n": "5", "t": "The error locks the rest", "d": "While an error is pending, every other field is grey. Only the faulty one stays open."}]}
         </script></figure>
       </div>
 
@@ -686,7 +686,7 @@
       <tr><td class="iv-msg">Account 6100100 requires an account assignment relevant to cost accounting</td><td><span class="iv-type is-e">E</span></td><td>FB60, FB65 item</td><td>The expense account is a cost element. Cost centre on the same line.</td></tr>
       <tr><td class="iv-msg">Entry is not numeric</td><td><span class="iv-type is-e">E</span></td><td>item table</td><td>A cost centre typed into the frozen Amount column.</td></tr>
       <tr><td class="iv-msg">Make an entry in mandatory field "Bus.Place/Sectn"</td><td><span class="iv-type is-e">E</span></td><td>FB70 header</td><td>Business place empty. Key the branch that issues the tax invoice.</td></tr>
-      <tr><td class="iv-msg">Country/region of declaration tax ID TH01 V7 not filled for plants abroad</td><td><span class="iv-type is-w">W</span></td><td>FB60, FB70, FB75</td><td>Changed no amount. Read, Enter. <span class="iv-tbc">to confirm</span> whether it should appear at all.</td></tr>
+      <tr><td class="iv-msg">Country/region of declaration tax ID TH01 V7 not filled for plants abroad</td><td><span class="iv-type is-w">W</span></td><td>FB60; with DO on FB70 and FB75</td><td>Changed no amount. Read, Enter. <span class="iv-tbc">to confirm</span> whether it should appear at all.</td></tr>
       <tr><td>A custom warning that the tax code is not the one the vendor master allows</td><td><span class="iv-type is-w">W</span></td><td>FB60, at simulation</td><td>A project check of my code against the vendor. In real work, the moment to ask whether V7 or D7 is right.</td></tr>
       <tr><td class="iv-msg">Data was copied</td><td><span class="iv-type is-w">W</span></td><td>FB65, after Inv. Ref.</td><td>Payment terms were taken from the referenced invoice. Enter.</td></tr>
       <tr><td class="iv-msg">Net due date on 15.06.2026 is in the past</td><td><span class="iv-type is-w">W</span></td><td>FB65</td><td>The referenced invoice is already due. Enter.</td></tr>
@@ -710,9 +710,9 @@
          "body":[
            {"form":[{"l":"Transactn","v":"G Credit memo"},{"l":"Bal.","v":"107.00","ro":1,"num":1}],"cols":2,"lw":110},
            {"form":[{"l":"Supplier","v":"1000234"},{"l":"Reference","v":"CN-2026-007"},{"l":"Document date","v":"12.11.2026"},{"l":"Amount","v":"107.00","v2":"THB","num":1}],"cols":2,"lw":110},
-           {"pop":{"title":"Information","w":400,"co":"1","body":[{"text":"Payment method: please maintain the partner bank type."}],"btns":[{"t":"Continue","emph":1,"co":"2"}]}}
+           {"pop":{"title":"Information","w":400,"co":"1","body":[{"text":"(Custom check, paraphrased) The vendor line needs a partner bank type."}],"btns":[{"t":"Continue","emph":1,"co":"2"}]}}
          ],
-         "cap":"A custom information message. The wording is paraphrased; the original is project text.",
+         "cap":"A custom information message, paraphrased: the original wording is project text.",
          "callouts":[
            {"n":"1","t":"The popup","d":"A message the project added, not standard SAP. Its purpose is sound: make the payee's bank account explicit so money cannot go to the wrong one."},
            {"n":"2","t":"Confirm","d":"Information does not stop work, so I confirmed it and kept typing. It came back on every Enter, and I treated it as noise. That was the mistake."}
@@ -732,7 +732,7 @@
         <h3 class="sp-title">Another vendor, and the field opens</h3>
         <p class="sp-note">I repeated the credit memo with partner 2000118 in its vendor role. The same popup appeared, but this time Part. bank accepted F4.</p>
         <figure class="sg-fig"><script type="application/json">
-        {"tcode": "FB65", "title": "Enter Supplier Credit Memo: Company Code TH01", "menu": ["Document", "Edit", "Goto", "Extras", "Settings", "Environment", "System", "Help"], "tools": ["Tree On", "Company Code", "Hold", "Simulate", "Park", "Editing Options"], "body": [{"tabs": ["Basic data", "Payment", "Details", "Tax", "Withholding tax"], "on": 1}, {"form": [{"l": "BaselineDt", "v": "13.11.2026"}, {"l": "Pyt Terms", "v": ""}, {"l": "Inv. Ref.", "v": "", "v2": ""}, {"l": "Part. bank", "v": "", "focus": 1, "f4": 1, "co": "1"}], "cols": 2, "lw": 110}, {"pop": {"title": "Part.bank type (1)", "w": 520, "body": [{"text": "Items (2)", "muted": 1}, {"grid": {"cols": ["", "Part.bank type", "Country", "Bank Key", "Bank Account"], "rows": [{"sel": 1, "co": "2", "c": ["", "0001", "TH", "TH-BANK-01", "xxxxxx0412"]}, {"co": "3", "c": ["", "0002", "SG", "SG-BANK-01", "xxxxxx7730"]}]}}], "btns": [{"t": "OK", "emph": 1, "co": "4"}, "Cancel"]}}], "cap": "The value list behind Part. bank for the second vendor. Bank data is invented and masked.", "callouts": [{"n": "1", "t": "Part. bank", "d": "The partner bank type: the ID of one of the vendor's bank accounts in the business partner."}, {"n": "2", "t": "0001 · Thai account", "d": "The account a domestic credit or netting belongs to. I chose this row."}, {"n": "3", "t": "0002 · foreign account", "d": "A second account of the same vendor. With two accounts the document has to say which one it means."}, {"n": "4", "t": "OK", "d": "Part. bank becomes 0001."}]}
+        {"tcode": "FB65", "title": "Enter Supplier Credit Memo: Company Code TH01", "menu": ["Document", "Edit", "Goto", "Extras", "Settings", "Environment", "System", "Help"], "tools": ["Tree On", "Company Code", "Hold", "Simulate", "Park", "Editing Options"], "body": [{"tabs": ["Basic data", "Payment", "Details", "Tax", "Withholding tax"], "on": 1}, {"form": [{"l": "BaselineDt", "v": "12.11.2026"}, {"l": "Pyt Terms", "v": ""}, {"l": "Inv. Ref.", "v": "", "v2": ""}, {"l": "Part. bank", "v": "", "focus": 1, "f4": 1, "co": "1"}], "cols": 2, "lw": 110}, {"pop": {"title": "Part.bank type (1)", "w": 520, "body": [{"text": "Items (2)", "muted": 1}, {"grid": {"cols": ["", "Part.bank type", "Country", "Bank Key", "Bank Account"], "rows": [{"sel": 1, "co": "2", "c": ["", "0001", "TH", "TH-BANK-01", "xxxxxx0412"]}, {"co": "3", "c": ["", "0002", "SG", "SG-BANK-01", "xxxxxx7730"]}]}}], "btns": [{"t": "OK", "emph": 1, "co": "4"}, "Cancel"]}}], "cap": "The value list behind Part. bank for the second vendor. Bank data is invented and masked.", "callouts": [{"n": "1", "t": "Part. bank", "d": "The partner bank type: the ID of one of the vendor's bank accounts in the business partner."}, {"n": "2", "t": "0001 · Thai account", "d": "The account a domestic credit or netting belongs to. I chose this row."}, {"n": "3", "t": "0002 · foreign account", "d": "A second account of the same vendor. With two accounts the document has to say which one it means."}, {"n": "4", "t": "OK", "d": "Part. bank becomes 0001."}]}
         </script></figure>
       </div>
 
@@ -783,8 +783,8 @@
   <p class="xt-p">Put one invoice entry in the order that never writes anything by accident.</p>
   <div class="xo"><script type="application/json">
   {"title":"One invoice, from title bar to exit",
-   "items":["Read the company code in the screen title","Fill the header: partner, dates, reference, gross amount, Calculate tax, tax code, business place","Key the G/L line with its cost centre and clear every message","Walk the Payment, Tax and Withholding tax tabs","Check that Bal. is 0.00 with a green light","Simulate General Ledger and explain every line","Shift+F3, then Yes: leave without saving"],
-   "why":"Company code first, because a document in the wrong one can only be reversed. Header before items, because the item defaults come from it. Tabs before simulation, because the withholding code decides the vendor line. And the simulation before anything that writes."}
+   "items":["Read the company code in the screen title","Fill the header: partner, dates, reference, gross amount, Calculate tax, tax code, business place","Key the G/L line with its cost centre, clear every message and see Bal. 0.00 with a green light","Walk the Payment, Tax and Withholding tax tabs of the balanced document","Simulate General Ledger and explain every line","Shift+F3, then Yes: leave without saving"],
+   "why":"Company code first, because a document in the wrong one can only be reversed. Header before items, because the item defaults come from it. Items before the tabs, because the Tax tab can only show the split once a line exists. Tabs before simulation, because the withholding code decides the vendor line. And the simulation before anything that writes."}
   </script></div>
 
   <div class="xt-box is-ok"><b>Five seconds before a real Post</b>Company code in the title. Bal. 0.00 and green. Tax code fits goods or service. Withholding code on one row only. Simulate General Ledger read, and every line explainable.</div>
@@ -794,7 +794,7 @@
 <article class="xt-sec" id="review" aria-labelledby="review-h">
   <span class="xt-tag">Your turn</span>
   <h2 class="xt-h2" id="review-h">Review two simulations <em>before anyone presses Post.</em></h2>
-  <p class="xt-p">A colleague asks whether a simulation can go. Click every value you would not sign off, then submit. One cause can show in more than one cell, a correct value flagged counts against you, and one of the two documents is clean.</p>
+  <p class="xt-p">A colleague asks whether a simulation can go. Click every value you would not sign off, then submit. Flag an error where it starts: a value that is only wrong because of another one is not scored either way. A correct value flagged counts against you, and one of the two documents is clean.</p>
 
   <div class="sp" data-label="Documents" data-next="Next document" data-all="Show both">
     <div class="sp-stage">
@@ -802,14 +802,14 @@
         <div class="xt-box is-tip"><b>Scenario</b>TH01, head office, business place 0001. Supplier invoice for consulting: 2,000.00 THB plus 7% input VAT (V7). Tax invoice dated 12.11.2026, to be claimed in the November return. Withholding at invoice, code S3: 3% of the amount before VAT.</div>
         <figure class="sg-fig"><script type="application/json">
         {"tcode":"FB60","title":"Simulate General Ledger",
-         "review":{"ask":"Document 1 of 2. Click every value you would not sign off, then submit.","note":"Three fields, three taxes. The business place decides whose input tax report the invoice lands in. The tax reporting date decides the month. The withholding base decides the vendor line: here it was typed over with the gross amount, so the line still balances and looks plausible."},
+         "review":{"ask":"Document 1 of 2. Click every value you would not sign off, then submit. Flag each error where it starts.","note":"Three fields, three taxes. The business place decides whose input tax report the invoice lands in. The tax reporting date decides the month. The withholding base decides the vendor line: here it was typed over with the gross amount, so the vendor line of 2,075.80 (2,140.00 less 64.20) still balances and looks plausible. It should be 2,080.00, and it is right again once the withholding is."},
          "body":[
            {"form":[{"l":"Document Date","v":"12.11.2026","ro":1},{"l":"Posting Date","v":"12.11.2026","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},
                     {"l":"Tax Report Date","v":"12.12.2026","ro":1,"bug":"The tax invoice is dated November and is to be claimed in November. A reporting date in December moves the input tax to the December return.","fix":"12.11.2026"},
                     {"l":"Bus.Place/Sectn","v":"0002","ro":1,"bug":"The invoice belongs to head office, business place 0001. With 0002 the input tax is reported under another branch.","fix":"0001"},
                     {"l":"Reference","v":"INV-2026-058","ro":1}],"cols":3,"lw":120},
            {"grid":{"cols":["Itm","PK","G/L Account","G/L Account Name",{"t":"Amount","r":1},"Crcy","Tx","Cost Ctr"],
-                    "rows":[["1","31","2100100","Trade payables, domestic",{"v":"2,075.80-","r":1,"bug":"Gross 2,140.00 less withholding of 60.00 is 2,080.00. This line follows the wrong withholding amount.","fix":"2,080.00-"},"THB","",""],
+                    "rows":[["1","31","2100100","Trade payables, domestic",{"v":"2,075.80-","r":1,"dep":1},"THB","",""],
                             ["2","40","6100100","Consulting expense",{"v":"2,000.00","r":1},"THB","V7","101010"],
                             ["3","40","1540100","Input VAT",{"v":"140.00","r":1},"THB","V7",""],
                             ["4","50","2160100","WHT payable",{"v":"64.20-","r":1,"bug":"64.20 is 3% of the gross 2,140.00. The base is the amount before VAT: 3% of 2,000.00 is 60.00.","fix":"60.00-"},"THB","",""]]}}
