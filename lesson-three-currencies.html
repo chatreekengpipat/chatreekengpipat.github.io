@@ -45,6 +45,8 @@
 .tc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; align-items: stretch; }
 .tc-two > * { margin: 0; max-width: none; min-width: 0; }
 
+.tc-un { display: block; margin-top: .1rem; font-size: .72rem; color: var(--text-muted); }
+
 @media (max-width: 900px) {
   .tc-eq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -191,7 +193,7 @@
   <div class="xt-tablewrap"><table class="xt-table">
     <thead><tr><th>Amount</th><th>In TH01</th><th>BSEG</th><th>ACDOCA</th><th>Currency type</th><th>Who reads it</th></tr></thead>
     <tbody>
-      <tr><td>Document currency</td><td>whatever the invoice says, EUR here</td><td class="m">WRBTR</td><td class="m">WSL</td><td>none</td><td>the vendor, the payment</td></tr>
+      <tr><td>Document currency</td><td>as invoiced, EUR here</td><td class="m">WRBTR</td><td class="m">WSL</td><td>none</td><td>the vendor, the payment</td></tr>
       <tr><td>LC1 · company code currency</td><td>THB</td><td class="m">DMBTR</td><td class="m">HSL</td><td class="m">10</td><td>statutory books, tax returns</td></tr>
       <tr><td>LC2 · group currency</td><td>USD</td><td class="m">DMBE2</td><td class="m">KSL</td><td class="m">30</td><td>group reporting</td></tr>
       <tr class="is-hl"><td>LC3 · tax currency</td><td>USD-based, with its own rate types</td><td class="m">DMBE3</td><td class="m">OSL</td><td class="m">40 (hard currency)</td><td>income tax of one tax regime</td></tr>
@@ -480,16 +482,16 @@
 <article class="xt-sec" id="rounding" aria-labelledby="rounding-h">
   <span class="xt-tag">Rounding</span>
   <h2 class="xt-h2" id="rounding-h">Each currency is rounded on its own line, <em>so a column can miss by a cent that no rate explains.</em></h2>
-  <p class="xt-p">Each line is translated and rounded to two decimals separately; the vendor line is translated as one amount and rounded once. Two half-cents rounded up on one side need not meet one rounded total on the other. Here is the LC2 cent of the sample invoice.</p>
+  <p class="xt-p">Each line is translated and rounded to two decimals separately; the vendor line is translated as one amount and rounded once. Two half-cents rounded up on one side need not meet one rounded total on the other. Here is the LC2 cent of the sample invoice: in each cell, the amount that posts sits above its value before rounding.</p>
 
   <div class="xt-tablewrap"><table class="xt-table">
-    <thead><tr><th>Line</th><th class="n">EUR</th><th class="n">× 1.1665 unrounded</th><th class="n">LC2</th><th class="n">× 1.1670 unrounded</th><th class="n">LC3</th></tr></thead>
+    <thead><tr><th>Line</th><th class="n">EUR</th><th class="n">LC2 · × 1.1665</th><th class="n">LC3 · × 1.1670</th></tr></thead>
     <tbody>
-      <tr><td>Consulting fees</td><td class="n">8,150.00</td><td class="n">9,506.97500</td><td class="n">9,506.98</td><td class="n">9,511.05000</td><td class="n">9,511.05</td></tr>
-      <tr><td>Input VAT</td><td class="n">570.50</td><td class="n">665.48825</td><td class="n">665.49</td><td class="n">665.77350</td><td class="n">665.77</td></tr>
-      <tr><td>Sum of the two lines</td><td class="n">8,720.50</td><td class="n">10,172.46325</td><td class="n">10,172.47</td><td class="n">10,176.82350</td><td class="n">10,176.82</td></tr>
-      <tr><td>Vendor line, translated once</td><td class="n">8,720.50</td><td class="n">10,172.46325</td><td class="n">10,172.46</td><td class="n">10,176.82350</td><td class="n">10,176.82</td></tr>
-      <tr class="is-hl"><td>Gap to carry</td><td class="n"></td><td class="n"></td><td class="n">0.01</td><td class="n"></td><td class="n">0.00</td></tr>
+      <tr><td>Consulting fees</td><td class="n">8,150.00</td><td class="n">9,506.98<span class="tc-un">9,506.97500</span></td><td class="n">9,511.05<span class="tc-un">9,511.05000</span></td></tr>
+      <tr><td>Input VAT</td><td class="n">570.50</td><td class="n">665.49<span class="tc-un">665.48825</span></td><td class="n">665.77<span class="tc-un">665.77350</span></td></tr>
+      <tr><td>Sum of the two lines</td><td class="n">8,720.50</td><td class="n">10,172.47<span class="tc-un">10,172.46325</span></td><td class="n">10,176.82<span class="tc-un">10,176.82350</span></td></tr>
+      <tr><td>Vendor line, translated once</td><td class="n">8,720.50</td><td class="n">10,172.46<span class="tc-un">10,172.46325</span></td><td class="n">10,176.82<span class="tc-un">10,176.82350</span></td></tr>
+      <tr class="is-hl"><td>Gap to carry</td><td class="n"></td><td class="n">0.01</td><td class="n">0.00</td></tr>
     </tbody>
   </table></div>
 
@@ -519,11 +521,11 @@
   <p class="xt-p">The sample: a USD invoice of 12,480.00 plus 7% VAT, posted 12.10.2026, withholding type <code class="tk">W2</code> code <code class="tk">S3</code>, 3% at payment. Paid in USD on Wednesday 28.10.2026: 374.40 USD withheld. Three rates touch it; one is the rate the return wants.</p>
 
   <div class="xt-tablewrap"><table class="xt-table">
-    <thead><tr><th>Rate</th><th class="n">THB per USD</th><th>Where it lives</th><th>What it does to the 374.40</th></tr></thead>
+    <thead><tr><th>Rate</th><th class="n">THB per USD</th><th>What it does to the 374.40</th><th>Where it lives</th></tr></thead>
     <tbody>
-      <tr><td>Type M for 12.10.2026, the invoice</td><td class="n">36.50</td><td>invoice header</td><td>booked: 374.40 × 36.50 = 13,665.60 THB</td></tr>
-      <tr><td>Type M for 28.10.2026, the payment</td><td class="n">36.28</td><td class="m">BKPF-KURSF of the payment</td><td>translates the bank line; a report may show it as the rate on the payment; not what the adjustment uses</td></tr>
-      <tr class="is-hl"><td>Type M for 27.10.2026, the rate date</td><td class="n">36.215</td><td>the rate table</td><td>what the return wants: 374.40 × 36.215 = 13,558.90 THB</td></tr>
+      <tr><td>Type M for 12.10.2026, the invoice</td><td class="n">36.50</td><td>booked: 374.40 × 36.50 = 13,665.60 THB</td><td>invoice header</td></tr>
+      <tr><td>Type M for 28.10.2026, the payment</td><td class="n">36.28</td><td>translates the bank line; a report may show it as the rate on the payment; not what the adjustment uses</td><td class="m">BKPF-KURSF of the payment</td></tr>
+      <tr class="is-hl"><td>Type M for 27.10.2026, the rate date</td><td class="n">36.215</td><td>what the return wants: 374.40 × 36.215 = 13,558.90 THB</td><td>the rate table</td></tr>
     </tbody>
   </table></div>
 

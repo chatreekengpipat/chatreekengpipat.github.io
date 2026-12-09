@@ -29,7 +29,7 @@
 <script src="animation.js?v=8" defer></script>
 <style>
   /* How a line gets its segment: page-scoped touches (prefix sd-). Tokens only. */
-  .sd-fine { font-size: .84rem; line-height: 1.55; color: var(--text-muted); max-width: 78ch; margin: .6rem 0 0; }
+  .sd-fine { font-size: .84rem; line-height: 1.55; color: var(--text-muted); max-width: 78ch; margin: .6rem 0 1.4rem; }
 
   /* two boxes side by side on a wide screen */
   .sd-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin: 1rem 0; }
@@ -152,7 +152,7 @@
       <span class="xt-chip is-gold">~30 min · 2 labs · 6 checks to play</span>
     </div>
     <h1 class="xt-h1">Every ledger line carries a tax regime. <em>Know where it came from before you trust a return.</em></h1>
-    <p class="xt-lede">In an energy company with several tax regimes, different activities fall under different income-tax regimes, and finance tags every ledger line with its regime through the segment. This lesson walks the standard chain from cost object to profit centre to segment, then the substitution an S/4HANA programme added on top of it, then the tests I designed to prove it line by line. I studied that design, built a study deck on it and prepared its tests; the standard screens here are display or simulate only.</p>
+    <p class="xt-lede">In an energy company taxed under several income-tax regimes, the segment on each ledger line is its regime tag. Standard SAP inherits it from the profit centre. The programme I worked on added a substitution that can overrule it, so a line showing profit centre 1010 with SEG-B can be exactly right. I studied that design and prepared its tests; the standard screens here are display or simulate only.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · GL · Tax</dd></div>
       <div><dt>Transactions</dt><dd>KS03 · KO03 · CJ13 · KE53 · FB60 · FB03 · FAGLL03H · ME23N · SE16N</dd></div>
@@ -185,7 +185,7 @@
         ["1","31","1000234","Domestic vendor",{"v":"107,000.00-","r":1},"THB","","",""],
         ["2","40","6100100","Consulting fees",{"v":"60,000.00","r":1},"THB","V7","101010","1010"],
         ["3","40","6100100","Consulting fees",{"v":"40,000.00","r":1},"THB","V7","201010","2010"],
-        {"co":"4","c":["4","40","1540100","Input VAT",{"v":"7,000.00","r":1},"THB","V7","",""]}
+        {"co":"4","cop":"r","c":["4","40","1540100","Input VAT",{"v":"7,000.00","r":1},"THB","V7","",""]}
       ]}}
    ],
    "status":false,
@@ -218,7 +218,7 @@
   <p class="xt-p">Inputs on the left of each path, readers at the end. Trace the four paths now, and again after the labs: by then each drum should mean a screen you have read.</p>
   <div class="xf" data-fig="graph"><script type="application/json">
   {"label":"Where the segment comes from, and who reads it",
-   "fallback":"Five groups. Line input: cost centre, internal order, WBS element, G/L account. Master data: profit centre, segment on the profit centre, the mapping. Rule: substitution, document splitting. Ledger line: BSEG, ACDOCA, BSET. Consumers: VAT by regime, withholding reporting, statements by segment, the tax currency. The buttons beside this figure explain each one and trace four paths.",
+   "fallback":"Five groups. Line input: cost centre, internal order, WBS element, G/L account. Master data: profit centre, segment on the profit centre, the mapping. Rule: substitution, document splitting. Ledger line: BSEG, ACDOCA, BSET. Consumers: VAT by regime, statements by segment, the tax currency. The buttons beside this figure explain each one and trace four paths.",
    "itemsLabel":"Choose a drum",
    "radius":7,
    "groups":[
@@ -240,13 +240,12 @@
      {"id":"BSEG","group":"led","s":"entry view","pos":[-5.05,2.50,5.23]},
      {"id":"ACDOCA","group":"led","s":"SEGMENT · PRCTR","pos":[-3.71,1.40,5.37]},
      {"id":"BSET","group":"led","s":"tax per code","small":true,"pos":[-3.99,0.30,6.69]},
-     {"id":"VAT by regime","group":"use","s":"input and output VAT","pos":[-7.77,3.30,-2.84]},
-     {"id":"WHT reporting","group":"use","s":"by regime","small":true,"pos":[-6.49,2.30,-2.78]},
-     {"id":"Statements","group":"use","s":"by segment","pos":[-6.83,1.30,-1.54]},
-     {"id":"Tax currency","group":"use","s":"LC3 rate set","small":true,"pos":[-5.54,0.30,-1.49]}],
+     {"id":"VAT by regime","group":"use","s":"input, output, WHT","pos":[-7.60,3.20,-2.80]},
+     {"id":"Statements","group":"use","s":"by segment","pos":[-6.60,1.95,-2.20]},
+     {"id":"Tax currency","group":"use","s":"LC3 rate set","small":true,"pos":[-5.60,0.70,-1.50]}],
    "links":[["Cost centre","Profit centre"],["Internal order","Profit centre"],["WBS element","Profit centre"],["Profit centre","Segment"],["Segment","BSEG"],["Segment","Substitution"],
             ["Cost centre","Mapping"],["Internal order","Mapping"],["G/L account","Mapping"],["Mapping","Substitution"],["Substitution","BSEG"],["BSEG","Splitting"],["Splitting","ACDOCA"],["BSEG","ACDOCA"],["BSEG","BSET"],
-            ["ACDOCA","VAT by regime"],["BSET","VAT by regime"],["ACDOCA","WHT reporting"],["ACDOCA","Statements"],["ACDOCA","Tax currency"]],
+            ["ACDOCA","VAT by regime"],["BSET","VAT by regime"],["ACDOCA","Statements"],["ACDOCA","Tax currency"]],
    "paths":[
      {"t":"Standard derivation","ids":["Cost centre","Profit centre","Segment","BSEG","ACDOCA","Statements"],"d":"The cost centre master names profit centre 1010, the profit centre master names SEG-A, and every line posted to cost centre 101010 inherits it. No code, one place to maintain."},
      {"t":"With the mapping","ids":["Cost centre","Mapping","Substitution","BSEG","ACDOCA","VAT by regime"],"d":"Cost centre 101020 also belongs to profit centre 1010, but the cost-object mapping sends it to SEG-B. The substitution writes SEG-B on the line during posting, so the VAT report by regime sees SEG-B.","f":[["Key read","company code + cost centre (+ order) + posting date"],["Wins over","the profit centre's segment"],["Loses to","a row in the G/L-account mapping"]]},
@@ -265,8 +264,7 @@
      "BSEG":{"h":"BSEG · entry view","sub":"one row per entered line","f":[["SEGMENT · PRCTR","on lines with a cost object"],["KTOSL WRX","the GR/IR clearing line of a logistics invoice"]],"p":"Shows the tax line once and the vendor line once. Good for what was typed; not enough to answer which regime holds the tax."},
      "ACDOCA":{"h":"ACDOCA · universal journal","sub":"RLDNR · RBUKRS · GJAHR · BELNR · DOCLN","f":[["SEGMENT · PRCTR","on every line, split lines included"],["ACCASTY","which object was real: KS, OR, PR, NV"],["RLDNR","read the leading ledger, 0L"]],"p":"The evidence I quote in a test result. One row per split line, so the tax line appears once per segment."},
      "BSET":{"h":"BSET · tax data","sub":"one row per tax code and account key","p":"Holds the tax base and amount per tax code. For the segment of a tax amount I read the split tax line in ACDOCA, not BSET."},
-     "VAT by regime":{"h":"VAT reporting by regime","sub":"reads the posted tax lines","p":"The listing that first showed the symptom. It is right only if the split tax lines carry the right segments."},
-     "WHT reporting":{"h":"Withholding reporting","sub":"by regime","p":"Withholding lines follow the same logic: their regime comes from the lines they belong to, not from the vendor."},
+     "VAT by regime":{"h":"Tax reporting by regime","sub":"reads the posted tax lines","p":"The listing that first showed the symptom. It is right only if the split tax lines carry the right segments. Withholding lines follow the same logic: their regime comes from the lines they belong to, not from the vendor."},
      "Statements":{"h":"Financial statements by segment","sub":"balance sheet and P&L per regime","p":"Each segment must balance on its own. A GR/IR or payable balance on the wrong segment shows here first."},
      "Tax currency":{"h":"The tax currency","sub":"LC3, by regime","p":"In this design the regime chose the rate set used to translate the third currency. A wrong segment moves the tax-currency amount.","more":{"href":"lesson-three-currencies.html","t":"The three currencies lesson"}}},
    "home":{"h":"Pick a drum, or trace a path","p":"Each path is one of the four ways a line can get its segment on this page. The standard path is the default; the other three are where the testing effort goes."}}
@@ -350,7 +348,7 @@
          "cap":"A cost centre whose work belongs to the other regime, sitting under the same profit centre. Sample values.",
          "callouts":[
            {"n":"1","t":"Cost centre 101020","d":"Part of the same operation in the organisation chart, but its activity is taxed under the other regime."},
-           {"n":"2","t":"Profit Center 1010, again","d":"Standard SAP will give this line SEG-A, the segment of profit centre 1010. Only the mapping you will meet in chapter 5 can send it to SEG-B."}
+           {"n":"2","t":"Profit Center 1010, again","d":"Standard SAP will give this line SEG-A, the segment of profit centre 1010. Only the mapping in the next chapter can send it to SEG-B."}
          ]}
         </script></figure>
       </div>
@@ -443,7 +441,18 @@
            {"n":"2","t":"SEGMENT","d":"One segment per profit centre and interval. This column is the whole of the standard derivation's last step."}
          ]}
         </script></figure>
-        <div class="xt-box is-ok"><b>Baseline written down</b>101010 → 1010 → SEG-A. 101020 → 1010 → SEG-A. 201010 → 2010 → SEG-B. Order 400210 → 2010 → SEG-B. WBS P-2010-01 → 2010 → SEG-B. Anything the ledger shows that differs from this list must be explained by a mapping row.</div>
+        <h3 class="xt-h3">The baseline I write down before any posting</h3>
+        <div class="xt-tablewrap"><table class="xt-table">
+          <thead><tr><th>Real cost object</th><th>Read in</th><th>Profit centre</th><th>Segment by standard</th></tr></thead>
+          <tbody>
+            <tr><td class="m">CC 101010</td><td class="m">KS03</td><td class="m">1010</td><td class="m">SEG-A</td></tr>
+            <tr class="is-hl"><td class="m">CC 101020</td><td class="m">KS03</td><td class="m">1010</td><td class="m">SEG-A</td></tr>
+            <tr><td class="m">CC 201010</td><td class="m">KS03</td><td class="m">2010</td><td class="m">SEG-B</td></tr>
+            <tr><td class="m">Order 400210</td><td class="m">KO03</td><td class="m">2010</td><td class="m">SEG-B</td></tr>
+            <tr><td class="m">WBS P-2010-01</td><td class="m">CJ13</td><td class="m">2010</td><td class="m">SEG-B</td></tr>
+          </tbody>
+        </table></div>
+        <p class="sd-fine">Anything the ledger shows that differs from this table must be explained by a mapping row. The highlighted line is the one the next chapter changes.</p>
       </div>
 
     </div>
@@ -454,7 +463,8 @@
 <article class="xt-sec" id="rule" aria-labelledby="rule-h">
   <span class="xt-tag">The enhancement</span>
   <h2 class="xt-h2" id="rule-h">The enhancement asks two questions <em>before the profit centre gets its say.</em></h2>
-  <p class="xt-p">The programme I worked on closed the gap with an FI substitution: a rule that runs during posting and overwrites a field on the line. The tools are standard. <code class="tk">GGB1</code> maintains the substitution: a prerequisite, which is a Boolean condition such as the company code, and a substitution step, here a user exit that reads the mapping. <code class="tk">OBBH</code> activates it per company code. It is called at line-item level, and the field must be released for substitution. What is custom is the exit and two mapping tables, which I describe by function.</p>
+  <p class="xt-p">The programme I worked on closed the gap with an FI substitution: a rule that runs during posting and overwrites a field on the line. The tooling is standard. <code class="tk">GGB1</code> holds a prerequisite (a Boolean condition, such as the company code) and a substitution step, here a user exit that reads the mapping. <code class="tk">OBBH</code> activates it per company code.</p>
+  <p class="xt-p">It is called at line-item level, and the segment field must be released for substitution. What is custom is the exit and two mapping tables, which I describe by function.</p>
   <ol class="xt-flow">
     <li><div class="st"><b>Posting</b><small>FB60 · FB50 · FB70 · MIRO · MIGO</small></div></li>
     <li><div class="st"><b>Call-up point</b><small>line item</small></div></li>
@@ -473,35 +483,36 @@
 
   <h3 class="xt-h3">The mapping rows used on this page</h3>
   <div class="xt-tablewrap"><table class="xt-table">
-    <thead><tr><th>Mapping</th><th>Co. code</th><th>Key</th><th>Valid from</th><th>Valid to</th><th>Segment</th></tr></thead>
+    <thead><tr><th>Mapping</th><th>Key</th><th>Valid from</th><th>Valid to</th><th>Segment</th></tr></thead>
     <tbody>
-      <tr><td>G/L account</td><td class="m">TH01</td><td class="m">2400100 Long-term loans</td><td class="m">01.01.2026</td><td class="m">31.12.9999</td><td class="m">SEG-A</td></tr>
-      <tr><td>G/L account</td><td class="m">TH01</td><td class="m">6500100 Interest on loans</td><td class="m">01.01.2026</td><td class="m">31.12.9999</td><td class="m">SEG-A</td></tr>
-      <tr class="is-hl"><td>Cost object</td><td class="m">TH01</td><td class="m">cost centre 101020</td><td class="m">01.07.2026</td><td class="m">31.12.9999</td><td class="m">SEG-B</td></tr>
+      <tr><td>G/L account</td><td class="m">2400100 Long-term loans</td><td class="m">01.01.2026</td><td class="m">31.12.9999</td><td class="m">SEG-A</td></tr>
+      <tr><td>G/L account</td><td class="m">6500100 Interest on loans</td><td class="m">01.01.2026</td><td class="m">31.12.9999</td><td class="m">SEG-A</td></tr>
+      <tr class="is-hl"><td>Cost object</td><td class="m">cost centre 101020</td><td class="m">01.07.2026</td><td class="m">31.12.9999</td><td class="m">SEG-B</td></tr>
     </tbody>
   </table></div>
-  <p class="sd-fine">Sample rows. Accounts 2400100 and 6500100 are sample accounts in the site's numbering. The real tables are custom and appear here only by function. The cost-object row starts on 1 July: before that date, 101020 still falls through to its profit centre.</p>
+  <p class="sd-fine">Sample rows, all for company code TH01. Accounts 2400100 and 6500100 are sample accounts in the site's numbering. The real tables are custom and appear here only by function. The cost-object row starts on 1 July: before that date, 101020 still falls through to its profit centre.</p>
 
   <p class="xt-p">Lines without a cost object are the part people forget. The vendor line and the tax line carry none, so the cost-object question has nothing to read. They receive their segments from document splitting, which works on the expense lines after the substitution has written theirs. A balance-sheet line such as a loan has no cost object either; that is exactly what the G/L-account mapping exists for.</p>
 
   <div class="xc"><script type="application/json">
   {"title":"Which segment will this line get?",
    "inputs":[
-     {"k":"lt","l":"Line type","opts":[["Expense line (carries the cost object)","exp"],["Input VAT line","tax"],["Vendor line","ven"]]},
+     {"k":"lt","l":"Line type","opts":[["Expense line","exp"],["Input VAT line","tax"],["Vendor line","ven"]]},
      {"k":"co","l":"Cost object on the expense line","opts":[["Cost centre 101010","1010"],["Cost centre 201010","2010"],["Cost centre 101020","1010"],["Internal order 400210","2010"],["WBS element P-2010-01","2010"]],"sel":2},
-     {"k":"gl","l":"The expense line's G/L account in the G/L-account mapping?","opts":[["No row","none"],["Row to SEG-A, valid on the posting date","SEG-A"],["Row to SEG-B, valid on the posting date","SEG-B"]]},
-     {"k":"cm","l":"The expense line's cost object in the cost-object mapping?","opts":[["No row","none"],["Row to SEG-A, valid on the posting date","SEG-A"],["Row to SEG-B, valid on the posting date","SEG-B"],["Row exists, posting date outside its validity","out"]],"sel":2},
-     {"k":"mix","l":"Segments the expense lines of this document ended with","opts":[["All SEG-A","SEG-A"],["All SEG-B","SEG-B"],["SEG-A and SEG-B","mixed"]],"sel":2}],
+     {"k":"gl","l":"G/L-account mapping row for its account?","opts":[["No row","none"],["Row to SEG-A, valid","SEG-A"],["Row to SEG-B, valid","SEG-B"]]},
+     {"k":"cm","l":"Cost-object mapping row for its cost object?","opts":[["No row","none"],["Row to SEG-A, valid","SEG-A"],["Row to SEG-B, valid","SEG-B"],["Row, date outside it","out"]],"sel":2},
+     {"k":"mix","l":"Segments the expense lines ended with","opts":[["All SEG-A","SEG-A"],["All SEG-B","SEG-B"],["SEG-A and SEG-B","mixed"]],"sel":2}],
    "out":[
      {"k":"pc","l":"Profit centre (from the cost object's master)","f":"lt=='exp' ? co : 'none on this line'","text":true},
      {"k":"pcs","l":"Segment on that profit centre (KE53)","f":"lt=='exp' ? (co=='1010' ? 'SEG-A' : 'SEG-B') : 'not read'","text":true},
      {"k":"seg","l":"Segment on this line","f":"lt!='exp' ? (mix=='mixed' ? 'split: one part SEG-A, one part SEG-B' : mix) : (gl!='none' ? gl : ((cm=='SEG-A' || cm=='SEG-B') ? cm : pcs))","text":true,"cls":"key"},
      {"l":"What decided it","f":"lt!='exp' ? (mix=='mixed' ? 'No cost object, so the cost-object mapping has nothing to read, and the input VAT and payables accounts have no G/L-mapping row in this example. Document splitting divides the line in proportion to the expense lines, one part per segment.' : 'No cost object, so the cost-object mapping has nothing to read, and the input VAT and payables accounts have no G/L-mapping row in this example. Document splitting gives the line the segment of the expense lines.') : (gl!='none' ? 'Step 1, the G/L-account mapping. It wins even when the cost object has its own row.' : ((cm=='SEG-A' || cm=='SEG-B') ? 'Step 2, the cost-object mapping. It overrides the profit centre.' : (cm=='out' ? 'Step 3, standard. The row exists, but the posting date is outside its validity, so the profit centre decides. Not a defect.' : 'Step 3, standard. Neither mapping has a row, so the segment stays as the profit centre gave it. Not a defect.')))","text":true}],
-   "note":"Master data as in Lab 1: profit centre 1010 carries SEG-A, 2010 carries SEG-B. The default is the case of chapter 7: cost centre 101020, mapped to SEG-B."}
+   "note":"Master data as in Lab 1: profit centre 1010 carries SEG-A, 2010 carries SEG-B. \"Valid\" means the row's validity covers the posting date. The default is the case of Lab 2: cost centre 101020, mapped to SEG-B."}
   </script></div>
 
   <h3 class="xt-h3">Purchasing: the first document decides</h3>
-  <p class="xt-p">A purchase order item produces two documents, a goods receipt and an invoice, and both post to the GR/IR clearing account through transaction key WRX. If they carried different segments, the clearing account would not clear per regime: one regime would keep a balance and the other a matching shortfall. So the design applies the ladder only to whichever document comes first, and the second copies its segment from the PO history. The original logic assumed the receipt always came first; a change request added the other order, which is only possible on items without GR-based invoice verification (<code class="tk is-t">EKPO-WEBRE</code>).</p>
+  <p class="xt-p">A purchase order item produces two documents, a goods receipt and an invoice, and both post to the GR/IR clearing account through transaction key WRX. If they carried different segments, the clearing account would not clear per regime: one regime would keep a balance and the other a matching shortfall.</p>
+  <p class="xt-p">So the design applies the ladder only to whichever document comes first, and the second copies its segment from the PO history. The original logic assumed the receipt always came first. A change request added the other order, which is only possible on items without GR-based invoice verification (<code class="tk is-t">EKPO-WEBRE</code>).</p>
 
   <figure class="sg-fig"><script type="application/json">
   {"tcode":"ME23N","title":"Standard PO 4500000327 Created by CONSULTANT",
@@ -530,7 +541,15 @@
      {"n":"4","t":"The invoice came first","d":"Posted 12.11.2026, so it decided. MIRO has no typed cost-object line, so the ladder read the PO account assignment (EKKN): cost centre 101020, mapped to SEG-B."}
    ]}
   </script></figure>
-  <p class="xt-p">The lookup behind callout 3 uses only standard tables, which is why it can be checked with <code class="tk">SE16N</code>: <code class="tk is-t">EKBE</code> for invoices on the item (VGABE 2), then <code class="tk is-t">RBKP</code> to drop any invoice that was reversed (<code class="tk is-t">RBKP-STBLG</code> filled), then <code class="tk is-t">BSEG</code> for the surviving invoice's GR/IR line (<code class="tk is-t">KTOSL</code> WRX), reached through the reference key <code class="tk is-t">BKPF-AWKEY</code>. If no valid invoice is found, the receipt falls back to the ladder.</p>
+  <p class="xt-p">The lookup behind callout 3 uses only standard tables, so I can replay it in <code class="tk">SE16N</code> one table at a time:</p>
+  <ol class="xt-flow">
+    <li><div class="st"><b>EKBE</b><small>invoices on the item · VGABE 2</small></div></li>
+    <li><div class="st"><b>RBKP</b><small>drop reversed ones · STBLG filled</small></div></li>
+    <li><div class="st"><b>BKPF</b><small>reference key · AWKEY</small></div></li>
+    <li><div class="st is-own"><b>BSEG</b><small>GR/IR line · KTOSL WRX</small></div></li>
+    <li><div class="st"><b>Segment</b><small>copied to the receipt</small></div></li>
+  </ol>
+  <p class="xt-p">If no valid invoice survives the second step, the receipt falls back to the ladder.</p>
 </article>
 
 <!-- ================= 6 · SPLITTING ================= -->
@@ -548,7 +567,8 @@
       <tr class="is-hl"><td>Segment balance</td><td>must be zero</td><td class="n sd-ok">0.00</td><td class="n sd-ok">0.00</td><td class="n sd-ok">0.00</td></tr>
     </tbody>
   </table></div>
-  <p class="xt-p">The tax line is calculated once per tax code on the summed base, and only then split. With round numbers that is invisible. With 45,000.05 and 30,000.05 it is not: 7% of the total 75,000.10 is 5,250.01, while 7% of each line rounds to 3,150.00 and 2,100.00, which add up to 5,250.00. The posted tax line is 5,250.01, its two parts must add back to it, and so one part carries the extra cent. I do not predict which line SAP gives the cent to. I check that the parts add up to the posted tax line and that each part is within one cent of its exact share.</p>
+  <p class="xt-p">The tax line is calculated once per tax code on the summed base, and only then split. With round numbers that is invisible. With 45,000.05 and 30,000.05 it is not: 7% of the total 75,000.10 is 5,250.01, while 7% of each line rounds to 3,150.00 and 2,100.00, which add up to 5,250.00.</p>
+  <p class="xt-p">The posted tax line is 5,250.01, its two parts must add back to it, and so one part carries the extra cent. I do not predict which line SAP gives the cent to. I check that the parts add up to the posted tax line and that each part is within one cent of its exact share.</p>
 
   <div class="xc"><script type="application/json">
   {"title":"Split a tax line across segments",
@@ -587,7 +607,8 @@
 <article class="xt-sec" id="lab-post" aria-labelledby="lab-post-h">
   <span class="xt-tag">Lab 2 · FB60</span>
   <h2 class="xt-h2" id="lab-post-h">Simulate, then read the ledger view. <em>The entry screen is not evidence.</em></h2>
-  <p class="xt-p">The opening invoice again, with one change: the second expense line goes to cost centre 101020. Its profit centre is 1010, which carries SEG-A, but the cost-object mapping sends it to SEG-B from 1 July 2026, and the posting date is 12 November. Steps 1 and 2 stop at simulation. Steps 3 to 5 show the same document as it reads once a test run has posted it in the test system: that posted document, not the entry screen, is the evidence a test result needs.</p>
+  <p class="xt-p">The opening invoice again, with one change: the second expense line goes to cost centre 101020. Its profit centre 1010 carries SEG-A, but the mapping sends it to SEG-B from 1 July 2026, and the posting date is 12 November.</p>
+  <p class="xt-p">Steps 1 and 2 stop at simulation. Steps 3 to 5 read the same document once a test run has posted it in the test system: that posted document is the evidence a test result needs.</p>
 
   <div class="sp" data-label="Post and check" data-next="Next screen" data-all="Show all five">
     <div class="sp-stage">
@@ -628,12 +649,12 @@
            {"form":[{"l":"Document Date","v":"10.11.2026","ro":1},{"l":"Posting Date","v":"12.11.2026","ro":1},{"l":"Ledger","v":"0L","ro":1,"co":"1"}],"cols":3,"lw":110},
            {"grid":{"dense":1,"cols":["CoCd","Itm","PK","G/L Account","G/L Account Name",{"t":"Amount","r":1},"Crcy","Tx","Profit Center","Segment"],
             "rows":[
-              {"co":"2","c":["TH01","1","31","2100100","Trade payables, domestic",{"v":"64,200.00-","r":1},"THB","","1010","SEG-A"]},
-              {"co":"2","c":["","1","31","2100100","Trade payables, domestic",{"v":"42,800.00-","r":1},"THB","","1010","SEG-B"]},
+              {"co":"2","cop":"r","c":["TH01","1","31","2100100","Trade payables, domestic",{"v":"64,200.00-","r":1},"THB","","1010","SEG-A"]},
+              {"co":"2","cop":"r","c":["","1","31","2100100","Trade payables, domestic",{"v":"42,800.00-","r":1},"THB","","1010","SEG-B"]},
               ["","2","40","6100100","Consulting fees",{"v":"60,000.00","r":1},"THB","V7","1010","SEG-A"],
-              {"co":"3","c":["","3","40","6100100","Consulting fees",{"v":"40,000.00","r":1},"THB","V7","1010",{"v":"SEG-B","b":1}]},
-              {"co":"4","c":["","4","40","1540100","Input VAT",{"v":"4,200.00","r":1},"THB","V7","1010","SEG-A"]},
-              {"co":"4","c":["","4","40","1540100","Input VAT",{"v":"2,800.00","r":1},"THB","V7","1010","SEG-B"]}
+              {"co":"3","cop":"r","c":["","3","40","6100100","Consulting fees",{"v":"40,000.00","r":1},"THB","V7","1010",{"v":"SEG-B","b":1}]},
+              {"co":"4","cop":"r","c":["","4","40","1540100","Input VAT",{"v":"4,200.00","r":1},"THB","V7","1010","SEG-A"]},
+              {"co":"4","cop":"r","c":["","4","40","1540100","Input VAT",{"v":"2,800.00","r":1},"THB","V7","1010","SEG-B"]}
             ]}}
          ],
          "status":false,
@@ -713,11 +734,11 @@
            {"form":[{"l":"Search in Table","v":"ACDOCA","ro":1},{"l":"Number of Hits","v":"6","ro":1}],"cols":2,"lw":150},
            {"grid":{"dense":1,"bar":["Details"],"cols":[{"t":"RLDNR","co":"1"},"RBUKRS","BELNR","DOCLN","RACCT",{"t":"HSL","r":1},"RCNTR","PRCTR",{"t":"SEGMENT","co":"3"},{"t":"ACCASTY","co":"2"}],
             "rows":[
-              ["0L","TH01","1900000442","000001","2100100",{"v":"64,200.00-","r":1},"","1010","SEG-A",{"v":"","co":"4"}],
+              ["0L","TH01","1900000442","000001","2100100",{"v":"64,200.00-","r":1},"","1010","SEG-A",""],
               ["0L","TH01","1900000442","000002","2100100",{"v":"42,800.00-","r":1},"","1010","SEG-B",""],
               ["0L","TH01","1900000442","000003","6100100",{"v":"60,000.00","r":1},"101010","1010","SEG-A","KS"],
               ["0L","TH01","1900000442","000004","6100100",{"v":"40,000.00","r":1},"101020","1010","SEG-B","KS"],
-              ["0L","TH01","1900000442","000005","1540100",{"v":"4,200.00","r":1},"","1010","SEG-A",""],
+              ["0L","TH01","1900000442","000005","1540100",{"v":"4,200.00","r":1},"","1010","SEG-A",{"v":"","co":"4"}],
               ["0L","TH01","1900000442","000006","1540100",{"v":"2,800.00","r":1},"","1010","SEG-B",""]
             ]}}
          ],
@@ -764,15 +785,23 @@
     <div class="xt-card"><span class="k">Pair B · the cost centre</span><h3>101010 against 101020</h3><p>Same invoice, same date, both under profit centre 1010. SEG-A, then SEG-B. The mapping decided, not the profit centre.</p></div>
     <div class="xt-card"><span class="k">Pair C · the account</span><h3>6100100 against 6500100</h3><p>Same cost centre 101020. SEG-B, then SEG-A. The G/L mapping outranks the cost-object mapping.</p></div>
   </div>
-  <p class="xt-p">When I built my study deck, the unit-test plan was split into cycles. The FI posting cycle had passed; the cycle for invoices that arrive before the receipt, the reason the change request existed, had not started. I listed the scenarios I would propose before integration test: a reversed invoice posted again, mixed order on one PO, a mapping changed between invoice and receipt, the validity boundary, subsequent debits and credit memos, and a chain where no mapping matches at all. The test rules also said that any fix to the exit means re-running the cycles that had already passed.</p>
+  <h3 class="xt-h3">What I would add before integration test</h3>
+  <p class="xt-p">When I built my study deck, the unit-test plan was split into cycles. The FI posting cycle had passed; the cycle for invoices that arrive before the receipt, the reason the change request existed, had not started. These are the scenarios I listed to propose:</p>
+  <ul class="sd-list">
+    <li><b>A reversed invoice posted again.</b> The receipt must skip the reversed one and copy the new one.</li>
+    <li><b>Mixed order on one PO.</b> Some items receipt-first, some invoice-first.</li>
+    <li><b>A mapping changed between invoice and receipt.</b> The receipt still copies; it does not re-derive.</li>
+    <li><b>The validity boundary,</b> subsequent debits and credit memos, and a chain where no mapping matches at all.</li>
+  </ul>
+  <p class="xt-p">The test rules also said that any fix to the exit means re-running the cycles that had already passed.</p>
 
   <h3 class="xt-h3">Your turn: review an expected result</h3>
-  <p class="xt-p">Expected results are written before the posting, and a wrong one passes a wrong system. A tester drafted the general ledger view below for case 3 with new amounts. Flag every value you would not accept. One of the mistakes shows on two lines; flag it where it starts.</p>
+  <p class="xt-p">Expected results are written before the posting, and a wrong one passes a wrong system. A tester drafted the general ledger view below for case 3 with new amounts. Two values are wrong.</p>
   <div class="xt-box is-tip"><b>Scenario</b>TH01, posting date 12.11.2026. Vendor invoice: 70,000.00 on cost centre 101010 and 30,000.00 on cost centre 101020, plus 7% input VAT (V7), 107,000.00 in total. Both cost centres belong to profit centre 1010, which carries SEG-A. Mapping row: cost centre 101020 to SEG-B, valid from 01.07.2026.</div>
   <figure class="sg-fig"><script type="application/json">
   {"tcode":"FB03","title":"Display Document: General Ledger View",
    "review":{"ask":"Click every value you would not accept as the expected result, then submit. A split error shows on two lines, because the parts must still add up to 7,000.00: flag it on the first line where it appears.",
-             "note":"Two classic mistakes. The segment of line 3 was taken from the profit centre, forgetting that the mapping row for 101020 is valid on 12.11.2026 and wins. The VAT was split evenly, one half per expense line, instead of in proportion: 70% of 7,000.00 is 4,900.00 and 30% is 2,100.00. The vendor lines were right, which is how the second mistake gives itself away: SEG-A adds up to 70,000.00 + 3,500.00 − 74,900.00 = −1,400.00 instead of zero."},
+             "note":"Two classic mistakes. The segment of line 4 was taken from the profit centre, forgetting that the mapping row for 101020 is valid on 12.11.2026 and wins. The VAT was split evenly, one half per expense line, instead of in proportion: 70% of 7,000.00 is 4,900.00 and 30% is 2,100.00. The vendor lines were right, which is how the second mistake gives itself away: SEG-A adds up to 70,000.00 + 3,500.00 − 74,900.00 = −1,400.00 instead of zero."},
    "body":[
      {"form":[{"l":"Company Code","v":"TH01","ro":1},{"l":"Ledger","v":"0L","ro":1},{"l":"Posting Date","v":"12.11.2026","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":110},
      {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Tx","Cost Ctr","Profit Ctr","Segment"],
@@ -785,7 +814,8 @@
         ["6","40","1540100","Input VAT",{"v":"3,500.00","r":1,"dep":1},"V7","","1010","SEG-B"]
       ]}}
    ],
-   "status":false}
+   "status":false,
+   "cap":"A drafted expected result for case 3, before any posting. Sample data."}
   </script></figure>
 </article>
 
