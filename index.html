@@ -76,6 +76,7 @@
 <meta name="theme-color" content="#0b1525">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="fx-depth.css?v=1">
 </head>
 <body>
 <a class="skip" href="#main-content">Skip to main content</a>
@@ -1432,8 +1433,28 @@
     <div class="about-photo-wrap">
       <div class="about-photo-deco about-photo-deco-1"></div>
       <div class="about-photo-deco about-photo-deco-2"></div>
-      <div class="about-photo-card">
-        <img src="photos/newton-1.webp" alt="Chatree Kengpipat at Newton Sixth Form" width="1200" height="1200" loading="lazy" decoding="async">
+      <!-- Portrait deck. Without script (or without fx-depth.js) only the first
+           portrait shows, exactly like the single card it replaces. -->
+      <style id="about-deck-style">
+        .about-photo-wrap{width:100%}
+        .portrait-deck{position:relative;aspect-ratio:4/5;margin:0}
+        @media(max-width:520px){.portrait-deck{width:86%;margin-inline:auto}}
+        .portrait-deck .deck-card{position:absolute;inset:0;margin:0;aspect-ratio:auto}
+        .portrait-deck .deck-card + .deck-card{display:none}
+        .portrait-deck.deck-ready .deck-card{display:block}
+        .portrait-deck.deck-ready{margin-bottom:3.25rem;cursor:pointer}
+        .portrait-deck .about-photo-badge-v7{z-index:5;pointer-events:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+      </style>
+      <div class="portrait-deck">
+        <figure class="about-photo-card deck-card">
+          <img src="photos/portrait-suit-navy.webp" alt="Chatree Kengpipat, studio portrait in a navy suit" width="960" height="1200" loading="lazy" decoding="async">
+        </figure>
+        <figure class="about-photo-card deck-card">
+          <img src="photos/portrait-gown-chula.webp" alt="Chatree Kengpipat in a Chulalongkorn University graduation gown" width="960" height="1200" loading="lazy" decoding="async">
+        </figure>
+        <figure class="about-photo-card deck-card">
+          <img src="photos/portrait-study.webp" alt="Chatree Kengpipat in a dark suit, seated in a study" width="960" height="1200" loading="lazy" decoding="async">
+        </figure>
         <div class="about-photo-badge-v7">
           <div class="name">Chatree Kengpipat</div>
           <div class="role">SAP Functional Consultant (FI/CO) · Accenture</div>
@@ -1515,13 +1536,13 @@
       border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:100px;padding:.36rem .8rem;font-weight:600;
       transition:transform .3s var(--ease-smooth),background .3s var(--ease-smooth),color .3s var(--ease-smooth),box-shadow .3s var(--ease-smooth);cursor:default}
     .acad-tool:hover{background:var(--accent-fill);color:var(--on-accent);transform:translateY(-2px);box-shadow:0 6px 16px -3px var(--glow-color)}
-    .acad-photo{position:relative;margin:0;justify-self:end;width:100%;max-width:480px;border-radius:var(--radius-lg);overflow:hidden;
-      border:1px solid var(--border);box-shadow:var(--shadow-md);aspect-ratio:1/1;background:var(--surface);
+    .acad-photo{position:relative;margin:0;justify-self:end;width:100%;max-width:440px;border-radius:var(--radius-lg);overflow:hidden;
+      border:1px solid var(--border);box-shadow:var(--shadow-md);aspect-ratio:4/5;background:var(--surface);
       transition:transform .45s var(--ease-smooth),box-shadow .45s var(--ease-smooth),border-color .3s var(--ease-smooth)}
     @media(max-width:860px){.acad-photo{justify-self:stretch;max-width:none}}
     .acad-photo:hover{transform:translateY(-4px);border-color:var(--accent);
       box-shadow:0 22px 46px -20px var(--glow-color),var(--shadow-lg)}
-    .acad-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 26%;display:block;transition:transform .6s var(--ease-smooth)}
+    .acad-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;transition:transform .6s var(--ease-smooth)}
     .acad-photo:hover img{transform:scale(1.045)}
     .acad-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:1.6rem .95rem .75rem;
       background:linear-gradient(to top,rgba(16,12,13,.88),transparent);color:#fff;
@@ -1545,7 +1566,7 @@
       </div>
     </div>
     <figure class="acad-photo">
-      <img src="photos/Engineering%20Chula.webp" alt="Chatree Kengpipat at Chulalongkorn University, Faculty of Engineering" width="1200" height="981" loading="lazy">
+      <img src="photos/graduation-chula.webp" alt="Chatree Kengpipat in a Chulalongkorn University graduation gown" width="960" height="1200" loading="lazy" decoding="async">
       <figcaption>Chulalongkorn University · Faculty of Engineering · 2019–2022</figcaption>
     </figure>
   </div>
@@ -1783,5 +1804,6 @@
 <script src="playground.js?v=5" defer></script>
 <script src="search.js?v=13" defer></script>
 <script src="fx-flow.js?v=7" defer></script>
+<script src="fx-depth.js?v=1" defer></script>
 </body>
 </html>
