@@ -39,7 +39,7 @@
       (f.d ? '<span class="sg-d' + (f.dm ? ' is-muted' : '') + '">' + esc(f.d) + '</span>' : '') + dot(f.co) + '</span></div>';
   }
   function check(c) {
-    return '<span class="sg-chk' + (c.radio ? ' is-radio' : '') + (c.on ? ' is-on' : '') + '"' + co(c.co) + '><i></i>' + esc(c.chk) + dot(c.co) + '</span>';
+    return '<span class="sg-chk' + (c.radio ? ' is-radio' : '') + (c.on ? ' is-on' : '') + '"' + co(c.co) + bug(c) + '><i></i>' + esc(c.chk) + dot(c.co) + '</span>';
   }
   function button(b) {
     if (b === '|') return '<span class="sg-sep"></span>';
@@ -90,7 +90,7 @@
     if (b.h != null) return '<div class="sg-h">' + esc(b.h) + '</div>';
     if (b.tabs) return '<div class="sg-tabs">' + b.tabs.map(function (t, i) { var n = b.co && b.co[i]; return '<span class="sg-tab' + (i === (b.on || 0) ? ' is-on' : '') + '"' + co(n) + '>' + esc(t) + dot(n) + '</span>'; }).join('') + '</div>';
     if (b.grid) return grid(b.grid);
-    if (b.tree) return '<div class="sg-tree">' + b.tree.map(function (n) { return '<span class="sg-node' + (n.open ? ' is-open' : '') + (n.leaf ? ' is-leaf' : '') + (n.hot ? ' is-hot' : '') + '" style="--d:' + (n.d || 0) + '"' + co(n.co) + '><i></i>' + esc(n.t) + dot(n.co) + '</span>'; }).join('') + '</div>';
+    if (b.tree) return '<div class="sg-tree">' + b.tree.map(function (n) { return '<span class="sg-node' + (n.open ? ' is-open' : '') + (n.leaf ? ' is-leaf' : '') + (n.hot ? ' is-cur' : '') + '" style="--d:' + (n.d || 0) + '"' + co(n.co) + '><i></i>' + esc(n.t) + dot(n.co) + '</span>'; }).join('') + '</div>';
     if (b.list) return '<pre class="sg-list">' + b.list.map(listLine).join('\n') + '</pre>';
     if (b.box != null) return '<div class="sg-box"' + co(b.co) + ' style="position:relative">' + (b.box ? '<div class="sg-box-t">' + esc(b.box) + '</div>' : '') + blocks(b.body) + dot(b.co) + '</div>';
     if (b.cols && Array.isArray(b.cols)) return '<div class="sg-cols" style="--sg-n:' + b.cols.length + '">' + b.cols.map(function (c) { return '<div style="display:grid;gap:10px;min-width:0;align-content:start">' + blocks(c) + '</div>'; }).join('') + '</div>';
@@ -173,7 +173,7 @@
 
   function quiz(fig, scr, legend, s) {
     var btn = fig.querySelector('.sg-quizbtn'), ask = fig.querySelector('.sg-ask'), score = fig.querySelector('.sg-score');
-    var order = [], at = 0, right = 0, tries = 0, on = false;
+    var order = [], at = 0, right = 0, tries = 0, on = false, wait = 0;
     function next() {
       scr.querySelectorAll('.is-right,.is-wrong').forEach(function (e) { e.classList.remove('is-right', 'is-wrong'); });
       if (at >= order.length) {
@@ -184,6 +184,7 @@
       score.textContent = (at + 1) + ' / ' + order.length;
     }
     function stop() {
+      clearTimeout(wait); wait = 0;
       on = false; scr.classList.remove('is-quiz'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Quiz me on this screen';
       ask.textContent = ''; score.textContent = ''; if (legend) legend.hidden = false;
       scr.querySelectorAll('.is-right,.is-wrong').forEach(function (e) { e.classList.remove('is-right', 'is-wrong'); });
@@ -197,16 +198,16 @@
       next();
     });
     scr.addEventListener('click', function (e) {
-      if (!on || at >= order.length) return;
-      var el = e.target.closest('[data-co]');
-      if (!el || !scr.contains(el)) return;
+      if (!on || wait || at >= order.length) return;     /* a second click before the next prompt is not an answer */
       var want = String(order[at].n);
+      var el = e.target.closest('[data-co="' + want + '"]') || e.target.closest('[data-co]');   /* inside the asked row or box counts */
+      if (!el || !scr.contains(el)) return;
       if (el.getAttribute('data-co') === want) {
         if (!tries) right++;
         tries = 0;
         scr.querySelectorAll('[data-co="' + want + '"]').forEach(function (x) { x.classList.add('is-right'); });
         at++;
-        setTimeout(next, 520);
+        wait = setTimeout(function () { wait = 0; next(); }, 520);
       } else {
         tries++;
         el.classList.remove('is-wrong'); void el.offsetWidth; el.classList.add('is-wrong');
@@ -242,8 +243,9 @@
         if (k === cur) { b.setAttribute('aria-current', 'step'); b.classList.add('is-seen'); if (b.scrollIntoView && rail.scrollWidth > rail.clientWidth) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
         else b.removeAttribute('aria-current');
       });
-      nav.querySelector('[data-go="-1"]').disabled = cur === 0;
-      nav.querySelector('[data-go="1"]').disabled = cur === steps.length - 1;
+      var pb = nav.querySelector('[data-go="-1"]'), nb = nav.querySelector('[data-go="1"]'), act = d.activeElement;
+      pb.disabled = cur === 0; nb.disabled = cur === steps.length - 1;
+      try { if (act === nb && nb.disabled) pb.focus({ preventScroll: true }); else if (act === pb && pb.disabled) nb.focus({ preventScroll: true }); } catch (e) {}
       nav.querySelector('.sp-count').textContent = (cur + 1) + ' / ' + steps.length;
       bar.firstChild.style.width = ((cur + 1) / steps.length * 100) + '%';
       steps[cur].querySelectorAll('.sg-fig').forEach(mountFig);
@@ -257,23 +259,29 @@
     rail.addEventListener('click', function (e) { var b = e.target.closest('.sp-go'); if (b) { if (all) { steps[+b.getAttribute('data-i')].scrollIntoView({ block: 'start' }); } else show(+b.getAttribute('data-i'), true); } });
     nav.addEventListener('click', function (e) {
       var b = e.target.closest('[data-go]');
-      if (b) { show(cur + (+b.getAttribute('data-go')), true); return; }
+      if (b) { if (!all) show(cur + (+b.getAttribute('data-go')), true); return; }
       if (e.target.closest('.sp-all')) {
         all = !all; sp.classList.toggle('is-on', !all);
         e.target.closest('.sp-all').setAttribute('aria-pressed', String(all));
         e.target.closest('.sp-all').textContent = all ? 'One at a time' : allL;
+        nav.querySelectorAll('[data-go], .sp-count').forEach(function (x) { x.style.display = all ? 'none' : ''; });
         if (all) steps.forEach(function (st) { st.querySelectorAll('.sg-fig').forEach(mountFig); });
+        else if (sp.getBoundingClientRect().top < 0) sp.scrollIntoView({ block: 'start' });
       }
     });
     sp.addEventListener('keydown', function (e) {
-      if (all || e.target.closest('input,textarea,select')) return;
+      if (all || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,select')) return;
       if (e.key === 'ArrowRight') { show(cur + 1, true); e.preventDefault(); }
       if (e.key === 'ArrowLeft') { show(cur - 1, true); e.preventDefault(); }
     });
+    /* the step that holds the #id in the URL: the step itself or anything inside it */
+    function hit(st) { var t = null; try { t = location.hash.length > 1 && d.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {} return t && st.contains(t) ? t : null; }
     var start = 0;
-    if (location.hash) steps.forEach(function (st, k) { if ('#' + st.id === location.hash) start = k; });
+    steps.forEach(function (st, k) { if (hit(st)) start = k; });
     show(start, false);
-    window.addEventListener('hashchange', function () { steps.forEach(function (st, k) { if ('#' + st.id === location.hash) show(k, true); }); });
+    window.addEventListener('hashchange', function () {
+      steps.forEach(function (st, k) { var t = hit(st); if (t) { show(k, true); if (t !== st) { prepTo(t); t.scrollIntoView({ block: 'start' }); } } });
+    });
   }
 
   /* ---------------- self-check quiz ---------------- */
@@ -301,10 +309,17 @@
 
 
   /* ---------------- review mode: find the planted defects ---------------- */
+  /* the value a flagged cell shows: its boxes joined by a space, without the description */
+  function revLabel(c) {
+    var vs = c.querySelectorAll('.sg-v');
+    var t = vs.length ? [].map.call(vs, function (x) { return x.textContent.trim(); }).filter(Boolean).join(' ') : c.textContent.trim();
+    if (c.classList.contains('sg-chk')) t = (c.classList.contains('is-on') ? '\u2611 ' : '\u2610 ') + t;
+    return t || '(blank)';
+  }
   function review(fig, scr, s) {
     var box = fig.querySelector('.sg-rev'), out = box.querySelector('.sg-rev-out'), nEl = box.querySelector('.sg-rev-n');
     var go = box.querySelector('.sg-rev-go'), again = box.querySelector('.sg-rev-reset'), done = false;
-    var cells = [].slice.call(scr.querySelectorAll('.sg-grid tbody td, .sg-vd'));
+    var cells = [].slice.call(scr.querySelectorAll('.sg-grid tbody td, .sg-vd, .sg-chk'));
     scr.classList.add('is-review');
     cells.forEach(function (c) {
       c.classList.add('sg-flaggable'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false');
@@ -326,7 +341,7 @@
         else if (b) { miss++; c.classList.add('is-miss'); }
         else if (c.hasAttribute('data-dep')) { c.classList.add('is-dep'); if (f) deps++; }
         else if (f) { fa++; c.classList.add('is-false'); }
-        if (b) lines.push('<li class="' + (f ? 'is-hit' : 'is-miss') + '"><b>' + esc(c.textContent.trim() || '(blank)') + '</b> ' + rich(b) + (c.getAttribute('data-fix') ? ' <span class="sg-rev-fix">Expected: ' + esc(c.getAttribute('data-fix')) + '</span>' : '') + '</li>');
+        if (b) lines.push('<li class="' + (f ? 'is-hit' : 'is-miss') + '"><b>' + esc(revLabel(c)) + '</b> ' + rich(b) + (c.getAttribute('data-fix') ? ' <span class="sg-rev-fix">Expected: ' + esc(c.getAttribute('data-fix')) + '</span>' : '') + '</li>');
       });
       var total = hits + miss, h;
       if (!total) h = '<p class="sg-rev-verdict ' + (fa ? 'is-warn' : 'is-ok') + '">' + (fa ? 'This document was clean. ' + fa + ' value' + (fa > 1 ? 's were' : ' was') + ' flagged that would have passed.' : 'Correct: nothing to flag. This document passes.') + '</p>' + (s.review.clean ? '<p class="sg-rev-note">' + rich(s.review.clean) + '</p>' : '');
@@ -343,7 +358,11 @@
   }
 
   /* ---------------- journal on a beam balance ---------------- */
-  function fmt(n, dec) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+  function fmt(n, dec) {
+    n = Number(n); if (!isFinite(n)) return '\u2014';
+    var t = n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    return /^-[0.,]+$/.test(t) ? t.slice(1) : t;    /* never -0.00 */
+  }
   function mountJournal(jx) {
     if (jx._jx) return;
     var src = jx.querySelector('script[type="application/json"]'); if (!src) return;
@@ -420,6 +439,9 @@
     function req() { if (!tick) tick = requestAnimationFrame(measure); }
     window.addEventListener('scroll', req, { passive: true }); window.addEventListener('resize', req);
     sx.classList.add('is-live'); measure();
+    /* page scripts that listen for sx:step may load after this one: announce the step again once they have */
+    function again() { var c = cur; if (c >= 0) { cur = -1; set(c); } }
+    if (d.readyState === 'complete') setTimeout(again, 0); else d.addEventListener('DOMContentLoaded', again);
     sx._go = function (i) { var st = steps[i]; if (st) st.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   }
 
@@ -618,7 +640,11 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     e.preventDefault(); e.stopPropagation();
     var step = t.closest('.sp-step'), sp = step && step.closest('.sp.is-on');
-    if (sp) { location.hash = a.getAttribute('href'); return; }      /* the step player listens for hashchange */
+    if (sp) {      /* the step player listens for hashchange; the same link twice must still work */
+      if (location.hash === a.getAttribute('href')) { try { window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (err) { window.dispatchEvent(new Event('hashchange')); } }
+      else location.hash = a.getAttribute('href');
+      return;
+    }
     prepTo(t);
     t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     try { history.replaceState(null, '', a.getAttribute('href')); } catch (err) {}
