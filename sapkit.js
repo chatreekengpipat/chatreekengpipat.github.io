@@ -691,7 +691,7 @@
     var id = location.hash.slice(1), t = null;
     if (!id) return;
     try { t = d.getElementById(decodeURIComponent(id)); } catch (e) {}
-    if (!t || t.closest('.sp-step')) return;        /* the step player opens its own step */
+    if (!t) return;
     var nav = window.performance && performance.getEntriesByType ? (performance.getEntriesByType('navigation')[0] || {}).type : '';
     if (nav === 'reload' || nav === 'back_forward') return;   /* the browser restores the reader's place */
     prepTo(t);
