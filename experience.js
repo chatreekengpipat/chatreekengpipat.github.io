@@ -93,7 +93,8 @@
   function classification(file) {
     if (/^project[1-4]\.html$/.test(file)) return PROOF.delivered;
     if (/^(project5|muvmi|senior-project)\.html$/.test(file)) return PROOF.engineering;
-    if (file === 'fi-tax-consultant-scope.html') return PROOF.current;
+    if (file === 'fi-tax-consultant-scope.html' || file === 'sap-tax-machine.html') return PROOF.current;
+    if (file === 'sap-expert-track.html' || /^lesson-[a-z0-9-]+\.html$/.test(file)) return PROOF.model;
     if (file === 'oman-vat-report-case-study.html') return PROOF.tested;
     if (/^(fi-document-simulator|fico-config-simulator|finance-functional-module)\.html$/.test(file)) return PROOF.model;
     if (/^(sap-design|functional-specification|business-process-map|data-migration-cutover|integration-architecture|ricefw-register)\.html$/.test(file)) return PROOF.proposed;

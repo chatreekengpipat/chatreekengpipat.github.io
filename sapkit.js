@@ -605,9 +605,50 @@
     try { t.focus({ preventScroll: true }); } catch (err) {}
   }, true);
 
+  /* ---------------- sticky chapter strip, built from the hero's table of contents ---------------- */
+  function mountStrip() {
+    var toc = d.querySelector('.xt-hero .xt-toc'), hero = d.querySelector('.xt-hero');
+    if (!toc || !hero || d.querySelector('.xt-strip, .tm-strip')) return;
+    var src = [].slice.call(toc.querySelectorAll('a[href^="#"]')).filter(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); });
+    if (src.length < 3) return;
+    var strip = d.createElement('div'); strip.className = 'xt-strip'; strip.setAttribute('role', 'navigation'); strip.setAttribute('aria-label', 'Chapters');
+    strip.innerHTML = '<ol>' + src.map(function (a) { return '<li><a href="' + esc(a.getAttribute('href')) + '">' + esc(a.textContent) + '</a></li>'; }).join('') + '</ol>';
+    hero.parentNode.insertBefore(strip, hero.nextSibling);
+    var links = [].slice.call(strip.querySelectorAll('a')), secs = links.map(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); });
+    var ol = strip.querySelector('ol'), cur = -2, tick = 0;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function measure() {
+      tick = 0;
+      var best = -1, line = window.innerHeight * 0.38;
+      secs.forEach(function (sec, i) { if (sec.getBoundingClientRect().top < line) best = i; });
+      strip.classList.toggle('is-on', hero.getBoundingClientRect().bottom < 70);
+      if (best === cur) return; cur = best;
+      links.forEach(function (a, i) { a.classList.toggle('is-cur', i === best); if (i === best) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      if (best >= 0 && ol.scrollWidth > ol.clientWidth) {
+        var a = links[best], x = a.offsetLeft - (ol.clientWidth - a.offsetWidth) / 2;
+        try { ol.scrollTo({ left: x, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { ol.scrollLeft = x; }
+      }
+    }
+    window.addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(measure); }, { passive: true });
+    window.addEventListener('resize', function () { if (!tick) tick = requestAnimationFrame(measure); });
+    measure();
+  }
+
+  /* ---------------- "read" marks on cards that link to pages this visitor has opened ---------------- */
+  function markRead(root) {
+    var seen = {};
+    try { seen = JSON.parse(localStorage.getItem('ck-visited') || '{}') || {}; } catch (e) {}
+    root.querySelectorAll('a.xt-card[href]').forEach(function (a) {
+      var h = (a.getAttribute('href') || '').split('#')[0].split('?')[0];
+      if (h && /\.html$/.test(h) && seen[h]) a.classList.add('is-read');
+    });
+  }
+
   /* ---------------- boot ---------------- */
   function boot(root) {
     root = root || d;
+    if (root === d) mountStrip();
+    markRead(root);
     root.querySelectorAll('.sp').forEach(mountPlayer);
     var figs = [].slice.call(root.querySelectorAll('.sg-fig'));
     if (window.IntersectionObserver) {
