@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en" data-fx-off>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Tax Machine — SAP S/4HANA FI-Tax, end to end · Chatree Kengpipat</title>
+<link rel="canonical" href="https://chatreekengpipat.github.io/sap-tax-machine.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Chatree Kengpipat (Cee)">
+<meta property="og:title" content="The Tax Machine — SAP S/4HANA FI-Tax, end to end — Chatree Kengpipat">
+<meta property="og:description" content="How a tax line travels from configuration to a filed return in SAP S/4HANA, told through five months of FI-Tax unit testing, integration-test review, defect work and key-user training. 3D figures, recreated screens, sample data.">
+<meta property="og:url" content="https://chatreekengpipat.github.io/sap-tax-machine.html">
+<meta property="og:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Tax Machine — SAP S/4HANA FI-Tax, end to end">
+<meta name="twitter:description" content="How a tax line travels from configuration to a filed return in SAP S/4HANA, told through five months of FI-Tax unit testing, integration-test review, defect work and key-user training. 3D figures, recreated screens, sample data.">
+<meta name="twitter:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="description" content="How a tax line travels from configuration to a filed return in SAP S/4HANA, told through five months of FI-Tax unit testing, integration-test review, defect work and key-user training. 3D figures, recreated screens, sample data.">
+<meta name="theme-color" content="#0b1525">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="sapkit.css?v=1">
+<script src="theme.js?v=19"></script>
+<script src="animation.js?v=8" defer></script>
+<style>
+  /* THE TAX MACHINE — page-scoped. Built only from existing tokens. */
+  .xt-main { font-family: 'Inter', 'IBM Plex Sans Thai', system-ui, sans-serif; }
+  .tm-hero { padding-bottom: 0; }
+  .tm-hero-fig { height: clamp(300px, 46vw, 520px); margin-top: clamp(1.4rem, 3vw, 2.2rem); }
+  .tm-nums { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin: clamp(1.2rem, 3vw, 2rem) 0 0; }
+  .tm-num { background: var(--surface); padding: 1rem 1rem .95rem; display: grid; gap: .3rem; align-content: start; }
+  .tm-num b { font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 800; letter-spacing: -.03em; color: var(--text-strong); font-variant-numeric: tabular-nums; line-height: 1; }
+  .tm-num span { font-size: .78rem; line-height: 1.4; color: var(--text-muted); }
+  @media (max-width: 1000px) { .tm-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .tm-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* chapter strip */
+  .tm-strip { position: sticky; top: 62px; z-index: 50; background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); margin-top: clamp(1.6rem, 4vw, 2.6rem); }
+  .tm-strip ol { list-style: none; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem); max-width: 1240px; display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; }
+  .tm-strip ol::-webkit-scrollbar { display: none; }
+  .tm-strip a { display: block; white-space: nowrap; padding: .72rem .7rem .66rem; font: 500 .72rem/1 'JetBrains Mono', monospace; color: var(--text-muted); border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
+  .tm-strip a:hover { color: var(--text-strong); }
+  .tm-strip a.is-cur { color: var(--accent); border-bottom-color: var(--accent); }
+  .tm-sec { scroll-margin-top: 112px; }
+  .tm-sec .xt-tag { margin-bottom: .8rem; }
+  .tm-lead { max-width: 70ch; }
+  .tm-sx { --tm-top: 112px; }
+  .tm-sx .sx-stage { top: var(--tm-top); height: calc(100vh - var(--tm-top) - 22px); }
+  @media (max-width: 900px) { .tm-strip { display: none; } .tm-sx .sx-stage { top: 56px; height: 46vh; } .tm-sec { scroll-margin-top: 70px; } }
+
+  /* the seat: timeline */
+  .tm-time { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 1.4rem; margin-top: 1.4rem; align-items: start; }
+  .tm-time-tabs { display: grid; gap: .3rem; position: relative; }
+  .tm-time-tabs::before { content: ''; position: absolute; left: 10px; top: 14px; bottom: 14px; width: 1px; background: var(--border-strong); }
+  .tm-time-tab { position: relative; text-align: left; font: inherit; display: grid; gap: .12rem; padding: .55rem .7rem .55rem 2rem; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--text-muted); cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+  .tm-time-tab::before { content: ''; position: absolute; left: 6px; top: 1rem; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--border-strong); transition: background .2s, border-color .2s; }
+  .tm-time-tab b { font-size: .9rem; color: var(--text-strong); font-weight: 700; }
+  .tm-time-tab small { font: 500 .66rem/1.3 'JetBrains Mono', monospace; }
+  .tm-time-tab:hover { background: var(--surface); }
+  .tm-time-tab[aria-selected="true"] { background: var(--surface); border-color: var(--border); }
+  .tm-time-tab[aria-selected="true"]::before { background: var(--accent-fill); border-color: var(--accent-fill); }
+  .tm-time-tab.is-now::after { content: 'now'; position: absolute; right: .6rem; top: .6rem; font: 600 .58rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); }
+  .tm-time-panel { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 1.3rem 1.4rem; min-height: 300px; }
+  .tm-time-panel h3 { margin: 0 0 .2rem; font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; color: var(--text-strong); }
+  .tm-time-panel .ph { font: 600 .66rem/1 'JetBrains Mono', monospace; letter-spacing: .05em; color: var(--gold-text); display: block; margin-bottom: .7rem; }
+  .tm-time-panel ul { margin: .8rem 0 0; padding: 0; list-style: none; display: grid; gap: .55rem; }
+  .tm-time-panel li { position: relative; padding-left: 1.1rem; font-size: .93rem; line-height: 1.6; color: var(--text); max-width: 74ch; }
+  .tm-time-panel li::before { content: ''; position: absolute; left: 0; top: .68em; width: 6px; height: 1px; background: var(--text-muted); }
+  .tm-phase { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 1.4rem; }
+  .tm-phase span { font: 600 .6rem/1 'JetBrains Mono', monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--text-subtle); padding-top: .5rem; border-top: 3px solid var(--border); }
+  .tm-phase span.is-done { border-top-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--text-muted); }
+  .tm-phase span.is-on { border-top-color: var(--accent-fill); color: var(--accent); }
+  @media (max-width: 820px) { .tm-time { grid-template-columns: minmax(0, 1fr); } .tm-time-tabs { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; padding-bottom: .3rem; } .tm-time-tabs::before { display: none; } .tm-time-tab { padding-left: .7rem; } .tm-time-tab::before { display: none; } .tm-time-tab.is-now::after { position: static; } }
+
+  /* the line: thread chips + stage HUD */
+  .tm-threads { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .tm-thread { font: 500 .7rem/1 'JetBrains Mono', monospace; padding: .5rem .68rem; border-radius: 100px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted); cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+  .tm-thread:hover { border-color: var(--accent); color: var(--accent); }
+  .tm-thread[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+  .tm-hud { font-size: .8rem; line-height: 1.5; color: var(--text-muted); min-height: 2.4em; }
+  .tm-hud b { color: var(--text-strong); }
+  .tm-own { font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .04em; color: var(--gold-text); border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent); border-radius: 100px; padding: .22rem .45rem; white-space: nowrap; }
+  .tm-more { font-weight: 600; font-size: .86rem; color: var(--accent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  .tm-more:hover { border-bottom-color: var(--accent); }
+
+  /* the document */
+  .tm-doc { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.4rem; margin-top: 1.4rem; align-items: stretch; }
+  .tm-doc-fig { min-height: 480px; }
+  .tm-doc-side { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+  .tm-range { display: grid; grid-template-columns: auto 1fr auto; gap: .7rem; align-items: center; font: 500 .7rem/1 'JetBrains Mono', monospace; color: var(--text-muted); padding: .7rem .9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .tm-range input { width: 100%; accent-color: var(--accent); }
+  .tm-layers { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .tm-layer { font: 600 .7rem/1 'JetBrains Mono', monospace; padding: .48rem .6rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+  .tm-layer:hover { border-color: var(--accent); }
+  .tm-layer[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+  .tm-doc-panel { flex: 1 1 auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 1.1rem 1.2rem; }
+  .tm-doc-panel h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-strong); letter-spacing: -.015em; }
+  .tm-doc-panel .sub { font: 500 .7rem/1.4 'JetBrains Mono', monospace; color: var(--gold-text); margin: .25rem 0 .7rem; }
+  .tm-doc-panel p { font-size: .9rem; line-height: 1.6; color: var(--text); margin: 0 0 .7rem; }
+  .tm-fields { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .tm-fields td { padding: .38rem 0; border-top: 1px solid var(--border); vertical-align: top; line-height: 1.45; }
+  .tm-fields td:first-child { font: 600 .72rem/1.6 'JetBrains Mono', monospace; color: var(--accent); white-space: nowrap; padding-right: .9rem; width: 1%; }
+  @media (max-width: 900px) { .tm-doc { grid-template-columns: minmax(0, 1fr); } .tm-doc-fig { min-height: 380px; } }
+
+  /* review */
+  .tm-method { counter-reset: tm; list-style: none; margin: 1.2rem 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .tm-method li { background: var(--surface); padding: 1rem 1.05rem; font-size: .88rem; line-height: 1.55; color: var(--text); }
+  .tm-method li b { display: block; color: var(--text-strong); margin-bottom: .3rem; font-size: .93rem; }
+  .tm-method li::before { counter-increment: tm; content: 'Step ' counter(tm); display: block; font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); margin-bottom: .55rem; }
+  @media (max-width: 900px) { .tm-method { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .tm-method { grid-template-columns: minmax(0, 1fr); } }
+  .tm-brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .5rem 1.4rem; padding: .85rem 1rem; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); border-radius: 10px; font-size: .85rem; line-height: 1.5; margin-bottom: 1rem; }
+  .tm-brief span { font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--gold-text); display: block; margin-bottom: .2rem; }
+  .tm-score { margin-top: 1rem; padding: .9rem 1.1rem; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); background: var(--accent-bg); font-size: .92rem; line-height: 1.55; color: var(--text); }
+  .tm-score b { color: var(--text-strong); }
+  .tm-scale { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin: 1rem 0 .5rem; }
+  .tm-scale > div { background: var(--surface); padding: .95rem 1rem; }
+  .tm-scale b { display: block; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; color: var(--text-strong); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tm-scale span { font-size: .78rem; color: var(--text-muted); line-height: 1.4; }
+  .tm-bar { height: 8px; border-radius: 100px; background: var(--surface-3); overflow: hidden; margin: .2rem 0 .4rem; }
+  .tm-bar i { display: block; height: 100%; width: 0; background: var(--accent-fill); border-radius: inherit; transition: width 1.2s cubic-bezier(.2,.7,.2,1); }
+  @media (max-width: 700px) { .tm-scale { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tm-fine { font-size: .78rem; color: var(--text-subtle); line-height: 1.5; max-width: 80ch; }
+
+  /* case files */
+  .tm-cases { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 1.2rem; margin-top: 1.4rem; align-items: start; }
+  .tm-case-tabs { display: grid; gap: .4rem; min-width: 0; }
+  .tm-case-tab { text-align: left; font: inherit; display: grid; gap: .3rem; padding: .75rem .85rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+  .tm-case-tab:hover { border-color: var(--accent); }
+  .tm-case-tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tm-case-tab b { font-size: .88rem; color: var(--text-strong); line-height: 1.3; }
+  .tm-verdict { justify-self: start; font: 600 .58rem/1 'JetBrains Mono', monospace; letter-spacing: .05em; text-transform: uppercase; padding: .28rem .42rem; border-radius: 4px; border: 1px solid var(--border-strong); color: var(--text-muted); }
+  .tm-verdict.is-fixed { color: var(--success); border-color: color-mix(in srgb, var(--success) 50%, transparent); }
+  .tm-verdict.is-design { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .tm-verdict.is-mine { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+  .tm-case { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 1.3rem 1.4rem; }
+  .tm-case h3 { margin: .5rem 0 .6rem; font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; color: var(--text-strong); text-wrap: balance; }
+  .tm-case p { font-size: .93rem; line-height: 1.65; color: var(--text); max-width: 74ch; margin: 0 0 .8rem; }
+  .tm-case h4 { font: 600 .64rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); margin: 1.1rem 0 .5rem; }
+  .tm-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .7rem; }
+  .tm-pair > div { border: 1px solid var(--border); border-radius: 10px; padding: .8rem .9rem; background: var(--bg); font-size: .85rem; line-height: 1.55; }
+  .tm-pair > div.is-bad { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+  .tm-pair > div.is-good { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
+  .tm-pair small { font: 600 .6rem/1 'JetBrains Mono', monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: .4rem; }
+  .tm-calc { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: .9rem 1rem; background: var(--bg); }
+  .tm-calc-row { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; font-size: .84rem; color: var(--text-muted); }
+  .tm-calc-row label { display: inline-flex; align-items: center; gap: .4rem; }
+  .tm-calc input[type="number"], .tm-calc select { font: 500 .84rem/1 'JetBrains Mono', monospace; padding: .42rem .5rem; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-strong); width: 7.4rem; }
+  .tm-calc select { width: auto; }
+  .tm-math { font: 500 .84rem/1.8 'JetBrains Mono', monospace; color: var(--text); overflow-x: auto; white-space: nowrap; }
+  .tm-math .bad { color: var(--danger); font-weight: 600; }
+  .tm-math .good { color: var(--success); font-weight: 600; }
+  .tm-math .dim { color: var(--text-muted); }
+  @media (max-width: 900px) { .tm-cases { grid-template-columns: minmax(0, 1fr); } .tm-case-tabs { grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); overflow-x: auto; padding-bottom: .3rem; } .tm-pair { grid-template-columns: minmax(0, 1fr); } }
+  .tm-mix { display: flex; height: 12px; border-radius: 100px; overflow: hidden; margin: 1.4rem 0 .6rem; background: var(--surface-3); }
+  .tm-mix i { display: block; height: 100%; }
+  .tm-mix-key { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .8rem; color: var(--text-muted); }
+  .tm-mix-key span::before { content: ''; display: inline-block; width: .6rem; height: .6rem; border-radius: 2px; margin-right: .4rem; background: var(--c); }
+
+  /* engine */
+  .tm-eng { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.4rem; margin-top: 1.4rem; align-items: stretch; }
+  .tm-eng-fig { min-height: 460px; }
+  .tm-eng-panel { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .7rem; }
+  .tm-eng-panel h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--text-strong); letter-spacing: -.015em; }
+  .tm-eng-panel p { margin: 0; font-size: .9rem; line-height: 1.6; color: var(--text); }
+  .tm-eng-list { display: grid; gap: .3rem; margin-top: auto; }
+  .tm-eng-btn { display: flex; justify-content: space-between; align-items: center; gap: .6rem; text-align: left; font: inherit; font-size: .86rem; padding: .5rem .7rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; transition: border-color .2s, background .2s; }
+  .tm-eng-btn:hover { border-color: var(--accent); }
+  .tm-eng-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); color: var(--text-strong); font-weight: 600; }
+  @media (max-width: 900px) { .tm-eng { grid-template-columns: minmax(0, 1fr); } .tm-eng-fig { min-height: 360px; } }
+  .tm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+  @media (max-width: 820px) { .tm-two { grid-template-columns: minmax(0, 1fr); } }
+
+  /* tests */
+  .tm-cat { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem; margin-top: 1rem; }
+  .tm-cat-item { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: .75rem .9rem; display: grid; gap: .3rem; align-content: start; }
+  .tm-cat-item b { font-size: .88rem; color: var(--text-strong); line-height: 1.35; }
+  .tm-cat-item span { font-size: .8rem; color: var(--text-muted); line-height: 1.45; }
+  .tm-cat-item .c { font: 600 .6rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; color: var(--gold-text); }
+  .tm-cat-item[hidden] { display: none; }
+  .tm-filter { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: 1.2rem; }
+  .tm-facts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; max-width: 80ch; }
+  .tm-facts li { padding: .8rem 1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: .92rem; line-height: 1.6; color: var(--text); }
+  .tm-facts li b { color: var(--text-strong); }
+
+  /* teaching */
+  .tm-courses { width: 100%; }
+  .tm-courses td:first-child { white-space: nowrap; }
+  .tm-part { font: 600 .6rem/1 'JetBrains Mono', monospace; letter-spacing: .04em; text-transform: uppercase; padding: .26rem .42rem; border-radius: 4px; border: 1px solid var(--border-strong); color: var(--text-muted); white-space: nowrap; }
+  .tm-part.is-built { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-bg); }
+  .tm-part.is-live { color: var(--gold-text); border-color: color-mix(in srgb, var(--gold) 65%, transparent); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
+
+  /* library */
+  .tm-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: .9rem; margin-top: 1.3rem; }
+  .tm-lib .xt-card { position: relative; }
+  .tm-lib .lv { font: 600 .6rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; color: var(--text-muted); }
+  .tm-lib .xt-card.ckread::after { content: 'read'; position: absolute; right: .8rem; top: .8rem; font: 600 .58rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--success); }
+
+  /* method + mistakes */
+  .tm-princ { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-top: 1.2rem; }
+  .tm-princ > div { background: var(--surface); padding: 1.05rem 1.15rem; }
+  .tm-princ b { display: block; color: var(--text-strong); font-size: .96rem; margin-bottom: .3rem; }
+  .tm-princ p { margin: 0; font-size: .88rem; line-height: 1.58; color: var(--text-muted); }
+  .tm-mist td:first-child { width: 46%; }
+  .tm-mist td:last-child { color: var(--text-strong); }
+  .tm-end { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
+  .tm-note { margin-top: 2rem; padding: 1rem 1.15rem; border: 1px dashed var(--border-strong); border-radius: 10px; font-size: .84rem; line-height: 1.6; color: var(--text-muted); max-width: 90ch; }
+  .tm-note b { color: var(--text-strong); }
+
+  /* thread notes on the scrolly steps */
+  .tm-th-note { margin: .1rem 0 .8rem; padding: .6rem .8rem; border-left: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); border-radius: 0 8px 8px 0; font-size: .88rem; line-height: 1.55; color: var(--text-strong); }
+  .tm-th-note span { display: block; font: 600 .6rem/1 'JetBrains Mono', monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--gold-text); margin-bottom: .3rem; }
+  .tm-sx .sx-step.is-skip > *:not(.tm-th-note):not(.sx-k):not(h3) { opacity: .42; }
+  .tm-sx .sx-step.is-skip .tm-th-note { border-left-color: var(--border-strong); background: var(--surface); color: var(--text-muted); }
+  .tm-n { font-weight: 600; opacity: .7; margin-left: .15rem; }
+  .tm-seg { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
+  .tm-mini { font-size: .84rem; }
+  .tm-mini th.r, .tm-mini td.r { text-align: right; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .tm-mini tr.is-tot td { font-weight: 600; border-top: 1px solid var(--border-strong); }
+  .tm-mini td.bad { color: var(--danger); }
+  .tm-mini td.good { color: var(--success); }
+  @media print { .tm-strip { display: none; } }
+</style>
+</head>
+<body data-page="sap-tax-machine">
+<a class="skip" href="#main-content">Skip to main content</a>
+<nav>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="primary-nav">
+    <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
+    <li><a href="index.html">Home</a></li>
+    <li class="nav-dd">
+      <button type="button" class="nav-dd-btn" aria-haspopup="true">Projects <span class="nav-dd-caret" aria-hidden="true">▾</span></button>
+      <div class="nav-dd-panel">
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">ERP Cloud · Learn Balance</div>
+          <a href="project1.html">Inventory &amp; Procurement (P2P)</a>
+          <a href="project2.html">Strategic Pricing &amp; AR</a>
+          <a href="project3.html">CRM Star Reward Loyalty</a>
+          <a href="project4.html">STEM Portfolio Financial Tracking</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Business Architecture · Accenture</div>
+          <a href="business-architecture.html">Business Architecture Hub</a>
+          <a href="capability-map.html">Capability Map</a>
+          <a href="value-streams.html">Value Streams</a>
+          <a href="information-map.html">Information Map</a>
+          <a href="organization-map.html">Organization Map</a>
+          <a href="traceability.html">Traceability Explorer</a>
+          <a href="operating-model.html">Target Operating Model</a>
+          <a href="ba-glossary.html">BIZBOK Glossary</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">My SAP Specification Design</div>
+          <a href="sap-design.html">Technical Coding &amp; Business Flow</a>
+          <a href="fico-config-simulator.html">FI/CO Configuration Simulator</a>
+          <a href="functional-specification.html">Functional Specification (FD)</a>
+          <a href="business-process-map.html">Business Process Master List</a>
+          <a href="data-migration-cutover.html">Data Migration &amp; Cutover</a>
+          <a href="integration-architecture.html">Integration Architecture</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP Reference &amp; Knowledge</div>
+          <a href="knowledge-hub.html">SAP Knowledge Hub</a>
+          <a href="knowledge-data.html">Reference Data &amp; API</a>
+          <a href="glossary.html">Glossary &amp; T-codes</a>
+          <a href="ricefw-register.html">RICEFW Register</a>
+          <a href="metrics.html">Metrics, Audited</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP FI · General Ledger &amp; Tax · Accenture</div>
+          <a href="sap-tax-machine.html" class="active" aria-current="page">The Tax Machine — FI-Tax, end to end</a>
+          <a href="sap-expert-track.html">SAP Expert Track — lessons &amp; labs</a>
+          <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a>
+          <a href="fi-document-simulator.html">FI Document Simulator — tables &amp; columns</a>
+          <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a>
+          <a href="oman-vat-report-case-study.html">Oman VAT Report — Forensic FUT Case Study</a>
+          <a href="fi-tax-lab/index.html">FI-Tax Knowledge Lab — 27 interactive pages</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">AI Deep Learning · Chula × CU Smartmobility</div>
+          <a href="senior-project.html">LiDAR Autonomous Driving (DDPG)</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">EV Software &amp; Hardware · Chula × MUVMI</div>
+          <a href="muvmi.html">Regen-Brake Software &amp; Ergonomics</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Engineering Design &amp; SAP · MMTh</div>
+          <a href="project5.html">FPDU Assist Device · PHEV</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="index.html#contact">Contact</a></li>
+    <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
+  </ul>
+</nav>
+<canvas id="techCanvas"></canvas>
+<main id="main-content" tabindex="-1" class="xt-main">
+<header class="xt-hero tm-hero">
+  <div class="xt-wrap">
+    <div class="xt-crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="knowledge-hub.html">SAP FI · Tax</a><span>/</span><span>The Tax Machine</span></div>
+    <div class="xt-kicker">
+      <span class="xt-chip is-accent">Current role · public-safe summary</span>
+      <span class="xt-chip">Recreated screens · sample data</span>
+    </div>
+    <h1 class="xt-h1">How one tax line travels from an invoice to a filed return, <em>and how I prove each step.</em></h1>
+    <p class="xt-lede">Since July 2026 I have worked as an <b>SAP FI-Tax consultant</b> on an energy-sector S/4HANA programme: unit-testing custom tax reports, checking the tax posting in several hundred integration-test steps across Thailand, Oman, Myanmar and Malaysia, and training key users. This page walks the whole line in order. The machine below is the map.</p>
+    <dl class="xt-meta">
+      <div><dt>Seat</dt><dd>SAP FI-Tax consultant · Accenture</dd></div>
+      <div><dt>Programme</dt><dd>ECC to S/4HANA migration · energy sector</dd></div>
+      <div><dt>Phase now</dt><dd>System integration test, since Oct 2026</dd></div>
+      <div><dt>Countries</dt><dd>Thailand · Oman · Myanmar · Malaysia</dd></div>
+    </dl>
+    <div class="s3d-host tm-hero-fig" id="tmHero" role="img" aria-label="A six-station machine on one bed: program drum, posting press, gear train, report gearbox, print rollers and a filing dial. A gold block, the document, rides a rail past each station.">
+      <div class="s3d-fallback">Six stations on one line: Set up → Post → Adjust → Report → Output → File. The chapters below take them one at a time.</div>
+    </div>
+    <div class="tm-nums" aria-label="The work in numbers">
+      <div class="tm-num"><b data-count="5">5</b><span>custom tax objects owned through unit and integration test</span></div>
+      <div class="tm-num"><b data-count="4">4</b><span>countries: TH, OM, MM, MY</span></div>
+      <div class="tm-num"><b data-count="17">17</b><span>unit-test cases written or run on the primary report</span></div>
+      <div class="tm-num"><b data-count="20" data-suffix="+">20+</b><span>tax integration scenarios scripted across four countries</span></div>
+      <div class="tm-num"><b data-count="16">16</b><span>findings logged in integration test, each with its arithmetic</span></div>
+      <div class="tm-num"><b data-count="6">6</b><span>key-user training decks built, three sessions delivered</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="tm-strip" role="navigation" aria-label="Chapters">
+  <ol>
+    <li><a href="#seat">The seat</a></li>
+    <li><a href="#line">The line</a></li>
+    <li><a href="#document">One document</a></li>
+    <li><a href="#review">The review</a></li>
+    <li><a href="#cases">Case files</a></li>
+    <li><a href="#engine">One engine</a></li>
+    <li><a href="#tests">Building tests</a></li>
+    <li><a href="#teaching">Teaching it</a></li>
+    <li><a href="#library">Lessons</a></li>
+    <li><a href="#method">Method</a></li>
+  </ol>
+</div>
+
+<div class="xt-wrap">
+
+<!-- ================= 1 · THE SEAT ================= -->
+<article class="xt-sec tm-sec" id="seat" aria-labelledby="seat-h">
+  <span class="xt-tag">The seat</span>
+  <h2 class="xt-h2" id="seat-h">I joined mid-build, during defect fixing. <em>Five months later the work is testing, proving and teaching.</em></h2>
+  <p class="xt-p tm-lead">I do not configure the tax solution and I do not write the ABAP. My seat sits between them and the business: I read the design, predict what the system must post, test it until it does, and write down the evidence so someone else can check me.</p>
+  <div class="tm-phase" aria-label="Programme phases">
+    <span class="is-done">Realize · build</span><span class="is-done">Unit test (FUT)</span><span class="is-on">Integration test (SIT)</span><span>User acceptance</span><span>Cutover · go-live</span>
+  </div>
+  <div class="tm-time" id="tmTime">
+    <div class="tm-time-tabs" role="tablist" aria-label="Months on the programme"></div>
+    <div class="tm-time-panel" role="tabpanel" id="tmTimePanel" tabindex="0">
+      <span class="ph">July 2026 · late Realize</span>
+      <h3>Roll-in during unit-test defect fixing</h3>
+      <ul>
+        <li>First object: a custom Oman VAT return that also has to show joint-venture cash calls. Runs with JV splitting off and on showed the report had two independent data paths; a one-day run isolated the cash-call path.</li>
+        <li>Listed every Oman tax code from the tax-code configuration before trusting any report total.</li>
+      </ul>
+    </div>
+  </div>
+</article>
+
+<!-- ================= 2 · THE LINE ================= -->
+<article class="xt-sec tm-sec" id="line" aria-labelledby="line-h">
+  <span class="xt-tag">The line</span>
+  <h2 class="xt-h2" id="line-h">Six stations, one direction. <em>Every tax number is made here.</em></h2>
+  <p class="xt-p tm-lead">A tax amount on a filed form is the end of a chain: configuration decides the rule, a posting applies it, an adjustment corrects it, a report reads it, a form prints it. When a number is wrong, the first job is finding the station that made it wrong.</p>
+  <div class="tm-threads" role="group" aria-label="Follow one business case along the line" id="tmThreads">
+    <button type="button" class="tm-thread" aria-pressed="true" data-th="all">Whole line</button>
+    <button type="button" class="tm-thread" aria-pressed="false" data-th="a">Thai vendor · WHT 3%</button>
+    <button type="button" class="tm-thread" aria-pressed="false" data-th="b">Foreign service · PND54 + VAT36</button>
+    <button type="button" class="tm-thread" aria-pressed="false" data-th="c">Sales and purchases · PP30</button>
+    <button type="button" class="tm-thread" aria-pressed="false" data-th="d">Oman VAT · JV cash calls</button>
+    <button type="button" class="tm-thread" aria-pressed="false" data-th="e">Myanmar WHT certificate</button>
+  </div>
+
+  <div class="sx tm-sx" id="tmLine">
+    <div class="sx-stage">
+      <div class="s3d-host" id="tmMachine" role="img" aria-label="The tax machine. The station in focus follows the step you are reading.">
+        <div class="s3d-fallback">Set up → Post → Adjust → Report → Output → File</div>
+      </div>
+      <div class="tm-hud" id="tmHud" aria-live="polite"></div>
+    </div>
+    <div class="sx-steps">
+      <div class="sx-step" data-stage="0">
+        <span class="sx-k">Set up · configuration</span>
+        <h3>The program drum: rules, set once</h3>
+        <p>Tax codes carry the rate and point to the G/L account. Withholding-tax types say <i>when</i> tax is deducted (at invoice or at payment); codes say <i>how much</i>. A business place ties each Thai document to a registered branch. The vendor master decides which withholding types a vendor is liable for.</p>
+        <ul class="sx-facts">
+          <li><span>Where</span><span><code class="tk">FTXP</code> tax codes · <code class="tk">OB40</code> account keys to G/L · <code class="tk">BP</code> vendor withholding tab</span></li>
+          <li><span>Tables</span><span><code class="tk is-t">T007A</code> <code class="tk is-t">T030K</code> <code class="tk is-t">T059P</code> <code class="tk is-t">T059Z</code> <code class="tk is-t">LFBW</code></span></li>
+          <li><span>My part</span><span>Read it, never change it. Configuration is how I predict the posting before I look at one.</span></li>
+        </ul>
+        <p><a class="tm-more" href="lesson-tax-foundations.html">Lesson · tax foundations →</a></p>
+      </div>
+      <div class="sx-step" data-stage="1">
+        <span class="sx-k">Post · transactions</span>
+        <h3>The press: one entry, five tables</h3>
+        <p>An invoice or a payment goes in; SAP stamps out an accounting document. The tax line is derived from the tax code, not typed. Withholding tax is calculated at invoice or held until payment, depending on the type.</p>
+        <ul class="sx-facts">
+          <li><span>Where</span><span><code class="tk">FB60</code> <code class="tk">MIRO</code> vendor invoice · <code class="tk">FB70</code> customer invoice · <code class="tk">F-53</code> <code class="tk">F110</code> payment</span></li>
+          <li><span>Tables</span><span><code class="tk is-t">BKPF</code> <code class="tk is-t">BSEG</code> <code class="tk is-t">BSET</code> <code class="tk is-t">WITH_ITEM</code> <code class="tk is-t">ACDOCA</code></span></li>
+          <li><span>My part</span><span>Post test data that isolates one variable, then read the document back in the general ledger view.</span></li>
+        </ul>
+        <p><a class="tm-more" href="lesson-ap-ar-invoices.html">Lesson · AP and AR postings, step by step →</a></p>
+      </div>
+      <div class="sx-step" data-stage="2">
+        <span class="sx-k">Adjust · enhancements</span>
+        <h3>The gear train: what the law wants after posting</h3>
+        <p>Three custom programs correct what a standard posting cannot know yet. Withholding tax on a foreign-currency invoice is translated at the invoice rate, but the filing wants the payment-date rate, so an adjustment reposts the difference. Self-assessed VAT on a foreign service becomes a liability only once the vendor is paid. Deferred VAT becomes claimable only when cash moves.</p>
+        <ul class="sx-facts">
+          <li><span>Objects</span><span>WHT FX adjustment · VAT36 liability posting · deferred VAT transfer. Each writes its own FI document.</span></li>
+          <li><span>Run order</span><span>These run before the reports. A report tested before them will disagree with the ledger, and it will be right to.</span></li>
+          <li><span>My part</span><span>Not my objects, but my reports read their output, so I test the hand-off: before, after, and after reversal.</span></li>
+        </ul>
+        <p><a class="tm-more" href="lesson-three-currencies.html">Lesson · three currencies and the WHT FX adjustment →</a></p>
+      </div>
+      <div class="sx-step" data-stage="3">
+        <span class="sx-k">Report · one engine</span>
+        <h3>The gearbox: one read, many outputs</h3>
+        <p>One withholding-tax reporting engine reads the posted lines once. A selection field, the output group, decides which output gear engages: a list, a certificate, a form, a file. The VAT side has its own report that also clears net VAT.</p>
+        <ul class="sx-facts">
+          <li><span>Mine</span><span><span class="tm-own">★ owned</span> PND54 ↔ VAT36 reconciliation report · Oman VAT return including cash calls</span></li>
+          <li><span>Reads</span><span><code class="tk is-t">WITH_ITEM</code> for amounts · <code class="tk is-t">ACDOCA</code> for profit centre and split · <code class="tk is-t">TCURR</code> for rates</span></li>
+          <li><span>My part</span><span>Expected values computed by hand first. Then the report either matches or I can say which column is wrong and why.</span></li>
+        </ul>
+        <p><a class="tm-more" href="#engine">Jump to the engine ↓</a></p>
+      </div>
+      <div class="sx-step" data-stage="4">
+        <span class="sx-k">Output · forms and files</span>
+        <h3>The rollers: paper the tax office recognises</h3>
+        <p>The same data leaves in the statutory shapes: the withholding certificate handed to the vendor (50 Tawi), the PND cover form and its attachment, the fixed-width text file for e-filing, the PP30 and PP36 returns.</p>
+        <ul class="sx-facts">
+          <li><span>Mine</span><span><span class="tm-own">★ owned</span> PND3 / 53 / 54 attachment (PDF) · Revenue Department e-filing text files · Myanmar WHT certificate</span></li>
+          <li><span>Checks</span><span>Payee name and tax ID source, page counts, sequence numbers, and whether a profit-centre filter changes what prints.</span></li>
+          <li><span>My part</span><span>Print, save the PDF, compare line by line against the report that fed it.</span></li>
+        </ul>
+        <p><a class="tm-more" href="fi-tax-lab/wricef-portfolio.html">The five objects, in the FI-Tax Lab →</a></p>
+      </div>
+      <div class="sx-step" data-stage="5">
+        <span class="sx-k">File · deadline</span>
+        <h3>The dial: a date the machine cannot miss</h3>
+        <p>Thai withholding returns are due by the 7th of the following month on paper, the 15th when e-filed. The VAT return PP30 is due by the 15th, the 23rd when e-filed. The client's tax team files; my evidence is what lets them trust that the form ties back to the ledger.</p>
+        <ul class="sx-facts">
+          <li><span>Hand-over</span><span>Report, form and ledger balance agree, or the difference is explained in one sentence with its arithmetic.</span></li>
+          <li><span>My part</span><span>Period-end steps in the integration test, and the key-user training that teaches the same sequence.</span></li>
+        </ul>
+        <p><a class="tm-more" href="#teaching">Jump to the training ↓</a></p>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ================= 3 · ONE DOCUMENT ================= -->
+<article class="xt-sec tm-sec" id="document" aria-labelledby="doc-h">
+  <span class="xt-tag">One document</span>
+  <h2 class="xt-h2" id="doc-h">What looks like one posting <em>is five tables and three currencies.</em></h2>
+  <p class="xt-p tm-lead">Every check I make is a question to one of these layers. Pull the document apart, then pick a layer to see what it holds and what I read there.</p>
+  <div class="tm-doc">
+    <div class="s3d-host tm-doc-fig" id="tmDoc" role="img" aria-label="An FI document drawn as five stacked plates: header, line items, tax data, withholding tax, and the universal journal with three currency layers.">
+      <div class="s3d-fallback">BKPF header → BSEG line items → BSET tax data → WITH_ITEM withholding tax → ACDOCA universal journal (LC1 · LC2 · LC3)</div>
+    </div>
+    <div class="tm-doc-side">
+      <label class="tm-range"><span>stacked</span><input type="range" id="tmExplode" min="0" max="100" value="100" aria-label="Pull the document apart"><span>exploded</span></label>
+      <div class="tm-layers" role="group" aria-label="Choose a layer" id="tmLayers"></div>
+      <div class="tm-doc-panel" id="tmDocPanel" aria-live="polite">
+        <h3>Pick a layer</h3>
+        <div class="sub">or click a plate in the figure</div>
+        <p>The header says when and in which currency. The line items are what the user entered. Tax data and withholding data are what the system derived. The universal journal is what the ledger finally holds, split by profit centre and valued in three currencies at once.</p>
+        <p><a class="tm-more" href="fi-document-simulator.html#bench">Post a document and watch the tables fill →</a></p>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ================= 4 · THE REVIEW ================= -->
+<article class="xt-sec tm-sec" id="review" aria-labelledby="rev-h">
+  <span class="xt-tag">The review</span>
+  <h2 class="xt-h2" id="rev-h">“Validate Tax Posting”: <em>the check I ran several hundred times.</em></h2>
+  <p class="xt-p tm-lead">In integration test, other workstreams post the business documents: a goods receipt, a supplier invoice, a billing document, a payment. After each posting the script stops for three checks in a fixed order: joint venture, then tax, then accounting. The tax check is mine. It is the same four moves every time.</p>
+  <ol class="tm-method">
+    <li><b>Find the FI document</b>Start from the source document, not from a number someone typed into chat. Confirm it is the same document the other two teams checked.</li>
+    <li><b>Open the ledger view</b><code class="tk">FB03</code>, general ledger view, leading ledger. The entry view hides document splitting and two of the three currencies.</li>
+    <li><b>Read every line</b>Tax code, withholding type and code, business place, branch code, segment against the real cost object, and all three currency columns.</li>
+    <li><b>Write the result</b>First line: the accounting document number. Then the verdict, in the agreed wording, with the screen and a red box on each value named.</li>
+  </ol>
+
+  <figure class="sg-fig" data-rv>
+    <script type="application/json">
+    {"tcode":"FB03","title":"Display Document: General Ledger View","menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
+     "tools":[{"t":"Display Currency","co":"6"},{"t":"Entry View"},{"t":"Other Ledger","co":"2"},"|",{"t":"Withholding Tax","co":"4"}],
+     "body":[
+       {"form":[{"l":"Document Number","v":"1900000412","ro":1,"co":"1"},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Ledger","v":"0L","ro":1,"co":"2"},{"l":"Document Date","v":"10.11.2026","ro":1},{"l":"Posting Date","v":"12.11.2026","ro":1},{"l":"Reference","v":"INV-2026-041","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":118},
+       {"grid":{"dense":1,
+         "cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy",{"t":"Tx","co":"3"},{"t":"BusPl","co":"5"},"Cost Ctr",{"t":"Segment","co":"5"},{"t":"LC1 Amount","r":1,"co":"6"},{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
+         "rows":[
+           ["1","31","2100100","Trade payables, domestic",{"v":"107,000.00-","r":1},"THB","","0001","","SEG-A",{"v":"107,000.00-","r":1},{"v":"2,931.51-","r":1},{"v":"2,937.94-","r":1}],
+           ["2","40","6100100","Consulting fees",{"v":"100,000.00","r":1},"THB","V7","0001","101010","SEG-A",{"v":"100,000.00","r":1},{"v":"2,739.73","r":1},{"v":"2,745.74","r":1}],
+           ["3","40","1540100","Input VAT",{"v":"7,000.00","r":1},"THB","V7","0001","","SEG-A",{"v":"7,000.00","r":1},{"v":"191.78","r":1},{"v":"192.20","r":1}],
+           {"total":1,"c":["","","","",{"v":"0.00","r":1},"THB","","","","",{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}]}
+         ]}}
+     ],
+     "status":{"type":"S","text":"Document 1900000412 TH01 2026 displayed in ledger 0L"},
+     "cap":"The screen the tax check is read from. One picture has to show the tax code, business place, segment and all three currencies, so the layout is zoomed out before the capture.",
+     "callouts":[
+       {"n":"1","t":"The accounting document","d":"Reached from the source document (goods movement, invoice, billing), never searched by guess. This number is the first line of the written result."},
+       {"n":"2","t":"General ledger view, leading ledger","d":"Ledger 0L. A second ledger exists for tax valuation; a capture from the wrong ledger is not evidence."},
+       {"n":"3","t":"Tax code on every relevant line","d":"The base line and its tax line carry the same code. Base times rate must equal the tax amount."},
+       {"n":"4","t":"Withholding tax data","d":"Type and code sit behind the vendor line. At-invoice types post a line now; at-payment types wait for the payment document."},
+       {"n":"5","t":"Business place and segment","d":"One business place per Thai tax document. The segment must follow the line's real cost object."},
+       {"n":"6","t":"LC1, LC2, LC3","d":"Company-code currency, group currency and the tax currency. Each column must sum to zero on its own."}
+     ],
+     "tip":"Try <b>Quiz me on this screen</b>: the labels disappear and you point at each thing a reviewer has to find."}
+    </script>
+  </figure>
+
+  <h3 class="xt-h3">Your turn: three documents, one reviewer</h3>
+  <p class="xt-p">Each document below was posted for the scenario in its brief. Flag every value you would not sign off. One of the three is clean, and flagging a correct value counts against you, exactly as a false defect would.</p>
+
+  <div class="sp" data-label="Documents" data-next="Next document" data-all="Show all three" id="tmReview">
+    <div class="sp-stage">
+      <div class="sp-step" id="review-1" data-k="1" data-t="Thai service invoice">
+        <div class="tm-brief">
+          <div><span>Scenario</span>Thai company code TH01. Domestic consulting invoice, 100,000.00 THB plus 7% input VAT (code V7).</div>
+          <div><span>Master data</span>Cost centre 201010 belongs to segment SEG-B. Business place 0001.</div>
+        </div>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: General Ledger View","review":{"ask":"Document 1 of 3. Click every value you would not sign off, then submit.","note":"Two different stations made these errors. The tax amount is a posting error: someone overtyped the calculated tax. The segment is a derivation error: the line did not follow its real cost object."},
+           "body":[
+             {"form":[{"l":"Document Number","v":"1900000431","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Ledger","v":"0L","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":4,"lw":118},
+             {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy","Tx","BusPl","Cost Ctr","Segment",{"t":"LC1 Amount","r":1},{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
+              "rows":[
+               ["1","31","2100100","Trade payables, domestic",{"v":"107,100.00-","r":1},"THB","","0001","","SEG-B",{"v":"107,100.00-","r":1},{"v":"2,934.25-","r":1},{"v":"2,940.69-","r":1}],
+               ["2","40","6100100","Consulting fees",{"v":"100,000.00","r":1},"THB","V7","0001","201010",{"v":"SEG-A","bug":"Cost centre 201010 belongs to SEG-B. The segment must follow the line's real cost object.","fix":"SEG-B"},{"v":"100,000.00","r":1},{"v":"2,739.73","r":1},{"v":"2,745.74","r":1}],
+               ["3","40","1540100","Input VAT",{"v":"7,100.00","r":1,"bug":"7% of 100,000.00 is 7,000.00. The tax amount does not equal base times rate.","fix":"7,000.00"},"THB","V7","0001","","SEG-B",{"v":"7,100.00","r":1},{"v":"194.52","r":1},{"v":"194.95","r":1}]
+              ]}}
+           ],
+           "status":{"type":"S","text":"Document 1900000431 TH01 2026 displayed in ledger 0L"}}
+          </script>
+        </figure>
+      </div>
+      <div class="sp-step" id="review-2" data-k="2" data-t="USD invoice">
+        <div class="tm-brief">
+          <div><span>Scenario</span>Thai company code TH01. Vendor invoice in USD: 1,000.00 plus 7% input VAT. Rate 36.50 THB per USD.</div>
+          <div><span>Rule to remember</span>For a USD document, group currency and tax currency equal the document amount.</div>
+        </div>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: General Ledger View","review":{"ask":"Document 2 of 3. Click every value you would not sign off, then submit.","clean":"A USD document in a Thai company code: LC1 is translated at 36.50, while LC2 and LC3 simply repeat the document amount. Nothing here needs a defect. Passing a clean document without inventing a finding is part of the job."},
+           "body":[
+             {"form":[{"l":"Document Number","v":"1900000432","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Ledger","v":"0L","ro":1},{"l":"Currency","v":"USD","ro":1}],"cols":4,"lw":118},
+             {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy","Tx","BusPl","Cost Ctr","Segment",{"t":"LC1 Amount","r":1},{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
+              "rows":[
+               ["1","31","2100200","Trade payables, foreign currency",{"v":"1,070.00-","r":1},"USD","","0001","","SEG-A",{"v":"39,055.00-","r":1},{"v":"1,070.00-","r":1},{"v":"1,070.00-","r":1}],
+               ["2","40","6100100","Consulting fees",{"v":"1,000.00","r":1},"USD","V7","0001","101010","SEG-A",{"v":"36,500.00","r":1},{"v":"1,000.00","r":1},{"v":"1,000.00","r":1}],
+               ["3","40","1540100","Input VAT",{"v":"70.00","r":1},"USD","V7","0001","","SEG-A",{"v":"2,555.00","r":1},{"v":"70.00","r":1},{"v":"70.00","r":1}]
+              ]}}
+           ],
+           "status":{"type":"S","text":"Document 1900000432 TH01 2026 displayed in ledger 0L"}}
+          </script>
+        </figure>
+      </div>
+      <div class="sp-step" id="review-3" data-k="3" data-t="Myanmar invoice">
+        <div class="tm-brief">
+          <div><span>Scenario</span>Myanmar company code MM01. Local purchase, 1,000,000 MMK plus 5% commercial tax (code I1). Group rate 2,100 MMK per USD.</div>
+          <div><span>Country rules</span>Business place and the third currency exist for Thailand only.</div>
+        </div>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: General Ledger View","review":{"ask":"Document 3 of 3. Click every value you would not sign off, then submit.","note":"Both findings come from applying a Thai habit to another country. The same reviewer checks four countries, so the country reference card sits next to the script."},
+           "body":[
+             {"form":[{"l":"Document Number","v":"1900000007","ro":1},{"l":"Company Code","v":"MM01","ro":1},{"l":"Ledger","v":"0L","ro":1},{"l":"Currency","v":"MMK","ro":1}],"cols":4,"lw":118},
+             {"grid":{"dense":1,"cols":["Itm","PK","G/L Account","Description",{"t":"Amount","r":1},"Crcy","Tx","BusPl","Cost Ctr","Segment",{"t":"LC1 Amount","r":1},{"t":"LC2 Amount","r":1},{"t":"LC3 Amount","r":1}],
+              "rows":[
+               ["1","31","2100100","Trade payables, domestic",{"v":"1,050,000.00-","r":1},"MMK","","","","SEG-M",{"v":"1,050,000.00-","r":1},{"v":"500.00-","r":1},""],
+               ["2","40","6200100","Materials consumed",{"v":"1,000,000.00","r":1},"MMK","I1",{"v":"0001","bug":"Business place is a Thai concept. On a Myanmar document it stays blank even when a tax code is present.","fix":"(blank)"},"301010","SEG-M",{"v":"1,000,000.00","r":1},{"v":"476.19","r":1},""],
+               ["3","40","1540100","Input commercial tax",{"v":"50,000.00","r":1},"MMK","I1","","","SEG-M",{"v":"50,000.00","r":1},{"v":"23.81","r":1},{"v":"23.81","r":1,"bug":"The third currency is kept for Thai company codes only. Outside Thailand the LC3 column is empty.","fix":"(blank)"}]
+              ]}}
+           ],
+           "status":{"type":"S","text":"Document 1900000007 MM01 2026 displayed in ledger 0L"}}
+          </script>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="tm-score" id="tmScore" aria-live="polite" hidden></div>
+
+  <h3 class="xt-h3">At scale</h3>
+  <p class="xt-p">The same check, across procurement, inventory, warehouse, maintenance, asset accounting, payables, receivables, sales, bank communication, joint venture and project scripts, plus the integrated end-to-end scenarios for three countries.</p>
+  <div class="tm-scale" id="tmScale">
+    <div><b data-count="189">189</b><span>scenarios carrying tax steps</span></div>
+    <div><b data-count="531">531</b><span>tax validation steps in scope</span></div>
+    <div><b data-count="297">297</b><span>steps completed</span></div>
+    <div><b data-count="57" data-suffix="%">57%</b><span>done; the rest follow postings that had not happened yet</span><div class="tm-bar" aria-hidden="true"><i data-w="57"></i></div></div>
+  </div>
+  <p class="tm-fine">Team tracker snapshot, early December 2026. These are the tax workstream's figures, not mine alone; I maintain the tracker and carry a large share of the steps. Where a script had no tax step on a posting that needed one, I raised the missing step with its test-management entry.</p>
+
+  <div class="tm-two">
+    <div class="xt-box"><b>Three document patterns</b>Most postings fall into one of three shapes, and the shape tells you what to expect before you open the document. <b>No tax, no withholding</b> (goods receipt, goods issue, plain payment): nothing in the tax tables, but segment and currencies still have to be right. <b>Tax code, maybe withholding data</b> (supplier invoice, customer billing): the full check. <b>A payment where tax moves</b> (withholding at payment, deferred tax transfer): tax appears on a document that has no invoice lines.</div>
+    <div class="xt-box is-tip"><b>The written result</b>First line: <i>Accounting Document</i> and its number. Then source document, company code, fiscal year. Then one sentence: “All line items have correct TAX parameters, as expected result.” Read the cell back after typing it. A result without the FI document number is a serious error, and I made it once.</div>
+  </div>
+  <p class="xt-p" style="margin-top:1rem"><a class="tm-more" href="lesson-validate-tax-posting.html">Lesson · the full verification method, field by field →</a></p>
+</article>
+
+<!-- ================= 5 · CASE FILES ================= -->
+<article class="xt-sec tm-sec" id="cases" aria-labelledby="case-h">
+  <span class="xt-tag">Case files</span>
+  <h2 class="xt-h2" id="case-h">A finding is three answers: <em>what is wrong, what is right, and can I see it.</em></h2>
+  <p class="xt-p tm-lead">My team lead asks the same three questions of every finding. What is the problem? What is the correct amount and how is it calculated? Can I see it, sharp, with the value boxed in red? The cases below are written to that standard. Amounts are test values; document numbers and object names are left out.</p>
+  <div class="tm-cases" id="tmCases">
+    <div class="tm-case-tabs" role="tablist" aria-label="Case files"></div>
+    <div class="tm-case" role="tabpanel" id="tmCasePanel" tabindex="0">
+      <span class="tm-verdict is-fixed">Fixed · retest passed</span>
+      <h3>A VAT liability posted at the wrong currency step</h3>
+      <p>An invoice in GBP was paid in USD. The program that posts the self-assessed VAT liability converted the GBP amount to THB with the USD rate, skipping the GBP to USD step. Posted: 140.00 × 34.04110 = 4,765.75 THB. Expected: 140.00 × 1.35122 = 189.17 USD, then 189.17 × 34.04110 = 6,439.55 THB.</p>
+    </div>
+  </div>
+  <div class="tm-mix" aria-hidden="true"><i style="width:25%;background:var(--success)"></i><i style="width:6.25%;background:var(--accent-fill)"></i><i style="width:6.25%;background:var(--gold)"></i><i style="width:6.25%;background:var(--text-muted)"></i><i style="width:56.25%;background:var(--surface-3)"></i></div>
+  <div class="tm-mix-key">
+    <span style="--c:var(--success)">4 fixed and retested</span>
+    <span style="--c:var(--accent-fill)">1 accepted as not supported, same in the legacy system</span>
+    <span style="--c:var(--gold)">1 design gap routed to a change request</span>
+    <span style="--c:var(--text-muted)">1 traced to test set-up, not a defect</span>
+    <span style="--c:var(--border-strong)">9 open with their owners</span>
+  </div>
+  <p class="tm-fine" style="margin-top:.7rem">The 16 findings in the integration-test register as of early December 2026.</p>
+  <p class="xt-p" style="margin-top:1rem"><a class="tm-more" href="oman-vat-report-case-study.html">The full forensic write-up of one report →</a></p>
+</article>
+
+<!-- ================= 6 · ONE ENGINE ================= -->
+<article class="xt-sec tm-sec" id="engine" aria-labelledby="eng-h">
+  <span class="xt-tag">One engine</span>
+  <h2 class="xt-h2" id="eng-h">One reporting engine, <em>many statutory outputs.</em></h2>
+  <p class="xt-p tm-lead">The withholding-tax side runs on an enhanced copy of the standard reporting program. It reads the posted withholding lines once; a selection field called the output group decides what comes out. A run that “works but prints nothing” is nearly always the wrong output group. Click a gear to engage it.</p>
+  <div class="tm-eng">
+    <div class="s3d-host tm-eng-fig" id="tmEngine" role="img" aria-label="One driving gear with several output gears around it. Only the selected output gear is in mesh and turning.">
+      <div class="s3d-fallback">One program, selected by output group: reconciliation report, withholding report, certificate and form, attachment, Myanmar report, Myanmar certificate.</div>
+    </div>
+    <div class="tm-eng-panel">
+      <div id="tmEngInfo" aria-live="polite"><h3>Reconciliation report</h3><p></p></div>
+      <div class="tm-eng-list" role="group" aria-label="Outputs of the engine" id="tmEngList"></div>
+    </div>
+  </div>
+  <div class="tm-two">
+    <div class="xt-box"><b>Two exchange-rate columns, never mixed</b>The reconciliation report shows two rates side by side because two taxes read the same payment. Withholding tax (PND54) follows the rate of the payment document itself, date T. Self-assessed VAT (PP36) follows a table rate from the day before, T-1. Much of the early design work was keeping those two apart, in the code and in every conversation about them.</div>
+    <div class="xt-box"><b>Split lines for more than one profit centre</b>One payment can belong to several profit centres. The agreed display is one report row per split line. Amounts come from the withholding table, shared out by each line's ratio in the journal; the last line takes the rounding, so the rows always add back to the posted total: before the FX adjustment, after it, and after a reversal.</div>
+  </div>
+  <p class="xt-p" style="margin-top:1rem"><a class="tm-more" href="fi-tax-lab/wht-engine-xray.html">X-ray of the engine, in the FI-Tax Lab →</a></p>
+</article>
+
+<!-- ================= 7 · BUILDING TESTS ================= -->
+<article class="xt-sec tm-sec" id="tests" aria-labelledby="tests-h">
+  <span class="xt-tag">Building tests</span>
+  <h2 class="xt-h2" id="tests-h">Reviewing other teams' scripts was half of it. <em>The other half was writing ours.</em></h2>
+  <p class="xt-p tm-lead">At the end of October I was asked to work out how the tax team should write its own integration scripts, using the supply-chain and sales scripts as the model. The result was a script guideline, a pilot scenario for the Oman report, and then a catalogue.</p>
+  <div class="tm-two">
+    <div class="xt-box"><b>The script guideline</b>One 48-column template shared with the other workstreams. One action per step. One owning team per step. Concrete test data, not “a vendor”. Numbered expected results. One evidence sheet per test case.</div>
+    <div class="xt-box"><b>The test-data factory</b>A scenario is only as good as its documents. In one two-day session: 11 vendor business partners, about 79 invoices and 56 payments, covering single and multiple profit centres, withholding at invoice and at payment, and every Thai form. Later, three pairs were reversed on purpose to prove the report rows dropped from 44 to 41.</div>
+  </div>
+  <div class="tm-filter" role="group" aria-label="Filter scenarios by country" id="tmFilter">
+    <button type="button" class="tm-thread" aria-pressed="true" data-c="all">All</button>
+    <button type="button" class="tm-thread" aria-pressed="false" data-c="TH">Thailand</button>
+    <button type="button" class="tm-thread" aria-pressed="false" data-c="MY">Malaysia</button>
+    <button type="button" class="tm-thread" aria-pressed="false" data-c="MM">Myanmar</button>
+    <button type="button" class="tm-thread" aria-pressed="false" data-c="OM">Oman</button>
+    <button type="button" class="tm-thread" aria-pressed="false" data-c="OS">Overseas</button>
+  </div>
+  <div class="tm-cat" id="tmCat">
+    <div class="tm-cat-item" data-c="TH"><span class="c">TH · withholding</span><b>Monthly PND1 and PND2</b><span>Certificates and the withholding report for salary and interest types.</span></div>
+    <div class="tm-cat-item" data-c="TH"><span class="c">TH · withholding</span><b>PND3, tax deducted at invoice</b><span>Individual vendors, including automatic and manual gross-up codes.</span></div>
+    <div class="tm-cat-item" data-c="TH"><span class="c">TH · withholding</span><b>PND53, tax deducted at invoice</b><span>Company vendors, the at-invoice types.</span></div>
+    <div class="tm-cat-item" data-c="TH"><span class="c">TH · withholding + VAT</span><b>PND54 at invoice, multi-currency, with VAT36</b><span>Overseas payees: withholding and self-assessed VAT on the same invoice.</span></div>
+    <div class="tm-cat-item" data-c="TH"><span class="c">TH · withholding</span><b>PND3 and PND53 at payment</b><span>Tax appears on the payment document; FX adjustment and certificate follow.</span></div>
+    <div class="tm-cat-item" data-c="TH"><span class="c">TH · withholding</span><b>PND54 at payment</b><span>Overseas payee, deducted when paid. No text file exists for this form.</span></div>
+    <div class="tm-cat-item" data-c="TH"><span class="c">TH · withholding</span><b>Reports, certificates and reconciliation, all forms</b><span>Sixteen steps that tie every output back to the ledger at month-end.</span></div>
+    <div class="tm-cat-item" data-c="TH"><span class="c">TH · withholding</span><b>e-Withholding tax</b><span>Tax remitted through the bank: no paper certificate, excluded from text files by design.</span></div>
+    <div class="tm-cat-item" data-c="TH"><span class="c">TH · VAT</span><b>PP36: liability posting, form, clearing</b><span>Eleven payments. Three defects found here, fixed and retested.</span></div>
+    <div class="tm-cat-item" data-c="TH"><span class="c">TH · VAT</span><b>e-Tax invoice, e-Receipt, deferred output tax transfer</b><span>De-duplicated against sales and receivables scripts before writing.</span></div>
+    <div class="tm-cat-item" data-c="MY"><span class="c">MY · withholding</span><b>WHT report and FX adjustment</b><span>Payments with deliberately misaligned dates to force an FX difference; update, then reverse.</span></div>
+    <div class="tm-cat-item" data-c="MY"><span class="c">MY · indirect tax</span><b>Service tax and sales tax documents</b><span>Payables and receivables reposted with a material so the statutory report sections fill.</span></div>
+    <div class="tm-cat-item" data-c="MY"><span class="c">MY · e-invoice</span><b>Malaysia e-invoice</b><span>Electronic document creation and status.</span></div>
+    <div class="tm-cat-item" data-c="MM"><span class="c">MM · withholding</span><b>WHT report and certificate</b><span>Five invoices across two profit centres, two recovery indicators and two ventures.</span></div>
+    <div class="tm-cat-item" data-c="OM"><span class="c">OM · VAT</span><b>Cash-call VAT report</b><span>The pilot scenario: cash call, bank payment, report run, profit-centre extract.</span></div>
+    <div class="tm-cat-item" data-c="OS"><span class="c">Overseas · direct tax</span><b>Overseas tax report for capital expenditure</b><span>The only scenario that depends on asset accounting; needed its own asset test data.</span></div>
+  </div>
+
+  <h3 class="xt-h3">Posting facts worth keeping</h3>
+  <p class="xt-p">Test data teaches things no specification mentions. The one below cost an afternoon.</p>
+  <figure class="sg-fig" data-rv>
+    <script type="application/json">
+    {"tcode":"F-53","title":"Post Outgoing Payments: Header Data","menu":["Document","Edit","Goto","Settings","System","Help"],
+     "tools":[{"t":"Process Open Items","emph":1},"Choose Open Items","Account Model"],
+     "body":[
+       {"form":[{"l":"Document Date","v":"15.11.2026","req":1},{"l":"Type","v":"KZ","w":3},{"l":"Company Code","v":"TH01","w":4},{"l":"Posting Date","v":"15.11.2026","req":1,"co":"1"},{"l":"Period","v":"11","w":3},{"l":"Currency/Rate","v":"USD","v2":"","w":5},{"l":"Document Number","v":""},{"l":"Translation dte","v":"12.11.2026","co":"2"},{"l":"Reference","v":"PAY-2026-118"},{"l":"Doc.Header Text","v":"Service fee Oct"}],"cols":3,"lw":118},
+       {"box":"Bank data","body":[{"form":[{"l":"Account","v":"1110100","req":1},{"l":"Business Area","v":""},{"l":"Amount","v":"970.00","num":1,"req":1},{"l":"Amt.in loc.cur.","v":""},{"l":"Value Date","v":"15.11.2026"},{"l":"Profit Center","v":""}],"cols":2,"lw":118}]},
+       {"box":"Open item selection","body":[{"form":[{"l":"Account","v":"1000234","req":1},{"l":"Account type","v":"K","w":2},{"chk":"Standard OIs","on":1}],"cols":2,"lw":118}]}
+     ],
+     "status":{"type":"E","text":"Balance in local currency too large","co":"3"},
+     "cap":"A payment with withholding tax deducted at payment, in a Thai company code. Sample data.",
+     "callouts":[
+       {"n":"1","t":"Posting date","d":"The date the payment hits the ledger."},
+       {"n":"2","t":"Translation date","d":"Left on an earlier date, the header converts the bank and vendor lines at one day's rate while the withholding line is converted from the day before posting. The three currencies no longer balance."},
+       {"n":"3","t":"The message that follows","d":"The fix is not a tolerance setting. Set the translation date equal to the posting date and post again."}
+     ]}
+    </script>
+  </figure>
+  <ul class="tm-facts">
+    <li><b>The document date alone never changes a rate.</b> Only the translation date does. Changing the wrong one produces the same document and a wrong conclusion.</li>
+    <li><b>A status-bar message that looks like an error may be a warning.</b> Try one more save on a single document, then check the result in <code class="tk">FB03</code> before declaring a blocker.</li>
+    <li><b>Pay with <code class="tk">F-53</code>, not the payment run, when withholding tax is the thing under test.</b> Each invoice is paid alone, so the tax can be verified per document.</li>
+    <li><b>Capture the entry screens before posting,</b> not only the posted document afterwards. The posted document cannot show what was typed.</li>
+  </ul>
+  <p class="xt-p" style="margin-top:1rem"><a class="tm-more" href="lesson-payments-clearing.html">Lesson · payments, clearing and reversal →</a></p>
+</article>
+
+<!-- ================= 8 · TEACHING ================= -->
+<article class="xt-sec tm-sec" id="teaching" aria-labelledby="teach-h">
+  <span class="xt-tag">Teaching it</span>
+  <h2 class="xt-h2" id="teach-h">If I can explain it to the people who will run it, <em>I understand it.</em></h2>
+  <p class="xt-p tm-lead">Key-user training ran alongside integration test. The tax curriculum has nine process courses. I built six of the decks and five quizzes, co-trained, and presented my own objects live in two of the three sessions delivered in November 2026. Two more sessions are scheduled for mid-December.</p>
+  <div class="xt-tablewrap">
+    <table class="xt-table tm-courses">
+      <thead><tr><th>Course</th><th>What it teaches</th><th>My part</th></tr></thead>
+      <tbody>
+        <tr><td><b>Direct tax</b></td><td>Corporate income tax basics in the new system</td><td><span class="tm-part">Reviewed</span></td></tr>
+        <tr><td><b>Indirect tax · Thailand</b></td><td>Deferred VAT transfer, VAT36 liability, PP36 form, input tax listing, VAT report, Oman VAT return, PP30</td><td><span class="tm-part is-built">Deck + quiz</span> <span class="tm-part is-live">Presented · Nov 2026</span></td></tr>
+        <tr><td><b>Indirect tax · Myanmar</b></td><td>Standard deferred tax transfer for the Myanmar input codes</td><td><span class="tm-part is-built">Deck + quiz</span> <span class="tm-part">Scheduled · mid-Dec</span></td></tr>
+        <tr><td><b>Indirect tax · Malaysia</b></td><td>Service tax, sales tax and e-invoicing, payables and receivables views</td><td><span class="tm-part is-built">Deck rebuilt + quiz</span></td></tr>
+        <tr><td><b>Withholding tax · Thailand</b></td><td>FX adjustment, reports, certificate, attachments, reconciliation</td><td><span class="tm-part is-built">Deck + quiz</span> <span class="tm-part is-live">Presented · Nov 2026</span></td></tr>
+        <tr><td><b>Withholding tax · Myanmar</b></td><td>Report and certificate</td><td><span class="tm-part">Reviewed</span></td></tr>
+        <tr><td><b>Withholding tax · Malaysia</b></td><td>Process, business-partner set-up, the WHT report app</td><td><span class="tm-part is-built">Deck migrated, comments resolved</span> <span class="tm-part">Delivered · Nov 2026</span></td></tr>
+        <tr><td><b>Period-end · current tax</b></td><td>Segment substitution, current-tax reports and upload, loss carried forward, overseas reports</td><td><span class="tm-part is-built">Deck + captures + quiz</span> <span class="tm-part">Scheduled · mid-Dec</span></td></tr>
+        <tr><td><b>Period-end · deferred tax</b></td><td>Deferred income tax</td><td><span class="tm-part">Not started: its objects were still in unit test</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tm-princ">
+    <div><b>Teach functions, not layouts</b><p>Show an output and say what it is for. Never walk a report column by column, and never put amounts or calculations on an output slide.</p></div>
+    <div><b>Explain the object before the screen</b><p>Each custom object gets its business reason and its scenario first. The SAP screens come after the audience knows why they are looking.</p></div>
+    <div><b>Numbered red boxes on every capture</b><p>No duplicate numbers, no box without a label. The recreated screens on this site follow the same rule for the same reason.</p></div>
+    <div><b>Two minutes a slide, at most</b><p>A rule from my lead. It forced one idea per slide and a cue sheet I could read at a glance while presenting.</p></div>
+    <div><b>Never show the system on a slide</b><p>Client and system identifiers are cropped out of every capture. That habit is why nothing on this page shows one.</p></div>
+    <div><b>Facts corrected by re-testing</b><p>Three statements in one deck came from the specification and were wrong in the system. I only found them because I ran each step again before writing the slide.</p></div>
+  </div>
+</article>
+
+<!-- ================= 9 · LESSONS ================= -->
+<article class="xt-sec tm-sec" id="library" aria-labelledby="lib-h">
+  <span class="xt-tag">Lessons</span>
+  <h2 class="xt-h2" id="lib-h">The study track behind the work: <em>standard SAP first, custom objects after.</em></h2>
+  <p class="xt-p tm-lead">In December 2026 I started a long self-study track: eight modules in the order TAX → GL → AP → AR → JVA → CO → AA → MM, each as a lab manual prepared from my own practice sessions in a development client, display or simulate only. The lessons here are those manuals rebuilt for the web: every screen recreated with sample data, every step playable, each ending in a self-check.</p>
+  <div class="tm-lib" id="tmLib">
+    <a class="xt-card" href="lesson-tax-foundations.html"><span class="k">Tax · foundations</span><h3>Tax codes, withholding codes, business places</h3><p>FTXP, the withholding tables, and the anatomy of a posted tax line.</p></a>
+    <a class="xt-card" href="lesson-vat-engine.html"><span class="k">Tax · VAT engine</span><h3>The standard VAT engine</h3><p>Calculation procedure, account keys, and the standard VAT return and transfer programs.</p></a>
+    <a class="xt-card" href="lesson-ap-ar-invoices.html"><span class="k">AP · AR</span><h3>Invoices and credit memos, both sides</h3><p>BP, FB60, FB65, FB70, FB75: every field, every tab, simulate before post.</p></a>
+    <a class="xt-card" href="lesson-payments-clearing.html"><span class="k">AP · payments</span><h3>Payments, clearing and reversal</h3><p>F-53, F-04, F110, FBR2, then FB08 and FBRA when it has to be undone.</p></a>
+    <a class="xt-card" href="lesson-essential-tables.html"><span class="k">Data model</span><h3>The tables behind a document</h3><p>A 3D map of the tables I query every day and the keys that join them.</p></a>
+    <a class="xt-card" href="lesson-validate-tax-posting.html"><span class="k">Method</span><h3>Validate Tax Posting, field by field</h3><p>The full verification method, the field map, and the evidence format.</p></a>
+    <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Currencies</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>Three ledger currencies, their rate types, and the program that revalues withholding tax.</p></a>
+    <a class="xt-card" href="lesson-segment-derivation.html"><span class="k">Segment</span><h3>How a line gets its segment</h3><p>The derivation order from account, to cost object, to profit centre.</p></a>
+    <a class="xt-card" href="lesson-tax-process-map.html"><span class="k">Process</span><h3>The tax process map, scenario by scenario</h3><p>Each business process, the documents it creates, and what the tax step checks.</p></a>
+    <a class="xt-card" href="sap-expert-track.html"><span class="k">Curriculum</span><h3>The whole track →</h3><p>Eight modules, levels L1 to L5, and what is finished so far.</p></a>
+  </div>
+</article>
+
+<!-- ================= 10 · METHOD ================= -->
+<article class="xt-sec tm-sec" id="method" aria-labelledby="meth-h">
+  <span class="xt-tag">Method</span>
+  <h2 class="xt-h2" id="meth-h">How I work, <em>and the mistakes that taught it.</em></h2>
+  <div class="tm-princ">
+    <div><b>Evidence before action</b><p>No ticket, design commitment or external message without the table, the document or the screen behind it. I state my confidence before I escalate.</p></div>
+    <div><b>Discriminating pairs</b><p>Two documents that differ in exactly one variable. If one is right and one is wrong, the variable is the cause.</p></div>
+    <div><b>Three-layer diagnosis</b><p>Does the master data exist? Is it configured for this company code? Was it actually posted? The layer that fails says whether to look at set-up, posting logic or report logic.</p></div>
+    <div><b>One ticket, one document, one argument</b><p>A defect anchored to a single specimen gets fixed. A defect that bundles three symptoms gets discussed.</p></div>
+    <div><b>Check the old system first</b><p>If the legacy system shows the same wrong behaviour, it is support work, not a project defect. Knowing that before raising it saves everyone a meeting.</p></div>
+    <div><b>Retract out loud</b><p>When evidence contradicts what I said earlier, I withdraw it at once and say so. And I never write “checked” for something I did not check.</p></div>
+  </div>
+  <h3 class="xt-h3">Mistakes made, lessons kept</h3>
+  <p class="xt-p">I keep this list on purpose. Every row cost real time, and every lesson is now a step I do without thinking.</p>
+  <div class="xt-tablewrap">
+    <table class="xt-table tm-mist">
+      <thead><tr><th>What went wrong</th><th>What I do now</th></tr></thead>
+      <tbody>
+        <tr><td>Diagnosed a failed gross-up posting as a missing cost-element setting and drafted a defect.</td><td>Read the actual message first. It said “verify segment”. Defect withdrawn.</td></tr>
+        <tr><td>Marked a tax script as covered because another script had a similar name.</td><td>Never conclude coverage from a title. Read the steps.</td></tr>
+        <tr><td>Reported that only one tax code could post a certain document.</td><td>The run had stopped at a warning. Test one more save before calling it a blocker.</td></tr>
+        <tr><td>Treated an empty report as a program defect.</td><td>Placeholder text was sitting in two selection fields. Check the test set-up before the program.</td></tr>
+        <tr><td>Said only the foreign-currency invoice needed an FX adjustment.</td><td>Local-currency payments are adjusted in the other two ledger currencies. Check the design document.</td></tr>
+        <tr><td>Advised taking a split withholding amount from the journal.</td><td>An adjustment program rewrites the withholding table afterwards. Advice withdrawn, rule redesigned around the table that stays true.</td></tr>
+        <tr><td>Wrote a test result without the accounting document number.</td><td>It is now the mandatory first line, read back after typing.</td></tr>
+        <tr><td>First training demo transferred all deferred-tax invoices in one run.</td><td>Demo data has to show the workflow: one alone, then the rest.</td></tr>
+        <tr><td>Put a transaction code on a slide because it fitted a naming pattern.</td><td>Verify every code and app name in the system. Patterns lie.</td></tr>
+        <tr><td>Speculated about a cause before looking at the configuration. The most common one.</td><td>Evidence first, confidence stated, retraction quick.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tm-end">
+    <a class="btn btn-primary" href="sap-expert-track.html">Open the lessons</a>
+    <a class="btn btn-outline" href="fi-tax-lab/index.html">FI-Tax Knowledge Lab</a>
+    <a class="btn btn-outline" href="index.html#contact">Contact</a>
+  </div>
+  <p class="tm-note"><b>About this page.</b> It describes my current role within what a client engagement allows. The client and programme are not named. Custom objects appear by function only, never by their real identifiers. Every SAP screen is a recreation drawn in HTML with sample data: no screenshot of a client system is published here, and document numbers, vendors, accounts and company codes are illustrative. Counts and dates are from my own working records as of early December 2026.</p>
+</article>
+
+</div>
+</main>
+
+<footer>
+  <p>© 2026 Chatree Kengpipat · SAP FI/CO &amp; ERP Implementation Consultant · Business Architecture Analyst</p>
+  <p>Bangkok · Thailand</p>
+  <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
+</footer>
+
+<script src="sap3d.js?v=1" defer></script>
+<script src="sap3d-figures.js?v=1" defer></script>
+<script src="sapkit.js?v=1" defer></script>
+<script src="sap-tax-machine.js?v=1" defer></script>
+<script src="search.js?v=14" defer></script>
+<script src="fx-flow.js?v=7" defer></script>
+</body>
+</html>

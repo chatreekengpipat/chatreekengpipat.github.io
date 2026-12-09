@@ -1,0 +1,454 @@
+/* ============================================================
+   sapkit.js · shared behaviour for the SAP story page and the
+   Expert Track lessons. Vanilla, no dependencies.
+
+   1. Recreated SAP screens. A screen is described as data
+        <figure class="sg-fig"><script type="application/json">{…}</script></figure>
+      and drawn here as a WebGUI-style frame with numbered red
+      callouts and a legend — the marked-up-capture format of a lab
+      manual. Hovering a number lights its legend line and back.
+      "Quiz me" hides the marks and asks the visitor to find each one.
+   2. Step player  (.sp)   one screen per step, rail + keys + deep links
+   3. Self-check   (.kq)   multiple choice with explanations
+   Data only: nothing is fetched, nothing leaves the browser.
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.SAPKit) return;
+  var d = document;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* escaped text that may keep a few inline tags authors use for emphasis */
+  function rich(s) { return esc(s).replace(/&lt;(\/?)(b|i|code|em|strong|br)&gt;/g, '<$1$2>'); }
+  function co(n) { return n ? ' data-co="' + esc(n) + '"' : ''; }
+  function dot(n) { return n ? '<span class="sg-n" aria-hidden="true">' + esc(n) + '</span>' : ''; }
+  /* a planted defect for review mode: bug = why it is wrong, fix = the right value */
+  function bug(c) { return c && c.bug ? ' data-bug="' + esc(c.bug) + '"' + (c.fix != null ? ' data-fix="' + esc(c.fix) + '"' : '') : ''; }
+
+  /* ---------------- screen → HTML ---------------- */
+  function field(f) {
+    if (f.gap) return '<div class="sg-row" aria-hidden="true"></div>';
+    if (f.chk != null) return '<div class="sg-row"><span class="sg-l"></span>' + check(f) + '<span></span></div>';
+    var cls = 'sg-v' + (f.ro ? ' is-ro' : '') + (f.num ? ' is-num' : '') + (f.f4 ? ' is-f4' : '') + (f.focus ? ' is-focus' : '') + (f.plain ? ' is-plain' : '');
+    var w = f.w ? ' style="min-width:' + (+f.w + 1.6) + 'ch"' : '';
+    var v = f.v == null ? '' : f.v;
+    var v2 = f.v2 != null ? '<span class="' + cls + '"' + w + '>' + esc(f.v2) + '</span>' : '';
+    return '<div class="sg-row"' + (f.lw ? ' style="--sg-lw:' + (+f.lw) + 'px"' : '') + '>' +
+      '<span class="sg-l' + (f.req ? ' is-req' : '') + '">' + esc(f.l || '') + (f.l ? ':' : '') + '</span>' +
+      '<span class="sg-vd"' + co(f.co) + bug(f) + '><span class="' + cls + '"' + w + '>' + esc(v) + '</span>' + v2 +
+      (f.d ? '<span class="sg-d' + (f.dm ? ' is-muted' : '') + '">' + esc(f.d) + '</span>' : '') + dot(f.co) + '</span></div>';
+  }
+  function check(c) {
+    return '<span class="sg-chk' + (c.radio ? ' is-radio' : '') + (c.on ? ' is-on' : '') + '"' + co(c.co) + '><i></i>' + esc(c.chk) + dot(c.co) + '</span>';
+  }
+  function button(b) {
+    if (b === '|') return '<span class="sg-sep"></span>';
+    if (typeof b === 'string') b = { t: b };
+    return '<span class="sg-tb' + (b.emph ? ' is-emph' : '') + (b.ghost ? ' is-ghost' : '') + '"' + co(b.co) + '>' + (b.ic ? '<i class="sg-ic' + (b.ic === 'o' ? ' is-round' : '') + '"></i>' : '') + esc(b.t || '') + dot(b.co) + '</span>';
+  }
+  function cell(c, col, tag) {
+    if (c == null) c = '';
+    if (typeof c !== 'object') c = { v: c };
+    col = col || {};
+    var cls = [];
+    if (col.r || c.r) cls.push('is-r');
+    if (col.c || c.c) cls.push('is-c');
+    if (c.neg) cls.push('is-neg');
+    if (c.b) cls.push('is-b');
+    if (c.key) cls.push('is-key');
+    if (c.dim) cls.push('is-dim');
+    if (c['in']) cls.push('is-in');
+    return '<' + tag + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + co(c.co) + bug(c) + (c.span ? ' colspan="' + (+c.span) + '"' : '') + '>' + esc(c.v) + dot(c.co) + '</' + tag + '>';
+  }
+  function grid(g) {
+    var cols = (g.cols || []).map(function (c) { return typeof c === 'string' ? { t: c } : c; });
+    var h = '<div class="sg-gridwrap">';
+    if (g.bar) h += '<div class="sg-gridbar">' + g.bar.map(function (b) { return button(b === '' ? { ic: 1, ghost: 1 } : b); }).join('') + '</div>';
+    h += '<table class="sg-grid' + (g.plain ? ' is-plain' : '') + (g.dense ? ' is-dense' : '') + '"><thead><tr>' + cols.map(function (c) {
+      return '<th' + (c.r ? ' class="is-r"' : c.c ? ' class="is-c"' : '') + co(c.co) + (c.w ? ' style="min-width:' + esc(c.w) + '"' : '') + '>' + esc(c.t) + dot(c.co) + '</th>';
+    }).join('') + '</tr></thead><tbody>';
+    (g.rows || []).forEach(function (r) {
+      var cells = Array.isArray(r) ? r : r.c, o = Array.isArray(r) ? {} : r;
+      var first = true;
+      h += '<tr' + (o.sel || o.total ? ' class="' + (o.sel ? 'is-sel ' : '') + (o.total ? 'is-total' : '') + '"' : '') + co(o.co) + '>' + cells.map(function (c, i) {
+        var out = cell(c, cols[i], 'td');
+        if (first && o.co) { out = out.replace(/<\/td>$/, dot(o.co) + '</td>'); first = false; }
+        return out;
+      }).join('') + '</tr>';
+    });
+    return h + '</tbody></table></div><div class="sg-over">scroll the grid \u2192</div>';
+  }
+  function listLine(l) {
+    var cls = '', txt = l;
+    if (typeof l === 'object') { txt = l.h != null ? l.h : l.t != null ? l.t : l.m != null ? l.m : l.v; cls = l.h != null ? 'h' : l.t != null ? 't' : l.m != null ? 'm' : ''; }
+    var out = esc(txt).replace(/\{\{(\w+)\|([^}]*)\}\}/g, function (_, n, t) { return '<mark data-co="' + n + '">' + t + '<span class="sg-n" aria-hidden="true">' + n + '</span></mark>'; });
+    return cls ? '<span class="' + cls + '">' + out + '</span>' : out;
+  }
+  function blocks(list) { return (list || []).map(block).join(''); }
+  function block(b) {
+    if (b.form) return '<div class="sg-form" style="--sg-cols:' + (b.cols || 1) + (b.lw ? ';--sg-lw:' + (+b.lw) + 'px' : '') + '">' + b.form.map(field).join('') + '</div>';
+    if (b.h != null) return '<div class="sg-h">' + esc(b.h) + '</div>';
+    if (b.tabs) return '<div class="sg-tabs">' + b.tabs.map(function (t, i) { var n = b.co && b.co[i]; return '<span class="sg-tab' + (i === (b.on || 0) ? ' is-on' : '') + '"' + co(n) + '>' + esc(t) + dot(n) + '</span>'; }).join('') + '</div>';
+    if (b.grid) return grid(b.grid);
+    if (b.tree) return '<div class="sg-tree">' + b.tree.map(function (n) { return '<span class="sg-node' + (n.open ? ' is-open' : '') + (n.leaf ? ' is-leaf' : '') + (n.hot ? ' is-hot' : '') + '" style="--d:' + (n.d || 0) + '"' + co(n.co) + '><i></i>' + esc(n.t) + dot(n.co) + '</span>'; }).join('') + '</div>';
+    if (b.list) return '<pre class="sg-list">' + b.list.map(listLine).join('\n') + '</pre>';
+    if (b.box != null) return '<div class="sg-box"' + co(b.co) + ' style="position:relative">' + (b.box ? '<div class="sg-box-t">' + esc(b.box) + '</div>' : '') + blocks(b.body) + dot(b.co) + '</div>';
+    if (b.cols && Array.isArray(b.cols)) return '<div class="sg-cols" style="--sg-n:' + b.cols.length + '">' + b.cols.map(function (c) { return '<div style="display:grid;gap:10px;min-width:0;align-content:start">' + blocks(c) + '</div>'; }).join('') + '</div>';
+    if (b.text != null) return '<div class="sg-text' + (b.muted ? ' is-muted' : '') + '"' + co(b.co) + ' style="position:relative;width:max-content;max-width:100%">' + esc(b.text) + dot(b.co) + '</div>';
+    if (b.btns) return '<div class="sg-btns">' + b.btns.map(button).join('') + '</div>';
+    if (b.checks) return '<div class="sg-checks" style="--sg-cols:' + (b.cols || 1) + '">' + b.checks.map(check).join('') + '</div>';
+    if (b.pop) return '<div class="sg-dim"></div><div class="sg-pop"' + (b.pop.w ? ' style="--sg-pw:' + (+b.pop.w) + 'px"' : '') + co(b.pop.co) + '><div class="sg-pop-h"><span>' + esc(b.pop.title || '') + '</span></div><div class="sg-pop-b">' + blocks(b.pop.body) + '</div>' + (b.pop.btns ? '<div class="sg-pop-f">' + b.pop.btns.map(button).join('') + '</div>' : '') + dot(b.pop.co) + '</div>';
+    return '';
+  }
+  function hasPop(list) { return (list || []).some(function (b) { return !!b.pop; }); }
+
+  var STAMP = '<span class="sg-stamp">Recreated screen \u00b7 sample data</span>';
+  function screenHTML(s) {
+    var st = s.status, h = '';
+    if (typeof st === 'string') st = st ? { text: st } : null;
+    h += '<div class="sg' + (st === false ? ' no-status' : '') + '" role="img" aria-label="' + esc('Recreated SAP screen: ' + (s.title || '') + (s.tcode ? ' (' + s.tcode + ')' : '')) + '">';
+    h += '<div class="sg-shellbar"><span class="sg-back"></span><span class="sg-mark">SAP</span><span class="sg-title">' + esc(s.title || '') + '</span><span class="sg-sys">' + esc(s.sys || 'S4H (100)') + '</span></div>';
+    if (s.menu) h += '<div class="sg-menu">' + s.menu.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + (s.exit === false ? '' : '<span class="sg-exit">Exit</span>') + '</div>';
+    if (s.tools) h += '<div class="sg-tools">' + s.tools.map(button).join('') + '</div>';
+    h += '<div class="sg-body' + (s.tight ? ' is-tight' : '') + (hasPop(s.body) ? ' has-pop' : '') + '">' + blocks(s.body) + '</div>';
+    if (st !== false) {
+      h += '<div class="sg-status' + (st && st.type ? ' is-' + esc(st.type) : '') + '"' + co(st && st.co) + '>';
+      if (st && st.text) h += (st.type ? '<span class="sg-msg-ic">' + ({ S: '✓', W: '!', E: '!', I: 'i' }[st.type] || '') + '</span>' : '') + '<span>' + esc(st.text) + '</span>' + (st.link ? '<span class="sg-msg-link">' + esc(st.link) + '</span>' : '') + dot(st.co);
+      h += STAMP + '</div>';
+    } else h += '<div class="sg-foot">' + STAMP + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function legendHTML(s) {
+    if (!s.callouts || !s.callouts.length) return '';
+    return '<ol class="sg-legend">' + s.callouts.map(function (c) {
+      return '<li data-for="' + esc(c.n) + '" tabindex="0"><span class="n">' + esc(c.n) + '</span><span class="d"><b>' + rich(c.t || '') + '</b>' + (c.d ? ' — ' + rich(c.d) : '') + '</span>' + (c.w ? '<span class="w">' + rich(c.w) + '</span>' : '') + '</li>';
+    }).join('') + '</ol>';
+  }
+
+  /* ---------------- mount + interactions ---------------- */
+  function mountFig(fig) {
+    if (fig._sg) return;
+    var src = fig.querySelector('script[type="application/json"]');
+    if (!src) return;
+    var s;
+    try { s = JSON.parse(src.textContent); } catch (e) { fig.insertAdjacentHTML('beforeend', '<p class="sg-cap">Screen data could not be read.</p>'); return; }
+    fig._sg = s;
+    var html = screenHTML(s);
+    if (s.cap) html += '<figcaption class="sg-cap">' + rich(s.cap) + '</figcaption>';
+    var canQuiz = !s.review && s.quiz !== false && s.callouts && s.callouts.length >= 3;
+    if (s.review) html += '<div class="sg-rev"><div class="sg-rev-bar"><span class="sg-rev-ask">' + rich(s.review.ask || 'Click every value you would not sign off, then submit your review.') + '</span><span class="sg-rev-n" aria-live="polite"></span><button type="button" class="sg-quizbtn sg-rev-go">Submit review</button><button type="button" class="sg-quizbtn sg-rev-reset" hidden>Try again</button></div><div class="sg-rev-out" aria-live="polite"></div></div>';
+    if (canQuiz) html += '<div class="sg-quizbar"><button type="button" class="sg-quizbtn" aria-pressed="false">Quiz me on this screen</button><span class="sg-ask" aria-live="polite"></span><span class="sg-score"></span></div>';
+    html += legendHTML(s);
+    if (s.tip) html += '<div class="sg-tip">' + rich(s.tip) + '</div>';
+    fig.insertAdjacentHTML('beforeend', html);
+
+    var scr = fig.querySelector('.sg'), legend = fig.querySelector('.sg-legend');
+    scr.querySelectorAll('.sg-gridwrap').forEach(function (g) {
+      function chk() { g.classList.toggle('is-over', g.scrollWidth > g.clientWidth + 4 && g.scrollLeft + g.clientWidth < g.scrollWidth - 4); }
+      chk(); g.addEventListener('scroll', chk, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(chk).observe(g);
+    });
+    function hot(n, on) {
+      scr.querySelectorAll('[data-co="' + n + '"]').forEach(function (el) { el.classList.toggle('is-hot', on); });
+      if (legend) legend.querySelectorAll('[data-for="' + n + '"]').forEach(function (el) { el.classList.toggle('is-hot', on); });
+    }
+    if (legend) {
+      legend.querySelectorAll('li').forEach(function (li) {
+        var n = li.getAttribute('data-for');
+        li.addEventListener('mouseenter', function () { hot(n, true); });
+        li.addEventListener('mouseleave', function () { hot(n, false); });
+        li.addEventListener('focus', function () { hot(n, true); });
+        li.addEventListener('blur', function () { hot(n, false); });
+      });
+      scr.querySelectorAll('[data-co]').forEach(function (el) {
+        var n = el.getAttribute('data-co');
+        el.addEventListener('mouseenter', function () { if (!scr.classList.contains('is-quiz')) hot(n, true); });
+        el.addEventListener('mouseleave', function () { hot(n, false); });
+      });
+    }
+    if (canQuiz) quiz(fig, scr, legend, s);
+    if (s.review) review(fig, scr, s);
+  }
+
+  function quiz(fig, scr, legend, s) {
+    var btn = fig.querySelector('.sg-quizbtn'), ask = fig.querySelector('.sg-ask'), score = fig.querySelector('.sg-score');
+    var order = [], at = 0, right = 0, tries = 0, on = false;
+    function next() {
+      scr.querySelectorAll('.is-right,.is-wrong').forEach(function (e) { e.classList.remove('is-right', 'is-wrong'); });
+      if (at >= order.length) {
+        ask.innerHTML = 'Done — <b>' + right + ' of ' + order.length + '</b> found on the first click.';
+        return;
+      }
+      ask.innerHTML = 'Click: <b>' + rich(order[at].t) + '</b>';
+      score.textContent = (at + 1) + ' / ' + order.length;
+    }
+    function stop() {
+      on = false; scr.classList.remove('is-quiz'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Quiz me on this screen';
+      ask.textContent = ''; score.textContent = ''; if (legend) legend.hidden = false;
+      scr.querySelectorAll('.is-right,.is-wrong').forEach(function (e) { e.classList.remove('is-right', 'is-wrong'); });
+    }
+    btn.addEventListener('click', function () {
+      if (on) { stop(); return; }
+      on = true; at = 0; right = 0; tries = 0;
+      order = s.callouts.slice().sort(function (a, b) { return (String(a.t).length * 7 + (+a.n || 0) * 13) % 5 - (String(b.t).length * 7 + (+b.n || 0) * 13) % 5; });
+      scr.classList.add('is-quiz'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Show the answers';
+      if (legend) legend.hidden = true;
+      next();
+    });
+    scr.addEventListener('click', function (e) {
+      if (!on || at >= order.length) return;
+      var el = e.target.closest('[data-co]');
+      if (!el || !scr.contains(el)) return;
+      var want = String(order[at].n);
+      if (el.getAttribute('data-co') === want) {
+        if (!tries) right++;
+        tries = 0;
+        scr.querySelectorAll('[data-co="' + want + '"]').forEach(function (x) { x.classList.add('is-right'); });
+        at++;
+        setTimeout(next, 520);
+      } else {
+        tries++;
+        el.classList.remove('is-wrong'); void el.offsetWidth; el.classList.add('is-wrong');
+      }
+    });
+  }
+
+  /* ---------------- step player ---------------- */
+  function mountPlayer(sp) {
+    if (sp._sp) return; sp._sp = true;
+    var steps = [].slice.call(sp.querySelectorAll('.sp-step'));
+    if (steps.length < 2) return;
+    var stage = sp.querySelector('.sp-stage');
+    if (!stage) return;
+    var rail = d.createElement('div');   /* not <nav>: the site styles every nav as the fixed top bar */
+    rail.className = 'sp-rail'; rail.setAttribute('role', 'navigation'); rail.setAttribute('aria-label', sp.getAttribute('data-label') || 'Steps');
+    rail.innerHTML = '<div class="sp-rail-t">' + esc(sp.getAttribute('data-label') || 'Steps') + '</div>' + steps.map(function (st, i) {
+      return '<button type="button" class="sp-go" data-i="' + i + '"><span class="k">' + esc(st.getAttribute('data-k') || (i + 1)) + '</span><span class="t">' + esc(st.getAttribute('data-t') || (st.querySelector('.sp-title') || {}).textContent || '') + '</span></button>';
+    }).join('');
+    sp.insertBefore(rail, stage);
+    var nextL = sp.getAttribute('data-next') || 'Next step', allL = sp.getAttribute('data-all') || 'Show all steps';
+    var nav = d.createElement('div');
+    nav.className = 'sp-nav';
+    nav.innerHTML = '<button type="button" class="sp-btn" data-go="-1">← Back</button><span class="sp-count"></span><button type="button" class="sp-btn is-primary" data-go="1">' + esc(nextL) + ' →</button><button type="button" class="sp-btn sp-all" aria-pressed="false">' + esc(allL) + '</button>';
+    var bar = d.createElement('div'); bar.className = 'sp-bar'; bar.innerHTML = '<i></i>';
+    stage.insertBefore(bar, stage.firstChild);
+    stage.appendChild(nav);
+    var cur = 0, all = false;
+    function show(i, focus) {
+      cur = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach(function (st, k) { st.classList.toggle('is-cur', k === cur); });
+      rail.querySelectorAll('.sp-go').forEach(function (b, k) {
+        if (k === cur) { b.setAttribute('aria-current', 'step'); b.classList.add('is-seen'); if (b.scrollIntoView && rail.scrollWidth > rail.clientWidth) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+        else b.removeAttribute('aria-current');
+      });
+      nav.querySelector('[data-go="-1"]').disabled = cur === 0;
+      nav.querySelector('[data-go="1"]').disabled = cur === steps.length - 1;
+      nav.querySelector('.sp-count').textContent = (cur + 1) + ' / ' + steps.length;
+      bar.firstChild.style.width = ((cur + 1) / steps.length * 100) + '%';
+      steps[cur].querySelectorAll('.sg-fig').forEach(mountFig);
+      if (focus) {
+        var top = sp.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight * 0.6) sp.scrollIntoView({ behavior: 'auto', block: 'start' });
+        if (steps[cur].id && history.replaceState) history.replaceState(null, '', '#' + steps[cur].id);
+      }
+    }
+    sp.classList.add('is-on');
+    rail.addEventListener('click', function (e) { var b = e.target.closest('.sp-go'); if (b) { if (all) { steps[+b.getAttribute('data-i')].scrollIntoView({ block: 'start' }); } else show(+b.getAttribute('data-i'), true); } });
+    nav.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-go]');
+      if (b) { show(cur + (+b.getAttribute('data-go')), true); return; }
+      if (e.target.closest('.sp-all')) {
+        all = !all; sp.classList.toggle('is-on', !all);
+        e.target.closest('.sp-all').setAttribute('aria-pressed', String(all));
+        e.target.closest('.sp-all').textContent = all ? 'One at a time' : allL;
+        if (all) steps.forEach(function (st) { st.querySelectorAll('.sg-fig').forEach(mountFig); });
+      }
+    });
+    sp.addEventListener('keydown', function (e) {
+      if (all || e.target.closest('input,textarea,select')) return;
+      if (e.key === 'ArrowRight') { show(cur + 1, true); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { show(cur - 1, true); e.preventDefault(); }
+    });
+    var start = 0;
+    if (location.hash) steps.forEach(function (st, k) { if ('#' + st.id === location.hash) start = k; });
+    show(start, false);
+    window.addEventListener('hashchange', function () { steps.forEach(function (st, k) { if ('#' + st.id === location.hash) show(k, true); }); });
+  }
+
+  /* ---------------- self-check quiz ---------------- */
+  function mountQuiz(kq) {
+    if (kq._kq) return; kq._kq = true;
+    var src = kq.querySelector('script[type="application/json"]'); if (!src) return;
+    var qs; try { qs = JSON.parse(src.textContent); } catch (e) { return; }
+    var done = 0, right = 0;
+    var h = qs.map(function (q, i) {
+      return '<div class="kq-q" data-i="' + i + '"><h4>' + rich(q.q) + '</h4><div class="kq-opts">' + q.a.map(function (a, k) { return '<button type="button" class="kq-opt" data-k="' + k + '">' + rich(a) + '</button>'; }).join('') + '</div><div class="kq-why" hidden>' + rich(q.why || '') + '</div></div>';
+    }).join('') + '<div class="kq-score" aria-live="polite">Answer the ' + qs.length + ' questions — the score appears here.</div>';
+    kq.insertAdjacentHTML('beforeend', h);
+    var score = kq.querySelector('.kq-score');
+    kq.addEventListener('click', function (e) {
+      var b = e.target.closest('.kq-opt'); if (!b || b.disabled) return;
+      var box = b.closest('.kq-q'), q = qs[+box.getAttribute('data-i')], k = +b.getAttribute('data-k');
+      box.querySelectorAll('.kq-opt').forEach(function (o, n) { o.disabled = true; if (n === q.ok) o.classList.add('is-right'); });
+      if (k !== q.ok) b.classList.add('is-wrong'); else right++;
+      done++;
+      var why = box.querySelector('.kq-why'); if (why.textContent) why.hidden = false;
+      var pass = +kq.getAttribute('data-pass') || 0;
+      score.textContent = done < qs.length ? right + ' right so far · ' + (qs.length - done) + ' to go' : 'Score: ' + right + ' / ' + qs.length + (pass ? (right >= pass ? ' — pass (bar: ' + pass + ')' : ' — below the bar of ' + pass + ', read the lesson again') : '');
+    });
+  }
+
+
+  /* ---------------- review mode: find the planted defects ---------------- */
+  function review(fig, scr, s) {
+    var box = fig.querySelector('.sg-rev'), out = box.querySelector('.sg-rev-out'), nEl = box.querySelector('.sg-rev-n');
+    var go = box.querySelector('.sg-rev-go'), again = box.querySelector('.sg-rev-reset'), done = false;
+    var cells = [].slice.call(scr.querySelectorAll('.sg-grid tbody td, .sg-vd'));
+    scr.classList.add('is-review');
+    cells.forEach(function (c) {
+      c.classList.add('sg-flaggable'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false');
+    });
+    function count() { var n = scr.querySelectorAll('.is-flag').length; nEl.textContent = n ? n + ' flagged' : ''; }
+    function toggle(c) {
+      if (done || !c.classList.contains('sg-flaggable')) return;
+      var on = c.classList.toggle('is-flag'); c.setAttribute('aria-pressed', on ? 'true' : 'false'); count();
+    }
+    scr.addEventListener('click', function (e) { var c = e.target.closest('.sg-flaggable'); if (c) toggle(c); });
+    scr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var c = e.target.closest('.sg-flaggable'); if (c) { e.preventDefault(); toggle(c); } } });
+    go.addEventListener('click', function () {
+      if (done) return;
+      done = true; scr.classList.add('is-reviewed');
+      var hits = 0, miss = 0, fa = 0, lines = [];
+      cells.forEach(function (c) {
+        var b = c.getAttribute('data-bug'), f = c.classList.contains('is-flag');
+        if (b && f) { hits++; c.classList.add('is-hit'); }
+        else if (b) { miss++; c.classList.add('is-miss'); }
+        else if (f) { fa++; c.classList.add('is-false'); }
+        if (b) lines.push('<li class="' + (f ? 'is-hit' : 'is-miss') + '"><b>' + esc(c.textContent.trim() || '(blank)') + '</b> ' + rich(b) + (c.getAttribute('data-fix') ? ' <span class="sg-rev-fix">Expected: ' + esc(c.getAttribute('data-fix')) + '</span>' : '') + '</li>');
+      });
+      var total = hits + miss, h;
+      if (!total) h = '<p class="sg-rev-verdict ' + (fa ? 'is-warn' : 'is-ok') + '">' + (fa ? 'This document was clean. ' + fa + ' value' + (fa > 1 ? 's were' : ' was') + ' flagged that would have passed.' : 'Correct: nothing to flag. This document passes.') + '</p>' + (s.review.clean ? '<p class="sg-rev-note">' + rich(s.review.clean) + '</p>' : '');
+      else h = '<p class="sg-rev-verdict ' + (miss || fa ? 'is-warn' : 'is-ok') + '">' + hits + ' of ' + total + ' defect' + (total > 1 ? 's' : '') + ' found' + (fa ? ' · ' + fa + ' false alarm' + (fa > 1 ? 's' : '') : '') + '</p><ul class="sg-rev-list">' + lines.join('') + '</ul>' + (s.review.note ? '<p class="sg-rev-note">' + rich(s.review.note) + '</p>' : '');
+      out.innerHTML = h;
+      go.hidden = true; again.hidden = false; nEl.textContent = '';
+      try { fig.dispatchEvent(new CustomEvent('sg:review', { bubbles: true, detail: { hits: hits, miss: miss, falses: fa, total: total } })); } catch (e) {}
+    });
+    again.addEventListener('click', function () {
+      done = false; scr.classList.remove('is-reviewed');
+      cells.forEach(function (c) { c.classList.remove('is-flag', 'is-hit', 'is-miss', 'is-false'); c.setAttribute('aria-pressed', 'false'); });
+      out.innerHTML = ''; go.hidden = false; again.hidden = true; count();
+    });
+  }
+
+  /* ---------------- journal on a beam balance ---------------- */
+  function fmt(n, dec) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+  function mountJournal(jx) {
+    if (jx._jx) return;
+    var src = jx.querySelector('script[type="application/json"]'); if (!src) return;
+    var J; try { J = JSON.parse(src.textContent); } catch (e) { return; }
+    jx._jx = J;
+    var dec = J.dec == null ? 2 : J.dec, cur = J.cur || '', lines = J.lines || [], shown = 0, timer = 0;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var max = 0; lines.forEach(function (l) { max = Math.max(max, l.dr || 0, l.cr || 0); });
+    var h = '<div class="jx-top"><div class="jx-title">' + rich(J.title || 'Journal entry') + '</div><div class="jx-ctl"><button type="button" class="sg-quizbtn jx-next">Post next line</button><button type="button" class="sg-quizbtn jx-all">Post all</button><button type="button" class="sg-quizbtn jx-reset">Reset</button></div></div>' +
+      '<div class="jx-body"><svg class="jx-beam" viewBox="0 0 320 170" role="img" aria-label="Balance of debits and credits"><line class="jx-floor" x1="96" y1="160" x2="224" y2="160"/><path class="jx-post" d="M160 160V52"/><path class="jx-foot" d="M132 160l28-22 28 22z"/><g class="jx-arm"><line x1="40" y1="52" x2="280" y2="52"/><circle cx="160" cy="52" r="5"/><g class="jx-pan jx-pan-l"><line x1="40" y1="52" x2="40" y2="92"/><path d="M12 92h56l-8 12H20z"/><rect class="jx-load jx-load-l" x="20" y="92" width="40" height="0"/></g><g class="jx-pan jx-pan-r"><line x1="280" y1="52" x2="280" y2="92"/><path d="M252 92h56l-8 12h-40z"/><rect class="jx-load jx-load-r" x="260" y="92" width="40" height="0"/></g></g><text class="jx-lab" x="40" y="24" text-anchor="middle">Debit</text><text class="jx-lab" x="280" y="24" text-anchor="middle">Credit</text><text class="jx-sum jx-sum-l" x="40" y="40" text-anchor="middle">0.00</text><text class="jx-sum jx-sum-r" x="280" y="40" text-anchor="middle">0.00</text></svg>' +
+      '<div class="jx-tablewrap"><table class="jx-table"><thead><tr><th>PK</th><th>Account</th>' + (J.tx === false ? '' : '<th>Tx</th>') + '<th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>' +
+      lines.map(function (l) { return '<tr class="' + (l.cr ? 'cr' : 'dr') + '"><td class="pk">' + esc(l.pk || '') + '</td><td>' + esc(l.acct || '') + (l.note ? '<small>' + rich(l.note) + '</small>' : '') + '</td>' + (J.tx === false ? '' : '<td class="pk">' + esc(l.tx || '') + '</td>') + '<td class="n">' + (l.dr ? fmt(l.dr, dec) : '') + '</td><td class="n">' + (l.cr ? fmt(l.cr, dec) : '') + '</td></tr>'; }).join('') +
+      '</tbody></table></div></div><div class="jx-state" aria-live="polite"></div>' + (J.note ? '<p class="jx-note">' + rich(J.note) + '</p>' : '');
+    jx.insertAdjacentHTML('beforeend', h);
+    var arm = jx.querySelector('.jx-arm'), pl = jx.querySelector('.jx-pan-l'), prr = jx.querySelector('.jx-pan-r'), rows = jx.querySelectorAll('tbody tr');
+    var sl = jx.querySelector('.jx-sum-l'), sr = jx.querySelector('.jx-sum-r'), ll = jx.querySelector('.jx-load-l'), lr = jx.querySelector('.jx-load-r'), state = jx.querySelector('.jx-state');
+    var ang = { x: 0, v: 0 }, target = 0, raf = 0, last = 0;
+    function pose() {
+      var a = ang.x;
+      arm.setAttribute('transform', 'rotate(' + a.toFixed(2) + ' 160 52)');
+      pl.setAttribute('transform', 'rotate(' + (-a).toFixed(2) + ' 40 52)');
+      prr.setAttribute('transform', 'rotate(' + (-a).toFixed(2) + ' 280 52)');
+    }
+    function tick(now) {
+      raf = 0;
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
+      var acc = (target - ang.x) * 38 - ang.v * 4.2;
+      ang.v += acc * dt; ang.x += ang.v * dt; pose();
+      if (Math.abs(ang.v) > 0.02 || Math.abs(target - ang.x) > 0.02) raf = requestAnimationFrame(tick); else { ang.x = target; pose(); last = 0; }
+    }
+    function paint() {
+      var dr = 0, cr = 0;
+      rows.forEach(function (r, i) { r.classList.toggle('is-in', i < shown); if (i < shown) { dr += lines[i].dr || 0; cr += lines[i].cr || 0; } });
+      sl.textContent = fmt(dr, dec); sr.textContent = fmt(cr, dec);
+      var tot = Math.max(dr, cr, 1), hL = Math.round(34 * dr / tot), hR = Math.round(34 * cr / tot);
+      ll.setAttribute('height', hL); ll.setAttribute('y', 92 - hL); lr.setAttribute('height', hR); lr.setAttribute('y', 92 - hR);
+      var diff = dr - cr, bal = Math.abs(diff) < 0.005;
+      target = bal ? 0 : Math.max(-13, Math.min(13, -(diff / tot) * 16));
+      if (reduce) { ang.x = target; pose(); } else if (!raf) raf = requestAnimationFrame(tick);
+      jx.classList.toggle('is-bal', bal && shown > 0); jx.classList.toggle('is-off', !bal);
+      state.innerHTML = !shown ? 'Nothing posted yet.' : bal ? '<b>Σ debit = Σ credit.</b> ' + (shown === lines.length ? rich(J.done || 'The document balances and can be posted.') : 'Balanced so far.') : 'Out of balance by <b>' + fmt(Math.abs(diff), dec) + (cur ? ' ' + esc(cur) : '') + '</b> on the ' + (diff > 0 ? 'debit' : 'credit') + ' side. SAP will not post this document.';
+      jx.querySelector('.jx-next').disabled = shown >= lines.length; jx.querySelector('.jx-all').disabled = shown >= lines.length;
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = 0; } }
+    jx.querySelector('.jx-next').addEventListener('click', function () { stop(); if (shown < lines.length) { shown++; paint(); } });
+    jx.querySelector('.jx-all').addEventListener('click', function () {
+      stop();
+      if (reduce) { shown = lines.length; paint(); return; }
+      timer = setInterval(function () { if (shown >= lines.length) return stop(); shown++; paint(); }, 620);
+    });
+    jx.querySelector('.jx-reset').addEventListener('click', function () { stop(); shown = 0; paint(); });
+    shown = J.start == null ? 0 : J.start; paint();
+  }
+
+  /* ---------------- scroll-driven stage ---------------- */
+  function mountScrolly(sx) {
+    if (sx._sx) return; sx._sx = 1;
+    var steps = [].slice.call(sx.querySelectorAll('.sx-step')), cur = -1;
+    if (!steps.length) return;
+    function set(i) {
+      if (i === cur) return; cur = i;
+      steps.forEach(function (st, k) { st.classList.toggle('is-cur', k === i); });
+      try { sx.dispatchEvent(new CustomEvent('sx:step', { detail: { i: i, el: steps[i] } })); } catch (e) {}
+    }
+    var tick = 0;
+    function measure() {
+      tick = 0;
+      var mid = window.innerHeight * (window.innerWidth < 900 ? 0.72 : 0.5), best = 0, bd = 1e9;
+      steps.forEach(function (st, k) { var r = st.getBoundingClientRect(), c = r.top + r.height / 2, dd = Math.abs(c - mid); if (dd < bd) { bd = dd; best = k; } });
+      var r0 = sx.getBoundingClientRect();
+      if (r0.bottom < 0 || r0.top > window.innerHeight) return;
+      set(best);
+    }
+    function req() { if (!tick) tick = requestAnimationFrame(measure); }
+    window.addEventListener('scroll', req, { passive: true }); window.addEventListener('resize', req);
+    sx.classList.add('is-live'); measure();
+    sx._go = function (i) { var st = steps[i]; if (st) st.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+  }
+
+  /* ---------------- one-shot reveal ---------------- */
+  function mountReveal(root) {
+    var els = [].slice.call(root.querySelectorAll('[data-rv]'));
+    if (!els.length) return;
+    if (!window.IntersectionObserver || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { els.forEach(function (e) { e.classList.add('is-in'); }); return; }
+    d.documentElement.classList.add('sk-rv');
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    els.forEach(function (e) { io.observe(e); });
+    // never leave content hidden if the observer misbehaves
+    setTimeout(function () { els.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.top < window.innerHeight) e.classList.add('is-in'); }); }, 1800);
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot(root) {
+    root = root || d;
+    root.querySelectorAll('.sp').forEach(mountPlayer);
+    var figs = [].slice.call(root.querySelectorAll('.sg-fig'));
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { mountFig(en.target); io.unobserve(en.target); } }); }, { rootMargin: '600px' });
+      figs.forEach(function (f) { if (!f._sg) io.observe(f); });
+    } else figs.forEach(mountFig);
+    root.querySelectorAll('.kq').forEach(mountQuiz);
+    root.querySelectorAll('.jx').forEach(mountJournal);
+    root.querySelectorAll('.sx').forEach(mountScrolly);
+    mountReveal(root);
+    window.addEventListener('beforeprint', function () { figs.forEach(mountFig); });
+  }
+  window.SAPKit = { screenHTML: screenHTML, legendHTML: legendHTML, mount: boot, mountFig: mountFig, mountJournal: mountJournal, esc: esc, rich: rich, fmt: fmt };
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { boot(); }); else boot();
+})();
