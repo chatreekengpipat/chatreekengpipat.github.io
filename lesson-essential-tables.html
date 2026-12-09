@@ -46,6 +46,12 @@
 
   /* a drawer card: where a tax number lives */
   .et-drawer code { font: 600 .78rem/1.3 'JetBrains Mono', monospace; color: var(--accent); overflow-wrap: anywhere; }
+
+  /* phone: keep the prose column of wide tables readable; the wrapper scrolls sideways instead */
+  @media (max-width: 600px) {
+    .et-wtable td:last-child { min-width: 15.5rem; }
+    .et-wtable td:first-child:not(.m) { min-width: 7.5rem; }
+  }
 </style>
 </head>
 <body data-page="lesson">
@@ -196,7 +202,7 @@
 
   <h3 class="xt-h3">Every row that gets written</h3>
   <p class="xt-p">Two weeks later the invoice is paid with <code class="tk">F-53</code>: 107,000.00 less 3,000.00 withholding, so 104,000.00 leaves the bank. Counted table by table:</p>
-  <div class="xt-tablewrap"><table class="xt-table">
+  <div class="xt-tablewrap"><table class="xt-table et-wtable">
     <thead><tr><th>Table</th><th class="n">Invoice 1900000412</th><th class="n">Payment 1500000231</th><th>What the rows are</th></tr></thead>
     <tbody>
       <tr><td class="m">BKPF</td><td class="n">1</td><td class="n">1</td><td>The header: type KR or KZ, dates, currency, rate.</td></tr>
@@ -242,7 +248,7 @@
   </div>
 
   <h3 class="xt-h3">Four patterns that repeat everywhere</h3>
-  <div class="xt-tablewrap"><table class="xt-table">
+  <div class="xt-tablewrap"><table class="xt-table et-wtable">
     <thead><tr><th>Pattern</th><th>Examples</th><th>How I use it</th></tr></thead>
     <tbody>
       <tr><td>Header and item</td><td class="m">BKPF / BSEG · RBKP / RSEG</td><td>Item key = header key + item number. Join on the full header key.</td></tr>
@@ -499,7 +505,7 @@
                  ["Document Number","1900000412","1900000412","BELNR"],
                  ["Fiscal Year","2026","2026","GJAHR"],
                  ["Item","001","001","BUZEI"],
-                 ["Withholding Tax Type",{"v":"W2","r":1,"co":"3"},"W2","WITHT"],
+                 ["Withholding Tax Type",{"v":"W2","co":"3","cop":"r"},"W2","WITHT"],
                  ["Withholding Tax Code","S3","S3","WT_WITHCD"],
                  ["W/Tax Base Amnt in LC",{"v":"100,000.00-","r":1},"100000.00-","WT_QSSHH"],
                  ["W/Tax Base Amt in DC",{"v":"100,000.00-","r":1},"100000.00-","WT_QSSHB"]]}}],
