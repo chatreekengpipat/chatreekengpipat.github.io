@@ -469,7 +469,7 @@
     /* ---------- visibility ---------- */
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (es) {
-        view._visible = es[0].isIntersecting;
+        view._visible = es[es.length - 1].isIntersecting;
         if (view._visible) { resize(); view.kick(0.6); }
       }, { rootMargin: '120px' }).observe(host);
     } else { view._visible = true; }

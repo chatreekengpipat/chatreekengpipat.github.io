@@ -38,13 +38,17 @@
   .fl-wide .xf-paths, .fl-wide .xf-items { grid-column: 1; }
   .fl-wide .xf-panel { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; }
 }
-/* The figure uses a fixed camera distance, so its scale follows the host height. */
+/* The figure uses a fixed camera distance, so its scale follows the host height:
+   keep the host at 3:2 on narrow screens and the whole graph stays inside it. */
 @media (max-width: 900px) {
-  .fl-wide .xf-host { min-height: 300px; }
+  .fl-wide .xf-host { min-height: 0; aspect-ratio: 3 / 2; }
 }
-/* On a phone twenty labels cannot fit: keep the group names, show a box label only when it is picked or traced. */
-@media (max-width: 700px) {
-  .fl-wide .s3d-label:not(.is-on):not(.s3d-glabel) { opacity: 0; }
+/* On a phone the boxes are small: shrink the name tags to match. */
+@media (max-width: 640px) {
+  .fl-wide .s3d-label:not(.s3d-glabel) { font-size: .52rem; letter-spacing: 0; padding: 1px 4px; border-radius: 4px; }
+  .fl-wide .s3d-label:not(.s3d-glabel)::after { height: 5px; }
+  .fl-wide .s3d-label.s3d-glabel { font-size: .56rem; }
+  .fl-wide .s3d-hint { display: none; }
 }
 </style>
 </head>
@@ -368,7 +372,7 @@
  ],
  "links":[["Order", "Receipt"], ["Receipt", "Invoice"], ["Invoice", "AP"], ["Receipt", "BKPF/BSEG"], ["AP", "BKPF/BSEG"], ["Billing", "AR"], ["AR", "BKPF/BSEG"], ["Bank", "AP"], ["Bank", "AR"], ["Bank", "BKPF/BSEG"], ["Journals", "BKPF/BSEG"], ["BKPF/BSEG", "ACDOCA"], ["BKPF/BSEG", "BSET"], ["BKPF/BSEG", "WITH_ITEM"], ["BSET", "VAT return"], ["WITH_ITEM", "WHT reports"], ["ACDOCA", "Statements"], ["Projects", "Assets"], ["Assets", "Cost ctr"], ["Cost ctr", "ACDOCA"], ["Cost ctr", "Profit ctr"], ["Profit ctr", "ACDOCA"], ["Projects", "JVA"], ["JVA", "AR"]],
  "paths":[
-   {"t": "Procure to pay", "ids": ["Order", "Receipt", "Invoice", "AP", "BKPF/BSEG", "BSET", "VAT return"], "d": "The order posts nothing. The goods receipt posts stock or expense against GR/IR clearing, with no tax. The supplier invoice posts GR/IR and input VAT against the vendor. The payment clears the vendor. <b>Tax listens at the invoice:</b> the tax code comes from the order item and writes the BSET row the VAT return reads. Withholding is decided on the vendor line, at invoice or at payment.", "f": [["WE", "goods receipt · no tax"], ["RE", "supplier invoice · input VAT"], ["KZ / ZP", "payment · withholding at payment"]]},
+   {"t": "Procure to pay", "ids": ["Order", "Receipt", "Invoice", "AP", "BKPF/BSEG", "BSET", "VAT return"], "d": "The order posts nothing. The goods receipt posts stock or expense against GR/IR clearing, with no tax. The supplier invoice posts GR/IR and input VAT against the vendor. The payment clears the vendor. <b>Tax listens at the invoice:</b> the tax code comes from the order item and writes the BSET row the VAT return reads. Withholding is decided on the vendor line, at invoice or at payment.", "f": [["WE", "goods receipt · no tax"], ["RE", "supplier invoice · input VAT"], ["KZ\u00a0\u00b7\u00a0ZP", "payment · withholding at payment"]]},
    {"t": "Order to cash", "ids": ["Billing", "AR", "BKPF/BSEG", "BSET", "VAT return"], "d": "Sales order and delivery post no revenue. The goods issue posts cost of goods sold. The billing document posts receivable, revenue and output VAT in one accounting document; the customer's payment clears it. <b>Tax listens at billing:</b> pricing finds the tax code from the tax classification of the customer and of the material.", "f": [["WL", "goods issue · no tax"], ["RV", "billing · output VAT"], ["DZ", "customer payment"]]},
    {"t": "Record to report", "ids": ["Journals", "BKPF/BSEG", "ACDOCA", "Statements"], "d": "Manual journals, accruals, valuation and allocations, then the statements. <b>Tax listens only if a line carries a tax code.</b> A journal without one never reaches BSET, so it changes an account balance and no return.", "f": [["SA", "G/L journal"], ["AB", "accounting and clearing document"]]},
    {"t": "Acquire to retire", "ids": ["Projects", "Assets", "Cost ctr", "ACDOCA", "Statements"], "d": "Costs collect on a project or order and settle to an asset. From then on the depreciation run charges the cost centre every month. <b>Tax listened earlier:</b> on the vendor invoice that bought the asset. Depreciation has no tax code. A sale of the asset brings output VAT back in.", "f": [["AA", "asset posting"], ["AF", "depreciation run"]]},

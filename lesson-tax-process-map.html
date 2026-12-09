@@ -32,6 +32,8 @@
 .pm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; align-items: start; }
 .pm-two > * { margin: 0; max-width: none; min-width: 0; }
 
+.pm-gap { margin-top: 1.5rem; }
+
 .pm-fine { font-size: .82rem; line-height: 1.55; color: var(--text-muted); max-width: 80ch; margin: .5rem 0 1rem; }
 
 .pm-cal { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin: 1.2rem 0 .4rem; }
@@ -206,7 +208,7 @@
     </script>
   </figure>
 
-  <p class="xt-p">It came from the other tax. In the design I was testing, the withholding side values a payment at the rate of the payment document, 36.20, while the self-assessed VAT side reads a table rate from the day before, 36.30. Two rules, two bases, and both numbers correct for their own form.</p>
+  <p class="xt-p pm-gap">It came from the other tax. In the design I was testing, the withholding side values a payment at the rate of the payment document, 36.20, while the self-assessed VAT side reads a table rate from the day before, 36.30. Two rules, two bases, and both numbers correct for their own form.</p>
 
   <div class="xt-tablewrap"><table class="xt-table">
     <thead><tr><th>One payment of 10,000.00 USD</th><th>PND54 · withholding 15%</th><th>PP36 · self-assessed VAT 7%</th></tr></thead>
@@ -244,54 +246,66 @@
     <script type="application/json">
     {"label":"From business event to filing: events, postings, evidence tables, outputs and filings of the Thai tax scenarios",
      "fallback":"Five groups. Events: goods purchase, service purchase, foreign service, sale. Postings: invoice, billing, payment, deferred tax transfer, WHT FX adjustment, self-assessed VAT posting. Evidence tables: BKPF, BSET, WITH_ITEM, ACDOCA. Outputs: VAT report, withholding report, 50 Tawi certificate, attachment and file, reconciliation report. Filing: PP30, PP36, PND3, PND53, PND54.",
+     "radius":7.4,"hint":"drag to orbit · click a station",
      "groups":[{"id":"ev","label":"Events"},{"id":"po","label":"Postings"},{"id":"tb","label":"Evidence tables"},{"id":"ou","label":"Outputs"},{"id":"fi","label":"Filing"}],
      "nodes":[
-       {"id":"Goods","group":"ev","s":"domestic purchase"},{"id":"Service","group":"ev","s":"domestic vendor"},{"id":"Foreign svc","group":"ev","s":"provider abroad"},{"id":"Sale","group":"ev","s":"to a customer"},
-       {"id":"Invoice","group":"po","s":"FB60 · MIRO"},{"id":"Billing","group":"po","s":"FB70 · VF01"},{"id":"Payment","group":"po","s":"F-53 · F110"},{"id":"Transfer","group":"po","s":"deferred VAT"},{"id":"FX adjust","group":"po","s":"WHT in THB"},{"id":"PP36 post","group":"po","s":"after payment"},
-       {"id":"BKPF","group":"tb","s":"header · rate"},{"id":"BSET","group":"tb","s":"tax rows"},{"id":"WITH_ITEM","group":"tb","s":"withholding"},{"id":"ACDOCA","group":"tb","s":"ledger lines"},
-       {"id":"VAT report","group":"ou","s":"RFUMSV00"},{"id":"WHT report","group":"ou","s":"RFIDYYWT"},{"id":"50 Tawi","group":"ou","s":"certificate"},{"id":"Attachment","group":"ou","s":"list + file"},{"id":"Recon","group":"ou","s":"two bases"},
-       {"id":"PP30","group":"fi","s":"VAT, monthly"},{"id":"PP36","group":"fi","s":"VAT, self-assessed"},{"id":"PND3","group":"fi","s":"individuals"},{"id":"PND53","group":"fi","s":"companies"},{"id":"PND54","group":"fi","s":"abroad"}
-     ],
-     "links":[["Goods","Invoice"],["Service","Invoice"],["Foreign svc","Invoice"],["Sale","Billing"],
-       ["Invoice","BKPF"],["Invoice","BSET"],["Invoice","ACDOCA"],["Billing","BSET"],["Billing","ACDOCA"],
-       ["Invoice","Payment"],["Payment","BKPF"],["Payment","WITH_ITEM"],["Payment","ACDOCA"],
-       ["Payment","Transfer"],["Transfer","BSET"],["Payment","FX adjust"],["FX adjust","WITH_ITEM"],["Payment","PP36 post"],["PP36 post","BSET"],
-       ["BSET","VAT report"],["VAT report","PP30"],["WITH_ITEM","50 Tawi"],["50 Tawi","WHT report"],["WITH_ITEM","WHT report"],["WHT report","Attachment"],
-       ["Attachment","PND3"],["Attachment","PND53"],["Attachment","PND54"],["BSET","Recon"],["WITH_ITEM","Recon"],["Recon","PP36"]],
+   {"id":"Goods","group":"ev","pos":[0.0,0.4,-5.4]},
+   {"id":"Service","group":"ev","pos":[-2.0,0.4,-7.4]},
+   {"id":"Foreign svc","group":"ev","pos":[0.0,1.4,-9.4]},
+   {"id":"Sale","group":"ev","pos":[2.0,0.4,-7.4]},
+   {"id":"Invoice","group":"po","pos":[5.26,0.4,-3.19]},
+   {"id":"Billing","group":"po","pos":[6.93,2.4,-4.28]},
+   {"id":"Payment","group":"po","pos":[8.72,1.4,-3.38]},
+   {"id":"Transfer","group":"po","pos":[8.82,1.4,-1.38]},
+   {"id":"FX adjust","group":"po","pos":[7.14,0.4,-0.29]},
+   {"id":"PP36 post","group":"po","pos":[5.36,0.4,-1.2]},
+   {"id":"BKPF","group":"tb","pos":[3.17,0.4,4.37]},
+   {"id":"BSET","group":"tb","pos":[5.97,0.4,4.81]},
+   {"id":"WITH_ITEM","group":"tb","pos":[5.53,0.4,7.6]},
+   {"id":"ACDOCA","group":"tb","pos":[2.73,0.4,7.16]},
+   {"id":"VAT report","group":"ou","pos":[-2.73,0.4,4.81]},
+   {"id":"WHT report","group":"ou","pos":[-2.73,0.4,7.16]},
+   {"id":"50 Tawi","group":"ou","pos":[-4.97,1.4,7.89]},
+   {"id":"Attachment","group":"ou","pos":[-6.35,2.4,5.99]},
+   {"id":"Recon","group":"ou","pos":[-4.97,0.4,4.08]},
+   {"id":"PP30","group":"fi","pos":[-5.14,0.4,-1.67]},
+   {"id":"PP36","group":"fi","pos":[-7.04,0.4,-0.29]},
+   {"id":"PND3","group":"fi","pos":[-8.94,0.4,-1.67]},
+   {"id":"PND53","group":"fi","pos":[-8.21,1.4,-3.9]},
+   {"id":"PND54","group":"fi","pos":[-5.86,0.4,-3.9]}],
+     "links":[["Goods","Invoice"],["Service","Invoice"],["Foreign svc","Invoice"],["Sale","Billing"],["Invoice","BKPF"],["Invoice","BSET"],["Invoice","ACDOCA"],["Billing","BSET"],["Billing","ACDOCA"],["Invoice","Payment"],["Payment","BKPF"],["Payment","WITH_ITEM"],["Payment","ACDOCA"],["Payment","Transfer"],["Transfer","BSET"],["Payment","FX adjust"],["FX adjust","WITH_ITEM"],["Payment","PP36 post"],["PP36 post","BSET"],["BSET","VAT report"],["VAT report","PP30"],["WITH_ITEM","50 Tawi"],["50 Tawi","WHT report"],["WITH_ITEM","WHT report"],["WHT report","Attachment"],["Attachment","PND3"],["Attachment","PND53"],["Attachment","PND54"],["BSET","Recon"],["WITH_ITEM","Recon"],["Recon","PP36"]],
      "paths":[
-       {"t":"Goods · input VAT","ids":["Goods","Invoice","BSET","VAT report","PP30"],"d":"Dr cost or stock, Dr input VAT with V7, Cr vendor. One BSET row, account key VST. Claimable in the month of the tax invoice, on the input side of PP30."},
-       {"t":"Service · deferred VAT","ids":["Service","Invoice","Payment","Transfer","BSET","VAT report","PP30"],"d":"Invoice: Dr cost, Dr deferred input VAT with D7, Cr vendor. Nothing is reportable yet. After the payment the transfer posts Dr input VAT with V7, Cr deferred input VAT, and only that row reaches PP30."},
-       {"t":"Service · withholding","ids":["Service","Invoice","Payment","WITH_ITEM","50 Tawi","WHT report","Attachment","PND53"],"d":"Payment: Dr vendor, Cr bank, Cr WHT payable. The WITH_ITEM row feeds the 50 Tawi, the report and the attachment. A company lands on PND53, an individual on PND3."},
-       {"t":"Foreign · PND54","ids":["Foreign svc","Invoice","Payment","FX adjust","WITH_ITEM","WHT report","Attachment","PND54"],"d":"Payment in foreign currency: Dr vendor, Cr bank, Cr WHT payable at 15%. The FX adjustment sets the THB amounts the form needs, then the report and attachment read WITH_ITEM. Form: PND54."},
-       {"t":"Foreign · PP36","ids":["Foreign svc","Invoice","Payment","PP36 post","BSET","Recon","PP36"],"d":"Invoice: two tax lines on S7 that cancel, vendor owed the net. After the payment the amount to remit is posted at the table rate, checked against the withholding side in the reconciliation report, and filed on PP36."},
-       {"t":"Sale · output VAT","ids":["Sale","Billing","BSET","VAT report","PP30"],"d":"Billing: Dr customer, Cr revenue, Cr output VAT with O7. One BSET row, account key MWS. Output side of PP30."}
-     ],
+   {"t":"Goods · input VAT","ids":["Goods","Invoice","BSET","VAT report","PP30"],"d":"Dr cost or stock, Dr input VAT with V7, Cr vendor. One BSET row, account key VST. Claimable in the month of the tax invoice, on the input side of PP30."},
+   {"t":"Service · deferred VAT","ids":["Service","Invoice","Payment","Transfer","BSET","VAT report","PP30"],"d":"Invoice: Dr cost, Dr deferred input VAT with D7, Cr vendor. Nothing is reportable yet. After the payment the transfer posts Dr input VAT with V7, Cr deferred input VAT, and only that row reaches PP30."},
+   {"t":"Service · withholding","ids":["Service","Invoice","Payment","WITH_ITEM","50 Tawi","WHT report","Attachment","PND53"],"d":"Payment: Dr vendor, Cr bank, Cr WHT payable. The WITH_ITEM row feeds the 50 Tawi, the report and the attachment. A company lands on PND53, an individual on PND3."},
+   {"t":"Foreign · PND54","ids":["Foreign svc","Invoice","Payment","FX adjust","WITH_ITEM","WHT report","Attachment","PND54"],"d":"Payment in foreign currency: Dr vendor, Cr bank, Cr WHT payable at 15%. The FX adjustment sets the THB amounts the form needs, then the report and attachment read WITH_ITEM. Form: PND54."},
+   {"t":"Foreign · PP36","ids":["Foreign svc","Invoice","Payment","PP36 post","BSET","Recon","PP36"],"d":"Invoice: two tax lines on S7 that cancel, vendor owed the net. After the payment the amount to remit is posted at the table rate, checked against the withholding side in the reconciliation report, and filed on PP36."},
+   {"t":"Sale · output VAT","ids":["Sale","Billing","BSET","VAT report","PP30"],"d":"Billing: Dr customer, Cr revenue, Cr output VAT with O7. One BSET row, account key MWS. Output side of PP30."}],
      "info":{
-       "Goods":{"h":"Goods purchase","sub":"event · domestic vendor","f":[["Tax","input VAT 7%, claimable at the tax invoice"],["Withholding","none on a plain goods purchase in my map"]],"p":"The simplest route on the map and my baseline: if this one fails, nothing else is worth testing yet."},
-       "Service":{"h":"Service purchase","sub":"event · domestic vendor","f":[["VAT","deferred at the invoice, claimable when paid"],["Withholding","deducted at payment: PND3 or PND53"]],"p":"One event, two taxes, and both wait for the payment. This is the scenario the lab below walks."},
-       "Foreign svc":{"h":"Foreign service","sub":"event · provider abroad","f":[["VAT","self-assessed by the buyer: PP36"],["Withholding","deducted from the remittance: PND54"]],"p":"The vendor never charges Thai VAT and never files in Thailand. The company does both jobs, on two forms."},
-       "Sale":{"h":"Sale","sub":"event · customer","f":[["Tax","output VAT 7% at billing"],["Service sale","output tax can stay deferred until the customer pays"]],"p":"The mirror of a purchase: the same tax table, the other side of PP30."},
-       "Invoice":{"h":"Vendor invoice","sub":"FB60 · MIRO · document type KR","f":[["Tax code","keyed in FB60, copied from the purchase order in MIRO"],["Withholding","type and code recorded on the vendor line"],["Business place","Thai company codes only"]],"p":"The posting where most tax data is decided. For an at-payment withholding type the amount here is 0.00, and that is correct."},
-       "Billing":{"h":"Customer billing","sub":"FB70 · VF01 · document type DR","f":[["Tax code","from the pricing condition in billing, keyed in FB70"],["Account key","MWS, output tax"]],"p":"I check that the base equals the net billing value and that the tax code is the one this customer and item should produce."},
-       "Payment":{"h":"Vendor payment","sub":"F-53 · F110 · document type KZ or ZP","f":[["Withholding","calculated here for an at-payment type"],["Account key","WIT on the withholding line"],["Rate","BKPF-KURSF values the lines this payment creates"]],"p":"The moment both waiting taxes wake up. When withholding is the thing under test I use F-53, where every line can be simulated before anything posts."},
-       "Transfer":{"h":"Deferred tax transfer","sub":"S_AC0_52000644 · program RFUMSV50","f":[["Reads","paid invoices that carry a deferred code"],["Writes","Dr claimable input VAT, Cr deferred input VAT"]],"p":"A writer. Until it has run, the service VAT is on no return and PP30 comes out short.","more":{"href":"lesson-vat-engine.html","t":"Lesson 6 walks this program"}},
-       "FX adjust":{"h":"WHT FX adjustment","sub":"a custom program, described by function","f":[["Reads","withholding rows of foreign-currency payments"],["Writes","the local-currency amounts the Thai forms must show"]],"p":"A writer. It runs before any withholding report, and a reversed payment has to take its adjustment back with it.","more":{"href":"lesson-three-currencies.html","t":"Lesson 9: three currencies"}},
-       "PP36 post":{"h":"Self-assessed VAT posting","sub":"a custom program, described by function","f":[["Trigger","the foreign vendor has been paid"],["Rate","a table rate, not the payment rate"]],"p":"A writer. Standard SAP gives the offsetting pair at the invoice. In the design I tested, the amount to remit is booked only after the payment."},
-       "BKPF":{"h":"BKPF · document header","sub":"one row per document","f":[["BUDAT","posting date: decides the tax month"],["KURSF","exchange rate of the document"],["AWKEY","the source document behind it"],["STBLG","filled when the document is reversed"]],"p":"I start every check here: right company code, right month, not reversed.","more":{"href":"lesson-essential-tables.html","t":"Lesson 4: the tables"}},
-       "BSET":{"h":"BSET · tax rows","sub":"one row per tax code and account key","f":[["MWSKZ","tax code"],["KTOSL","account key: VST, MWS, NVV, XST"],["FWBAS · FWSTE","base and tax, document currency"],["HWBAS · HWSTE","base and tax, local currency"]],"p":"What the VAT report reads. No row here means nothing on the return, whatever the G/L line says."},
-       "WITH_ITEM":{"h":"WITH_ITEM · withholding rows","sub":"one row per withholding type on a vendor line","f":[["WITHT · WT_WITHCD","type and code"],["WT_QSSHH","base, local currency"],["WT_QBSHH","tax withheld, local currency"],["QSREC","recipient type: individual, company, abroad"],["CTNUMBER","certificate number"]],"p":"What every withholding report, certificate and file reads."},
-       "ACDOCA":{"h":"ACDOCA · ledger lines","sub":"one row per line, ledger and currency","f":[["KTOSL","WIT marks the withholding line"],["PRCTR · SEGMENT","profit centre and segment"],["HSL · KSL · OSL","the three currencies"]],"p":"Where I confirm that the tax line landed on the right account, segment and currency in every ledger.","more":{"href":"lesson-segment-derivation.html","t":"Lesson 10: segments"}},
-       "VAT report":{"h":"Advance return for tax on sales/purchases","sub":"S_ALR_87012357 · program RFUMSV00","f":[["Reads","BSET, by posting date"],["Shows","line items and totals per tax code"]],"p":"Run as a list with the tax payable posting switched off. Deferred codes are not reportable, so a service invoice appears only through its transfer document.","more":{"href":"lesson-vat-engine.html","t":"Lesson 6: the VAT engine"}},
-       "WHT report":{"h":"Generic withholding tax reporting","sub":"S_P00_07000134 · program RFIDYYWT","f":[["Selection","process type, output group, country, period"],["Reads","WITH_ITEM and vendor master data"]],"p":"One engine, several outputs. The output group decides which lists and forms a run produces. Test run first, always."},
-       "50 Tawi":{"h":"50 Tawi · withholding certificate","sub":"handed to the vendor","f":[["Shows","payee, form, income type, amount paid, tax withheld"],["Number","kept in WITH_ITEM-CTNUMBER"]],"p":"The vendor uses it as a tax credit, so it is the output outsiders check first. Not issued where the bank files e-WHT."},
-       "Attachment":{"h":"Return attachment and e-filing file","sub":"one line per payee and payment","f":[["Lines","the same rows as the certificates, listed"],["Total","must equal the return and the ledger"]],"p":"The list behind each PND form, and the text file that carries it to the portal."},
-       "Recon":{"h":"Reconciliation report","sub":"a custom report, described by function","f":[["One side","withholding base and tax at the payment rate"],["Other side","self-assessed VAT base and tax at the table rate"]],"p":"An internal check, never filed. It is where the two bases of one foreign payment sit side by side, and where I first met the 1,000.00 baht gap."},
-       "PP30":{"h":"PP30 (ภ.พ.30)","sub":"the monthly VAT return","f":[["Output side","billing rows, code O7"],["Input side","claimable rows, code V7"],["Due","15th of the next month on paper, 23rd online, at the time of writing"]],"p":"Output tax less input tax. Deferred rows are not on it until they are transferred."},
-       "PP36":{"h":"PP36 (ภ.พ.36)","sub":"VAT remitted on behalf of a provider abroad","f":[["Base","the amount paid abroad, in THB"],["Due","7th of the next month on paper, at the time of writing"]],"p":"The self-assessed VAT becomes claimable input tax only after it has been remitted with this form."},
-       "PND3":{"h":"PND3 (ภ.ง.ด.3)","sub":"withholding return · individuals","f":[["Reads","payments to individuals"],["Due","7th of the next month on paper, 15th online, at the time of writing"]],"p":"Same posting as PND53. The recipient type on the vendor decides which of the two a row belongs to."},
-       "PND53":{"h":"PND53 (ภ.ง.ด.53)","sub":"withholding return · companies","f":[["Reads","payments to companies"],["Sample rates","service 3%, rent 5%, advertising 2%, transport 1%"]],"p":"The return the lab scenario ends on: 3,000.00 withheld from a 100,000.00 service."},
-       "PND54":{"h":"PND54 (ภ.ง.ด.54)","sub":"withholding return · recipients abroad","f":[["Reads","remittances abroad"],["Sample rate","service fee 15%"]],"p":"Filed in THB although the payment was not, so the exchange rate rule is part of the test."}
-     },
+   "Goods":{"h":"Goods purchase","sub":"event · domestic vendor","f":[["Tax","input VAT 7%, claimable at the tax invoice"],["Withholding","none on a plain goods purchase in my map"]],"p":"The simplest route on the map and my baseline: if this one fails, nothing else is worth testing yet."},
+   "Service":{"h":"Service purchase","sub":"event · domestic vendor","f":[["VAT","deferred at the invoice, claimable when paid"],["Withholding","deducted at payment: PND3 or PND53"]],"p":"One event, two taxes, and both wait for the payment. This is the scenario the lab below walks."},
+   "Foreign svc":{"h":"Foreign service","sub":"event · provider abroad","f":[["VAT","self-assessed by the buyer: PP36"],["Withholding","deducted from the remittance: PND54"]],"p":"The vendor never charges Thai VAT and never files in Thailand. The company does both jobs, on two forms."},
+   "Sale":{"h":"Sale","sub":"event · customer","f":[["Tax","output VAT 7% at billing"],["Service sale","output tax can stay deferred until the customer pays"]],"p":"The mirror of a purchase: the same tax table, the other side of PP30."},
+   "Invoice":{"h":"Vendor invoice","sub":"FB60 · MIRO · document type KR","f":[["Tax code","keyed in FB60, copied from the purchase order in MIRO"],["Withholding","type and code recorded on the vendor line"],["Business place","Thai company codes only"]],"p":"The posting where most tax data is decided. For an at-payment withholding type the amount here is 0.00, and that is correct."},
+   "Billing":{"h":"Customer billing","sub":"FB70 · VF01 · document type DR","f":[["Tax code","from the pricing condition in billing, keyed in FB70"],["Account key","MWS, output tax"]],"p":"I check that the base equals the net billing value and that the tax code is the one this customer and item should produce."},
+   "Payment":{"h":"Vendor payment","sub":"F-53 · F110 · document type KZ or ZP","f":[["Withholding","calculated here for an at-payment type"],["Account key","WIT on the withholding line"],["Rate","BKPF-KURSF values the lines this payment creates"]],"p":"The moment both waiting taxes wake up. When withholding is the thing under test I use F-53, where every line can be simulated before anything posts."},
+   "Transfer":{"h":"Deferred tax transfer","sub":"S_AC0_52000644 · program RFUMSV50","f":[["Reads","paid invoices that carry a deferred code"],["Writes","Dr claimable input VAT, Cr deferred input VAT"]],"p":"A writer. Until it has run, the service VAT is on no return and PP30 comes out short.","more":{"href":"lesson-vat-engine.html","t":"Lesson 6 walks this program"}},
+   "FX adjust":{"h":"WHT FX adjustment","sub":"a custom program, described by function","f":[["Reads","withholding rows of foreign-currency payments"],["Writes","the local-currency amounts the Thai forms must show"]],"p":"A writer. It runs before any withholding report, and a reversed payment has to take its adjustment back with it.","more":{"href":"lesson-three-currencies.html","t":"Lesson 9: three currencies"}},
+   "PP36 post":{"h":"Self-assessed VAT posting","sub":"a custom program, described by function","f":[["Trigger","the foreign vendor has been paid"],["Rate","a table rate, not the payment rate"]],"p":"A writer. Standard SAP gives the offsetting pair at the invoice. In the design I tested, the amount to remit is booked only after the payment."},
+   "BKPF":{"h":"BKPF · document header","sub":"one row per document","f":[["BUDAT","posting date: decides the tax month"],["KURSF","exchange rate of the document"],["AWKEY","the source document behind it"],["STBLG","filled when the document is reversed"]],"p":"I start every check here: right company code, right month, not reversed.","more":{"href":"lesson-essential-tables.html","t":"Lesson 4: the tables"}},
+   "BSET":{"h":"BSET · tax rows","sub":"one row per tax code and account key","f":[["MWSKZ","tax code"],["KTOSL","account key: VST, MWS, NVV, XST"],["FWBAS · FWSTE","base and tax, document currency"],["HWBAS · HWSTE","base and tax, local currency"]],"p":"What the VAT report reads. No row here means nothing on the return, whatever the G/L line says."},
+   "WITH_ITEM":{"h":"WITH_ITEM · withholding rows","sub":"one row per withholding type on a vendor line","f":[["WITHT · WT_WITHCD","type and code"],["WT_QSSHH","base, local currency"],["WT_QBSHH","tax withheld, local currency"],["QSREC","recipient type: individual, company, abroad"],["CTNUMBER","certificate number"]],"p":"What every withholding report, certificate and file reads."},
+   "ACDOCA":{"h":"ACDOCA · ledger lines","sub":"one row per line, ledger and currency","f":[["KTOSL","WIT marks the withholding line"],["PRCTR · SEGMENT","profit centre and segment"],["HSL · KSL · OSL","the three currencies"]],"p":"Where I confirm that the tax line landed on the right account, segment and currency in every ledger.","more":{"href":"lesson-segment-derivation.html","t":"Lesson 10: segments"}},
+   "VAT report":{"h":"Advance return for tax on sales/purchases","sub":"S_ALR_87012357 · program RFUMSV00","f":[["Reads","BSET, by posting date"],["Shows","line items and totals per tax code"]],"p":"Run as a list with the tax payable posting switched off. Deferred codes are not reportable, so a service invoice appears only through its transfer document.","more":{"href":"lesson-vat-engine.html","t":"Lesson 6: the VAT engine"}},
+   "WHT report":{"h":"Generic withholding tax reporting","sub":"S_P00_07000134 · program RFIDYYWT","f":[["Selection","process type, output group, country, period"],["Reads","WITH_ITEM and vendor master data"]],"p":"One engine, several outputs. The output group decides which lists and forms a run produces. Test run first, always."},
+   "50 Tawi":{"h":"50 Tawi · withholding certificate","sub":"handed to the vendor","f":[["Shows","payee, form, income type, amount paid, tax withheld"],["Number","kept in WITH_ITEM-CTNUMBER"]],"p":"The vendor uses it as a tax credit, so it is the output outsiders check first. Not issued where the bank files e-WHT."},
+   "Attachment":{"h":"Return attachment and e-filing file","sub":"one line per payee and payment","f":[["Lines","the same rows as the certificates, listed"],["Total","must equal the return and the ledger"]],"p":"The list behind each PND form, and the text file that carries it to the portal."},
+   "Recon":{"h":"Reconciliation report","sub":"a custom report, described by function","f":[["One side","withholding base and tax at the payment rate"],["Other side","self-assessed VAT base and tax at the table rate"]],"p":"An internal check, never filed. It is where the two bases of one foreign payment sit side by side, and where I first met the 1,000.00 baht gap."},
+   "PP30":{"h":"PP30 (ภ.พ.30)","sub":"the monthly VAT return","f":[["Output side","billing rows, code O7"],["Input side","claimable rows, code V7"],["Due","15th of the next month on paper, 23rd online, at the time of writing"]],"p":"Output tax less input tax. Deferred rows are not on it until they are transferred."},
+   "PP36":{"h":"PP36 (ภ.พ.36)","sub":"VAT remitted on behalf of a provider abroad","f":[["Base","the amount paid abroad, in THB"],["Due","7th of the next month on paper, at the time of writing"]],"p":"The self-assessed VAT becomes claimable input tax only after it has been remitted with this form."},
+   "PND3":{"h":"PND3 (ภ.ง.ด.3)","sub":"withholding return · individuals","f":[["Reads","payments to individuals"],["Due","7th of the next month on paper, 15th online, at the time of writing"]],"p":"Same posting as PND53. The recipient type on the vendor decides which of the two a row belongs to."},
+   "PND53":{"h":"PND53 (ภ.ง.ด.53)","sub":"withholding return · companies","f":[["Reads","payments to companies"],["Sample rates","service 3%, rent 5%, advertising 2%, transport 1%"]],"p":"The return the lab scenario ends on: 3,000.00 withheld from a 100,000.00 service."},
+   "PND54":{"h":"PND54 (ภ.ง.ด.54)","sub":"withholding return · recipients abroad","f":[["Reads","remittances abroad"],["Sample rate","service fee 15%"]],"p":"Filed in THB although the payment was not, so the exchange rate rule is part of the test."}},
      "home":{"h":"Pick a station","p":"Or trace one of the six scenarios above. Every trace starts at a business event and ends at a filed form."}}
     </script>
   </div>
@@ -419,7 +433,7 @@
            {"grid":{"cols":[{"t":"Name of WTax Type","co":"1"},"W/tax code",{"t":"W/Tax Base FC","r":1},{"t":"WTax Amt in FC","r":1},{"t":"W/Tax Base LC","r":1},{"t":"WTax Amt in LC","r":1}],
              "rows":[
                ["At invoice (W1)",{"v":"","in":1,"co":"3"},{"v":"","r":1},{"v":"","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}],
-               ["At payment (W2)",{"v":"S3","in":1,"co":"2"},{"v":"","r":1},{"v":"","r":1},{"v":"0.00","r":1,"co":"4"},{"v":"0.00","r":1}]
+               ["At payment (W2)",{"v":"\u00a0\u00a0\u00a0S3","in":1,"co":"2"},{"v":"","r":1},{"v":"","r":1},{"v":"0.00","r":1,"co":"4"},{"v":"0.00","r":1}]
              ]}}
          ],
          "status":false,
@@ -448,7 +462,7 @@
              "rows":[
                ["1","31","1000234","Vendor (domestic)",{"v":"107,000.00-","r":1,"co":"1"},"THB","D7",""],
                ["2","40","6100100","Consulting expense",{"v":"100,000.00","r":1,"co":"2"},"THB","D7","101010"],
-               ["3","40",{"v":"1540200","co":"3"},"Deferred input VAT",{"v":"7,000.00","r":1},"THB","D7",""],
+               ["3","40","1540200","Deferred input VAT",{"v":"7,000.00","r":1,"co":"3"},"THB","D7",""],
                {"total":1,"c":["","","","",{"v":"0.00","r":1},"THB","",""]}
              ]}}
          ],
@@ -457,7 +471,7 @@
          "callouts":[
            {"n":"1","t":"Vendor line 107,000.00","d":"The full gross is owed. There is no withholding line, because the type deducts at payment. That absence is the expected result, not a gap."},
            {"n":"2","t":"Expense 100,000.00","d":"SAP reduced the keyed 107,000.00 to the net. This is the base of both taxes: 7% VAT now, 3% withholding later."},
-           {"n":"3","t":"Account 1540200","d":"The deferred account, not 1540100. This VAT is not claimable yet and no report will show it."},
+           {"n":"3","t":"Line 3 on account 1540200","d":"The deferred account, not 1540100. This VAT is not claimable yet and no report will show it."},
            {"n":"4","t":"Taxes","d":"Shows the tax row behind the document: code D7, base 100,000.00, tax 7,000.00. It is the BSET row, and what I compare with the lines."}
          ]}
         </script></figure>
@@ -476,7 +490,7 @@
              "rows":[
                [{"v":"1900000409","dim":1},{"v":"KR","dim":1},{"v":"20.10.2026","dim":1},{"v":"31","dim":1},{"v":"28","dim":1},{"v":"53,500.00-","r":1,"dim":1},"",""],
                [{"v":"1900000415","dim":1},{"v":"KR","dim":1},{"v":"28.10.2026","dim":1},{"v":"31","dim":1},{"v":"20","dim":1},{"v":"21,400.00-","r":1,"dim":1},"",""],
-               {"sel":1,"co":"1","c":["1900000418","KR","02.11.2026","31","15",{"v":"107,000.00-","r":1},"",""]}
+               {"sel":1,"c":["1900000418","KR","02.11.2026","31","15",{"v":"107,000.00-","r":1,"co":"1"},"",""]}
              ]}},
            {"btns":["Select All","Amount","Gross<>Net","Currency","Activate Items","Deactivate Items"]},
            {"box":"Processing Status","body":[{"form":[{"l":"Number of Items","v":"3","ro":1},{"l":"Display from Item","v":"1","ro":1},
@@ -513,7 +527,7 @@
                ["002","25","1000234","Domestic service company",{"v":"107,000.00","r":1,"co":"2"},""],
                ["003","50","2160100","WHT payable",{"v":"3,000.00-","r":1,"co":"3"},""]
              ]}},
-           {"text":"D 107,000.00     C 107,000.00     0.00     * 3 Line Items","co":"4"}
+           {"text":"\u00a0\u00a0D 107,000.00\u00a0\u00a0 C 107,000.00\u00a0\u00a0 0.00\u00a0\u00a0 * 3 Line Items","co":"4"}
          ],
          "status":false,
          "cap":"F-53, simulated overview. Lines 002 and 003 were generated.",
@@ -539,11 +553,11 @@
                     {"l":"Company Code","v":"TH01","ro":1},{"l":"Doc. No.","v":"1500000224","ro":1}],"cols":2,"lw":110},
            {"h":"Line Item 2 / Outgoing payment / 25"},
            {"form":[{"l":"Amount","v":"107,000.00","ro":1,"num":1,"v2":"THB"},{"l":"Bus.place/sectn","v":"0001","ro":1}],"cols":2,"lw":110},
-           {"pop":{"title":"Display Withholding Tax Information","w":620,
+           {"pop":{"title":"Display Withholding Tax Information","w":680,
              "body":[{"grid":{"dense":1,"cols":["Name of WTax Type","W/tax code",{"t":"W/Tax Base","r":1},{"t":"W/Tax Amt","r":1},{"t":"W/Tax Base LC","r":1,"co":"4"},{"t":"W/Tax Amnt LC","r":1}],
                "rows":[
-                 {"co":"3","c":["At invoice (W1)","",{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}]},
-                 {"sel":1,"co":"2","c":["At payment (W2)","S3",{"v":"100,000.00","r":1},{"v":"3,000.00","r":1},{"v":"100,000.00","r":1},{"v":"3,000.00","r":1}]}
+                 ["At invoice (W1)","",{"v":"0.00","r":1},{"v":"0.00","r":1,"co":"3"},{"v":"0.00","r":1},{"v":"0.00","r":1}],
+                 {"sel":1,"c":["At payment (W2)","S3",{"v":"100,000.00","r":1},{"v":"3,000.00","r":1,"co":"2"},{"v":"100,000.00","r":1},{"v":"3,000.00","r":1}]}
                ]}}],
              "btns":[{"t":"Continue","emph":1}]}}
          ],
@@ -626,7 +640,7 @@
        {"n":"3","t":"Leg two, credit","d":"700.00 owed to the tax office by the company itself. Line 3 and line 4 come from one code and cancel."}
      ]}
     </script></figure>
-    <figure class="sg-fig"><script type="application/json">
+    <figure class="sg-fig pm-gap"><script type="application/json">
     {"tcode":"SE16N","title":"BSET: Display of Entries Found",
      "body":[
        {"grid":{"dense":1,"cols":["BELNR","BUZEI","MWSKZ",{"t":"KTOSL","co":"1"},"SHKZG",{"t":"FWBAS","r":1},{"t":"FWSTE","r":1},{"t":"HWBAS","r":1,"co":"2"},{"t":"HWSTE","r":1}],
@@ -643,7 +657,7 @@
      ]}
     </script></figure>
 
-  <p class="xt-p">Then the payment. The vendor bears the withholding, so 15% of the fee never leaves the country:</p>
+  <p class="xt-p pm-gap">Then the payment. The vendor bears the withholding, so 15% of the fee never leaves the country:</p>
   <div class="jx"><script type="application/json">
   {"title":"Remittance abroad with withholding (code F15)","cur":"USD","dec":2,"tx":false,
    "lines":[{"pk":"25","acct":"1000310 Vendor (foreign)","dr":10000,"note":"clears the invoice"},
@@ -659,7 +673,7 @@
    "inputs":[{"k":"amt","l":"Invoice amount","v":10000,"unit":"USD"},
              {"k":"w","l":"Withholding rate","opts":[["15% (service fee)",15],["10% (sample reduced rate)",10]],"sel":0},
              {"k":"vat","l":"VAT rate","v":7,"unit":"%"},
-             {"k":"mode","l":"Who bears the withholding","opts":[["Vendor: deducted from the remittance",0],["Company: one cycle",1],["Company: full gross-up",2]],"sel":0},
+             {"k":"mode","l":"Who bears the withholding","opts":[["Vendor (deducted)",0],["Company, one cycle",1],["Company, full",2]],"sel":0},
              {"k":"rp","l":"Rate of the payment document","v":36.2,"unit":"THB/USD"},
              {"k":"rv","l":"Table rate of the previous day","v":36.3,"unit":"THB/USD"}],
    "out":[{"k":"wht","l":"Withholding tax","f":"mode==2 ? round(amt*w/(100-w),2) : round(amt*w/100,2)","cls":"key","unit":"USD"},
@@ -769,11 +783,11 @@
          "body":[{"list":[
            "Input Tax: Line Items",
            "",
-           {"h":"CoCd  Year Pstng Date DocumentNo Tx Trs    Tax Base Amount   Deduct. Input Tax"},
+           {"h":"CoCd  Year Pstng Date   DocumentNo  Tx Trs     Tax Base Amount    Deduct. Input Tax"},
            "",
-           "TH01  2026 06.11.2026 1900000420 V7 VST          50,000.00            3,500.00",
-           {"v":"TH01  2026 17.11.2026 {{1|1000000712}} V7 VST         {{2|100,000.00            7,000.00}}"},
-           {"t":"* TH01                          V7             {{3|150,000.00           10,500.00}}"},
+           "TH01  2026 06.11.2026   1900000420  V7 VST           50,000.00             3,500.00",
+           {"v":"TH01  2026 17.11.2026  {{1| 1000000712}}  V7 VST        {{2|  100,000.00             7,000.00}}"},
+           {"t":"* TH01                              V7            {{3|  150,000.00            10,500.00}}"},
            "",
            {"m":"Invoice 1900000418 (code D7) is not listed."}
          ]}],
@@ -833,9 +847,9 @@
          "menu":["List","Edit","Goto","Extras","Environment","Settings","System","Help"],
          "body":[
            {"form":[{"l":"G/L Account","v":"2160100","ro":1,"d":"WHT payable"},{"l":"Company Code","v":"TH01","ro":1}],"cols":2,"lw":110},
-           {"grid":{"dense":1,"cols":["DocumentNo","Doc. Type","Doc. Date","PK",{"t":"Amount in Local Crcy","r":1},"LCurr","Text"],
+           {"grid":{"dense":1,"cols":[{"t":"DocumentNo","co":"1"},"Doc. Type","Doc. Date","PK",{"t":"Amount in Local Crcy","r":1},"LCurr","Text"],
              "rows":[
-               [{"v":"1500000224","co":"1"},"KZ","17.11.2026","50",{"v":"3,000.00-","r":1},"THB","Service, code S3"],
+               ["1500000224","KZ","17.11.2026","50",{"v":"3,000.00-","r":1},"THB","Service, code S3"],
                ["1500000231","KZ","20.11.2026","50",{"v":"54,300.00-","r":1,"co":"2"},"THB","Fee abroad, code F15"],
                ["1500000236","KZ","26.11.2026","50",{"v":"1,237.11-","r":1},"THB","Gross-up, code G3"],
                {"total":1,"c":["","","","",{"v":"58,537.11-","r":1,"co":"3"},"THB",""]}
@@ -905,7 +919,7 @@
         <div class="xt-box is-tip"><b>Scenario</b>TH01, business place 0001. Consulting service from domestic company 1000234: 200,000.00 THB plus 7% VAT, deferred code D7. Withholding at payment (type W2) with service code S3, 3%. The at-invoice type W1 stays without a code.</div>
         <figure class="sg-fig"><script type="application/json">
         {"tcode":"FB03","title":"Display Document: Data Entry View",
-         "review":{"ask":"Document 1 of 3. Click every value you would not sign off, then submit. Two things are independent of each other.","note":"Both errors are silent today: the document balances and the tax amount is right. The business place surfaces a month later on the VAT report, under the wrong branch. The withholding code surfaces at payment, when 10,000.00 is withheld where 6,000.00 is due. The invoice is the cheap moment to catch them."},
+         "review":{"ask":"Document 1 of 3. Click every value you would not sign off, then submit.","note":"Both errors are silent today: the document balances and the tax amount is right. The business place surfaces a month later on the VAT report, under the wrong branch. The withholding code surfaces at payment, when 10,000.00 is withheld where 6,000.00 is due. The invoice is the cheap moment to catch them."},
          "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
          "tools":["Taxes","Display Currency","General Ledger View"],
          "body":[

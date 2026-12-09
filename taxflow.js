@@ -68,8 +68,8 @@
       rw: 'writes BSEG · ACDOCA (no BSET)', risk: 'Tax code not substituted → the cash call is missing from the Oman return; the clearing document must NOT get it.', href: LAB + 'rpt2-oman-vat.html#jva' },
     /* 03 adjust */
     { id: 'en-whtfx', lane: 2, kind: 'wricef', code: 'TAX-ENH-2', t: 'WHT FX adjustment', when: 'Next day · batch',
-      does: 'G/L books WHT at the posting-date rate; the return needs the Bank of Thailand rate of an earlier business day (the previous one for a paper certificate; e-WHT follows its own rate date). The batch re-rates WHT on foreign-currency payments.',
-      rw: 'reads WITH_ITEM · posts its own adjustment document type', risk: 'Not run yet → the reconciliation’s FX-adjustment column is empty. Run order, not a bug.', href: LAB + 'wht.html#fx', lesson: LESSON.lc },
+      does: 'G/L books WHT at the posting-date rate; the return needs a Bank of Thailand rate tied to the payment: the previous business day for a paper certificate, while e-WHT follows its own rate date. The batch re-rates WHT on foreign-currency payments.',
+      rw: 'reads WITH_ITEM · posts an adjustment document of its own', risk: 'Not run yet → the reconciliation’s FX-adjustment column is empty. Run order, not a bug.', href: LAB + 'wht.html#fx', lesson: LESSON.lc },
     { id: 'en-defin', lane: 2, kind: 'wricef', code: 'TAX-ENH-8', t: 'Deferred input VAT → input VAT', when: 'Daily',
       does: 'Once the vendor is paid and the tax invoice is in, the deferred input VAT moves to claimable input VAT.',
       rw: 'posts a deferred-tax transfer document', risk: 'Transfer posted in the wrong period → input VAT claimed in the wrong PP30 month.', href: LAB + 'indirect-tax.html#deferred' },
@@ -78,7 +78,7 @@
       rw: 'reads paid foreign invoices · posts its own liability document', risk: 'Not run yet → the VAT36 document number in the reconciliation is empty and PP36 has nothing to file.', href: LAB + 'indirect-tax.html#vat36' },
     { id: 'en-defout', lane: 2, kind: 'wricef', code: 'AR-ENH-1', t: 'Deferred output VAT → output VAT', when: 'Batch, on receipt',
       does: 'When the customer pays, deferred output VAT becomes due.',
-      rw: 'posts a deferred-tax document type', risk: 'Not run → output VAT is short in the month’s VAT report.', href: LAB + 'indirect-tax.html#deferred' },
+      rw: 'posts a deferred-tax transfer document', risk: 'Not run → output VAT is short in the month’s VAT report.', href: LAB + 'indirect-tax.html#deferred' },
     /* 04 report */
     { id: 'rp-wht', lane: 3, kind: 'wricef', code: 'WHT ENGINE', t: 'One WHT reporting engine', when: 'Month-end',
       does: 'An enhanced copy of the standard generic WHT report (RFIDYYWT). One selection screen serves every WHT output; the output group decides whether you get a certificate, an attachment, a text file or the reconciliation.',
@@ -156,7 +156,7 @@
       { when: 'Set up once', n: ['cfg-bp', 'cfg-wht', 'cfg-lc'], say: 'Overseas vendor: WHT code for PND54 (15%; a tax treaty may lower it), paid in USD. Every line is valued in THB, USD and LC3.' },
       { when: 'Day 1 · invoice', n: ['tx-inv'], say: 'USD invoice with no Thai VAT on it: Dr service expense / Cr vendor, in three currencies.' },
       { when: 'Day 20 · payment', n: ['tx-pay'], say: 'WHT 15% withheld; G/L books it at the posting-date rate.' },
-      { when: 'Day 21 · batch', n: ['en-whtfx'], say: 'The return needs the Bank of Thailand rate of the previous business day (e-WHT follows its own rate date). The batch re-rates the WHT in THB and posts an adjustment document of its own.' },
+      { when: 'Day 21 · batch', n: ['en-whtfx'], say: 'For a paper certificate the return needs the Bank of Thailand rate of the previous business day; e-WHT follows its own rate date. The batch re-rates the WHT in THB and posts an adjustment document of its own.' },
       { when: 'After payment', n: ['en-v36'], say: 'The invoice is paid, so the program self-assesses 7% VAT on the service for PP36 and posts the liability. The same amount becomes input VAT for a later PP30.' },
       { when: 'Month-end', n: ['rp-wht', 'out-50', 'out-recon', 'out-pp36'], say: 'Engine → PND54 form and 50 Tawi. The reconciliation puts PND54 and VAT36 side by side in THB; its FX and VAT36 columns are filled only because ENH-2 and ENH-3 ran first.' },
       { when: 'By the 7th · 15th', n: ['fl-payee', 'fl-pnd', 'fl-pp36'], say: 'PND54 and PP36 filed by the 7th (e-filing 15th); the certificate goes to the overseas vendor.' }

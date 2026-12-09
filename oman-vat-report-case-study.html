@@ -679,7 +679,7 @@
 
   /* ---------- Footer ---------- */
   footer {
-    margin-left: max(0px, calc(50vw - var(--content-w) / 2 - var(--rail-w)));
+    margin-left: max(var(--rail-w), calc(50vw - var(--content-w) / 2)); /* clear of the fixed rail, in line with the chapters */
     padding: 2.5rem 4rem;
     max-width: var(--content-w);
     margin-right: auto;
@@ -948,8 +948,9 @@
   @media (max-width: 760px) { .hx-ctl { grid-template-columns: 1fr; } }
   .hx-lab { display: block; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--haze); margin-bottom: 0.4rem; }
   .hx-lab--runs { margin-top: 1.1rem; }
-  .hx .seg { margin: 0; flex-wrap: nowrap; }
-  .hx .seg button { flex: 1 1 0; white-space: normal; line-height: 1.25; font-size: 0.76rem; padding: 0.65rem 0.4rem; }
+  .hx-ctl > div { display: flex; flex-direction: column; }
+  .hx .seg { margin: 0; flex-wrap: nowrap; flex: 1 1 auto; }
+  .hx .seg button { flex: 1 1 0; min-height: 2.75rem; white-space: normal; line-height: 1.25; font-size: 0.76rem; padding: 0.65rem 0.4rem; }
   .hx .seg button:focus-visible { outline-offset: -3px; }
   .hx-runs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
   @media (max-width: 640px) { .hx-runs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1125,7 +1126,7 @@
       <div class="wf-steps">
         <a class="wf-step" href="#situation"><span class="s">Unit test</span><span class="tc">Inherited, stalled</span><span class="d">The blocker on record was wrong. I rebuilt the facts from the design, the code and the posted documents.</span></a>
         <a class="wf-step" href="#findings"><span class="s">Unit test</span><span class="tc">Seven findings</span><span class="d">One root cause per ticket, each with expected values computed from posted data.</span></a>
-        <a class="wf-step" href="#filter"><span class="s">After the pass</span><span class="tc">A total with its own filter</span><span class="d">Shown with one document and two rows. Three fix rounds, four retests passed.</span></a>
+        <a class="wf-step" href="#filter"><span class="s">End of unit test</span><span class="tc">A total with its own filter</span><span class="d">My lead spotted it. I reproduced it on one document with two rows and checked three fix rounds. Four retests passed.</span></a>
         <a class="wf-step is-now" href="#sit"><span class="s">Integration · now</span><span class="tc">The pilot scenario</span><span class="d">The first scenario the tax team scripted for itself, and a section of key-user training.</span></a>
       </div>
     </div>
@@ -1134,7 +1135,7 @@
     <div class="grid grid-2" style="margin-top:1.4rem">
       <div class="card"><b class="mono" style="color:var(--gas);font-size:0.72rem;letter-spacing:.1em">01 · READ THE CODE</b><p style="margin:.4rem 0 0">Read the ABAP to uncover a <b>two-data-path architecture</b> — and turned defect hunting into prediction: check every column on both paths before anyone reports it broken.</p></div>
       <div class="card"><b class="mono" style="color:var(--gas);font-size:0.72rem;letter-spacing:.1em">02 · DISPROVED A NULL TEST</b><p style="margin:.4rem 0 0">A trusted on/off comparison had run on a cash-call-only date — nothing to split. Designed a <b>discriminating run matrix</b> that proved the JV split works, and exposed a new attribution defect.</p></div>
-      <div class="card"><b class="mono" style="color:var(--gas);font-size:0.72rem;letter-spacing:.1em">03 · ENGINEERED THE DEFECTS</b><p style="margin:.4rem 0 0">Seven unit-test findings, <b>one root cause per ticket</b>, each shipped with pre-computed expected values from posted data so retest completes in a single run.</p></div>
+      <div class="card"><b class="mono" style="color:var(--gas);font-size:0.72rem;letter-spacing:.1em">03 · ENGINEERED THE DEFECTS</b><p style="margin:.4rem 0 0">Seven findings, <b>one root cause per ticket</b>, each shipped with pre-computed expected values from posted data so retest completes in a single run.</p></div>
       <div class="card"><b class="mono" style="color:var(--gas);font-size:0.72rem;letter-spacing:.1em">04 · EVIDENCE-FIRST</b><p style="margin:.4rem 0 0">Every claim carries a confidence label — <b>observed · arithmetic · code-confirmed · inference</b> — so no conclusion ever outruns its evidence.</p></div>
     </div>
   </section>
@@ -1218,7 +1219,7 @@
       </table>
     </div>
     <p class="note">One earlier suspicion was formally <b>withdrawn</b> after negative testing disproved it — kept visible in the record deliberately: showing what was ruled out is part of the evidence.</p>
-    <p class="note">The register did not end with these seven. One more finding arrived after the standard cases had passed, and it is told in <a href="#filter">After the pass</a>.</p>
+    <p class="note">The register did not end with these seven. One more came at the end of unit test, after the standard cases had passed. My functional lead spotted it; the reproduction and the exact wording were my part. It is told in <a href="#filter">After the pass</a>.</p>
   </section>
 
   <!-- 06 DEFECT ENGINEERING -->
@@ -1247,7 +1248,7 @@
       <div class="card"><b>Reframed an invalid comparison.</b> When the developer asked to "compare the behaviour in the standard TCODE", the trap was that cash calls <b>cannot appear in the standard report at all</b> — a naive comparison would show an empty screen and end the discussion. I reframed the valid comparison (the currency-key behaviour the standard applies to every line it outputs), ran the standard baseline, and delivered retest criteria with it.</div>
       <div class="card"><b>Held the line on a statutory defect.</b> A fix initially described as "display beautification" was kept on record as a statutory-currency defect — without confrontation, by anchoring to what the reporting currency means on a VAT filing.</div>
       <div class="card"><b>Scope governance.</b> When two on-hold columns could ride the same code change for free, I requested written reviewer approval before instructing the developer, and delivered them hidden-by-default pending the end user's decision — build-to-spec efficiency without silent scope creep.</div>
-      <div class="card"><b>Took formal ownership</b> of the object at the outgoing consultant's roll-off, including redirecting the development team's future defect and configuration questions to me directly.</div>
+      <div class="card"><b>Took formal ownership</b> of the object when the outgoing consultant left the project, including redirecting the development team's future defect and configuration questions to me directly.</div>
     </div>
   </section>
 
@@ -1256,6 +1257,7 @@
     <div class="eyebrow"><span class="dot"></span>08 · After the pass</div>
     <h2>The cases passed. One total still did not add up.</h2>
     <p class="lede">The report takes a profit-centre filter. With no filter, the list and the totals agree to the third decimal, which is why the standard cases passed. With a filter set, a run printed a total larger than the rows above it.</p>
+    <p>My functional lead spotted this one, at the end of unit test. My part was the one-document reproduction, the exact wording and checking each round of the fix.</p>
     <p>Before anything went to the developer, the job was to say exactly what was wrong. "The total ignores the filter" was the obvious reading, and it was not true: the total did change with the filter. It <i>was</i> filtered, by a different rule. The list kept a tax line only when that line's own profit centre matched. The total kept the whole document as soon as any one of its lines matched.</p>
     <p>It rhymes with the two-path pattern: one feature, applied in two places, by two rules.</p>
 
@@ -1264,7 +1266,7 @@
 
     <div class="card hx" id="hx">
       <b class="hx-k">Hypothesis matrix · which rule explains the total?</b>
-      <p class="hx-intro">The document has two tax lines: profit centre A with base 952.379 and tax 47.619, and profit centre B with base 1,142.859 and tax 57.143. Centre C stands for any profit centre this document does not carry.</p>
+      <p class="hx-intro">The document has two tax lines: profit centre A with base 1,000.000 and tax 50.000, and profit centre B with base 1,200.000 and tax 60.000. Centre C stands for any profit centre this document does not carry.</p>
       <div class="hx-ctl">
         <div role="group" aria-labelledby="hxRowsLab">
           <span class="hx-lab" id="hxRowsLab">Rule the line items follow</span>
@@ -1285,8 +1287,8 @@
       <span class="hx-lab hx-lab--runs" id="hxRunLab">Profit-centre filter · four runs · select one to read it</span>
       <div class="hx-runs" role="group" aria-labelledby="hxRunLab" data-k="f">
         <button type="button" class="hx-run is-ok" data-v="none" aria-pressed="false"><span class="n">no filter</span> <span class="r">agrees</span></button>
-        <button type="button" class="hx-run is-bad" data-v="A" aria-pressed="true"><span class="n">centre A</span> <span class="r">total over by 1,142.859</span></button>
-        <button type="button" class="hx-run is-bad" data-v="B" aria-pressed="false"><span class="n">centre B</span> <span class="r">total over by 952.379</span></button>
+        <button type="button" class="hx-run is-bad" data-v="A" aria-pressed="true"><span class="n">centre A</span> <span class="r">total over by 1,200.000</span></button>
+        <button type="button" class="hx-run is-bad" data-v="B" aria-pressed="false"><span class="n">centre B</span> <span class="r">total over by 1,000.000</span></button>
         <button type="button" class="hx-run is-ok" data-v="C" aria-pressed="false"><span class="n">centre C</span> <span class="r">agrees</span></button>
       </div>
       <p class="hx-sum" id="hxSum">2 of 4 runs reconcile under this pair of rules.</p>
@@ -1295,35 +1297,35 @@
           <table class="hx-table">
             <thead><tr><th id="hxCap">Report output · filter centre A</th><th class="num">Tax base</th><th class="num">Tax</th></tr></thead>
             <tbody id="hxBody">
-              <tr><td>Line item · profit centre A</td><td class="num">952.379</td><td class="num">47.619</td></tr>
-              <tr class="is-sum"><td>Rows shown, summed</td><td class="num">952.379</td><td class="num">47.619</td></tr>
-              <tr class="is-tot"><td>Total printed</td><td class="num">2,095.238</td><td class="num">104.762</td></tr>
-              <tr class="is-gap bad"><td>Total minus rows</td><td class="num">1,142.859</td><td class="num">57.143</td></tr>
+              <tr><td>Line item · profit centre A</td><td class="num">1,000.000</td><td class="num">50.000</td></tr>
+              <tr class="is-sum"><td>Rows shown, summed</td><td class="num">1,000.000</td><td class="num">50.000</td></tr>
+              <tr class="is-tot"><td>Total printed</td><td class="num">2,200.000</td><td class="num">110.000</td></tr>
+              <tr class="is-gap bad"><td>Total minus rows</td><td class="num">1,200.000</td><td class="num">60.000</td></tr>
             </tbody>
           </table>
         </div>
-        <div class="hcp-verdict bad hx-verdict" id="hxVerdict" role="status"><span class="vlabel">Does not reconcile</span><span id="hxVerdictText">The total carries 1,142.859 of tax base and 57.143 of tax that no row on the list explains.</span></div>
+        <div class="hcp-verdict bad hx-verdict" id="hxVerdict" role="status"><span class="vlabel">Does not reconcile</span><span id="hxVerdictText">The total carries 1,200.000 of tax base and 60.000 of tax that no row on the list explains.</span></div>
       </div>
       <p class="hx-read" id="hxRead"><span class="tcode">observed on screen</span> This pair is the report as it stood. It agrees with no filter and with a centre the document does not carry. It is out by exactly the hidden line on the two runs where the filter cuts through the document.</p>
-      <p class="caption hx-cap">A model of the rule, not the report itself. The two rows are the sample rows of the one-document reproduction: amounts in OMR, three decimals, signs dropped. Document, account and object identifiers are left out.</p>
+      <p class="caption hx-cap">A model of the rule, not the report itself. The amounts are sample values that keep the arithmetic of the one-document reproduction: OMR, three decimals. Document, account and object identifiers are left out.</p>
     </div>
 
     <ul class="claims" aria-label="How each claim is known">
       <li><span class="tcode">observed on screen</span><span>With the filter on one of the two profit centres, the list shows one line and the total still carries both.</span></li>
-      <li><span class="tcode">arithmetic</span><span>952.379 + 1,142.859 = 2,095.238 of tax base, and 47.619 + 57.143 = 104.762 of tax. The gap between total and list equals the hidden line on both columns, to the third decimal.</span></li>
+      <li><span class="tcode">arithmetic</span><span>In the sample values, 1,000.000 + 1,200.000 = 2,200.000 of tax base and 50.000 + 60.000 = 110.000 of tax. The gap between total and list equals the hidden line on both columns, to the third decimal.</span></li>
       <li><span class="tcode">inference</span><span>The total keeps a whole document when any one of its lines matches. Of the candidate rules in the matrix, it is the only one that fits every run.</span></li>
       <li><span class="tcode">observed on screen</span><span>After the last fix round, all four final profit-centre retests passed.</span></li>
     </ul>
 
-    <h3 class="sub">Why it took three rounds</h3>
+    <h3 class="sub">Why it was worth three rounds</h3>
     <p>A sister report uses the same total to post the net-VAT clearing, so a wrong total there becomes a wrong posting. The fix had to be identical in both. I checked each round against the standard program and against a baseline from the legacy system, and mapped 44 evidence captures to the runs that produced them.</p>
 
     <div class="grid grid-2" style="margin-top:1.2rem">
-      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">THE FIX</b><p style="margin:.4rem 0 0">One criterion for both. The total now follows the list, split line by split line. It took three rounds to get there, and all four final profit-centre retests passed.</p></div>
+      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">THE FIX</b><p style="margin:.4rem 0 0">One criterion for both: the developer changed the total to follow the list, split line by split line. It took three rounds, and I checked each one. All four final profit-centre retests passed.</p></div>
       <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">AGREED ALONGSIDE IT</b><p style="margin:.4rem 0 0">For the group-currency columns of a split line: the tax amount is read from the journal per split line, the tax base is shared out by each line's ratio, and the last line takes the rounding.</p></div>
     </div>
     <div class="saythis"><b>The move</b>Before raising it, find the smallest document that shows it and the one sentence about it that is exactly true.</div>
-    <p class="note">The same case sits beside four others, each with its arithmetic, in the <a href="sap-tax-machine.html#cases">case files on The Tax Machine</a>.</p>
+    <p class="note">The same case sits beside four others in the <a href="sap-tax-machine.html#cases">case files on The Tax Machine</a>.</p>
   </section>
 
   <!-- 09 INTEGRATION TEST -->
@@ -1334,10 +1336,10 @@
     <p class="caption">Current role · public-safe summary. No dates, document numbers or object names. Elsewhere on this site the report carries the neutral code <span class="tcode">TAX-RPT-2</span>.</p>
 
     <div class="grid grid-2" style="margin-top:1.2rem">
-      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">THE PILOT SCENARIO</b><p style="margin:.4rem 0 0">I was asked to work out how the tax team should write its own integration scripts. The result was a script guideline, with this report's scenario as its pilot. Four steps: a cash call is posted, the bank payment follows, the report is run, and the profit-centre extract is taken.</p></div>
+      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">THE PILOT SCENARIO</b><p style="margin:.4rem 0 0">Part-way through integration test I was asked to work out how the tax team should write its own integration scripts. The result was a script guideline, with this report's scenario as its pilot. Four steps: a cash call is posted, the bank payment follows, the report is run, and the profit-centre extract is taken.</p></div>
       <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">WHAT CHANGES IN THIS PHASE</b><p style="margin:.4rem 0 0">In unit test the question was whether the report reads documents correctly. Here the question is whether the process produces the documents the report expects. The run is step three of four, and it only means something once the cash call and the payment before it have posted the way the business will post them.</p></div>
       <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">KEY-USER TRAINING</b><p style="margin:.4rem 0 0">The report has a section in the indirect-tax course for key users. I built the deck and the quiz for that course and presented this section live: what the output is for first, the screens after, and never a report walked column by column.</p></div>
-      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">WHAT THE REPORT IS, AND IS NOT</b><p style="margin:.4rem 0 0">It reads; it posts nothing. Its output is an extract by profit centre for the client's tax team, who prepare the return from it. No filing step sits in my scope.</p></div>
+      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">WHAT THE REPORT IS, AND IS NOT</b><p style="margin:.4rem 0 0">It reads; it posts nothing. The return is prepared from its balance pages, which is why a wrong total matters. Filing itself is outside my scope.</p></div>
     </div>
     <p class="note">Integration test is still running, so this chapter has no ending yet. The rest of the phase, with 20+ tax scenarios scripted across four countries and 16 findings logged with their arithmetic, is on <a href="sap-tax-machine.html">The Tax Machine</a>.</p>
   </section>
@@ -1377,11 +1379,11 @@
 
     <h3 class="sub">Where this continues</h3>
     <div class="grid grid-2">
-      <a class="card nx nx--wide" href="sap-tax-machine.html"><span class="k">Current role · public-safe summary</span><h3>The Tax Machine: FI-Tax, end to end</h3><p>The whole role in order: the seat, the line from set-up to filing, one document in layers, and five case files with their arithmetic. This report is one of them.</p></a>
+      <a class="card nx nx--wide" href="sap-tax-machine.html"><span class="k">Current role · public-safe summary</span><h3>The Tax Machine: FI-Tax, end to end</h3><p>The whole role in order: the seat, the line from set-up to filing, one document in layers, and five case files with their arithmetic. Two of them come from this report.</p></a>
       <a class="card nx" href="lesson-validate-tax-posting.html"><span class="k">Lesson · illustrative, standard SAP model</span><h3>Validate Tax Posting, field by field</h3><p>The verification method behind every document check on this page, and the evidence format that goes with it.</p></a>
       <a class="card nx" href="lesson-essential-tables.html"><span class="k">Lesson · illustrative, standard SAP model</span><h3>The tables behind a document</h3><p>The tables this report reads, the ones I query to check it, and the keys that join them.</p></a>
     </div>
-    <p class="note" style="margin-top:1.5rem">Also: <a href="fi-tax-lab/rpt2-oman-vat.html">this report as a reference page in the FI-Tax Knowledge Lab (Thai)</a> · <a href="sap-expert-track.html">SAP Expert Track: lessons and labs</a> ·<a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a> · <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a></p>
+    <p class="note" style="margin-top:1.5rem">Also: <a href="fi-tax-lab/rpt2-oman-vat.html">this report as a reference page in the FI-Tax Knowledge Lab (Thai)</a> · <a href="sap-expert-track.html">SAP Expert Track: lessons and labs</a> · <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a> · <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a></p>
   </section>
 
 </main>
@@ -1421,19 +1423,20 @@
 </script>
 <script>
 /* Hypothesis matrix: which rule explains the total?
-   A model of one document with two split tax lines. Amounts are held as
-   integer thousandths (three-decimal currency) so the sums stay exact. */
+   A model of one document with two split tax lines. The amounts are sample
+   values, held as integer thousandths (three-decimal currency) so the sums
+   stay exact. */
 (function () {
   'use strict';
   var box = document.getElementById('hx');
   if (!box) return;
-  var ROWS = [['A', 952379, 47619], ['B', 1142859, 57143]];
+  var ROWS = [['A', 1000000, 50000], ['B', 1200000, 60000]];
   var RUNS = [['none', 'no filter'], ['A', 'centre A'], ['B', 'centre B'], ['C', 'centre C']];
   var st = { rows: 'line', tot: 'doc', f: 'A' };
   var READ = {
     'line|doc': ['observed on screen', 'This pair is the report as it stood. It agrees with no filter and with a centre the document does not carry. It is out by exactly the hidden line on the two runs where the filter cuts through the document.'],
     'line|line': ['observed on screen', 'This pair is the report after the fix: one criterion for list and total, and every run reconciles.'],
-    'line|none': ['inference', 'Ruled out. This was the first reading, and the wrong one. If the total ignored the filter, the centre C run would print this document’s total above an empty list. The report dropped such documents from its total, so the total was being filtered.'],
+    'line|none': ['inference', 'Ruled out. This is the obvious reading, and the wrong one. If the total ignored the filter, the centre C run would print this document’s total above an empty list. The report dropped such documents from its total, so the total was being filtered.'],
     'doc|doc': ['arithmetic', 'List and total agree on every run, yet a centre A filter now lists the centre B line as well. Agreement is necessary, not sufficient: both have to answer the question the filter asked.'],
     'doc|line': ['arithmetic', 'The mirror image. The list shows more than the total carries, and the total is short by the line the filter should have hidden.'],
     'doc|none': ['arithmetic', 'The list keeps whole documents and the total ignores the filter. They agree whenever the document is selected at all, and part company on centre C.']
@@ -1456,6 +1459,8 @@
   function label(f) { for (var i = 0; i < RUNS.length; i++) if (RUNS[i][0] === f) return RUNS[i][1]; return f; }
   function cell(v) { return '<td class="num">' + v + '</td>'; }
   function gapCell(g) { return cell(g === 0 ? '0.000' : (g < 0 ? '−' : '') + fmt(g)); }
+  /* the verdict is a live region: only touch its text when it changes */
+  function put(el, t) { if (el.textContent !== t) el.textContent = t; }
 
   var body = document.getElementById('hxBody'), cap = document.getElementById('hxCap'),
       verdict = document.getElementById('hxVerdict'), vtext = document.getElementById('hxVerdictText'),
@@ -1489,11 +1494,11 @@
       '<tr class="is-gap ' + (good ? 'ok' : 'bad') + '"><td>Total minus rows</td>' + gapCell(gb) + gapCell(gx) + '</tr>';
 
     verdict.className = 'hcp-verdict hx-verdict ' + (good ? 'ok' : 'bad');
-    verdict.querySelector('.vlabel').textContent = good ? 'Reconciles' : 'Does not reconcile';
-    vtext.textContent = good
+    put(verdict.querySelector('.vlabel'), good ? 'Reconciles' : 'Does not reconcile');
+    put(vtext, good
       ? (r.shown.length ? 'The total equals the rows shown, on both columns.' : 'Nothing is selected, so nothing is listed and nothing is totalled.')
       : (gb > 0 ? 'The total carries ' + fmt(gb) + ' of tax base and ' + fmt(gx) + ' of tax that no row on the list explains.'
-                : 'The list shows ' + fmt(gb) + ' of tax base and ' + fmt(gx) + ' of tax that the total leaves out.');
+                : 'The list shows ' + fmt(gb) + ' of tax base and ' + fmt(gx) + ' of tax that the total leaves out.'));
 
     var t = READ[st.rows + '|' + st.tot];
     read.innerHTML = '<span class="tcode">' + t[0] + '</span> ' + t[1];

@@ -330,7 +330,7 @@
       });
       var total = hits + miss, h;
       if (!total) h = '<p class="sg-rev-verdict ' + (fa ? 'is-warn' : 'is-ok') + '">' + (fa ? 'This document was clean. ' + fa + ' value' + (fa > 1 ? 's were' : ' was') + ' flagged that would have passed.' : 'Correct: nothing to flag. This document passes.') + '</p>' + (s.review.clean ? '<p class="sg-rev-note">' + rich(s.review.clean) + '</p>' : '');
-      else h = '<p class="sg-rev-verdict ' + (miss || fa ? 'is-warn' : 'is-ok') + '">' + hits + ' of ' + total + ' defect' + (total > 1 ? 's' : '') + ' found' + (fa ? ' · ' + fa + ' false alarm' + (fa > 1 ? 's' : '') : '') + '</p><ul class="sg-rev-list">' + lines.join('') + '</ul>' + (scr.querySelector('.is-dep') ? '<p class="sg-rev-dep">Values with a dashed outline only repeat or follow from a defect above (the same amount in another currency column, a total built from it). Flagging them is not scored either way.</p>' : '') + (s.review.note ? '<p class="sg-rev-note">' + rich(s.review.note) + '</p>' : '');
+      else h = '<p class="sg-rev-verdict ' + (miss || fa ? 'is-warn' : 'is-ok') + '">' + hits + ' of ' + total + ' ' + esc(total > 1 ? (s.review.nouns || (s.review.noun ? s.review.noun + 's' : 'defects')) : (s.review.noun || 'defect')) + ' found' + (fa ? ' · ' + fa + ' false alarm' + (fa > 1 ? 's' : '') : '') + '</p><ul class="sg-rev-list">' + lines.join('') + '</ul>' + (scr.querySelector('.is-dep') ? '<p class="sg-rev-dep">Values with a dashed outline only repeat or follow from a defect above (the same amount in another currency column, a total built from it). Flagging them is not scored either way.</p>' : '') + (s.review.note ? '<p class="sg-rev-note">' + rich(s.review.note) + '</p>' : '');
       out.innerHTML = h;
       go.hidden = true; again.hidden = false; nEl.textContent = '';
       try { fig.dispatchEvent(new CustomEvent('sg:review', { bubbles: true, detail: { hits: hits, miss: miss, falses: fa, deps: deps, total: total } })); } catch (e) {}
@@ -528,9 +528,10 @@
     }).join('') + '</div><div class="xc-out" aria-live="polite"></div>' + (C.note ? '<p class="xc-note">' + rich(C.note) + '</p>' : '');
     xc.insertAdjacentHTML('beforeend', h);
     var out = xc.querySelector('.xc-out');
-    var lib = { round: function (x, n) { var m = Math.pow(10, n == null ? 2 : n); return Math.round((x + Number.EPSILON) * m) / m; }, min: Math.min, max: Math.max, abs: Math.abs, floor: Math.floor, ceil: Math.ceil };
+    var lib = { round: function (x, n) { n = n == null ? 2 : n; if (typeof x !== 'number' || !isFinite(x)) return x; var sg = x < 0 ? -1 : 1, a = Math.abs(x); if (a < 1e-12) return 0; var v = Number(Math.round(Number(a.toFixed(Math.min(n + 6, 20)) + 'e' + n)) + 'e-' + n); return v ? sg * v : 0; }, min: Math.min, max: Math.max, abs: Math.abs, floor: Math.floor, ceil: Math.ceil };
     var fns = outs.map(function (o) {
-      if (/[;{}`\\]|=>|\b(function|new|this|window|document|eval|import|constructor|prototype)\b/.test(o.f)) return null;
+      var code = String(o.f).replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, '""');
+      if (/[;{}`\\]|=>|\b(function|new|this|window|document|eval|import|constructor|prototype|globalThis|self|top|parent|fetch|XMLHttpRequest)\b/.test(code)) return null;
       try { return new Function('s', 'L', 'with (L) { with (s) { return (' + o.f + '); } }'); } catch (e) { return null; }
     });
     function calc() {
@@ -544,12 +545,23 @@
         var v; try { v = fns[n] ? fns[n](s, lib) : ''; } catch (e) { v = ''; }
         if (o.k) s[o.k] = v;
         if (o.hide) return '';
-        var txt = typeof v === 'number' ? fmt(v, o.dec == null ? 2 : o.dec) + (o.unit ? ' ' + esc(o.unit) : '') : rich(v);
+        var txt = typeof v === 'number' ? (isFinite(v) ? fmt(Math.abs(v) < Math.pow(10, -(o.dec == null ? 2 : o.dec)) / 2 ? 0 : v, o.dec == null ? 2 : o.dec) + (o.unit ? ' ' + esc(o.unit) : '') : '\u2014') : rich(v);
         return '<div class="xc-row' + (o.cls ? ' is-' + esc(o.cls) : '') + (o.text ? ' is-text' : '') + '"><span>' + rich(o.l) + '</span><b>' + txt + '</b></div>';
       }).join('');
     }
     xc.addEventListener('input', calc); xc.addEventListener('change', calc);
     calc();
+  }
+  function shuffleIdx(n) {
+    function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+    var ks = [3, 5, 7, 2, 4, 6, 8, 9, 11];
+    for (var t = 0; t < ks.length; t++) {
+      var k = ks[t]; if (gcd(k, n) !== 1) continue;
+      var o = []; for (var i = 0; i < n; i++) o.push((i * k + 2) % n);
+      var id = true, rev = true; o.forEach(function (x, i) { if (x !== i) id = false; if (x !== n - 1 - i) rev = false; });
+      if (!id && !rev) return o;
+    }
+    var r = []; for (var j = 0; j < n; j++) r.push((j + 1) % n); return r;
   }
   function hash(str) { var h2 = 0; for (var i = 0; i < str.length; i++) h2 = (h2 * 31 + str.charCodeAt(i)) | 0; return h2; }
 
@@ -560,7 +572,7 @@
     var src = xo.querySelector('script[type="application/json"]'); if (!src) return;
     var C; try { C = JSON.parse(src.textContent); } catch (e) { return; }
     xo._xo = C;
-    var n = C.items.length, order = (C.start && C.start.length === n) ? C.start.slice() : C.items.map(function (_, i) { return (i * 3 + 2) % n; });
+    var n = C.items.length, order = (C.start && C.start.length === n) ? C.start.slice() : shuffleIdx(n);
     if (order.slice().sort(function (a, b) { return a - b; }).join() !== C.items.map(function (_, i) { return i; }).join()) order = C.items.map(function (_, i) { return n - 1 - i; });
     xo.insertAdjacentHTML('beforeend', (C.title ? '<div class="xo-title">' + rich(C.title) + '</div>' : '') + '<ol class="xo-list"></ol><div class="xo-bar"><button type="button" class="sg-quizbtn xo-check">Check the order</button><button type="button" class="sg-quizbtn xo-show">Show the answer</button><span class="xo-msg" aria-live="polite"></span></div>');
     var list = xo.querySelector('.xo-list'), msg = xo.querySelector('.xo-msg'), checked = false;
