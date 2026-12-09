@@ -50,6 +50,9 @@
   .fl-wide .s3d-label.s3d-glabel { font-size: .56rem; }
   .fl-wide .s3d-hint { display: none; }
 }
+
+/* The week-one FB03 initial screen has three fields: keep it at a width that fits them. */
+.fl-narrow { max-width: 820px; }
 </style>
 </head>
 <body data-page="lesson">
@@ -137,7 +140,7 @@
       <span class="xt-chip is-gold">~30 min · 2 labs</span>
     </div>
     <h1 class="xt-h1">Know what every box of S/4HANA Finance posts, <em>and where tax listens in each flow.</em></h1>
-    <p class="xt-lede">I joined an energy-sector S/4HANA migration while the build was already running, so I had to learn the whole finance design fast. I read the design documents end to end, wrote myself a study guide and checked what I could on the system, in display or simulate mode only. This lesson is the standard-SAP part of that guide: the organisational units, the universal journal, the five flows that post into it, and where a tax consultant has to look in each.</p>
+    <p class="xt-lede">I joined an energy-sector S/4HANA migration mid-build and had to learn the finance design fast. This is the standard-SAP part of the study guide I wrote for myself, checked on the system in display or simulate mode only: the organisational units, the universal journal, the five flows that post into it, and the one point in each where tax listens.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · MM · SD · CO · AA · JVA</dd></div>
       <div><dt>Transactions</dt><dd>ME23N · MIGO · MIR4 · FB03 · F-53 · OBY6 · OB52</dd></div>
@@ -158,7 +161,7 @@
     <p class="xt-p">In my first week the vocabulary arrived faster than the meaning: P2P, O2C, R2R, GR/IR, JVA, cutback, ledger group, splitting. I could say what each one stood for and still could not answer a tester's simple question: the invoice is posted, so where is its tax line?</p>
     <p class="xt-p">What fixed it was one small failure. A test step gave me an invoice number. I typed it into <code class="tk">FB03</code>, and SAP answered like this.</p>
 
-    <figure class="sg-fig">
+    <div class="fl-narrow"><figure class="sg-fig">
       <script type="application/json">
       {"tcode":"FB03","title":"Display Document: Initial Screen",
        "menu":["Document","Edit","Goto","Settings","Environment","System","Help"],
@@ -176,9 +179,10 @@
          {"n":"3","t":"An honest message","d":"Nothing with this number here. The dangerous case is the opposite one: the number does exist and belongs to a different posting, and I check the wrong document without noticing."}
        ]}
       </script>
-    </figure>
+    </figure></div>
 
-    <p class="xt-p">The number was real. It was the number of the supplier invoice in logistics. The accounting document that invoice created carried a different number, a different document type and its own header. One purchase leaves a trail of numbered documents: an order, a material document, an invoice, and an accounting document for each posting. Once I could say who creates each one, which table keeps it and which report reads it later, the forty acronyms sorted themselves into a map. This lesson draws that map, then walks one purchase across it.</p>
+    <p class="xt-p">The number was real: it was the supplier invoice in logistics. The accounting document that invoice created had a different number, a different document type and its own header.</p>
+    <p class="xt-p">One purchase leaves a trail of numbered documents: an order, a material document, an invoice, and an accounting document for each posting. Once I could say who creates each one, which table keeps it and which report reads it later, the forty acronyms sorted themselves into a map. This lesson draws that map, then walks one purchase across it.</p>
     <div class="xt-box is-tip"><b>Scope</b>Everything here is standard SAP, shown with sample data. I did not configure any of it. On the programme I test, verify, document and train; in the system I display and simulate.</div>
   </article>
 
@@ -363,7 +367,7 @@
    {"id": "VAT return", "group": "tax", "pos": [5.69, 2.5, 5.93]},
    {"id": "WHT reports", "group": "tax", "pos": [3.88, 2.1, 7.24]},
    {"id": "Statements", "group": "tax", "pos": [2.07, 2.5, 5.93]},
-   {"id": "BKPF/BSEG", "group": "gl", "pos": [-2.76, 1.8, 3.8]},
+   {"id": "BKPF/BSEG", "group": "gl", "pos": [-3.0, 1.5, 4.6]},
    {"id": "ACDOCA", "group": "gl", "pos": [-3.11, 2.1, 7.08]},
    {"id": "Journals", "group": "gl", "pos": [-5.77, 2.9, 5.14]},
    {"id": "Cost ctr", "group": "co", "pos": [-4.47, 1.9, -1.45]},
@@ -881,17 +885,7 @@
   <article class="xt-sec" id="close" aria-labelledby="close-h">
     <span class="xt-tag">Period end</span>
     <h2 class="xt-h2" id="close-h">Month end is a queue, <em>and tax stands near the back of it on purpose.</em></h2>
-    <p class="xt-p">The close is the one moment when all five flows meet. Its order is not bureaucracy: each step reads what the step before it posted. Sub-ledgers close first, so that no late invoice changes the base. Valuation and allocations then run on numbers that stand still. The joint-venture cutback comes after the allocations, because it shares out the costs they moved. Tax comes late because it reads what everybody else posted: a VAT return run before the last invoice is in has to be run again.</p>
-    <ol class="xt-flow">
-      <li><div class="st"><b>Open next period</b><small>OB52</small></div></li>
-      <li><div class="st"><b>Sub-ledgers</b><small>AP · AR · GR/IR</small></div></li>
-      <li><div class="st"><b>Period-end entries</b><small>accruals · valuation</small></div></li>
-      <li><div class="st"><b>Allocations</b><small>CO · settlement</small></div></li>
-      <li><div class="st"><b>JV cutback</b><small>partner shares</small></div></li>
-      <li><div class="st is-own"><b>Tax close</b><small>VAT · WHT</small></div></li>
-      <li><div class="st"><b>Statements</b><small>G/L closed</small></div></li>
-    </ol>
-    <p class="xt-p">Every company writes its own calendar, and details such as valuation before or after allocations differ. The dependencies do not. Rebuild the order from them.</p>
+    <p class="xt-p">The close is the one moment when all five flows meet. Its order is not bureaucracy: each step reads what the step before it posted. Every company writes its own calendar, and details such as valuation before or after allocations differ. The dependencies do not. Rebuild the order from them before you read mine.</p>
     <div class="xo"><script type="application/json">
     {"title":"Put the month-end close in order",
      "items":["Open the next period so daily work can continue",
@@ -903,6 +897,17 @@
               "Close the G/L period and produce the financial statements"],
      "why":"Each step reads what the one before it posted. Sub-ledgers freeze the base, allocations move the costs that cutback then shares, tax reads everything, and the general ledger closes only after the tax postings are in."}
     </script></div>
+    <h3 class="xt-h3">The queue, and the reason for each place in it</h3>
+    <ol class="xt-flow">
+      <li><div class="st"><b>Open next period</b><small>OB52</small></div></li>
+      <li><div class="st"><b>Sub-ledgers</b><small>AP · AR · GR/IR</small></div></li>
+      <li><div class="st"><b>Period-end entries</b><small>accruals · valuation</small></div></li>
+      <li><div class="st"><b>Allocations</b><small>CO · settlement</small></div></li>
+      <li><div class="st"><b>JV cutback</b><small>partner shares</small></div></li>
+      <li><div class="st is-own"><b>Tax close</b><small>VAT · WHT</small></div></li>
+      <li><div class="st"><b>Statements</b><small>G/L closed</small></div></li>
+    </ol>
+    <p class="xt-p">Sub-ledgers close first, so that no late invoice changes the base. Valuation and allocations then run on numbers that stand still. The joint-venture cutback comes after the allocations, because it shares out the costs they moved. Tax comes late because it reads what everybody else posted: a VAT return run before the last invoice is in has to be run again.</p>
     <div class="xt-grid">
       <div class="xt-box is-trap"><b>Trap</b>Deferred tax first. Where input VAT becomes claimable only on payment, a transfer program (<code class="tk">RFUMSV25</code>) moves it from the deferred account to the normal one. Run the VAT return before that transfer and the month's claim is short.</div>
       <div class="xt-box is-tip"><b>From practice</b>Valuation mirrors itself. Foreign currency valuation at month end is normally reversed on the first day of the next period. Two documents that mirror each other are not a duplicate posting.</div>
@@ -1012,28 +1017,28 @@
     <p class="xt-p">Six right answers pass. Every question is a situation, not a menu path.</p>
     <div class="kq" data-pass="6"><script type="application/json">
     [{"q":"A test step gives you supplier invoice number 5105600123. FB03 answers that the document does not exist. What do you do?",
-      "a":["Raise a defect: the invoice was not posted","Open the invoice in MIR4 and use Follow-On Documents to reach its accounting document","Try the same number in the previous fiscal year"],
+      "a":["Raise a defect: the invoice never reached accounting, so FB03 cannot find it","Open the invoice in MIR4 and use Follow-On Documents to reach its accounting document","Repeat the FB03 search in fiscal year 2025, where the number may belong"],
       "ok":1,"why":"The logistics invoice and its accounting document have different numbers. MIR4 shows the link and BKPF-AWKEY stores it. There is no defect yet, because nothing has been checked yet."},
      {"q":"The VAT return lists the invoice of a purchase but not its goods receipt. Is that a finding?",
-      "a":["No. A goods receipt has no tax code, so it writes no tax line for the return to read","Yes. Every accounting document of a purchase must appear in the return","Only if the receipt was posted in an earlier period"],
+      "a":["No. A goods receipt has no tax code, so it writes no tax line for the return to read","Yes. Every accounting document of a purchase must appear in the return, the receipt included","Only if the receipt was posted in an earlier period than the invoice"],
       "ok":0,"why":"The receipt posts expense or stock against GR/IR clearing with no tax code. The tax is born at the invoice. A receipt in a VAT report would be the finding."},
      {"q":"An invoice has three lines in the entry view. A query on ACDOCA returns six rows with the same amounts. What is the most likely reason?",
-      "a":["The invoice was posted twice","Document splitting failed","The company code has two ledgers and the query has no ledger filter"],
+      "a":["The invoice was posted twice and the second document was never reversed","Document splitting failed and wrote every entry-view line a second time","The company code has two ledgers and the query has no ledger filter"],
       "ok":2,"why":"The universal journal stores the document once per ledger. Three lines times two ledgers is six rows. Filter RLDNR before adding anything up."},
      {"q":"In the general ledger view the input VAT line shows profit centre 1010, but nobody entered a profit centre on that line. Where does it come from?",
-      "a":["From the tax code","From document splitting, which gives the tax line the profit centre of the expense it belongs to","From the vendor master record"],
+      "a":["From the tax code, which hands it to the tax line together with the tax account","From document splitting, which gives the tax line the profit centre of the expense it belongs to","From the vendor master record, which SAP copies to every line of the invoice"],
       "ok":1,"why":"Lines with a cost object inherit the profit centre from it. Payable, receivable and tax lines have no cost object, so splitting assigns them from the lines they belong to."},
      {"q":"At month end GR/IR clearing shows a credit balance of 20,000.00 for one order. What does it tell you?",
-      "a":["Goods or services worth 20,000.00 were received and not yet invoiced, and no input VAT exists for them yet","The vendor was overpaid by 20,000.00","An invoice of 20,000.00 was posted without a goods receipt"],
+      "a":["Goods or services worth 20,000.00 were received and not yet invoiced, and no input VAT exists for them yet","The vendor was overpaid by 20,000.00, and the difference waits to be cleared against the next invoice","An invoice of 20,000.00 was posted before its goods receipt, and its input VAT is already claimed"],
       "ok":0,"why":"Receipts credit the clearing account and invoices debit it. A credit left over is a receipt waiting for its invoice. Tax follows the invoice, so none is posted for that part."},
      {"q":"A November journal was posted straight to the input VAT account with no tax code, which the account allows. Where does the amount show?",
-      "a":["In the VAT return and in the account balance","In the account balance only, because without a tax code there is no tax line for the return to read","Nowhere until the next tax run"],
+      "a":["In the VAT return and in the account balance, because the account is defined as a tax account","In the account balance only, because without a tax code there is no tax line for the return to read","Nowhere yet: the next VAT return run picks the line up from the tax account"],
       "ok":1,"why":"The return reads tax lines, not account balances. This is why the return total is reconciled with the tax account balance at every close."},
      {"q":"The specification of a migrated report says \"no change from the legacy program\". What is your first step as a tester?",
-      "a":["Accept it: no change means there is nothing to test","Run the old and the new report and compare the totals","Ask which tables the legacy program read and what replaces each of them in S/4HANA"],
+      "a":["Accept it: no change means one run of the new report is enough evidence","Run the old and the new report for the same period and compare the totals","Ask which tables the legacy program read and what replaces each of them in S/4HANA"],
       "ok":2,"why":"The sentence makes the legacy data sources part of the requirement. Comparing totals comes later and only proves something once the sources are known to be equivalent."},
      {"q":"Early December. A vendor invoice with posting date 28.11.2026 is refused with \"Posting period 011 2026 is not open\", yet a G/L journal with the same posting date posts. Why?",
-      "a":["Periods are opened per account type: vendors are already closed for November, G/L accounts are still open","The fiscal year variant of the company code is wrong","The vendor is blocked for posting"],
+      "a":["Periods are opened per account type: vendors are already closed for November, G/L accounts are still open","The fiscal year variant is wrong, so 28.11.2026 falls into a period the variant does not define","The vendor is blocked for posting, and SAP reports the block as a closed period"],
       "ok":0,"why":"OB52 keeps one row per account type. Closing K before S is how the sub-ledgers freeze while the period-end journals are still being posted."}]
     </script></div>
 
