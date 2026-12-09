@@ -22,9 +22,25 @@
   var IDX = [
     // Primary pages
     { t: 'Home', u: 'index.html', c: 'Page', k: 'portfolio overview start' },
+    // >>> sap-new-top
+    { t: 'The Tax Machine — SAP S/4HANA FI-Tax, end to end', u: 'sap-tax-machine.html', c: 'SAP FI Tax', k: 'tax machine fi-tax story current role accenture wht vat pnd54 pp36 reconciliation report case files review game 3d engine fut sit kut findings' },
+    { t: 'SAP Expert Track: lessons and labs', u: 'sap-expert-track.html', c: 'SAP FI Tax', k: 'expert track lessons labs curriculum self study sap fi tax recreated screens standard before custom' },
+    // <<< sap-new-top
     { t: 'Résumé / CV', u: 'cv.html', c: 'Page', k: 'cv resume print pdf download' },
     { t: 'Contact', u: 'index.html#contact', c: 'Page', k: 'email hire available' },
     { t: 'Colophon — how this site is built', u: 'colophon.html', c: 'Page', k: 'system design tokens stack' },
+    // >>> sap-new-lessons
+    { t: 'Lesson · The finance landscape in S/4HANA', u: 'lesson-fi-landscape.html', c: 'SAP Lesson', k: 'company code ledger universal journal acdoca org structure profit center segment business place p2p o2c r2r month end close jva' },
+    { t: 'Lesson · Invoices and credit memos, both sides: FB60, FB65, FB70, FB75', u: 'lesson-ap-ar-invoices.html', c: 'SAP Lesson', k: 'fb60 fb65 fb70 fb75 bp business partner vendor customer invoice credit memo posting key calculate tax withholding enjoy' },
+    { t: 'Lesson · Payments and clearing: F-53, F110, F-04, FBRA, FBR2, FB08', u: 'lesson-payments-clearing.html', c: 'SAP Lesson', k: 'f-53 f110 f-04 fbr2 fbra fb08 payment run clearing reset reverse open items proposal' },
+    { t: 'Lesson · The tables behind a document: where every number lives', u: 'lesson-essential-tables.html', c: 'SAP Lesson', k: 'bkpf bseg bset with_item acdoca se16n tables fields t007a t059z tcurr join trace data model' },
+    { t: 'Lesson · Tax foundations: tax codes, withholding codes and business places', u: 'lesson-tax-foundations.html', c: 'SAP Lesson', k: 'tax code ftxp withholding type code t059p t059z business place fb03 bset with_item pnd3 pnd53 vat' },
+    { t: 'Lesson · The standard VAT engine: from calculation procedure to the VAT return', u: 'lesson-vat-engine.html', c: 'SAP Lesson', k: 'vat calculation procedure ob40 obq3 fs00 tax category rfumsv00 rfumsv50 deferred vat pp30 pp36 reconciliation advance return' },
+    { t: 'Lesson · The tax process map: every scenario from posting to filing', u: 'lesson-tax-process-map.html', c: 'SAP Lesson', k: 'tax process map scenario thailand malaysia myanmar oman pnd54 pp36 pnd3 pnd53 50 tawi wht vat filing calendar' },
+    { t: 'Lesson · Validate Tax Posting: a field-by-field check for any FI document', u: 'lesson-validate-tax-posting.html', c: 'SAP Lesson', k: 'validate tax posting fb03 document review verification checklist expected value defect evidence sit integration test' },
+    { t: 'Lesson · Three currencies on one document and the WHT FX adjustment', u: 'lesson-three-currencies.html', c: 'SAP Lesson', k: 'lc1 lc2 lc3 parallel currency exchange rate ob08 translation date wht fx adjustment acdoca hsl ksl osl' },
+    { t: 'Lesson · How a line gets its segment: tax-regime segments and substitution', u: 'lesson-segment-derivation.html', c: 'SAP Lesson', k: 'segment derivation profit center cost center substitution tax regime document splitting ke53 ks03' },
+    // <<< sap-new-lessons
     // Business Architecture
     { t: 'Business Architecture Hub', u: 'business-architecture.html', c: 'Business Arch', k: 'bizbok togaf archimate primer' },
     { t: 'Capability Map', u: 'capability-map.html', c: 'Business Arch', k: 'capability heat map maturity bizbok' },
@@ -310,7 +326,7 @@
   if (window.CKExperienceRequested) return;
   window.CKExperienceRequested = true;
   var script = document.createElement('script');
-    script.src = 'experience.js?v=3';
+    script.src = 'experience.js?v=4';
   script.async = false;
   document.head.appendChild(script);
 })();

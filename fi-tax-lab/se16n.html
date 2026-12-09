@@ -309,7 +309,7 @@
       <thead><tr><th>ต้องการ</th><th>วิธีกรอก</th><th>ตัวอย่าง</th></tr></thead>
       <tbody>
         <tr><td>ค่าเดียว</td><td>ใส่ช่องซ้ายอย่างเดียว</td><td><code>TH01</code></td></tr>
-        <tr><td>ช่วง</td><td>ใส่ทั้งช่องซ้ายและขวา</td><td><code>TH01</code> ถึง <code>1010</code></td></tr>
+        <tr><td>ช่วง</td><td>ใส่ทั้งช่องซ้ายและขวา</td><td><code>TH01</code> ถึง <code>TH02</code></td></tr>
         <tr><td>ขึ้นต้นด้วย…</td><td>ใช้ <code>*</code> ท้าย</td><td><code>A21*</code> → A2100000, A2199999 …</td></tr>
         <tr><td>ลงท้ายด้วย…</td><td>ใช้ <code>*</code> หน้า</td><td><code>*999999999</code></td></tr>
         <tr><td>มีคำนี้อยู่ตรงกลาง</td><td>ครอบด้วย <code>*</code></td><td><code>*ROYAL*</code></td></tr>
@@ -521,9 +521,9 @@
         <tr><td><b><code>ZTAXA_T01</code></b></td><td><b>GL account mapping (ไทย)</b> + Valid from/to</td><td>RPT-3</td></tr>
         <tr><td><code>ZTAXA_T07</code></td><td>Report layout + Valid from/to + Proportion/Fixed</td><td>RPT-3 / RPT-4</td></tr>
         <tr><td><code>ZTAXA_T03</code></td><td>Upload data (manual adjustment) + Ledger</td><td>RPT-3 / TAX-ENH-10</td></tr>
-        <tr><td><code>ZTAXA_T08</code></td><td>Asset class include/exclude (รวม T030–T032)</td><td>RPT-3 / RPT-4</td></tr>
+        <tr><td><code>ZTAXA_T08</code></td><td>Asset class include/exclude (รวม ZTAXA_T14–T16)</td><td>RPT-3 / RPT-4</td></tr>
         <tr><td><code>ZTAXA_T11</code></td><td>Tax rate for tax filing</td><td>RPT-3</td></tr>
-        <tr><td><code>ZTAXA_T04</code></td><td>Trading partner ต่อ tax rate (IBC-TC) + Valid from/to</td><td>RPT-3</td></tr>
+        <tr><td><code>ZTAXA_T04</code></td><td>Trading partner ต่อ tax rate (IBC-T) + Valid from/to</td><td>RPT-3</td></tr>
         <tr><td><code>ZTAXA_T02</code></td><td>Company code สำหรับ IBC / BOI + <b>tax rate</b></td><td>RPT-3 / RPT-4</td></tr>
         <tr><td><code>ZTAXA_T10</code></td><td>IBC tax rate + trading partner จาก customers</td><td>RPT-3</td></tr>
         <tr><td><b><code>ZTAXB_T03</code></b></td><td><b>Exchange rate type ต่อ company code</b></td><td><a href="rel-loss-carryforward.html" style="color:var(--petrol)">RPT-5</a></td></tr>
@@ -546,7 +546,7 @@
         <tr><td><code>PRCTR</code></td><td>Profit Center</td><td>—</td></tr>
         <tr><td><code>SEGMENT</code></td><td>Segment</td><td><code>CIT_TH</code> · <code>PSC_OM</code> …</td></tr>
         <tr><td><code>RECID</code></td><td>Recovery Indicator (JVA)</td><td>—</td></tr>
-        <tr><td><b><code>VBUND</code></b></td><td>Trading partner</td><td><b>ตัวชี้ intercompany สำหรับ IBC-TC</b></td></tr>
+        <tr><td><b><code>VBUND</code></b></td><td>Trading partner</td><td><b>ตัวชี้ intercompany สำหรับ IBC-T</b></td></tr>
         <tr><td><b><code>SHKZG</code></b></td><td>Debit/Credit indicator</td><td><b><code>S</code> = เดบิต · <code>H</code> = เครดิต</b></td></tr>
         <tr><td><code>HSL</code> / <code>RHCUR</code></td><td>ยอด LC1 / สกุล LC1</td><td>Company code currency</td></tr>
         <tr><td><code>KSL</code> / <code>RKCUR</code></td><td>ยอด LC2 / สกุล LC2</td><td>Global currency</td></tr>
@@ -656,7 +656,7 @@
       <dl>
         <dt>ตาราง</dt><dd><code>ZTAXB_T01</code></dd>
         <dt>เงื่อนไข</dt><dd>Company code · Reporting year · Segment · <b>Type of report</b> (LCF / Unabsorbed CA)</dd>
-        <dt>ดูอะไร</dt><dd>LCF Original balance · LCF Conversion balance · LCF movement · <b>Tax rate</b> (สำหรับ IBCTC/IBCSVCS) · <b>TAX_INFO</b></dd>
+        <dt>ดูอะไร</dt><dd>LCF Original balance · LCF Conversion balance · LCF movement · <b>Tax rate</b> (สำหรับ IBC-T/IBC-S) · <b>TAX_INFO</b></dd>
         <dt>ระวัง</dt><dd>ถ้าไม่ใส่ <b>Type of report</b> จะได้ทั้ง LCF และ Unabsorbed CA ปนกัน (ดู <a href="rel-loss-carryforward.html" style="color:var(--petrol);font-weight:600">RPT-5 §7</a>)</dd>
       </dl>
     </div>
@@ -682,7 +682,7 @@
     </div>
 
     <div class="rc">
-      <div class="rc-h"><span class="rc-n">R11</span><span class="rc-t">แยกกำไร/ขาดทุนด้วย SHKZG (สำหรับ IBC-TC)</span></div>
+      <div class="rc-h"><span class="rc-n">R11</span><span class="rc-t">แยกกำไร/ขาดทุนด้วย SHKZG (สำหรับ IBC-T)</span></div>
       <dl>
         <dt>ตาราง</dt><dd><code>ACDOCA</code></dd>
         <dt>เงื่อนไข</dt><dd><code>RACCT = &lt;บัญชี trading investment&gt;</code> · <code>SHKZG = H</code> (เครดิต = กำไร) หรือ <code>S</code> (เดบิต = ขาดทุน)</dd>
@@ -695,8 +695,8 @@
       <div class="rc-h"><span class="rc-n">R12</span><span class="rc-t">หาว่า trading partner ตัวไหนถูกจัด 3% หรือ 20%</span></div>
       <dl>
         <dt>ตาราง</dt><dd><code>ZTAXA_T04</code> แล้วต่อด้วย <code>ACDOCA</code></dd>
-        <dt>ขั้นที่ 1</dt><dd>เปิด <code>ZTAXA_T04</code> — ดูว่า trading partner ตัวไหนเป็น intercompany (<code>R001</code>) และ validity ยังใช้ได้</dd>
-        <dt>ขั้นที่ 2</dt><dd>เปิด <code>ACDOCA</code> กรอง <code>BUKRS = 1086</code> + <code>RACCT</code> ที่สนใจ → ดูคอลัมน์ <code>VBUND</code></dd>
+        <dt>ขั้นที่ 1</dt><dd>เปิด <code>ZTAXA_T04</code> — ดูว่า trading partner ตัวไหนเป็น intercompany (รหัส trading partner ของบริษัทในกลุ่ม) และ validity ยังใช้ได้</dd>
+        <dt>ขั้นที่ 2</dt><dd>เปิด <code>ACDOCA</code> กรอง <code>BUKRS = TH06</code> + <code>RACCT</code> ที่สนใจ → ดูคอลัมน์ <code>VBUND</code></dd>
         <dt>ตีความ</dt><dd><code>VBUND</code> ที่ไม่มีในตาราง = จะไม่ถูกปันเข้าคอลัมน์ไหนเลย → เป็นสาเหตุที่ <b>Check difference ≠ 0</b></dd>
       </dl>
     </div>

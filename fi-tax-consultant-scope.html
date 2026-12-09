@@ -327,6 +327,9 @@
   }
   .seg button[aria-pressed="true"] .im-here { color: var(--abyss); border-color: var(--abyss); }
   .detail { min-height: 150px; }
+  .nowcard { min-height: 0; margin: 1.6rem 0; }
+  .nowcard h3 { font-size: 1.08rem; line-height: 1.3; }
+  .nowcard dd a { text-underline-offset: 0.18em; }
   .detail h3 { color: var(--gas); margin-bottom: 0.4rem; }
   .seg-gold-detail h3 { color: var(--gold); }
   .detail .role-of { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--haze); margin-bottom: 0.5rem; }
@@ -619,6 +622,8 @@
   /* ---------- 10 Programme scale / team / impact ---------- */
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin: 1.5rem 0; }
   @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stats--six { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 720px) { .stats--six { grid-template-columns: repeat(2, 1fr); } }
   .stat { background: var(--deep); border: 1px solid var(--steel); border-radius: 12px; padding: 1rem 1.1rem; }
   .stat .v { font-family: var(--display); font-weight: 700; font-size: 1.85rem; line-height: 1; color: var(--gas); }
   .stat .v small { font-size: 0.9rem; color: var(--haze); font-weight: 500; }
@@ -852,7 +857,8 @@
   .rmx-legend { display: flex; flex-wrap: wrap; gap: 0.7rem 1.2rem; margin: 1.2rem 0 0.2rem; font-family: var(--mono); font-size: 0.72rem; color: var(--haze); }
   .rmx-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
   .rmx-legend i { width: 22px; height: 5px; border-radius: 3px; display: inline-block; }
-  .rmx-legend .li-del { background: var(--gas); }
+  .rmx-legend .li-sap { background: var(--gas); }
+  .rmx-legend .li-del { background: var(--good); }
   .rmx-legend .li-con { background: var(--gold); }
   .rmx { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 0.7rem; margin-top: 1rem; }
   .rmx-item {
@@ -860,6 +866,7 @@
     background: var(--deep); border: 1px solid var(--steel); border-radius: 11px;
     padding: 0.9rem 1rem; transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
   }
+  .rmx-item.rmx-band { grid-column-start: 1; }
   .rmx-item:hover { border-color: var(--gas); transform: translateY(-2px); }
   .rmx-item.is-active { border-color: var(--gas); box-shadow: 0 0 0 1px var(--gas); }
   .rmx-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.6rem; }
@@ -867,14 +874,17 @@
   .rmx-badge { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 700; padding: 0.14rem 0.42rem; border-radius: 5px; white-space: nowrap; flex-shrink: 0; }
   .rmx-badge.delivered { color: var(--good); background: rgba(var(--good-rgb),0.13); border: 1px solid rgba(var(--good-rgb),0.32); }
   .rmx-badge.concept { color: var(--gold); background: rgba(232,176,75,0.12); border: 1px solid rgba(232,176,75,0.32); }
+  .rmx-badge.tested { color: var(--gas); background: rgba(var(--gas-rgb),0.12); border: 1px solid rgba(var(--gas-rgb),0.32); }
   .rmx-meter { display: flex; gap: 4px; }
   .rmx-dot { flex: 1; height: 5px; border-radius: 3px; background: var(--steel); transition: background 0.3s; }
   .rmx-item[data-tone="delivered"] .rmx-dot.on { background: var(--good); }
   .rmx-item[data-tone="concept"] .rmx-dot.on { background: var(--gold); }
+  .rmx-item[data-tone="tested"] .rmx-dot.on { background: var(--gas); }
   .rmx-detail { margin-top: 0.9rem; min-height: 3rem; }
   .rmx-detail .rmx-d-tag { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.09em; text-transform: uppercase; margin-bottom: 0.35rem; }
   .rmx-detail .rmx-d-tag.delivered { color: var(--good); }
   .rmx-detail .rmx-d-tag.concept { color: var(--gold); }
+  .rmx-detail .rmx-d-tag.tested { color: var(--gas); }
   .rmx-detail h4 { margin: 0 0 0.35rem; font-size: 1rem; }
   .rmx-detail p { margin: 0; font-size: 0.92rem; color: var(--mist); line-height: 1.55; }
   .rmx-detail .rmx-empty { color: var(--haze); font-family: var(--mono); font-size: 0.82rem; }
@@ -927,7 +937,7 @@
 <meta name="theme-color" content="#0b1525">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/manifest.webmanifest">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"FI Tax Consultant — Scope of Work · SAP FI · GL · Tax","headline":"FI Tax Consultant — Scope of Work · SAP FI · GL · Tax","description":"A public-safe view of the SAP FI tax consultant role on an energy-sector S/4HANA programme: current-role scope, SAP Activate lifecycle, boundaries, deliverables, and evidence.","url":"https://chatreekengpipat.github.io/fi-tax-consultant-scope.html","image":"https://chatreekengpipat.github.io/photos/og-card.png?v=3","author":{"@type":"Person","name":"Chatree Kengpipat","alternateName":"Cee","url":"https://chatreekengpipat.github.io/","jobTitle":"SAP Functional Consultant (FI/CO)"},"inLanguage":"en"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"FI Tax Consultant — Scope of Work · SAP FI · GL · Tax","headline":"FI Tax Consultant — Scope of Work · SAP FI · GL · Tax","description":"A public-safe view of the SAP FI tax consultant role on an energy-sector S/4HANA programme: current-role scope, SAP Activate lifecycle, boundaries, deliverables, and evidence.","url":"https://chatreekengpipat.github.io/fi-tax-consultant-scope.html","image":"https://chatreekengpipat.github.io/photos/og-card.png?v=3","author":{"@type":"Person","name":"Chatree Kengpipat","alternateName":"Cee","url":"https://chatreekengpipat.github.io/","jobTitle":"SAP FI-Tax Consultant"},"inLanguage":"en"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chatreekengpipat.github.io/"},{"@type":"ListItem","position":2,"name":"FI Tax Consultant — Scope of Work · SAP FI · GL · Tax","item":"https://chatreekengpipat.github.io/fi-tax-consultant-scope.html"}]}</script>
 <style id="ck-vt">
 /* ---- Smooth page changes -------------------------------------------------
@@ -993,6 +1003,8 @@
         </div>
         <div class="dd-group">
           <div class="dd-head">SAP FI · General Ledger &amp; Tax · Consulting Practice</div>
+          <a href="sap-tax-machine.html">The Tax Machine — FI-Tax, end to end</a>
+          <a href="sap-expert-track.html">SAP Expert Track — lessons &amp; labs</a>
           <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a>
           <a href="fi-document-simulator.html">FI Document Simulator — tables &amp; columns</a>
           <a href="fi-tax-consultant-scope.html" class="is-current" aria-current="page">FI Tax Consultant — Scope of Work</a>
@@ -1042,7 +1054,7 @@
     <li><a class="rail__link" href="#s4" data-spy><span class="num">10</span><span class="name">S/4HANA platform</span></a></li>
     <li><a class="rail__link" href="#programme" data-spy><span class="num">11</span><span class="name">Programme &amp; impact</span></a></li>
     <li><a class="rail__link" href="#proof" data-spy><span class="num">12</span><span class="name">Proving it works</span></a></li>
-    <li><a class="rail__link" href="#readiness" data-spy><span class="num">13</span><span class="name">Ready on day one</span></a></li>
+    <li><a class="rail__link" href="#readiness" data-spy><span class="num">13</span><span class="name">Readiness, re-rated</span></a></li>
     <li><a class="rail__link" href="#honest" data-spy><span class="num">14</span><span class="name">Where my depth comes from</span></a></li>
   </ol>
   <a class="rail__companion" href="finance-functional-module.html">Companion module →<br><b>SAP FI · GL · Tax</b> essentials</a>
@@ -1069,9 +1081,28 @@
       In my current role on an <b>energy-sector S/4HANA programme</b> delivered by a global systems integrator,
       I contribute to the <b>tax determination and reporting scope</b> of Financial Accounting — principally <b>VAT (Tax on Sales/Purchases)</b>
       and <b>Extended Withholding Tax</b>, with the account determination and statutory reporting
-      that sit beneath every posting. My job is to turn an agreed tax design into configuration that
-      stands up to energy-sector compliance requirements. I don't interpret the tax law; I translate
-      the approved requirement into testable SAP behaviour, controls and evidence.
+      that sit beneath every posting. I work <b>display-and-test</b>: I read the approved design and the
+      configuration, predict what SAP must post, and prove it with test evidence. I don't interpret the
+      tax law, maintain the configuration or write the code; I translate the approved requirement into
+      testable SAP behaviour, controls and evidence.
+    </div>
+
+    <div class="card detail nowcard">
+      <div class="role-of">Five months in &middot; relative sequence only</div>
+      <h3>The programme is in integration test. Unit test of my objects is behind me; user acceptance test is next.</h3>
+      <dl>
+        <dt>The story</dt>
+        <dd><a href="sap-tax-machine.html">The Tax Machine: FI-Tax, end to end</a>. What the seat looks like five months in: one tax line followed from an invoice to a filed return, the check I run on every document, and case files with their arithmetic.</dd>
+        <dt>Lessons</dt>
+        <dd>The topics on this page, taken deeper on a standard SAP model:
+          <a href="lesson-tax-foundations.html">tax codes, withholding codes, business places</a> &middot;
+          <a href="lesson-vat-engine.html">the standard VAT engine</a> &middot;
+          <a href="lesson-validate-tax-posting.html">Validate Tax Posting, field by field</a> &middot;
+          <a href="lesson-three-currencies.html">LC1, LC2, LC3 and the WHT FX adjustment</a> &middot;
+          <a href="lesson-essential-tables.html">the tables behind a document</a>.</dd>
+        <dt>All ten</dt>
+        <dd><a href="sap-expert-track.html">SAP Expert Track: lessons and labs</a></dd>
+      </dl>
     </div>
 
     <p class="lede">A tax consultant is only as strong as the hand-offs around them. On this programme
@@ -1086,7 +1117,7 @@
     </div>
     <div class="card detail" id="ifDetail" aria-live="polite"></div>
     <p class="caption" style="margin-top:1rem">My value is the <b style="color:var(--gas)">join</b> between the
-      legal requirement (from the Tax SME) and the working system — configured by me, built by ABAP, used through MM / SD / FI.</p>
+      legal requirement (from the Tax SME) and the working system: configured and built by others, proven in test by me, used through MM / SD / FI.</p>
   </section>
 
   <!-- 01 WHAT YOU OWN -->
@@ -1098,20 +1129,22 @@
       <span class="rmx-badge concept">Public-safe scope model</span>
     </div>
     <p class="lede">This is the working surface of an FI tax consultant in the current programme context.
+      Pillars 01 to 05 are what I do today, in display-and-test mode; 06 and 07 belong to phases still ahead.
       Open any pillar for the public-safe activities and standard SAP transactions behind it.</p>
 
     <div class="pillars" id="pillars">
       <div class="pillar">
         <button type="button" class="pillar__btn" aria-expanded="false" aria-controls="p-cfg">
           <span class="pnum">01</span><span class="pname">Tax configuration</span>
-          <span class="ptag">core</span><span class="chev">▸</span>
+          <span class="ptag">display only</span><span class="chev">▸</span>
         </button>
         <div class="pillar__body" id="p-cfg"><div class="pillar__body-inner">
-          <p>I build the engine that calculates and posts tax: the Thai calculation procedure
+          <p>I read the engine that calculates and posts tax, in display mode: the Thai calculation procedure
             <span class="tcode">TAXTH</span>, tax codes and their rates/types in <span class="tcode">FTXP</span>,
             the account determination that routes each tax transaction key to a GL account in
             <span class="tcode">OB40</span>, and the GL master settings in <span class="tcode">FS00</span>.
-            For withholding, define Extended WHT <b>types</b> and <b>codes</b> in SPRO and link them to master data.</p>
+            For withholding, the Extended WHT <b>types</b> and <b>codes</b> in SPRO and their link to master data.
+            I do not maintain any of it. I use it to predict a posting before the test and to locate the cause when a test fails.</p>
           <div class="tcodes">
             <span class="tcode">TAXTH</span><span class="tcode">FTXP</span><span class="tcode">OB40</span>
             <span class="tcode">FS00</span><span class="tcode">SPRO · Ext. WHT</span>
@@ -1143,11 +1176,18 @@
           <span class="ptag">compliance</span><span class="chev">▸</span>
         </button>
         <div class="pillar__body" id="p-rep"><div class="pillar__body-inner">
-          <p>I produce what the Revenue Department wants to see. Output VAT − input VAT is filed
+          <p>I test what the tax authority will receive. Output VAT − input VAT is filed
             monthly on <span class="tcode">PP30</span> (data from the VAT report, e.g.
             <span class="tcode">RFUMSV00</span>); withholding is filed on <span class="tcode">PND 3 / 53 / 54</span>
             with WHT certificates. On S/4HANA this increasingly runs through
             <b>DRC / Advanced Compliance Reporting</b> — worth knowing by name.</p>
+          <p>My five custom objects sit in this pillar, owned through unit and integration test:
+            <span class="mono">TAX-RPT-1</span>, a reconciliation report of withholding tax on foreign payments (PND54)
+            against self-assessed VAT (PP36), the primary one;
+            <span class="mono">TAX-RPT-2</span>, an Oman VAT return report including joint-venture cash calls;
+            <span class="mono">TAX-FRM-1</span>, the PDF attachment for PND3 / PND53 / PND54;
+            <span class="mono">TAX-ENH-1</span>, e-filing text files in the Revenue Department format; and
+            <span class="mono">TAX-FRM-2</span>, a Myanmar withholding certificate (assigned, scope being confirmed).</p>
           <div class="tcodes">
             <span class="tcode">PP30</span><span class="tcode">PND 3/53/54</span>
             <span class="tcode">RFUMSV00</span><span class="tcode">DRC / ACR</span>
@@ -1164,7 +1204,8 @@
           <p>The configuration only works if the master data carries the right tax attributes: tax
             classification on customer / vendor / material, the Extended WHT type & code assigned
             on the vendor master, VAT registration numbers, and the tax category on the GL master.
-            I define the rules; data migration loads the volume.</p>
+            I check these attributes when a posting looks wrong and prepare the test data for my own
+            scenarios; data migration loads the volume.</p>
           <div class="tcodes">
             <span class="tcode">Vendor · WHT info</span><span class="tcode">Customer · tax class.</span>
             <span class="tcode">FS00 · tax category</span>
@@ -1175,38 +1216,42 @@
       <div class="pillar">
         <button type="button" class="pillar__btn" aria-expanded="false" aria-controls="p-test">
           <span class="pnum">05</span><span class="pname">Testing &amp; validation</span>
-          <span class="ptag">quality</span><span class="chev">▸</span>
+          <span class="ptag warn">where I am now</span><span class="chev">▸</span>
         </button>
         <div class="pillar__body" id="p-test"><div class="pillar__body-inner">
-          <p>I prove the tax behaves. I unit-test each tax code, integration-test the end-to-end flows
-            that carry tax (<b>P2P</b> with input VAT + WHT, <b>O2C</b> with output VAT, period-end
-            VAT/WHT runs), write and walk test scripts, and support UAT. Log and triage tax defects
-            with clear reproduction steps — the same UAT discipline I ran across four XeerSoft go-lives.</p>
+          <p>I prove the tax behaves. <b>Behind me:</b> unit test of my five custom tax objects, with
+            17 cases drafted or run on the primary report. <b>Now, integration test:</b> I review the tax
+            posting on the FI documents that other workstreams' scripts produce, write and execute the tax
+            team's own scenarios (20+ scripted across Thailand, Oman, Myanmar and Malaysia), and track both.
+            16 findings logged so far, each with its arithmetic. <b>Next:</b> user acceptance test.
+            It is the same test discipline I ran across four XeerSoft go-lives.</p>
         </div></div>
       </div>
 
       <div class="pillar">
         <button type="button" class="pillar__btn" aria-expanded="false" aria-controls="p-cut">
           <span class="pnum">06</span><span class="pname">Cutover &amp; migration support</span>
-          <span class="ptag">go-live</span><span class="chev">▸</span>
+          <span class="ptag">ahead · go-live</span><span class="chev">▸</span>
         </button>
         <div class="pillar__body" id="p-cut"><div class="pillar__body-inner">
-          <p>I get tax right at the switch. I validate open items that carry tax, opening tax balances,
-            and any WHT carry-forward; confirm configuration transports moved correctly; and check
-            the first live postings determine tax as designed. I support the tax slice of the
-            cutover plan — I don't own the whole cutover.</p>
+          <p>Still ahead on this programme: getting tax right at the switch. The scope is to validate
+            open items that carry tax, opening tax balances and any WHT carry-forward; confirm that
+            configuration transports moved correctly; and check that the first live postings determine tax
+            as designed. It is the tax slice of the cutover plan, not the whole cutover.</p>
         </div></div>
       </div>
 
       <div class="pillar">
         <button type="button" class="pillar__btn" aria-expanded="false" aria-controls="p-hyp">
           <span class="pnum">07</span><span class="pname">Hypercare &amp; BAU support</span>
-          <span class="ptag">run</span><span class="chev">▸</span>
+          <span class="ptag">ahead · run</span><span class="chev">▸</span>
         </button>
         <div class="pillar__body" id="p-hyp"><div class="pillar__body-inner">
-          <p>I stabilise the first cycles. I support the first month-end VAT filing (<span class="tcode">PP30</span>)
-            and WHT filing (<span class="tcode">PND</span>), reconcile the tax GL accounts, triage incidents
-            on tax postings, and hand over clean knowledge-transfer docs so BAU / AMS can take it.</p>
+          <p>Still ahead on this programme: stabilising the first cycles. The scope is to support the first
+            month-end VAT filing (<span class="tcode">PP30</span>) and WHT filing (<span class="tcode">PND</span>),
+            reconcile the tax GL accounts, triage incidents on tax postings, and hand over clean
+            knowledge-transfer docs so BAU / AMS can take it. I have run this phase on four XeerSoft
+            go-lives, not yet on SAP.</p>
         </div></div>
       </div>
     </div>
@@ -1222,13 +1267,14 @@
     <div class="eyebrow"><span class="dot"></span>02 · How the engagement runs</div>
     <h2>How I add value in each SAP Activate phase.</h2>
     <p class="lede">The tax solution is <i>designed</i> early and <i>built &amp; proven</i> in the middle.
-      I came in at <b>late Realize</b>, so my weight is on understanding the build, hardening it in test,
-      and carrying it through cutover and run — not on the original design. Select a phase.</p>
+      I came in at <b>late Realize</b>, during unit-test defect fixing. The programme is now in
+      <b>integration test</b>, still inside Realize, so my weight is on understanding the build and proving
+      it in test, not on the original design. Cutover and run are ahead. Select a phase.</p>
 
     <div class="seg" role="group" aria-label="SAP Activate phase">
       <button type="button" data-ph="prepare" aria-pressed="false">Prepare</button>
       <button type="button" data-ph="explore" aria-pressed="false">Explore</button>
-      <button type="button" data-ph="realize" aria-pressed="true">Realize <span class="im-here">I'm here</span></button>
+      <button type="button" data-ph="realize" aria-pressed="true">Realize <span class="im-here">I'm here &middot; integration test</span></button>
       <button type="button" data-ph="deploy" aria-pressed="false">Deploy</button>
       <button type="button" data-ph="run" aria-pressed="false">Run</button>
     </div>
@@ -1253,13 +1299,13 @@
         <div class="scope-col scope-col--in">
           <h3>▸ In scope — I deliver</h3>
           <ul>
-            <li>Configure VAT tax codes (<span class="tcode">FTXP</span>) &amp; account determination (<span class="tcode">OB40</span>) to the agreed design</li>
-            <li>Maintain Extended WHT types/codes and link to master data</li>
-            <li>Set tax-relevant GL master (<span class="tcode">FS00</span>) attributes</li>
+            <li>Read the configured VAT tax codes (<span class="tcode">FTXP</span>), account determination (<span class="tcode">OB40</span>) and Extended WHT types/codes in display mode, to predict and explain a posting</li>
+            <li>Check tax-relevant master data (<span class="tcode">FS00</span> tax category, vendor WHT data) when a posting looks wrong</li>
             <li>Validate tax determination on MM, SD &amp; FI documents</li>
-            <li>Prepare &amp; execute tax test scripts; support UAT</li>
-            <li>Author functional specs for tax forms (WHT cert, PND, VAT layout)</li>
-            <li>Support tax data cutover &amp; the first live filings</li>
+            <li>Design &amp; execute tax unit and integration tests; log each finding with its arithmetic</li>
+            <li>Own five custom tax reports, forms and files through unit and integration test</li>
+            <li>Build &amp; deliver key-user training for the tax processes</li>
+            <li>Support UAT, tax data cutover &amp; the first live filings (ahead)</li>
           </ul>
         </div>
         <div class="scope-col scope-col--out">
@@ -1267,14 +1313,15 @@
           <ul>
             <li>Legal interpretation &amp; rate-setting<span class="owner">→ Client Tax SME / tax advisor</span></li>
             <li>Re-designing the overall tax solution (fixed in Explore)<span class="owner">→ FI/CO Lead + Tax SME</span></li>
-            <li>ABAP build of enhancements &amp; form output<span class="owner">→ Technical team (I write the spec)</span></li>
-            <li>Petroleum tax (Royalty / SRB / PITA) computation logic<span class="owner">→ specialist provisioning; I ensure the GL exists</span></li>
+            <li>Maintaining configuration &amp; transports<span class="owner">→ configuration owners (I read it in display mode)</span></li>
+            <li>ABAP build of enhancements &amp; form output<span class="owner">→ Technical team (I test against the design)</span></li>
+            <li>Petroleum tax (Royalty / SRB / PITA) computation logic<span class="owner">→ specialist provisioning; I check the GL exists</span></li>
             <li>Corporate income-tax provisioning beyond config<span class="owner">→ client finance / CO</span></li>
             <li>Non-tax FI areas (treasury, AA policy) unless assigned<span class="owner">→ respective FI streams</span></li>
           </ul>
         </div>
       </div>
-      <p class="note">The honest one-liner: <b>I implement an agreed tax design and prove it works — I don't author the tax law or build the ABAP.</b></p>
+      <p class="note">The honest one-liner: <b>I prove that an agreed tax design works in the system. I don't author the tax law, maintain the configuration or build the ABAP.</b></p>
     </div>
 
     <!-- RACI -->
@@ -1292,16 +1339,16 @@
           </thead>
           <tbody>
             <tr><td>Tax requirement &amp; rate decision</td><td class="who"><span class="c">C</span></td><td class="who"><span class="c">C</span></td><td class="who"><span class="a">A/R</span></td><td class="who"><span class="i">–</span></td></tr>
-            <tr><td>Tax code &amp; account determination config</td><td class="who"><span class="r">R</span></td><td class="who"><span class="a">A</span></td><td class="who"><span class="c">C</span></td><td class="who"><span class="i">–</span></td></tr>
-            <tr><td>Tax form / report (WHT cert, PND, VAT)</td><td class="who"><span class="r">R</span><span class="i"> spec</span></td><td class="who"><span class="a">A</span></td><td class="who"><span class="c">C</span></td><td class="who"><span class="r">R</span><span class="i"> build</span></td></tr>
+            <tr><td>Reading &amp; testing the tax code and account determination config</td><td class="who"><span class="r">R</span></td><td class="who"><span class="a">A</span></td><td class="who"><span class="c">C</span></td><td class="who"><span class="i">–</span></td></tr>
+            <tr><td>Tax form / report (WHT cert, PND, VAT)</td><td class="who"><span class="r">R</span><span class="i"> test</span></td><td class="who"><span class="a">A</span></td><td class="who"><span class="c">C</span></td><td class="who"><span class="r">R</span><span class="i"> build</span></td></tr>
             <tr><td>Tax test execution</td><td class="who"><span class="r">R</span></td><td class="who"><span class="a">A</span></td><td class="who"><span class="c">C</span></td><td class="who"><span class="i">I</span></td></tr>
-            <tr><td>Cutover tax data &amp; first filing</td><td class="who"><span class="r">R</span></td><td class="who"><span class="a">A</span></td><td class="who"><span class="c">C</span></td><td class="who"><span class="i">I</span></td></tr>
+            <tr><td>Cutover tax data &amp; first filing (ahead)</td><td class="who"><span class="r">R</span></td><td class="who"><span class="a">A</span></td><td class="who"><span class="c">C</span></td><td class="who"><span class="i">I</span></td></tr>
           </tbody>
         </table>
       </div>
       <p class="raci-legend"><b>R</b> Responsible (does the work) · <b>A</b> Accountable (owns the outcome) ·
         <b>C</b> Consulted (gives input) · <b>I</b> Informed (kept in the loop).
-        I'm <b>Responsible</b> for the build &amp; proof; the <b>Tax SME is Accountable</b> for the law,
+        I'm <b>Responsible</b> for the proof: test design, execution and evidence. The <b>Tax SME is Accountable</b> for the law,
         the <b>FI/CO Lead Accountable</b> for delivery.</p>
     </div>
   </section>
@@ -1310,45 +1357,46 @@
   <section class="chapter" id="deliverables">
     <div class="eyebrow"><span class="dot"></span>04 · Deliverables</div>
     <h2>What I put my name on.</h2>
-    <p class="lede">The artefacts that prove the work is done and auditable. Tick them off as a self-check —
+    <p class="lede">The artefacts that prove the work is done and auditable. The first six exist today, from unit
+      and integration test; the last three belong to phases still ahead. Tick them off as a self-check —
       the count is held in memory only, nothing is saved.</p>
 
     <div class="checklist" id="checklist" role="group" aria-label="Deliverables checklist">
       <button type="button" class="chk" role="checkbox" aria-checked="false">
         <span class="box" aria-hidden="true">✓</span>
-        <span class="ctext"><span class="ctitle">Tax configuration workbook / config rationale</span><span class="csub">why each tax code, type &amp; account exists</span></span>
+        <span class="ctext"><span class="ctitle">Unit-test cases for each custom tax object</span><span class="csub">17 drafted or run on the primary report</span></span>
       </button>
       <button type="button" class="chk" role="checkbox" aria-checked="false">
         <span class="box" aria-hidden="true">✓</span>
-        <span class="ctext"><span class="ctitle">Tax code matrix</span><span class="csub">codes × rate × type × target GL account</span></span>
+        <span class="ctext"><span class="ctitle">Integration-test scenarios for the tax team</span><span class="csub">20+ scripted · Thailand · Oman · Myanmar · Malaysia</span></span>
       </button>
       <button type="button" class="chk" role="checkbox" aria-checked="false">
         <span class="box" aria-hidden="true">✓</span>
-        <span class="ctext"><span class="ctitle">Account determination (OB40) mapping</span><span class="csub">transaction key → GL account</span></span>
+        <span class="ctext"><span class="ctitle">Tax review of other workstreams' FI documents</span><span class="csub">"Validate Tax Posting" · evidence per document</span></span>
       </button>
       <button type="button" class="chk" role="checkbox" aria-checked="false">
         <span class="box" aria-hidden="true">✓</span>
-        <span class="ctext"><span class="ctitle">Extended WHT type / code setup doc</span><span class="csub">types, codes &amp; master-data assignment</span></span>
+        <span class="ctext"><span class="ctitle">Findings log</span><span class="csub">16 logged in integration test · each with its arithmetic</span></span>
       </button>
       <button type="button" class="chk" role="checkbox" aria-checked="false">
         <span class="box" aria-hidden="true">✓</span>
-        <span class="ctext"><span class="ctitle">Functional specs for tax forms</span><span class="csub">WHT certificate · PND 3/53/54 · VAT report layout</span></span>
+        <span class="ctext"><span class="ctitle">Retest evidence</span><span class="csub">three self-assessed-VAT defects found, fixed and retested</span></span>
       </button>
       <button type="button" class="chk" role="checkbox" aria-checked="false">
         <span class="box" aria-hidden="true">✓</span>
-        <span class="ctext"><span class="ctitle">Tax test scripts + results</span><span class="csub">P2P · O2C · period-end VAT/WHT</span></span>
+        <span class="ctext"><span class="ctitle">Key-user training decks and quizzes</span><span class="csub">6 decks · 5 quizzes · 3 sessions delivered so far</span></span>
       </button>
       <button type="button" class="chk" role="checkbox" aria-checked="false">
         <span class="box" aria-hidden="true">✓</span>
-        <span class="ctext"><span class="ctitle">Cutover tax checklist</span><span class="csub">open items, opening balances, WHT carry-forward</span></span>
+        <span class="ctext"><span class="ctitle">Cutover tax checklist</span><span class="csub">ahead · open items, opening balances, WHT carry-forward</span></span>
       </button>
       <button type="button" class="chk" role="checkbox" aria-checked="false">
         <span class="box" aria-hidden="true">✓</span>
-        <span class="ctext"><span class="ctitle">Month-end tax filing runbook</span><span class="csub">PP30 (VAT) · PND (WHT) step-by-step</span></span>
+        <span class="ctext"><span class="ctitle">Month-end tax filing runbook</span><span class="csub">ahead · PP30 (VAT) · PND (WHT) step-by-step</span></span>
       </button>
       <button type="button" class="chk" role="checkbox" aria-checked="false">
         <span class="box" aria-hidden="true">✓</span>
-        <span class="ctext"><span class="ctitle">Knowledge-transfer / handover pack</span><span class="csub">to BAU / AMS at end of hypercare</span></span>
+        <span class="ctext"><span class="ctitle">Knowledge-transfer / handover pack</span><span class="csub">ahead · to BAU / AMS at end of hypercare</span></span>
       </button>
     </div>
 
@@ -1396,7 +1444,8 @@
     <div class="eyebrow"><span class="dot"></span>06 · T-code playbook</div>
     <h2>The transactions I live in.</h2>
     <p class="lede">The transactions I reach for, what each one does, and where it sits in the build
-      sequence. Filter by area.</p>
+      sequence. The configuration ones I open in display mode only; the posting ones I run on test data.
+      Filter by area.</p>
 
     <div class="filterbar" id="tcFilter" role="group" aria-label="Filter T-codes by area">
       <button type="button" data-cat="all" aria-pressed="true">All</button>
@@ -1413,7 +1462,7 @@
           <tr data-cat="config"><td><span class="tcode">SPRO</span></td><td>Open the IMG — the central customizing tree. Every config path below lives here.</td><td>Config entry</td></tr>
           <tr data-cat="config"><td><span class="tcode">OBBG</span></td><td>Assign the country (TH) to the tax calculation procedure <span class="tcode">TAXTH</span>.</td><td>1 · foundation</td></tr>
           <tr data-cat="config"><td><span class="tcode">OBYZ</span></td><td>Maintain the calculation procedure, condition types &amp; account keys behind the tax codes.</td><td>2 · procedure</td></tr>
-          <tr data-cat="config"><td><span class="tcode">FTXP</span></td><td>Create / change tax codes and their % rate (output <span class="mono">V-</span>, input <span class="mono">A-</span>) under TAXTH.</td><td>3 · tax codes</td></tr>
+          <tr data-cat="config"><td><span class="tcode">FTXP</span></td><td>Create / change tax codes and their % rate under TAXTH. Each code carries a tax type: <span class="mono">A</span> for output tax, <span class="mono">V</span> for input tax. The code&rsquo;s own name does not set the type: the sample codes on this page are <span class="mono">O7</span> (output) and <span class="mono">A7</span> (input).</td><td>3 · tax codes</td></tr>
           <tr data-cat="config"><td><span class="tcode">OB40</span></td><td>Account determination — map each tax transaction key to the GL account it posts to.</td><td>4 · GL routing</td></tr>
           <tr data-cat="config"><td><span class="tcode">FS00</span></td><td>GL account master — set the tax category &amp; "posting without tax allowed" flags.</td><td>5 · GL master</td></tr>
           <tr data-cat="posting"><td><span class="tcode">FB60</span></td><td>Post a vendor (AP) invoice with input VAT + WHT — the core P2P tax test.</td><td>Test / run</td></tr>
@@ -1524,43 +1573,47 @@
   <!-- 07 PROJECT TIMELINE -->
   <section class="chapter" id="timeline">
     <div class="eyebrow"><span class="dot"></span>07 · Road to Go-Live</div>
-    <h2>I joined during Realize. The path runs through proof, cutover and hypercare.</h2>
+    <h2>I joined during Realize, in unit test. The programme is now in integration test.</h2>
     <p class="lede">I entered the programme mid-stream, after the core design decisions and while the build
-      was being hardened. This public view shows the relative SAP Activate sequence and my current-role
-      entry point; client milestones and calendar dates are intentionally omitted.</p>
+      was being hardened in unit test. Unit test of my objects is behind me, integration test is under way
+      and user acceptance test comes next. This public view shows the relative SAP Activate sequence only;
+      client milestones and calendar dates are intentionally omitted.</p>
 
     <div class="gantt-meta">
       <span class="big">Phase-based delivery path</span>
-      <span class="caption">Relative months only · exact programme dates omitted</span>
+      <span class="caption">Relative sequence only · not to scale · programme dates omitted</span>
     </div>
 
     <div class="gantt-scroll">
       <div class="gantt" style="--cols:14">
         <div class="g-row"><div class="g-label"></div><div class="g-track head">
-          <div class="g-mon yr">M−12</div><div class="g-mon">M−11</div><div class="g-mon">M−10</div><div class="g-mon">M−9</div><div class="g-mon">M−8</div><div class="g-mon">M−7</div><div class="g-mon">M−6</div><div class="g-mon">M−5</div><div class="g-mon">M−4</div><div class="g-mon">M−3</div><div class="g-mon">M−2</div><div class="g-mon">M−1</div><div class="g-mon yr">M0</div><div class="g-mon">M+1</div>
+          <div class="g-mon" style="flex:8">behind me</div><div class="g-mon yr" style="flex:2">now</div><div class="g-mon" style="flex:4">ahead</div>
         </div></div>
-        <div class="g-row"><div class="g-label">Explore / Blueprint</div><div class="g-track"><span class="g-bar done" style="--s:1;--l:6" title="Explore / Blueprint — before my current-role entry">Design</span></div></div>
-        <div class="g-row"><div class="g-label">Realize — build &amp; unit test</div><div class="g-track"><span class="g-bar now" style="--s:7;--l:3" title="Realize — my current-role entry point">I join &middot; Build</span></div></div>
-        <div class="g-row"><div class="g-label">Integration test (SIT)</div><div class="g-track"><span class="g-bar plan" style="--s:10;--l:1" title="Integration test (SIT)">SIT</span></div></div>
-        <div class="g-row"><div class="g-label">User acceptance (UAT)</div><div class="g-track"><span class="g-bar plan" style="--s:11;--l:1" title="User acceptance test">UAT</span></div></div>
-        <div class="g-row"><div class="g-label">Cutover / final prep</div><div class="g-track"><span class="g-bar plan" style="--s:12;--l:1" title="Cutover / final preparation">CUT</span></div></div>
-        <div class="g-row"><div class="g-label">Go-Live</div><div class="g-track"><span class="g-bar live" style="--s:13;--l:1" title="Go-Live milestone">LIVE</span></div></div>
-        <div class="g-row"><div class="g-label">Hypercare</div><div class="g-track"><span class="g-bar plan" style="--s:13;--l:2" title="Hypercare and stabilization">Stabilize</span></div></div>
+        <div class="g-row"><div class="g-label">Explore / Blueprint</div><div class="g-track"><span class="g-bar done" style="--s:1;--l:3" title="Explore / Blueprint: settled before I joined">Design</span></div></div>
+        <div class="g-row"><div class="g-label">Realize — build</div><div class="g-track"><span class="g-bar done" style="--s:4;--l:3" title="Realize: configuration and custom objects built, mostly before I joined">Build</span></div></div>
+        <div class="g-row"><div class="g-label">Unit test (FUT)</div><div class="g-track"><span class="g-bar done" style="--s:6;--l:3" title="Functional unit test: I joined here, during defect fixing; unit test of my objects is done">★ Unit test</span></div></div>
+        <div class="g-row"><div class="g-label">Integration test (SIT)</div><div class="g-track"><span class="g-bar now" style="--s:9;--l:2" title="Integration test (SIT): where the programme is now">Now · SIT</span></div></div>
+        <div class="g-row"><div class="g-label">User acceptance (UAT)</div><div class="g-track"><span class="g-bar plan" style="--s:11;--l:1" title="User acceptance test: next">UAT</span></div></div>
+        <div class="g-row"><div class="g-label">Cutover / final prep</div><div class="g-track"><span class="g-bar plan" style="--s:12;--l:1" title="Cutover / final preparation: ahead">CUT</span></div></div>
+        <div class="g-row"><div class="g-label">Go-Live</div><div class="g-track"><span class="g-bar live" style="--s:13;--l:1" title="Go-Live milestone: ahead">LIVE</span></div></div>
+        <div class="g-row"><div class="g-label">Hypercare</div><div class="g-track"><span class="g-bar plan" style="--s:13;--l:2" title="Hypercare and stabilization: ahead">Stabilize</span></div></div>
       </div>
     </div>
     <div class="g-legend">
-      <span><i style="background:var(--gas)"></i>Delivered (before me)</span>
-      <span><i style="background:var(--flare)"></i>Current-role entry point</span>
-      <span><i style="border:1px dashed var(--haze)"></i>Planned</span>
+      <span><i style="background:var(--good)"></i>Done</span>
+      <span>★ Where I joined</span>
+      <span><i style="background:var(--flare)"></i>Where the programme is now</span>
+      <span><i style="border:1px dashed var(--haze)"></i>Ahead</span>
       <span><i style="background:var(--gold)"></i>Go-Live</span>
     </div>
 
     <div class="g-focus">
       <div class="g-foc"><span class="ph">Explore</span><span>The tax design and Thai localization were settled before me — I inherit and respect it, not redesign it.</span></div>
-      <div class="g-foc now"><span class="ph">Realize · current role</span><span>Read the configured tax codes, OB40 determination and Extended WHT, then unit-test VAT and WHT behaviour against the approved design.</span></div>
-      <div class="g-foc"><span class="ph">SIT → UAT</span><span>End-to-end P2P / O2C carrying tax, period-end VAT and WHT runs, then business sign-off.</span></div>
-      <div class="g-foc"><span class="ph">Cutover</span><span>Migrate open items with tax, opening balances and WHT carry-forward; move transports; dry-run.</span></div>
-      <div class="g-foc"><span class="ph">Go-Live → Hypercare</span><span>Validate the first live tax postings, then carry the first month-end PP30 and PND filing before handover.</span></div>
+      <div class="g-foc"><span class="ph">Unit test · behind me</span><span>Read the configured tax codes, OB40 determination and Extended WHT in display mode, then unit-tested my five custom tax objects against the approved design: 17 cases drafted or run on the primary report.</span></div>
+      <div class="g-foc now"><span class="ph">Integration test · now</span><span>End-to-end scenarios carrying tax across Thailand, Oman, Myanmar and Malaysia. I review the tax posting on other workstreams' FI documents, run the tax team's own 20+ scenarios and log each finding with its arithmetic: 16 so far.</span></div>
+      <div class="g-foc"><span class="ph">User acceptance · next</span><span>Business users run the processes and sign off. Key-user training prepares them: 6 decks and 5 quizzes built, 3 sessions delivered so far.</span></div>
+      <div class="g-foc"><span class="ph">Cutover · ahead</span><span>Migrate open items with tax, opening balances and WHT carry-forward; move transports; dry-run.</span></div>
+      <div class="g-foc"><span class="ph">Go-Live → Hypercare · ahead</span><span>Validate the first live tax postings, then carry the first month-end PP30 and PND filing before handover.</span></div>
     </div>
     <p class="note"><b>PUBLIC-SAFE SUMMARY</b> · Relative sequence only. Exact dates, milestones and the client delivery schedule are intentionally omitted.</p>
   </section>
@@ -1822,7 +1875,7 @@
   <!-- 09 LEGAL WATCH-LIST -->
   <section class="chapter" id="legal">
     <div class="eyebrow"><span class="dot"></span>09 · Legal watch-list</div>
-    <h2>The Thai tax law I design against.</h2>
+    <h2>The Thai tax law I test against.</h2>
     <p class="lede">The statutes and rules that can become configuration decisions and test cases for an
       upstream energy operator. Open each for what it governs and the SAP implication a consultant validates.</p>
 
@@ -1926,9 +1979,9 @@
   <!-- 10 S/4HANA PLATFORM -->
   <section class="chapter" id="s4">
     <div class="eyebrow"><span class="dot"></span>10 · The platform underneath</div>
-    <h2>I build on S/4HANA, not ECC.</h2>
+    <h2>I work on S/4HANA, not ECC.</h2>
     <p class="lede">The programme runs on <b>S/4HANA</b> — a different Financial Accounting architecture from
-      classic ECC. Knowing what actually changed isn't trivia; it's why the tax I configure is traceable in
+      classic ECC. Knowing what actually changed isn't trivia; it's why the tax I test is traceable in
       real time. Four shifts that matter most for an FI tax seat.</p>
 
     <div class="s4grid">
@@ -1966,12 +2019,12 @@
     </div>
 
     <div class="myseat">
-      <b>Why it matters for me —</b> the tax I configure lands in <b>one real-time journal</b>, on <b>one Business
+      <b>Why it matters for me —</b> the tax I test lands in <b>one real-time journal</b>, on <b>one Business
       Partner</b>, surfaced through <b>Fiori</b> — so a VAT or WHT figure is traceable end to end and defensible in
       an audit. <b>Central Finance / Group Reporting</b> then rolls it up across group entities.
     </div>
-    <p class="note">S/4HANA architecture is factual SAP platform knowledge; I present it as the ground I'm building
-      on for this role, not as a system I have configured in production.</p>
+    <p class="note">S/4HANA architecture is factual SAP platform knowledge; I present it as the ground I work
+      on in this role, not as a system I have configured.</p>
   </section>
 
   <!-- 11 PROGRAMME -->
@@ -2064,19 +2117,19 @@
             <td>Nothing — I review the evidence, I don't produce it.</td>
           </tr>
           <tr>
-            <td><b>FUT</b><br><span class="caption">functional unit test</span></td>
+            <td><b>FUT</b><br><span class="caption">functional unit test · behind me</span></td>
             <td><b>Me</b></td>
             <td>The object meets the <i>functional</i> design — one object at a time, in isolation.</td>
-            <td>Numbered test cases against each FD requirement, with a posted document and a table trace per case.</td>
+            <td>Numbered test cases against each FD requirement, with a posted document and a table trace per case. On my primary report: 17 cases drafted or run.</td>
           </tr>
           <tr>
-            <td><b>SIT</b><br><span class="caption">system integration test</span></td>
-            <td>Cross-workstream team</td>
+            <td><b>SIT</b><br><span class="caption">system integration test · <b style="color:var(--flare)">now</b></span></td>
+            <td>Cross-workstream team; the tax steps are <b>mine</b> and the tax team's</td>
             <td>End-to-end business scenarios hold together across MM, SD, FI and the interfaces.</td>
-            <td>My steps in the E2E script, with evidence captured at each tax-relevant point.</td>
+            <td>Three things. The tax review of the FI documents that other workstreams' scripts post, with evidence at each tax-relevant point. The tax team's own scenarios, written and executed: 20+ across four countries. And the tracking that keeps both moving. 16 findings logged so far, each with its arithmetic.</td>
           </tr>
           <tr>
-            <td><b>UAT</b></td>
+            <td><b>UAT</b><br><span class="caption">user acceptance test · next</span></td>
             <td>Business users</td>
             <td>The business accepts it.</td>
             <td>Support, triage and fast turnaround on anything tax-shaped.</td>
@@ -2141,20 +2194,53 @@
       <a href="fi-document-simulator.html#method">FI Document Simulator</a>.</p>
   </section>
   <section class="chapter" id="readiness">
-    <div class="eyebrow"><span class="dot"></span>13 · Ready on day one</div>
+    <div class="eyebrow"><span class="dot"></span>13 · Readiness, re-rated</div>
     <h2>What I can do now — and how I behave when it breaks.</h2>
-    <p class="lede">Two honest views of readiness. First a competency matrix that separates what I&rsquo;ve
-      <b style="color:var(--gas)">delivered on a live ERP</b> from what I hold as
-      <b style="color:var(--gold)">concept, ready to configure under guidance</b>. Then a real hypercare
-      incident — diagnose it yourself and see how I&rsquo;d run the fix.</p>
+    <p class="lede">Two honest views of readiness. First a competency matrix in three bands: what I have
+      <b style="color:var(--gas)">tested on the SAP programme</b> in unit and integration test, what I
+      <b style="color:var(--good)">delivered on a live ERP</b> before SAP, and what I hold as
+      <b style="color:var(--gold)">concept or display-only practice</b>. I do not configure or develop on SAP,
+      and no rating here says otherwise. Then a representative hypercare incident — diagnose it yourself
+      and see how the fix would run.</p>
 
     <div class="rmx-legend" aria-hidden="true">
-      <span><i class="li-del"></i>Delivered on a live ERP</span>
-      <span><i class="li-con"></i>Concept understanding, not yet built on SAP</span>
+      <span><i class="li-sap"></i>Tested on SAP · unit and integration test</span>
+      <span><i class="li-del"></i>Delivered on a live ERP (XeerSoft)</span>
+      <span><i class="li-con"></i>Concept or display only, not built on SAP</span>
     </div>
 
     <div class="rmx" id="rmx" role="list">
-      <button type="button" class="rmx-item" role="listitem" data-tone="delivered" data-tag="Delivered on a live ERP"
+      <button type="button" class="rmx-item" role="listitem" data-tone="tested" data-tag="Tested on SAP: unit and integration test"
+        data-title="Thai VAT &middot; PP30, PP36, deferred VAT"
+        data-body="Thai VAT is part of the domain I test on the programme: PP30, self-assessed VAT on imported services (PP36) and deferred VAT. In integration test, three self-assessed-VAT defects were found, fixed and retested. The configuration behind it (<span class='tcode'>FTXP</span>, <span class='tcode'>OB40</span>) I read in display mode to explain a posting; I have not built a tax code on SAP.">
+        <div class="rmx-top"><span class="rmx-name">Thai VAT &middot; PP30 &middot; PP36 &middot; deferred VAT</span><span class="rmx-badge tested">Tested</span></div>
+        <div class="rmx-meter" aria-hidden="true"><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot"></span></div>
+      </button>
+      <button type="button" class="rmx-item" role="listitem" data-tone="tested" data-tag="Tested on SAP: unit and integration test"
+        data-title="Extended Withholding Tax"
+        data-body="The withholding domain I test on the programme: PND1, 2, 3, 53 and 54, the 50 Tawi certificate, e-WHT, gross-up and the FX adjustment. My primary object reconciles withholding tax on foreign payments (PND54) against self-assessed VAT (PP36): 17 unit-test cases drafted or run. The WHT types and codes I read in display mode; I do not configure them.">
+        <div class="rmx-top"><span class="rmx-name">Extended Withholding Tax</span><span class="rmx-badge tested">Tested</span></div>
+        <div class="rmx-meter" aria-hidden="true"><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot"></span></div>
+      </button>
+      <button type="button" class="rmx-item" role="listitem" data-tone="tested" data-tag="Tested on SAP: unit and integration test"
+        data-title="Overseas tax &middot; Oman, Malaysia, Myanmar"
+        data-body="Indirect tax and withholding in three more countries, covered by the tax team&rsquo;s integration-test scenarios (20+ scripted across the four countries). I own the Oman VAT return report, including joint-venture cash calls, through unit and integration test; a Myanmar withholding certificate is assigned to me, scope being confirmed.">
+        <div class="rmx-top"><span class="rmx-name">Overseas tax &middot; Oman &middot; Malaysia &middot; Myanmar</span><span class="rmx-badge tested">Tested</span></div>
+        <div class="rmx-meter" aria-hidden="true"><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot"></span><span class="rmx-dot"></span></div>
+      </button>
+      <button type="button" class="rmx-item" role="listitem" data-tone="tested" data-tag="Tested on SAP: unit and integration test"
+        data-title="FI document forensics &middot; three currencies"
+        data-body="The review I run on FI documents in integration test: tax code and withholding lines, business place, tax-regime segment and the three ledger currencies (LC1 / LC2 / LC3), read from the document and from <span class='tcode'>BKPF</span>, <span class='tcode'>BSEG</span>, <span class='tcode'>BSET</span>, <span class='tcode'>WITH_ITEM</span> and <span class='tcode'>ACDOCA</span>. 16 findings logged, each with its arithmetic.">
+        <div class="rmx-top"><span class="rmx-name">FI document forensics &middot; LC1 / LC2 / LC3</span><span class="rmx-badge tested">Tested</span></div>
+        <div class="rmx-meter" aria-hidden="true"><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot"></span></div>
+      </button>
+      <button type="button" class="rmx-item" role="listitem" data-tone="tested" data-tag="Tested on SAP: unit and integration test"
+        data-title="Test design &middot; findings &middot; key-user training"
+        data-body="Five custom tax objects owned through unit and integration test; 20+ integration-test scenarios scripted across four countries; 16 findings logged. For the key users: 6 training decks and 5 quizzes built, 3 sessions delivered so far, more scheduled.">
+        <div class="rmx-top"><span class="rmx-name">Test design &middot; findings &middot; key-user training</span><span class="rmx-badge tested">Tested</span></div>
+        <div class="rmx-meter" aria-hidden="true"><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot"></span></div>
+      </button>
+      <button type="button" class="rmx-item rmx-band" role="listitem" data-tone="delivered" data-tag="Delivered on a live ERP"
         data-title="Automatic account determination"
         data-body="On XeerSoft, every POS sale posted straight to the right GL and tax line with no manual journal — the same job <span class='tcode'>OB40</span> does in SAP. I have wired automatic tax posting end to end; the SAP transaction is new, the mechanism is not.">
         <div class="rmx-top"><span class="rmx-name">Automatic account determination <span class="tcode">OB40</span></span><span class="rmx-badge delivered">Delivered</span></div>
@@ -2180,26 +2266,20 @@
       </button>
       <button type="button" class="rmx-item" role="listitem" data-tone="delivered" data-tag="Delivered on a live ERP"
         data-title="UAT · cutover · hypercare"
-        data-body="Four full-lifecycle go-lives: I have written and run UAT, executed cutover, and sat through hypercare. This is the phase I&rsquo;m joining the programme for, and the one I&rsquo;ve done most.">
+        data-body="Four full-lifecycle go-lives: I have written and run UAT, executed cutover, and sat through hypercare. On the SAP programme these phases are still ahead of me; on XeerSoft they are the ones I have done most.">
         <div class="rmx-top"><span class="rmx-name">UAT · cutover · hypercare</span><span class="rmx-badge delivered">Delivered</span></div>
         <div class="rmx-meter" aria-hidden="true"><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span></div>
       </button>
-      <button type="button" class="rmx-item" role="listitem" data-tone="concept" data-tag="Concept — not yet built on SAP"
-        data-title="VAT code configuration"
-        data-body="I understand the full chain — <span class='tcode'>FTXP</span> &rarr; <span class='tcode'>OB40</span> &rarr; post &rarr; <span class='tcode'>PP30</span> — and can walk it step by step. I have not yet built a Thai tax code on a production SAP system; I&rsquo;m ready to configure one under a senior consultant&rsquo;s guidance.">
-        <div class="rmx-top"><span class="rmx-name">VAT code configuration <span class="tcode">FTXP · TAXTH</span></span><span class="rmx-badge concept">Concept</span></div>
-        <div class="rmx-meter" aria-hidden="true"><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot"></span><span class="rmx-dot"></span></div>
+      <button type="button" class="rmx-item rmx-band" role="listitem" data-tone="concept" data-tag="Read in display mode, not built by me"
+        data-title="Configuration &amp; ABAP"
+        data-body="I read configuration and ABAP in display mode to locate the cause of a wrong posting. I have not configured the Thai tax procedure or written code on SAP, and I do not claim either. Self-study on standard SAP (the SAP Expert Track) is display or simulate only.">
+        <div class="rmx-top"><span class="rmx-name">Configuration &amp; ABAP <span class="tcode">FTXP &middot; OB40</span></span><span class="rmx-badge concept">Display only</span></div>
+        <div class="rmx-meter" aria-hidden="true"><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot"></span><span class="rmx-dot"></span><span class="rmx-dot"></span></div>
       </button>
-      <button type="button" class="rmx-item" role="listitem" data-tone="concept" data-tag="Concept — not yet built on SAP"
-        data-title="Extended Withholding Tax"
-        data-body="I know why it&rsquo;s always Extended WHT, how type + code are defined and assigned on the business partner, and which PND form each feeds. Hands-on SAP configuration is the piece I&rsquo;d build on the job.">
-        <div class="rmx-top"><span class="rmx-name">Extended Withholding Tax</span><span class="rmx-badge concept">Concept</span></div>
-        <div class="rmx-meter" aria-hidden="true"><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot"></span><span class="rmx-dot"></span></div>
-      </button>
-      <button type="button" class="rmx-item" role="listitem" data-tone="concept" data-tag="Concept — not yet built on SAP"
+      <button type="button" class="rmx-item" role="listitem" data-tone="concept" data-tag="Concept, with the tax line of it tested"
         data-title="Month-end close (R2R)"
-        data-body="Ran period-close discipline on XeerSoft and know the SAP sequence — <span class='tcode'>OB52</span> &rarr; <span class='tcode'>AFAB</span> &rarr; FC valuation &rarr; <span class='tcode'>PP30</span> &rarr; <span class='tcode'>F.01</span>. The SAP-specific transactions are study today, not yet hands-on.">
-        <div class="rmx-top"><span class="rmx-name">Month-end close · R2R</span><span class="rmx-badge concept">Concept</span></div>
+        data-body="Ran period-close discipline on XeerSoft and know the SAP sequence — <span class='tcode'>OB52</span> &rarr; <span class='tcode'>AFAB</span> &rarr; FC valuation &rarr; <span class='tcode'>PP30</span> &rarr; <span class='tcode'>F.01</span>. On the programme I have tested the tax line of the close: the reports, forms and files. The other steps I have not run on SAP.">
+        <div class="rmx-top"><span class="rmx-name">Month-end close &middot; R2R</span><span class="rmx-badge concept">Concept</span></div>
         <div class="rmx-meter" aria-hidden="true"><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot on"></span><span class="rmx-dot"></span></div>
       </button>
       <button type="button" class="rmx-item" role="listitem" data-tone="concept" data-tag="Concept — studied for this role"
@@ -2239,10 +2319,30 @@
   <section class="chapter" id="honest">
     <div class="eyebrow"><span class="dot"></span>14 · Where my depth comes from</div>
     <h2>Where my depth actually comes from.</h2>
-    <p class="lede">XeerSoft isn't SAP — but four full-lifecycle ERP go-lives map cleanly onto these SAP
-      concepts. I bring the concept understanding and the real delivery experience, and I stay precise
-      about the line between the two.</p>
+    <p class="lede">Two sources, and I keep them apart: five months of display-and-test work on an SAP S/4HANA
+      programme, and before that four full-lifecycle ERP go-lives on XeerSoft that map cleanly onto SAP
+      concepts. I stay precise about the line between the two.</p>
 
+    <h3 style="margin-top:1.8rem">On the SAP programme: five months, in numbers</h3>
+    <div class="evidence-state" aria-label="Evidence classification">
+      <span class="rmx-badge delivered">Current role</span>
+      <span class="rmx-badge concept">Public-safe summary</span>
+    </div>
+    <div class="stats stats--six">
+      <div class="stat"><div class="v">5</div><div class="l">custom tax objects owned through unit and integration test</div></div>
+      <div class="stat"><div class="v">4</div><div class="l">countries: Thailand, Oman, Myanmar, Malaysia</div></div>
+      <div class="stat"><div class="v">17</div><div class="l">unit-test cases drafted or run on the primary report</div></div>
+      <div class="stat"><div class="v">20+</div><div class="l">tax integration-test scenarios scripted across the four countries</div></div>
+      <div class="stat"><div class="v">16</div><div class="l">findings logged in integration test, each with its arithmetic</div></div>
+      <div class="stat"><div class="v">6</div><div class="l">key-user training decks built, with 5 quizzes; 3 sessions delivered so far</div></div>
+    </div>
+    <p class="note">In integration test I hold three roles: tax reviewer of the FI documents other workstreams'
+      scripts produce, author and executor of the tax team's own scenarios, and tracking and coordination,
+      with a small test-data factory. The 16 findings include three self-assessed-VAT defects: found, fixed
+      and retested. The work behind these numbers is told in
+      <a href="sap-tax-machine.html">The Tax Machine</a>.</p>
+
+    <h3 style="margin-top:2rem">Before SAP: XeerSoft delivery, mapped to SAP concepts</h3>
     <div class="table-wrap">
       <table>
         <thead><tr><th>My XeerSoft delivery</th><th>Maps to SAP concept</th></tr></thead>
@@ -2260,16 +2360,33 @@
     <div class="saythis">
       <b>Say it this way</b>
       "XeerSoft isn't SAP — but I've delivered the same <i>concepts</i> end-to-end on a real ERP:
-      automatic tax posting, GL mapping, AR open items, multi-branch structure. I bring concept
-      understanding plus full-lifecycle delivery experience — configuration, master data, UAT and
-      go-live. I haven't configured the Thai tax procedure on SAP, and I won't claim I have; my scope
+      automatic tax posting, GL mapping, AR open items, multi-branch structure. On SAP I have five months of
+      display-and-test work: five custom tax objects through unit and integration test, across four
+      countries. I haven't configured the Thai tax procedure on SAP, and I won't claim I have; my scope
       here is to understand what's configured, prove it in test, and support cutover and run."
     </div>
 
     <div class="onerule">
       <div class="label">The one rule</div>
-      <p style="margin:0">I lead with <b>concept understanding</b> + <b>real full-lifecycle ERP delivery</b> —
+      <p style="margin:0">I lead with <b>what I have tested on SAP</b> and <b>what I delivered end to end on a live ERP</b>,
         and I never claim I've configured the Thai tax procedure on SAP.</p>
+    </div>
+
+    <div class="card detail nowcard" style="margin-bottom:0">
+      <div class="role-of">Where to go next</div>
+      <h3>This page is the scope. The work itself is on two newer pages.</h3>
+      <dl>
+        <dt>The story</dt>
+        <dd><a href="sap-tax-machine.html">The Tax Machine: FI-Tax, end to end</a>. What the seat looks like five months in, from the first posting to the filed return.</dd>
+        <dt>Lessons</dt>
+        <dd><a href="lesson-tax-foundations.html">Tax codes, withholding codes, business places</a> &middot;
+          <a href="lesson-vat-engine.html">The standard VAT engine</a> &middot;
+          <a href="lesson-validate-tax-posting.html">Validate Tax Posting, field by field</a> &middot;
+          <a href="lesson-three-currencies.html">LC1, LC2, LC3 and the WHT FX adjustment</a> &middot;
+          <a href="lesson-essential-tables.html">The tables behind a document</a></dd>
+        <dt>All ten</dt>
+        <dd><a href="sap-expert-track.html">SAP Expert Track: lessons and labs</a>, an illustrative standard SAP model, display or simulate only.</dd>
+      </dl>
     </div>
   </section>
 
@@ -2359,16 +2476,16 @@
     var ifData = {
       lead: { role: 'FI/CO Lead', mine: 'Receives from / reports to',
         get: 'The agreed tax design, config standards, the delivery plan & priorities.',
-        give: 'Built &amp; tested tax configuration, status, risks and defects on the tax stream.' },
+        give: 'Test results and evidence on the tax configuration and the custom tax objects; status, risks and findings on the tax stream.' },
       sme: { role: 'Client Tax SME', mine: 'My source of truth for the law',
         get: 'Rates, legal interpretation, which taxes apply, filing requirements (PP30, PND).',
         give: 'How that requirement is realised in SAP, and questions when reality meets config.' },
       mmsd: { role: 'MM / SD Functional', mine: 'Where tax is triggered',
         get: 'Purchasing &amp; sales document flows that carry tax codes / output tax.',
-        give: 'Correct tax codes &amp; determination so MM/SD documents post the right tax.' },
-      abap: { role: 'ABAP / Technical', mine: 'I spec, they build',
+        give: 'A tax review of the FI documents their test scripts post, so the MM/SD flows are proven to carry the right tax.' },
+      abap: { role: 'ABAP / Technical', mine: 'They build, I test',
         get: 'Built enhancements and tax form output (WHT certificate, PND, VAT layout).',
-        give: 'Clear functional specs &amp; test feedback — I don\'t write the ABAP.' },
+        give: 'Test results, reproducible findings with the arithmetic, and retests. I read the ABAP in display mode to locate a cause; I don\'t write it.' },
       test: { role: 'Test / Cutover Lead', mine: 'Prove &amp; switch',
         get: 'Test cycles, the cutover plan, migration windows.',
         give: 'Tax test scripts &amp; results, the tax slice of the cutover checklist, sign-off.' }
@@ -2400,21 +2517,21 @@
         mine: 'Before my time — this is where the tax solution is <b>designed</b>, so I inherit it rather than author it.',
         deliver: 'Tax design / business process docs, requirements backlog, localization decisions.' },
       realize: { name: 'Realize', here: true,
-        project: 'Build configuration in DEV, run unit / string / integration tests, prepare data migration.',
-        mine: '<b>I join here (late Realize).</b> I read the configured tax codes (<span class="tcode">FTXP</span>), account determination (<span class="tcode">OB40</span>) &amp; WHT setup, run tax test scripts (P2P, O2C, period-end), and log &amp; triage tax defects.',
-        deliver: 'Tax test results, config read-in notes, defect log, draft form specs.' },
+        project: 'Build the configuration and the custom objects, then prove them: unit test, integration test, user acceptance test. Prepare data migration.',
+        mine: '<b>I joined here, late in Realize, during unit-test defect fixing.</b> Behind me: unit test of my five custom tax objects. <b>Now: integration test</b>, where I review the tax posting on other workstreams\' FI documents, write and run the tax team\'s own scenarios, and track both. Next: user acceptance test. I read the configured tax codes (<span class="tcode">FTXP</span>), account determination (<span class="tcode">OB40</span>) &amp; WHT setup in display mode; I do not change them.',
+        deliver: 'Unit-test cases and results, integration-test scripts with evidence, a findings log with the arithmetic for each finding, key-user training decks and quizzes.' },
       deploy: { name: 'Deploy', here: false,
         project: 'Cutover, data migration, go-live readiness, then go-live.',
-        mine: 'I support the tax slice of cutover — open items with tax, tax balances, WHT carry-forward — and validate the first live tax postings, smoke-testing VAT/WHT determination.',
+        mine: 'Ahead on the programme. The tax slice of cutover: open items with tax, tax balances, WHT carry-forward; then validating the first live tax postings and smoke-testing VAT/WHT determination.',
         deliver: 'Cutover tax checklist sign-off, go-live validation evidence.' },
       run: { name: 'Run', here: false,
         project: 'Hypercare, then transition to BAU / AMS.',
-        mine: 'I carry the first month-end VAT (<span class="tcode">PP30</span>) &amp; WHT (<span class="tcode">PND</span>) filings, reconcile the tax GL, triage incidents, and hand over.',
+        mine: 'Ahead on the programme. The first month-end VAT (<span class="tcode">PP30</span>) &amp; WHT (<span class="tcode">PND</span>) filings, tax GL reconciliation, incident triage and handover.',
         deliver: 'Hypercare issue log, month-end filing runbook, knowledge-transfer pack.' }
     };
     wireSeg('ph', phData, document.getElementById('phDetail'), function (d) {
       var badge = d.here
-        ? '<span class="role-of" style="color:var(--flare)">★ I join in this phase</span>'
+        ? '<span class="role-of" style="color:var(--flare)">★ I am here: integration test, inside Realize</span>'
         : '<span class="role-of">Phase</span>';
       return badge + '<h3>' + d.name + '</h3>' +
         '<dl><dt>The programme</dt><dd>' + d.project + '</dd>' +
@@ -2460,15 +2577,15 @@
 
     /* ---------- 05 SAP FI map selector ---------- */
     var fiData = {
-      gl: { name: 'FI-GL — General Ledger', tie: 'The statutory book of record; every sub-ledger rolls up here.', rel: 'My tax postings land in GL accounts I set in FS00 and route via OB40.' },
+      gl: { name: 'FI-GL — General Ledger', tie: 'The statutory book of record; every sub-ledger rolls up here.', rel: 'Tax postings land in GL accounts set up in FS00 and routed via OB40; I read both to verify a posting.' },
       ap: { name: 'FI-AP — Accounts Payable', tie: 'Vendor invoices &amp; payments.', rel: 'Input VAT and Extended WHT attach here (FB60 invoice, F-53 payment).' },
       ar: { name: 'FI-AR — Accounts Receivable', tie: 'Customer invoices &amp; collections.', rel: 'Output VAT attaches here (FB70); open items &amp; dunning live here.' },
       aa: { name: 'FI-AA — Asset Accounting', tie: 'Fixed assets &amp; depreciation.', rel: 'Tax link: input VAT on asset purchases must flow to the right GL.' },
       bl: { name: 'FI-BL — Bank Ledger', tie: 'Bank &amp; cash transactions.', rel: 'WHT is realised at payment, so it settles through the bank posting (F-53).' },
-      tax: { name: 'Tax &amp; Special Products', tie: 'The tax engine sitting on top of every posting — YOUR HOME.', rel: 'VAT determination, Extended WHT, tax account determination (OB40) and statutory reporting (PP30 / PND).' },
-      vat: { name: 'VAT — Tax on Sales/Purchases', tie: 'Consumption tax, output − input, 7%.', rel: 'Built in FTXP / OB40 under TAXTH; filed monthly on PP30.' },
+      tax: { name: 'Tax &amp; Special Products', tie: 'The tax engine sitting on top of every posting. This is where I work.', rel: 'VAT determination, Extended WHT, tax account determination (OB40) and statutory reporting (PP30 / PND).' },
+      vat: { name: 'VAT — Tax on Sales/Purchases', tie: 'Consumption tax, output − input, 7%.', rel: 'Configured in FTXP / OB40 under TAXTH; filed monthly on PP30.' },
       wht: { name: 'Extended Withholding Tax', tie: 'A slice of a payment withheld &amp; remitted for the payee.', rel: 'WHT types + codes on master data; filed on PND 3 / 53 / 54. Always Extended.' },
-      petro: { name: 'Petroleum levies — Royalty · SRB · PITA', tie: 'Upstream-only levies under their own Acts.', rel: 'GL provisions / period-end postings — not transactional tax codes. I make sure the GL accounts exist.' }
+      petro: { name: 'Petroleum levies — Royalty · SRB · PITA', tie: 'Upstream-only levies under their own Acts.', rel: 'GL provisions / period-end postings — not transactional tax codes. I check that the GL accounts exist.' }
     };
     var fiNodes = Array.prototype.slice.call(document.querySelectorAll('.fimap__node'));
     var fiDetail = document.getElementById('fiDetail');
@@ -2725,7 +2842,7 @@
   updProg();
 })();
 </script>
-<script src="search.js?v=13" defer></script>
+<script src="search.js?v=14" defer></script>
 <script src="fx-flow.js?v=7" defer></script>
 <script src="fx-depth.js?v=1" defer></script>
 </body>

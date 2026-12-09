@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" data-fx-off>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validate Tax Posting: a field-by-field check for any FI document · Chatree Kengpipat</title>
+<link rel="canonical" href="https://chatreekengpipat.github.io/lesson-validate-tax-posting.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Chatree Kengpipat (Cee)">
+<meta property="og:title" content="Validate Tax Posting: a field-by-field check for any FI document — Chatree Kengpipat">
+<meta property="og:description" content="The review method I use on FI documents in integration testing: which views to open, which fields to read, how to compute the expected value, and how to word the verdict.">
+<meta property="og:url" content="https://chatreekengpipat.github.io/lesson-validate-tax-posting.html">
+<meta property="og:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Validate Tax Posting: a field-by-field check for any FI document">
+<meta name="twitter:description" content="The review method I use on FI documents in integration testing: which views to open, which fields to read, how to compute the expected value, and how to word the verdict.">
+<meta name="twitter:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="description" content="The review method I use on FI documents in integration testing: which views to open, which fields to read, how to compute the expected value, and how to word the verdict.">
+<meta name="theme-color" content="#0b1525">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="sapkit.css?v=1">
+<script src="theme.js?v=19"></script>
+<script src="animation.js?v=8" defer></script>
+<style>
+/* lesson-validate-tax-posting: page-scoped layout touches (prefix vt-) */
+
+/* the four layers of a posted value */
+.vt-layers { list-style: none; padding: 0; margin: 1.1rem 0 1.2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; counter-reset: none; }
+.vt-layers > li { position: relative; border: 1px solid var(--border); border-top: 3px solid var(--border-strong); border-radius: 10px; background: var(--surface); padding: .75rem .85rem .85rem; min-width: 0; }
+.vt-layers > li:nth-child(3) { border-top-color: var(--accent); }
+.vt-layers > li:nth-child(1) { border-top-color: var(--gold); }
+.vt-layers > li + li::before { content: '→'; position: absolute; left: -.62rem; top: 1.1rem; font: 700 .8rem/1 'JetBrains Mono', monospace; color: var(--text-muted); background: var(--bg); padding: .1rem 0; }
+.vt-layers span { display: block; font: 700 .62rem/1.3 'JetBrains Mono', monospace; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); }
+.vt-layers b { display: block; font-weight: 700; font-size: .98rem; line-height: 1.3; color: var(--text-strong); margin: .3rem 0; }
+.vt-layers p { margin: 0; font-size: .84rem; line-height: 1.5; color: var(--text); }
+
+/* evidence rules */
+.vt-rules { list-style: none; padding: 0; margin: 1rem 0 1.4rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.2rem; max-width: 1000px; }
+.vt-rules > li { border-left: 3px solid var(--accent); padding: .35rem 0 .35rem .8rem; font-size: .92rem; line-height: 1.55; color: var(--text); min-width: 0; }
+.vt-rules b { color: var(--text-strong); }
+
+/* result and defect-note blocks */
+.vt-out { margin: 1rem 0 1.2rem; max-width: 820px; padding: 1rem 1.15rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); font: 500 .84rem/1.7 'JetBrains Mono', monospace; color: var(--text); overflow-wrap: anywhere; }
+.vt-k { font-weight: 700; color: var(--accent); }
+
+/* checklist table: keep the field column readable */
+.vt-check td.m { min-width: 13rem; }
+.vt-check td:first-child { white-space: nowrap; font: 600 .72rem/1.4 'JetBrains Mono', monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+
+@media (max-width: 900px) {
+  .vt-layers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vt-layers > li:nth-child(3)::before { display: none; }
+}
+@media (max-width: 640px) {
+  .vt-layers, .vt-rules { grid-template-columns: 1fr; }
+  .vt-layers > li + li::before { display: none; }
+  .vt-check thead { display: none; }
+  .vt-check, .vt-check tbody, .vt-check tr, .vt-check td { display: block; width: 100%; }
+  .vt-check tr { padding: .6rem .8rem .7rem; border-bottom: 1px solid var(--border); }
+  .vt-check td { border: 0; padding: .1rem 0; }
+  .xt-table.vt-check td.m { min-width: 0; white-space: normal; font-weight: 600; color: var(--text-strong); overflow-wrap: anywhere; }
+  .vt-check td:nth-child(4)::before { content: 'Usual failure: '; font-weight: 600; color: var(--text-muted); }
+  .vt-out { font-size: .78rem; }
+}
+
+/* five rule cards: three on the first row, two wider on the second (no orphan card) */
+@media (min-width: 1000px) {
+  .xt-grid.vt-five { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .xt-grid.vt-five > :nth-child(-n+3) { grid-column: span 2; }
+  .xt-grid.vt-five > :nth-child(n+4) { grid-column: span 3; }
+}
+</style>
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main-content">Skip to main content</a>
+<nav>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="primary-nav">
+    <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
+    <li><a href="index.html">Home</a></li>
+    <li class="nav-dd">
+      <button type="button" class="nav-dd-btn" aria-haspopup="true">Projects <span class="nav-dd-caret" aria-hidden="true">▾</span></button>
+      <div class="nav-dd-panel">
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">ERP Cloud · Learn Balance</div>
+          <a href="project1.html">Inventory &amp; Procurement (P2P)</a>
+          <a href="project2.html">Strategic Pricing &amp; AR</a>
+          <a href="project3.html">CRM Star Reward Loyalty</a>
+          <a href="project4.html">STEM Portfolio Financial Tracking</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Business Architecture · Accenture</div>
+          <a href="business-architecture.html">Business Architecture Hub</a>
+          <a href="capability-map.html">Capability Map</a>
+          <a href="value-streams.html">Value Streams</a>
+          <a href="information-map.html">Information Map</a>
+          <a href="organization-map.html">Organization Map</a>
+          <a href="traceability.html">Traceability Explorer</a>
+          <a href="operating-model.html">Target Operating Model</a>
+          <a href="ba-glossary.html">BIZBOK Glossary</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">My SAP Specification Design</div>
+          <a href="sap-design.html">Technical Coding &amp; Business Flow</a>
+          <a href="fico-config-simulator.html">FI/CO Configuration Simulator</a>
+          <a href="functional-specification.html">Functional Specification (FD)</a>
+          <a href="business-process-map.html">Business Process Master List</a>
+          <a href="data-migration-cutover.html">Data Migration &amp; Cutover</a>
+          <a href="integration-architecture.html">Integration Architecture</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP Reference &amp; Knowledge</div>
+          <a href="knowledge-hub.html">SAP Knowledge Hub</a>
+          <a href="knowledge-data.html">Reference Data &amp; API</a>
+          <a href="glossary.html">Glossary &amp; T-codes</a>
+          <a href="ricefw-register.html">RICEFW Register</a>
+          <a href="metrics.html">Metrics, Audited</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP FI · General Ledger &amp; Tax · Accenture</div>
+          <a href="sap-tax-machine.html">The Tax Machine — FI-Tax, end to end</a>
+          <a href="sap-expert-track.html" class="active" aria-current="page">SAP Expert Track — lessons &amp; labs</a>
+          <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a>
+          <a href="fi-document-simulator.html">FI Document Simulator — tables &amp; columns</a>
+          <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a>
+          <a href="oman-vat-report-case-study.html">Oman VAT Report — Forensic FUT Case Study</a>
+          <a href="fi-tax-lab/index.html">FI-Tax Knowledge Lab — 27 interactive pages</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">AI Deep Learning · Chula × CU Smartmobility</div>
+          <a href="senior-project.html">LiDAR Autonomous Driving (DDPG)</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">EV Software &amp; Hardware · Chula × MUVMI</div>
+          <a href="muvmi.html">Regen-Brake Software &amp; Ergonomics</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Engineering Design &amp; SAP · MMTh</div>
+          <a href="project5.html">FPDU Assist Device · PHEV</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="index.html#contact">Contact</a></li>
+    <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
+  </ul>
+</nav>
+<canvas id="techCanvas"></canvas>
+<main id="main-content" tabindex="-1" class="xt-main">
+<header class="xt-hero">
+  <div class="xt-wrap">
+    <div class="xt-crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="sap-expert-track.html">SAP Expert Track</a><span>/</span><span>Validate Tax Posting, field by field</span></div>
+    <div class="xt-kicker">
+      <span class="xt-chip is-accent">Lesson 8 · Tax</span>
+      <span class="xt-chip">Standard SAP · illustrative data</span>
+      <span class="xt-chip is-gold">~35 min · 4 practice documents</span>
+    </div>
+    <h1 class="xt-h1">Check a posted FI document the way a tax reviewer does: <em>work out what it should say, then prove what it says.</em></h1>
+    <p class="xt-lede">In integration testing on an energy-sector S/4HANA migration, other workstreams post the documents and I sign off the tax on them. This is the method: the six FB03 views I open, the sixteen fields I read, the numbers I compute first, how I tell a defect from a design decision and how I word the verdict. Then four posted documents for you to review.</p>
+    <dl class="xt-meta">
+      <div><dt>Module</dt><dd>FI · Tax · integration test</dd></div>
+      <div><dt>Transactions</dt><dd>FB03 · SE16N · FTXP · BP</dd></div>
+      <div><dt>Tables</dt><dd>BKPF · BSEG · BSET · WITH_ITEM · ACDOCA</dd></div>
+      <div><dt>You will</dt><dd>read a document, compute what it should hold, classify the gap, write the verdict</dd></div>
+    </dl>
+    <div class="xt-toc" role="navigation" aria-label="On this page">
+      <a href="#why">Why</a><a href="#method">Method</a><a href="#patterns">Patterns</a><a href="#views">Lab · FB03</a><a href="#fields">Field checklist</a><a href="#expected">Expected values</a><a href="#classify">Classify</a><a href="#evidence">Evidence</a><a href="#practice">Practice</a><a href="#check">Self-check</a>
+    </div>
+  </div>
+</header>
+
+<div class="xt-wrap">
+
+<!-- ================= 1 · WHY ================= -->
+<article class="xt-sec" id="why" aria-labelledby="why-h">
+  <span class="xt-tag">Why it matters</span>
+  <h2 class="xt-h2" id="why-h">A document that posts is not a document that is right. <em>The total matched; the tax base did not.</em></h2>
+  <p class="xt-p">The script step reads: post the supplier invoice, then <b>Validate Tax Posting</b>. The invoice is for spare parts, 100,000.00 THB at 7%, plus 20,000.00 of technical books that carry no VAT. The vendor's paper says 127,000.00 in total and 7,000.00 VAT. I open the posted document. The total is 127,000.00. The VAT line is 7,000.00. Both match the paper, and a check that stops at the total would pass it.</p>
+  <p class="xt-p">Then I press <b>Taxes</b>.</p>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FB03","title":"Display Document: Data Entry View","menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+     "tools":["Taxes","Display Currency","General Ledger View"],
+     "body":[
+       {"form":[{"l":"Document Number","v":"1900000476","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Document Date","v":"03.11.2026","ro":1},{"l":"Posting Date","v":"04.11.2026","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":3,"lw":118},
+       {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Curr.","Tx"],
+         "rows":[
+           ["1","31","1000234","Sample Supplies Co., Ltd.",{"v":"127,000.00-","r":1},"THB",""],
+           ["2","40","6200100","Spare parts",{"v":"100,000.00","r":1},"THB","V7"],
+           ["3","40","6300100","Technical books",{"v":"20,000.00","r":1},"THB","V7"],
+           ["4","40","1540100","Input VAT",{"v":"7,000.00","r":1},"THB","V7"]
+         ]}},
+       {"pop":{"title":"Display Document: Tax Data","w":560,"body":[
+         {"form":[{"l":"Document Number","v":"1900000476","ro":1},{"l":"Display In","v":"THB","ro":1}],"cols":2,"lw":130},
+         {"h":"Tax items"},
+         {"grid":{"cols":[{"t":"G/L","co":"4","cop":"r"},{"t":"Tax Amount","r":1},{"t":"Tax Base","r":1},"Tx",{"t":"Tax Rate","r":1}],
+           "rows":[["1540100",{"v":"7,000.00","r":1,"co":"2"},{"v":"120,000.00","r":1,"co":"1"},"V7",{"v":"7.000000","r":1,"co":"3"}]]}}
+       ],"btns":[{"t":"Continue","emph":1}]}}
+     ],
+     "status":false,
+     "cap":"The posted invoice, entry view, with the tax data open. Sample numbers rebuilt from a pattern I have met in testing.",
+     "callouts":[
+       {"n":"1","t":"Tax Base 120,000.00","d":"The sum of every line that carries V7. The books line was coded V7 instead of V0, so its 20,000.00 joined the base. This is the number the input-tax report prints."},
+       {"n":"2","t":"Tax Amount 7,000.00","d":"Keyed by hand from the paper, with Calculate tax unticked. It matches the invoice, which is why nobody looked further."},
+       {"n":"3","t":"Tax Rate 7%","d":"7% of 120,000.00 is 8,400.00. The document claims 7,000.00 on 120,000.00: an effective 5.83%. Base and amount cannot both be right."},
+       {"n":"4","t":"G/L 1540100","d":"The input VAT account. Correct, and irrelevant to the error: a right account does not make a right base."}
+     ]}
+    </script>
+  </figure>
+
+  <p class="xt-p">At entry SAP compares a hand-keyed tax amount with base × rate and reports the gap, naming the code, the keyed amount and the amount it calculates (8,400.00). Where that message is set as a warning, Enter passes it. The total was right; the base going to the purchase tax report was 20,000.00 too high.</p>
+  <div class="xt-box is-trap"><b>The habit this lesson replaces</b>“It posted, the total ties, so it is right.” A posting only proves that the document balanced and passed its validations. It says nothing about whether the tax code, the base, the withholding or the segment are the ones the scenario asked for.</div>
+</article>
+
+<!-- ================= 2 · METHOD ================= -->
+<article class="xt-sec" id="method" aria-labelledby="method-h">
+  <span class="xt-tag">The method</span>
+  <h2 class="xt-h2" id="method-h">Six moves, always in the same order, <em>and the expected value comes before the screen.</em></h2>
+  <p class="xt-p">I review documents I did not post, for scenarios I did not design, often many in one day. Only a fixed order keeps that reliable. The move most people skip is the second: I write down what the document should hold <b>before</b> I open it, so the screen cannot talk me into its own numbers.</p>
+  <ol class="xt-flow">
+    <li><div class="st"><b>Identify the pattern</b><small>1 · 2 · 3</small></div></li>
+    <li><div class="st is-own"><b>Compute expected</b><small>from the scenario</small></div></li>
+    <li><div class="st"><b>Open the views</b><small>FB03 · SE16N</small></div></li>
+    <li><div class="st"><b>Compare</b><small>field by field</small></div></li>
+    <li><div class="st"><b>Classify</b><small>defect or not</small></div></li>
+    <li><div class="st"><b>Write the verdict</b><small>evidence + text</small></div></li>
+  </ol>
+
+  <h3 class="xt-h3">The model behind it: every field has four layers</h3>
+  <p class="xt-p">Each value on a tax posting lives in four places. When the posted value is wrong, the layer where it went wrong decides who fixes it.</p>
+  <ol class="vt-layers" aria-label="The four layers of a posted tax value">
+    <li><span>Layer 1</span><b>What it should be</b><p>The tax invoice, the test script's expected result, the agreed tax-code and withholding list.</p></li>
+    <li><span>Layer 2</span><b>Where the system takes it from</b><p>Configuration (<code class="tk">FTXP</code>, tax accounts, withholding types and codes) and master data (business partner, cost centre, profit centre).</p></li>
+    <li><span>Layer 3</span><b>What was posted</b><p><code class="tk is-t">BKPF</code>, <code class="tk is-t">BSEG</code>, <code class="tk is-t">BSET</code>, <code class="tk is-t">WITH_ITEM</code>, <code class="tk is-t">ACDOCA</code>.</p></li>
+    <li><span>Layer 4</span><b>Where it is used next</b><p>The VAT and withholding reports, the certificates, the monthly returns.</p></li>
+  </ol>
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>What I find</th><th>Kind of problem</th><th>Goes to</th></tr></thead>
+    <tbody>
+      <tr><td>Layer 3 differs from layer 1, and the master data is wrong</td><td>Data</td><td>the owner of that master record</td></tr>
+      <tr><td>Layer 3 differs from layer 1, and the configuration is wrong</td><td>Configuration</td><td>the configuration owner</td></tr>
+      <tr><td>Layer 3 differs from layer 1, and the step was keyed with other data than the script</td><td>Test data</td><td>the step owner, to post again</td></tr>
+      <tr class="is-hl"><td>Layer 3 is right, layer 4 is wrong</td><td>Program</td><td>a defect against the report or interface</td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<!-- ================= 3 · PATTERNS ================= -->
+<article class="xt-sec" id="patterns" aria-labelledby="patterns-h">
+  <span class="xt-tag">Three patterns</span>
+  <h2 class="xt-h2" id="patterns-h">Three document patterns tell you <em>what to expect before you open anything.</em></h2>
+  <p class="xt-p">Tax arises at the invoice and moves again at the payment; goods receipts and goods issues carry none. So the first question is which of three shapes a document has: the shape decides which checks apply and which are N/A.</p>
+  <div class="xt-grid">
+    <div class="xt-card"><span class="k">Pattern 1 · no tax</span><h3>Goods receipt, goods issue, service entry, plain payment</h3><p>No row in <code class="tk is-t">BSET</code> and none in <code class="tk is-t">WITH_ITEM</code>. Columns Tx and WT blank on every line. I still check segment and the three currencies. Business place may be blank: there is no tax line to file.</p></div>
+    <div class="xt-card"><span class="k">Pattern 2 · tax at posting</span><h3>Supplier invoice, direct AP and AR invoice, customer billing</h3><p>The full check: tax code, base, amount, withholding type and code, business place, the partner's branch code, segment, currencies. Withholding data may be present with amount zero.</p></div>
+    <div class="xt-card"><span class="k">Pattern 3 · tax moves later</span><h3>Payment with withholding, receipt, deferred VAT transfer</h3><p>Tax appears on a document with no invoice lines: the withholding amount at payment, or a separate document that moves deferred VAT. The base comes from the invoice it clears.</p></div>
+  </div>
+  <p class="xt-p">To prove a Pattern 1 document has no tax, the absence has to be shown, not assumed. I run <code class="tk">SE16N</code> on the tax table with the document key.</p>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"SE16N","title":"General Table Display","menu":["Table Display","Edit","Goto","Extras","System","Help"],
+     "tools":[{"t":"Execute","emph":1},"Background","Number of Entries","|","All Entries"],
+     "body":[
+       {"form":[{"l":"Table","v":"BSET","ro":1,"co":"1"},{"l":"Maximum No. of Hits","v":"500","num":1}],"cols":2,"lw":150},
+       {"h":"Selection Criteria"},
+       {"grid":{"dense":1,"cols":["Fld Name","Frm-Val.","To-Value","More","Output","Technical Name"],
+         "rows":[
+           ["Company Code",{"v":"TH01","in":1},{"v":"","in":1},"","✓","BUKRS"],
+           {"co":"2","cop":"r","c":["Document Number",{"v":"5000000318","in":1},{"v":"","in":1},"","✓","BELNR"]},
+           ["Fiscal Year",{"v":"2026","in":1},{"v":"","in":1},"","✓","GJAHR"]]}}
+     ],
+     "status":{"type":"S","text":"No values found","co":"3"},
+     "cap":"Proof of Pattern 1: the FI document of a goods receipt, looked up in the tax table.",
+     "callouts":[
+       {"n":"1","t":"Table BSET","d":"The tax table. I run the same selection on WITH_ITEM. Two empty results are the evidence for “no tax line, no withholding”."},
+       {"n":"2","t":"The FI document, not the material document","d":"The script's actual-result column usually holds the material document number. I reach the FI document from it first. A material document number here returns nothing for the wrong reason."},
+       {"n":"3","t":"No values found","d":"The capture that proves the N/A. A blank Tx column in a screenshot is weaker: it could be a layout that hides the column."}
+     ]}
+    </script>
+  </figure>
+  <div class="xt-box is-trap"><b>Immediate finding</b>The script expects VAT or withholding and the document has no such line at all. I do not need to compute anything to report that; the pattern itself is wrong.</div>
+</article>
+
+<!-- ================= 4 · VIEWS (FB03 PLAYER) ================= -->
+<article class="xt-sec" id="views" aria-labelledby="views-h">
+  <span class="xt-tag">Lab · FB03</span>
+  <h2 class="xt-h2" id="views-h">Each view of FB03 shows one truth <em>and hides another.</em></h2>
+  <p class="xt-p">One sample document, opened in my usual order: a consulting invoice of 200,000.00 THB plus 7% deferred input VAT (D7), shared by two cost centres in two segments, with 3% withholding deducted at payment. Click through the six views; each step says what that view proves and what it cannot.</p>
+  <div class="xt-box is-tip"><b>Scenario of the sample</b>Company code TH01, vendor 1000234, document 1900000481. Lines: 150,000.00 on cost centre 101010 (profit centre 1010, SEG-A) and 50,000.00 on cost centre 201010 (profit centre 2010, SEG-B). Business place 0001. Withholding type W2 (at payment), code S3.</div>
+
+  <div class="sp" data-label="FB03 in my order" data-next="Next view" data-all="Show all views" id="lab-fb03">
+    <div class="sp-stage">
+
+      <div class="sp-step" id="fb03-1" data-k="1" data-t="Initial screen">
+        <h3 class="sp-title">Open the right document, not a number from chat</h3>
+        <p class="sp-note"><code class="tk">FB03</code>, three key fields, Enter. Before I read a single value, I know where this number came from: the source document of my test step.</p>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: Initial Screen","menu":["Document","Edit","Goto","Settings","Environment","System","Help"],
+           "tools":["Document List","First Item","Editing Options"],
+           "body":[
+             {"h":"Keys for Entry View"},
+             {"form":[{"l":"Document Number","v":"1900000481","req":1,"focus":1,"co":"1"},{"l":"Company Code","v":"TH01","req":1,"co":"2"},{"l":"Fiscal Year","v":"2026","req":1,"co":"3"}],"cols":1,"lw":150}
+           ],
+           "status":false,
+           "cap":"The initial screen. Three fields make one document key.",
+           "callouts":[
+             {"n":"1","t":"Document Number","d":"For a direct invoice it is the number the step owner reports. For a goods receipt, a supplier invoice or a billing, it is reached from the source document (MIGO, MIR4, VF03), never typed from memory."},
+             {"n":"2","t":"Company Code","d":"Taken from the document, not from the scenario name. A scenario named after one country can post in another company code, and the rules change with it."},
+             {"n":"3","t":"Fiscal Year","d":"Document numbers repeat across years and company codes. All three parts go into the written result."}
+           ]}
+          </script>
+        </figure>
+      </div>
+
+      <div class="sp-step" id="fb03-2" data-k="2" data-t="Entry view">
+        <h3 class="sp-title">Entry view: what the user typed</h3>
+        <p class="sp-note">Four lines, as keyed in FB60. I use this view only for the posting keys and the original partner line.</p>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: Data Entry View","menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+           "tools":[{"t":"Taxes"},"Display Currency",{"t":"General Ledger View","co":"5"}],
+           "body":[
+             {"form":[{"l":"Document Number","v":"1900000481","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Document Date","v":"06.11.2026","ro":1},{"l":"Posting Date","v":"09.11.2026","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":3,"lw":118},
+             {"grid":{"dense":1,"cols":["Itm",{"t":"PK","co":"1"},"Account","Description",{"t":"Amount","r":1},"Tx","Cost Center",{"t":"Segment","co":"4"}],
+               "rows":[
+                 ["1","31","1000234","Domestic service company",{"v":"214,000.00-","r":1},"","",""],
+                 ["2","40","6100100","Consulting expense",{"v":"150,000.00","r":1},{"v":"D7","co":"2","cop":"r"},"101010","SEG-A"],
+                 ["3","40","6100100","Consulting expense",{"v":"50,000.00","r":1},"D7","201010","SEG-B"],
+                 ["4","40","1540200","Deferred input VAT",{"v":"14,000.00","r":1,"co":"3"},"D7","",""]
+               ]}}
+           ],
+           "status":false,
+           "cap":"Entry view of the sample. One vendor line, one tax line.",
+           "callouts":[
+             {"n":"1","t":"Posting keys","d":"31 is the vendor invoice line, 40 the debits. The entry view is where the partner number itself (1000234) is visible; the ledger view shows its reconciliation account instead."},
+             {"n":"2","t":"Tx D7 on both expense lines","d":"Deferred input VAT: right for a domestic service, where the claim waits for payment. For goods the scenario would ask for V7."},
+             {"n":"3","t":"One tax line, 14,000.00","d":"Not split. Which segment carries which part of it is not visible here."},
+             {"n":"4","t":"Segment, half empty","d":"Only the lines with a cost object show one. The vendor and tax lines get theirs from document splitting, which this view does not show. A capture of this view is not evidence for segment."},
+             {"n":"5","t":"General Ledger View","d":"The view I take evidence from. One click, next step."}
+           ]}
+          </script>
+        </figure>
+      </div>
+
+      <div class="sp-step" id="fb03-3" data-k="3" data-t="Header">
+        <h3 class="sp-title">Document header: prove it is the right document</h3>
+        <p class="sp-note">Goto, Document Header. Three checks before any tax check: the reference points back to my step, company code and dates match the step, and nobody has reversed it.</p>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: Data Entry View","menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+           "tools":["Taxes","Display Currency","General Ledger View"],
+           "body":[
+             {"form":[{"l":"Document Number","v":"1900000481","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1}],"cols":3,"lw":118},
+             {"pop":{"title":"Document Header","w":640,"body":[
+               {"form":[{"l":"Document Type","v":"KR","ro":1,"d":"Vendor Invoice","co":"1"},{"l":"Reference","v":"SB-2611-07","ro":1},{"l":"Document Date","v":"06.11.2026","ro":1,"co":"2"},{"l":"Posting Date","v":"09.11.2026","ro":1},{"l":"Currency","v":"THB","ro":1},{"l":"Entered By","v":"CONSULTANT","ro":1},{"l":"Ref. Transactn","v":"BKPF","ro":1,"d":"Accounting document","co":"3"},{"l":"Reference Key","v":"1900000481TH012026","ro":1},{"l":"TCode","v":"FB60","ro":1},{"l":"Reversed with","v":"","ro":1,"co":"4"}],"cols":2,"lw":112}
+             ],"btns":[{"t":"Continue","emph":1}]}}
+           ],
+           "status":false,
+           "cap":"Document header of the sample.",
+           "callouts":[
+             {"n":"1","t":"Document type KR","d":"A vendor invoice entered in accounts payable. A logistics invoice would show RE, a payment KZ. A type that does not fit the step is the first sign I have the wrong document."},
+             {"n":"2","t":"Document Date","d":"The date on the tax invoice. It is what the VAT claim is judged by, and on foreign-currency documents the company code's settings can make it the date of the tax line's rate."},
+             {"n":"3","t":"Reference transaction and key","d":"BKPF means the document was entered in accounting itself. For a goods receipt this reads MKPF, for a supplier invoice RMRP, for a billing VBRK, and the key holds the source number. That is how I tie the document to the step."},
+             {"n":"4","t":"Reversed with: blank","d":"If it holds a number, this document was reversed and I am checking a dead posting. The step owner has to tell me which document replaced it."}
+           ]}
+          </script>
+        </figure>
+      </div>
+
+      <div class="sp-step" id="fb03-4" data-k="4" data-t="Ledger view">
+        <h3 class="sp-title">General ledger view, ledger 0L: what the ledger holds</h3>
+        <p class="sp-note">Six lines instead of four. Document splitting has divided the vendor and the tax line between the two segments in proportion to the expense lines. This is the picture my verdict rests on.</p>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: General Ledger View","menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+           "tools":[{"t":"Taxes","co":"6"},"Display Currency","Entry View","Other Ledger"],
+           "body":[
+             {"text":"Ledger 0L","co":"1","cop":"r"},
+             {"form":[{"l":"Fisc. Year","v":"2026","ro":1},{"l":"Period","v":"11","ro":1}],"cols":4,"lw":90},
+             {"grid":{"dense":1,
+               "cols":["L.item","PK","Account","Description",{"t":"Amount","r":1},{"t":"Tx","co":"3"},{"t":"BusPl","co":"4"},"Cost Ctr","Profit Ctr",{"t":"Segment","co":"2"},{"t":"LC2 Amount","r":1,"co":"5"},{"t":"LC3 Amount","r":1}],
+               "rows":[
+                 ["000001","31","2100100","Trade payables, domestic",{"v":"160,500.00-","r":1},"","0001","","1010","SEG-A",{"v":"4,397.26-","r":1},{"v":"4,397.26-","r":1}],
+                 ["000002","31","2100100","Trade payables, domestic",{"v":"53,500.00-","r":1},"","0001","","2010","SEG-B",{"v":"1,465.75-","r":1},{"v":"1,465.75-","r":1}],
+                 ["000003","40","6100100","Consulting expense",{"v":"150,000.00","r":1},"D7","0001","101010","1010","SEG-A",{"v":"4,109.59","r":1},{"v":"4,109.59","r":1}],
+                 ["000004","40","6100100","Consulting expense",{"v":"50,000.00","r":1},"D7","0001","201010","2010","SEG-B",{"v":"1,369.86","r":1},{"v":"1,369.86","r":1}],
+                 ["000005","40","1540200","Deferred input VAT",{"v":"10,500.00","r":1,"co":"2"},"D7","0001","","1010","SEG-A",{"v":"287.67","r":1},{"v":"287.67","r":1}],
+                 ["000006","40","1540200","Deferred input VAT",{"v":"3,500.00","r":1,"co":"2"},"D7","0001","","2010","SEG-B",{"v":"95.89","r":1},{"v":"95.89","r":1}],
+                 {"total":1,"c":["","","","",{"v":"0.00","r":1},"","","","","",{"v":"0.00","r":1},{"v":"0.00","r":1}]}
+               ]}}
+           ],
+           "status":false,
+           "cap":"The sample in the general ledger view, leading ledger. LC2 at 36.50 THB per USD; in this sample the tax currency uses the same rate.",
+           "callouts":[
+             {"n":"1","t":"Ledger 0L","d":"The leading ledger. A screen that reads “Ledger 2L” is the second ledger for tax valuation: I read the title before I read a value."},
+             {"n":"2","t":"Split tax lines","d":"14,000.00 became 10,500.00 and 3,500.00: 75% and 25%, the same split as the expense lines. Each split line must carry the profit centre and segment of the expense it belongs to."},
+             {"n":"3","t":"Tx on every taxed line","d":"Expense and tax lines carry D7. The vendor line carries none in this layout."},
+             {"n":"4","t":"Business place","d":"One value for the whole document, the same on every line, and required on a Thai document with tax because returns are filed per branch."},
+             {"n":"5","t":"LC2 and LC3","d":"Each column has to total 0.00 on its own. 214,000.00 ÷ 36.50 = 5,863.01 on each side."},
+             {"n":"6","t":"Taxes","d":"The ledger view shows tax amounts but not the base. The base is behind this button."}
+           ]}
+          </script>
+        </figure>
+      </div>
+
+      <div class="sp-step" id="fb03-5" data-k="5" data-t="Taxes">
+        <h3 class="sp-title">Taxes: the base that the return will read</h3>
+        <p class="sp-note">The popup shows one row per tax code, not per split line. Base times rate must give the amount, within 0.01.</p>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: General Ledger View","menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+           "tools":["Taxes","Display Currency","Entry View","Other Ledger"],
+           "body":[
+             {"text":"Ledger 0L"},
+             {"pop":{"title":"Display Document: Tax Data","w":600,"body":[
+               {"form":[{"l":"Document Number","v":"1900000481","ro":1},{"l":"Display In","v":"THB","ro":1}],"cols":2,"lw":130},
+               {"h":"Tax items"},
+               {"grid":{"cols":[{"t":"G/L","co":"4","cop":"r"},{"t":"Tax Amount","r":1},{"t":"Tax Base","r":1},"Tx",{"t":"Tax Rate","r":1}],
+                 "rows":[["1540200",{"v":"14,000.00","r":1,"co":"2"},{"v":"200,000.00","r":1,"co":"1"},{"v":"D7","co":"3","cop":"r"},{"v":"7.000000","r":1}]]}}
+             ],"btns":[{"t":"Continue","emph":1},"Display Currency"]}}
+           ],
+           "status":false,
+           "cap":"Tax data of the sample.",
+           "callouts":[
+             {"n":"1","t":"Tax Base 200,000.00","d":"Sum of the lines that carry D7: 150,000.00 + 50,000.00. It must equal the amount before VAT on the vendor's tax invoice."},
+             {"n":"2","t":"Tax Amount 14,000.00","d":"200,000.00 × 7% = 14,000.00 exactly. A difference of 0.01 is rounding; more than that is a finding."},
+             {"n":"3","t":"One row, not two","d":"The tax table holds one row per code. The split into segments exists only in the ledger. Comparing the two is how I check the split."},
+             {"n":"4","t":"G/L 1540200","d":"Must be the account that the code's account key points to in the tax code's account settings. A different account here is a configuration finding, not an entry error."}
+           ]}
+          </script>
+        </figure>
+      </div>
+
+      <div class="sp-step" id="fb03-6" data-k="6" data-t="Withholding">
+        <h3 class="sp-title">Vendor line, Withholding Tax: an amount of zero that is right</h3>
+        <p class="sp-note">Double-click the vendor line, then <b>Withholding Tax</b>. The ledger view never shows the withholding base; only this popup and the table do.</p>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: General Ledger Item 1","menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
+           "tools":["Additional Data",{"t":"Withholding Tax","co":"1"}],
+           "body":[
+             {"form":[{"l":"Vendor","v":"1000234","ro":1,"d":"Domestic service company"},{"l":"Doc. No.","v":"1900000481","ro":1}],"cols":2,"lw":118},
+             {"pop":{"title":"Display Withholding Tax Information","w":700,"body":[
+               {"grid":{"dense":1,"cols":["Name of WTax Type","W/tax code",{"t":"W/Tax Base","r":1},{"t":"W/Tax Amt","r":1},{"t":"W/Tax Base LC","r":1},{"t":"W/Tax Amnt LC","r":1}],
+                 "rows":[
+                   ["Deduct at invoice (W1)","",{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}],
+                   {"sel":1,"c":[{"v":"Deduct at payment (W2)","co":"2","cop":"r"},{"v":"S3","co":"2","cop":"r"},{"v":"200,000.00","r":1,"co":"3"},{"v":"0.00","r":1,"co":"4"},{"v":"200,000.00","r":1},{"v":"0.00","r":1}]}
+                 ]}}
+             ],"btns":[{"t":"Continue","emph":1},"Cancel"]}}
+           ],
+           "status":false,
+           "cap":"Withholding information of the vendor line of the sample invoice.",
+           "callouts":[
+             {"n":"1","t":"Withholding Tax","d":"Only on the vendor line. On a customer document the same button sits on the customer line."},
+             {"n":"2","t":"Type W2, code S3","d":"Type decides when it is deducted and which return it goes to; code decides the income type and the rate. Both must match the scenario."},
+             {"n":"3","t":"Base 200,000.00","d":"The amount before VAT. If it read 214,000.00, the VAT had been taken into the base."},
+             {"n":"4","t":"Amount 0.00","d":"Normal for an at-payment type: the amount is created by the payment. I do not call this a missing withholding until I have looked at the payment."}
+           ]}
+          </script>
+        </figure>
+        <div class="xt-box is-ok"><b>What the six views gave me</b>Identity from the header, posting keys from the entry view, split, segment, business place and currencies from the ledger view, base from Taxes, withholding from the vendor line. No single view holds all of it.</div>
+      </div>
+
+    </div>
+  </div>
+</article>
+
+<!-- ================= 5 · FIELD CHECKLIST ================= -->
+<article class="xt-sec" id="fields" aria-labelledby="fields-h">
+  <span class="xt-tag">Field checklist</span>
+  <h2 class="xt-h2" id="fields-h">Sixteen fields, from header to universal journal, <em>one rule for each.</em></h2>
+  <p class="xt-p">All but one of the fields I check live in five tables; the partner's branch code comes from the business partner. Pick a layer in the figure to see what I read there. The table below is the same list in reading order, with the failure I meet most often.</p>
+
+  <div class="xf" data-fig="document"><script type="application/json">
+  {"label":"What I check on each layer of an FI document: header, line items, tax data, withholding data and the universal journal with three currencies","fallback":"BKPF header: key, document type, dates, reference, reversal. BSEG line items: posting key, tax code, business place, cost object. BSET tax data: code, base, amount, account in three currencies. WITH_ITEM withholding: type, code, recipient type, base, amount. ACDOCA universal journal: ledger, profit centre, segment, LC1, LC2, LC3.",
+   "paths":[
+     {"t":"Tax base","ids":["BSEG","BSET"],"d":"The base in BSET is the sum of the BSEG lines that carry the same tax code. When the base is wrong, look for the line with the wrong code."},
+     {"t":"Withholding at payment","ids":["BSEG","WITH_ITEM","ACDOCA"],"d":"The invoice's vendor line holds type, code and base with amount zero. The payment writes the amount to WITH_ITEM and a withholding line to ACDOCA, split like the invoice."}
+   ],
+   "info":{
+     "BKPF":{"h":"BKPF · document header","sub":"one row per document · BUKRS + BELNR + GJAHR","f":[["BUKRS · BELNR · GJAHR","the key; all three go into the written result"],["BLART","document type fits the step: KR, KZ, DR, RE"],["BLDAT","document date = date on the tax invoice"],["BUDAT","posting date: period and, usually, the rate"],["AWTYP · AWKEY","points back to the step's source document"],["STBLG","reversed with: must be blank"]],"p":"I read the header to prove identity, not tax. A wrong document checked perfectly is still a wrong check."},
+     "BSEG":{"h":"BSEG · line items","sub":"the document as entered, before splitting","f":[["BSCHL","posting key: 31 vendor invoice, 25 vendor payment, 01 customer invoice"],["MWSKZ","tax code as the scenario prescribes, and fitting the item"],["BUPLA","business place: one value, every line, Thai documents with tax"],["KOSTL · AUFNR","one real cost object per expense line"],["LIFNR · KUNNR","the partner whose branch code I check in BP"]],"p":"Where entry errors start: a code copied from a template, a business place left blank on one line."},
+     "BSET":{"h":"BSET · tax data","sub":"one row per tax code and account key","f":[["MWSKZ · KTOSL","code and account key"],["HKONT","tax account = the account of the key in the code's settings"],["FWBAS · FWSTE","base and tax in document currency"],["HWBAS · HWSTE","base and tax in LC1, what the Thai VAT report prints"],["H2BAS · H3BAS","LC2 and LC3 values of the same row"]],"p":"Rule: base = sum of the lines with that code; tax = base × rate, within 0.01. I compare document currency first, then local currency."},
+     "WITH_ITEM":{"h":"WITH_ITEM · withholding data","sub":"one row per partner line and withholding type","f":[["WITHT","type: when it is deducted, which return it feeds"],["WT_WITHCD","code: income type and rate"],["QSREC","recipient type, must pair with the type and the form"],["WT_QSSHB · WT_QBSHB","base and amount in document currency"],["WT_QSSHH · WT_QBSHH","base and amount in LC1, what the certificate prints"]],"p":"Rule: base excludes VAT; amount = base × rate. An at-payment type shows zero on the invoice and the real amount on the payment."},
+     "ACDOCA":{"h":"ACDOCA · universal journal","sub":"one row per ledger line, after splitting","f":[["RLDNR","ledger: filter 0L or you count every line twice"],["PRCTR · SEGMENT","follow each line's real cost object; the same in every ledger"],["RCNTR","cost centre (not KOSTL in this table)"],["KTOSL","account key; WIT marks the withholding line"],["WSL · HSL · KSL · OSL","document currency, LC1, LC2, LC3: each sums to zero"]],"p":"Where segment and currency mistakes show. Split tax lines get their profit centre from the lines they were split from."}
+   },
+   "home":{"h":"Pick a layer","p":"Each plate is one table of the same posting. Pick one to see the fields I read there and the rule I hold each field to, or trace one of the two paths above."}}
+  </script></div>
+
+  <h3 class="xt-h3">The checklist, layer by layer</h3>
+  <div class="xt-tablewrap"><table class="xt-table vt-check">
+    <thead><tr><th>Layer</th><th>Field · where I read it</th><th>Rule</th><th>Usual failure</th></tr></thead>
+    <tbody>
+      <tr><td>Header</td><td class="m">Company code, posting date · BKPF-BUKRS, BUDAT</td><td>Match the step; the company code sets the country rules.</td><td>Script names another company code.</td></tr>
+      <tr><td>Header</td><td class="m">Reference key · BKPF-AWKEY</td><td>Points to the step's source document.</td><td>Material document read as the FI document.</td></tr>
+      <tr><td>Header</td><td class="m">Reversed with · BKPF-STBLG</td><td>Blank.</td><td>A reversed document reviewed and passed.</td></tr>
+      <tr><td>Partner</td><td class="m">Branch code · BP, Thai tax number</td><td>Equals the branch on the partner's tax invoice; head office 00000.</td><td>Master not updated: data, not a defect.</td></tr>
+      <tr><td>Line</td><td class="m">Tax code · BSEG-MWSKZ, column Tx</td><td>As the scenario prescribes and right for the item: goods V7, domestic service D7, foreign service S7.</td><td>Copied from the order or a template.</td></tr>
+      <tr><td>Line</td><td class="m">Business place · BSEG-BUPLA</td><td>One value, every line; required on Thai documents with tax.</td><td>Blank on a taxed Thai document.</td></tr>
+      <tr><td>Line</td><td class="m">Cost object · cost centre, order, WBS</td><td>One real cost object per expense line.</td><td>A statistical order read as the real object.</td></tr>
+      <tr class="is-hl"><td>Tax</td><td class="m">Tax base · BSET-FWBAS, HWBAS</td><td>Sum of the lines with that code = amount before VAT on the invoice.</td><td>A wrongly coded line joins the base.</td></tr>
+      <tr class="is-hl"><td>Tax</td><td class="m">Tax amount · BSET-FWSTE, HWSTE</td><td>Base × rate, difference at most 0.01.</td><td>Tax keyed by hand and a warning passed.</td></tr>
+      <tr><td>Tax</td><td class="m">Tax account · BSET-HKONT</td><td>The account of the code's account key.</td><td>Configuration changed under the test.</td></tr>
+      <tr><td>Withholding</td><td class="m">Type and recipient type · WITHT, QSREC</td><td>A pair matching the payee and the form: PND3, PND53, PND54.</td><td>Unpaired: drops out of the return.</td></tr>
+      <tr><td>Withholding</td><td class="m">Code · WT_WITHCD</td><td>As the scenario prescribes; its rate.</td><td>A rent code on a service, or a code filled on a goods purchase.</td></tr>
+      <tr class="is-hl"><td>Withholding</td><td class="m">Base and amount · WT_QSSHB, WT_QBSHB</td><td>Base excludes VAT; amount = base × rate; zero on the invoice if at payment.</td><td>Base taken from the gross.</td></tr>
+      <tr><td>Ledger</td><td class="m">Ledger · ACDOCA-RLDNR</td><td>Evidence from 0L; segment the same in the other ledger.</td><td>Tax ledger captured as 0L.</td></tr>
+      <tr class="is-hl"><td>Ledger</td><td class="m">Profit centre, segment · PRCTR, SEGMENT</td><td>Follow each line's real cost object, split lines included.</td><td>Split tax line on the other profit centre.</td></tr>
+      <tr><td>Ledger</td><td class="m">LC1, LC2, LC3 · HSL, KSL, OSL</td><td>Each sums to zero; rate of the right date.</td><td>A column at the wrong date's rate.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="xt-h3">The same document in the tables</h3>
+  <p class="xt-p">With many documents I read the tables in <code class="tk">SE16N</code> for all of them at once, then capture FB03 per document. The sample, table by table:</p>
+
+  <div class="sp" data-label="The sample in SE16N" data-next="Next table" data-all="Show all tables" id="lab-tables">
+    <div class="sp-stage">
+
+      <div class="sp-step" id="tab-1" data-k="1" data-t="BKPF">
+        <h3 class="sp-title">BKPF: one row, six fields that prove identity</h3>
+        <p class="sp-note">Selected by company code and reference key: the fastest way from a logistics document number to its FI document.</p>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"SE16N","title":"Display of Entries Found","menu":["Table Entry","Edit","Goto","Settings","System","Help"],
+           "tools":["Details","|","Sort Ascending","Filter","Total"],
+           "body":[
+             {"text":"Table to be searched: BKPF · Number of hits: 1"},
+             {"grid":{"dense":1,"cols":["BUKRS",{"t":"BELNR","co":"1"},"GJAHR","BLART",{"t":"BLDAT","co":"2"},"BUDAT","WAERS",{"t":"AWTYP","co":"3"},"AWKEY",{"t":"STBLG","co":"4"}],
+               "rows":[["TH01","1900000481","2026","KR","06.11.2026","09.11.2026","THB","BKPF","1900000481TH012026",""]]}}
+           ],
+           "status":false,
+           "cap":"BKPF row of the sample, technical field names as headings.",
+           "callouts":[
+             {"n":"1","t":"BELNR","d":"With BUKRS and GJAHR, the key every other table joins on. I never join the tax tables on the line number."},
+             {"n":"2","t":"BLDAT and BUDAT","d":"Document date three days before posting date. Normal for an invoice; I note it because the tax-invoice date can drive the rate of a foreign-currency tax line."},
+             {"n":"3","t":"AWTYP and AWKEY","d":"Origin of the document. To find the FI document of a goods receipt I select on AWKEY = material document number plus year."},
+             {"n":"4","t":"STBLG blank","d":"Not reversed. In a batch of fifty documents this column is the fastest way to spot the one that was."}
+           ]}
+          </script>
+        </figure>
+      </div>
+
+      <div class="sp-step" id="tab-2" data-k="2" data-t="BSET">
+        <h3 class="sp-title">BSET: the tax row in three currencies</h3>
+        <p class="sp-note">One row for D7. The return reads the local-currency columns.</p>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"SE16N","title":"Display of Entries Found","menu":["Table Entry","Edit","Goto","Settings","System","Help"],
+           "tools":["Details","|","Sort Ascending","Filter","Total"],
+           "body":[
+             {"text":"Table to be searched: BSET · Number of hits: 1"},
+             {"grid":{"dense":1,"cols":["BELNR","BUZEI",{"t":"MWSKZ","co":"1"},{"t":"HKONT","co":"2"},{"t":"FWBAS","r":1,"co":"3"},{"t":"FWSTE","r":1},{"t":"HWBAS","r":1},{"t":"HWSTE","r":1},{"t":"H2BAS","r":1,"co":"4"},{"t":"H2STE","r":1}],
+               "rows":[["1900000481","004","D7","1540200",{"v":"200,000.00","r":1},{"v":"14,000.00","r":1},{"v":"200,000.00","r":1},{"v":"14,000.00","r":1},{"v":"5,479.45","r":1},{"v":"383.56","r":1}]]}}
+           ],
+           "status":false,
+           "cap":"BSET row of the sample.",
+           "callouts":[
+             {"n":"1","t":"MWSKZ D7","d":"One code, one row. Two codes in one document give two rows; I check each base separately and never add them together."},
+             {"n":"2","t":"HKONT 1540200","d":"The deferred input VAT account. When the payment is made, a separate transfer moves the amount to input VAT; that transfer is its own document to check."},
+             {"n":"3","t":"FWBAS and FWSTE","d":"Document currency first. On a THB document they equal the LC1 columns beside them."},
+             {"n":"4","t":"H2BAS and H2STE","d":"The same base and tax in LC2: 200,000.00 ÷ 36.50 = 5,479.45 and 14,000.00 ÷ 36.50 = 383.56."}
+           ]}
+          </script>
+        </figure>
+      </div>
+
+      <div class="sp-step" id="tab-3" data-k="3" data-t="WITH_ITEM">
+        <h3 class="sp-title">WITH_ITEM: type, code, recipient type, base</h3>
+        <p class="sp-note">The rows the withholding reports and certificates read: one per withholding type of the vendor line.</p>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"SE16N","title":"Display of Entries Found","menu":["Table Entry","Edit","Goto","Settings","System","Help"],
+           "tools":["Details","|","Sort Ascending","Filter","Total"],
+           "body":[
+             {"text":"Table to be searched: WITH_ITEM · Number of hits: 2"},
+             {"grid":{"dense":1,"cols":["BELNR","BUZEI",{"t":"WITHT","co":"1"},"WT_WITHCD",{"t":"QSREC","co":"2"},{"t":"WT_QSSHB","r":1,"co":"3"},{"t":"WT_QBSHB","r":1},{"t":"WT_QSSHH","r":1},{"t":"WT_QBSHH","r":1}],
+               "rows":[["1900000481","001","W1","","53",{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}],
+                 ["1900000481","001","W2","S3","53",{"v":"200,000.00-","r":1},{"v":"0.00","r":1},{"v":"200,000.00-","r":1},{"v":"0.00","r":1}]]}}
+           ],
+           "status":false,
+           "cap":"WITH_ITEM rows of the sample invoice. Line 001 is the vendor line.",
+           "callouts":[
+             {"n":"1","t":"WITHT W1 and W2","d":"One row per type the vendor master offers. W1 has no code and zeros: offered, left empty, so it does not count. W2 with code S3 is the row to check."},
+             {"n":"2","t":"QSREC 53","d":"Recipient type for a Thai company as payee: the payer reports the withholding on PND53. Type and recipient type have to belong to the same form, or the item disappears from the return."},
+             {"n":"3","t":"WT_QSSHB 200,000.00-","d":"The base, net of VAT, signed like the vendor line. WT_QBSHB is the amount: zero until the payment."}
+           ]}
+          </script>
+        </figure>
+      </div>
+
+    </div>
+  </div>
+</article>
+
+<!-- ================= 6 · EXPECTED VALUES ================= -->
+<article class="xt-sec" id="expected" aria-labelledby="expected-h">
+  <span class="xt-tag">Expected values</span>
+  <h2 class="xt-h2" id="expected-h">Expected values are computed, <em>never read off the screen you are checking.</em></h2>
+  <p class="xt-p">If I open the document first, I end up agreeing with it. So I compute every number from the scenario before I look. Five rules cover almost every posting.</p>
+  <div class="xt-grid vt-five">
+    <div class="xt-card"><span class="k">Rule 1</span><h3>VAT from the base</h3><p>Tax = base × rate, rounded to two decimals; the posted amount may differ by 0.01 at most. 200,000.00 × 7% = 14,000.00.</p></div>
+    <div class="xt-card"><span class="k">Rule 2</span><h3>Withholding from the base, never the gross</h3><p>3% of 200,000.00 is 6,000.00. 3% of 214,000.00 is 6,420.00, which is wrong by 420.00, the withholding on the VAT.</p></div>
+    <div class="xt-card"><span class="k">Rule 3</span><h3>Divide, then round</h3><p>LC2 = 214,000.00 ÷ 36.50 = 5,863.01. Multiplying back, 5,863.01 × 36.50 = 213,999.865: the rounded value hides about 0.13 THB. I never check a conversion in reverse.</p></div>
+    <div class="xt-card"><span class="k">Rule 4</span><h3>The rate of the right date</h3><p>Normally the posting date. Some lines, such as VAT on a foreign-currency invoice, can follow their own date rule. I check the agreed currency rules before I call a rate wrong.</p></div>
+    <div class="xt-card"><span class="k">Rule 5</span><h3>Prorate split lines, last line takes the rest</h3><p>Split amounts follow the share of the base lines: 75% of 14,000.00 is 10,500.00, so the other line is 3,500.00. Compute the last part as the remainder, so the parts always add up.</p></div>
+  </div>
+
+  <div class="xc"><script type="application/json">
+  {"title":"Expected values: what the reviewer writes down before opening FB03",
+   "inputs":[
+     {"k":"base","l":"Base, before VAT","v":200000,"unit":"doc. currency"},
+     {"k":"vat","l":"VAT rate","opts":[["7%",7],["0%",0]]},
+     {"k":"wht","l":"Withholding code","opts":[["none",0],["S3 · service 3%",3],["R5 · rent 5%",5],["F15 · foreign service 15%",15]],"sel":1},
+     {"k":"cur","l":"Document currency","opts":[["THB",1],["USD",2]]},
+     {"k":"rate","l":"Rate, THB per USD, on the right date","v":36.5},
+     {"k":"share","l":"Share of the base on SEG-A","v":75,"unit":"%"}],
+   "out":[
+     {"k":"tax","l":"VAT amount","f":"round(base*vat/100,2)","cls":"key","unit":"doc."},
+     {"k":"gross","l":"Invoice total","f":"base+tax","unit":"doc."},
+     {"k":"wt","l":"Withholding amount (from the base)","f":"round(base*wht/100,2)","cls":"key","unit":"doc."},
+     {"l":"Withholding if the base wrongly includes VAT","f":"round(gross*wht/100,2)","cls":"bad","unit":"doc."},
+     {"l":"Paid to the vendor","f":"gross-wt","unit":"doc."},
+     {"k":"taxa","l":"VAT split line, SEG-A","f":"round(tax*share/100,2)","unit":"doc."},
+     {"l":"VAT split line, SEG-B (the remainder)","f":"tax-taxa","unit":"doc."},
+     {"k":"wta","l":"Withholding line at payment, SEG-A","f":"round(wt*share/100,2)","unit":"doc."},
+     {"l":"Withholding line at payment, SEG-B","f":"wt-wta","unit":"doc."},
+     {"l":"Invoice total in LC1 (THB)","f":"cur == 1 ? gross : round(gross*rate,2)","unit":"THB"},
+     {"l":"Invoice total in LC2 (USD)","f":"cur == 1 ? round(gross/rate,2) : gross","unit":"USD"},
+     {"l":"VAT in LC1 (THB)","f":"cur == 1 ? tax : round(tax*rate,2)","unit":"THB"},
+     {"l":"How LC1 is reached","f":"cur == 1 ? 'Document is in THB: LC1 equals the document amount on every line' : 'Document amount times the rate of the right date, rounded per line'","text":true}],
+   "note":"Defaults reproduce the lab document: 200,000.00 THB, 7% VAT, S3 at payment, 75% on SEG-A, 36.50 THB per USD. Switch to USD to see LC1 and LC2 change places."}
+  </script></div>
+
+  <h3 class="xt-h3">The payment: where the withholding amount is born</h3>
+  <p class="xt-p">On 30.11.2026 the invoice is paid with <code class="tk">F-53</code>, payment 1500000252. The vendor is cleared at the full 214,000.00, the bank pays out less, and the withholding line takes the difference. Post it line by line: the beam only levels when the withholding is computed from the base.</p>
+
+  <div class="jx"><script type="application/json">
+  {"title":"Payment 1500000252: clears invoice 1900000481, withholding S3 at payment","cur":"THB","dec":2,
+   "lines":[
+     {"pk":"25","acct":"2100100 Vendor 1000234","dr":214000,"note":"Clears the invoice in full: 200,000.00 + 14,000.00 VAT"},
+     {"pk":"50","acct":"1110100 Bank","cr":208000,"note":"214,000.00 less 6,000.00 withheld"},
+     {"pk":"50","acct":"2160100 WHT payable","tx":"","cr":6000,"note":"3% of the 200,000.00 base, not of the 214,000.00 gross"}],
+   "note":"In the ledger view each of these three lines is split again, 75% to SEG-A and 25% to SEG-B, following the invoice it clears.",
+   "done":"Balanced: 214,000.00 on each side. The deferred VAT of 14,000.00 does not move in this document; a separate transfer document moves it to input VAT, and I check that one as its own Pattern 3 document."}
+  </script></div>
+
+  <p class="xt-p">The beam proves the arithmetic; it does not prove the split. For that I read the payment in <code class="tk is-t">ACDOCA</code>, filtered on the leading ledger, and compare each line with the shares I wrote down before.</p>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"SE16N","title":"Display of Entries Found","menu":["Table Entry","Edit","Goto","Settings","System","Help"],
+     "tools":["Details","|","Sort Ascending","Filter",{"t":"Total","co":"5"}],
+     "body":[
+       {"text":"Table to be searched: ACDOCA · Number of hits: 6"},
+       {"grid":{"dense":1,"cols":[{"t":"RLDNR","co":"1"},"BELNR","DOCLN","RACCT",{"t":"KTOSL","co":"2"},"PRCTR",{"t":"SEGMENT","co":"3"},{"t":"HSL","r":1},{"t":"KSL","r":1,"co":"4"}],
+         "rows":[
+           ["0L","1500000252","000001","2100100","","1010","SEG-A",{"v":"160,500.00","r":1},{"v":"4,397.26","r":1}],
+           ["0L","1500000252","000002","2100100","","2010","SEG-B",{"v":"53,500.00","r":1},{"v":"1,465.75","r":1}],
+           ["0L","1500000252","000003","1110100","","1010","SEG-A",{"v":"156,000.00-","r":1},{"v":"4,273.97-","r":1}],
+           ["0L","1500000252","000004","1110100","","2010","SEG-B",{"v":"52,000.00-","r":1},{"v":"1,424.65-","r":1,"co":"4"}],
+           ["0L","1500000252","000005","2160100","WIT","1010","SEG-A",{"v":"4,500.00-","r":1,"co":"3"},{"v":"123.29-","r":1}],
+           ["0L","1500000252","000006","2160100","WIT","2010","SEG-B",{"v":"1,500.00-","r":1,"co":"3"},{"v":"41.10-","r":1}],
+           {"total":1,"c":["","","","","","","",{"v":"0.00","r":1},{"v":"0.00","r":1}]}
+         ]}}
+     ],
+     "status":false,
+     "cap":"The payment in the universal journal, leading ledger only.",
+     "callouts":[
+       {"n":"1","t":"RLDNR = 0L","d":"Filtered on purpose. Without it the same lines come back once per ledger and every total doubles."},
+       {"n":"2","t":"KTOSL WIT","d":"Marks the withholding lines. It is the key to filter on when I want the withholding of a payment by profit centre."},
+       {"n":"3","t":"Withholding split 4,500.00 and 1,500.00","d":"75% and 25% of 6,000.00, the shares of the invoice it clears. My expected values said so before I opened the table."},
+       {"n":"4","t":"1,424.65, not 1,424.66","d":"52,000.00 ÷ 36.50 is 1,424.66. One line absorbs a cent so that SEG-B nets to zero in LC2. A one-cent difference that keeps the column at zero is rounding, not a finding."},
+       {"n":"5","t":"Total","d":"HSL and KSL both total 0.00 for the document and ledger. I total per document, never across a batch."}
+     ]}
+    </script>
+  </figure>
+  <p class="xt-p">Which rate and which date each currency uses is the subject of the next lesson. Here one habit is enough: compute per line from the document amount, then compare.</p>
+</article>
+
+<!-- ================= 7 · CLASSIFY ================= -->
+<article class="xt-sec" id="classify" aria-labelledby="classify-h">
+  <span class="xt-tag">Classify</span>
+  <h2 class="xt-h2" id="classify-h">A variance is not a defect <em>until it has been classified.</em></h2>
+  <p class="xt-p">A difference between posted and expected has four possible explanations, and only one is a defect. Raising the other three costs every team a day and the reviewer credibility. Before I write anything I look the variance up in the team's list of agreed design decisions, and I try to reproduce it on a second document that differs in one variable only.</p>
+  <div class="xt-grid">
+    <div class="xt-card"><span class="k">Defect</span><h3>The system breaks its own design</h3><p>A split tax line showed SEG-A in the tax ledger and SEG-B in the leading ledger. Design says the same in every ledger, the data was right, a second document repeated it.</p></div>
+    <div class="xt-card"><span class="k">Agreed design decision</span><h3>Looks wrong, was decided</h3><p>A withholding report filtered by profit centre printed each matching item at its full base, no proration. The decision list said: by design. Not raised.</p></div>
+    <div class="xt-card"><span class="k">Test-data problem</span><h3>The system did what it was told</h3><p>An invoice carried a service tax code on goods. It had copied it faithfully from the purchase order. The step owner fixes the order and re-posts.</p></div>
+    <div class="xt-card"><span class="k">Reviewer error</span><h3>My expected value was wrong</h3><p>I drafted a defect for a failed posting, blaming a missing setting. Then I read the actual message: it was about the segment. Withdrawn the same hour, in writing.</p></div>
+  </div>
+  <div class="xt-box is-tip"><b>From practice</b>If the same behaviour already existed in the old system and the scope did not ask to change it, it is support work, not a project defect. I check that before I write, not after someone asks.</div>
+
+  <div class="xc"><script type="application/json">
+  {"title":"Variance found: what is it?",
+   "inputs":[
+     {"k":"design","l":"Does the posted value match the functional design?","opts":[["No, design differs",0],["Yes, as designed",1],["Design not read yet",2]]},
+     {"k":"data","l":"Was the step posted with the data the script prescribes?","opts":[["Yes",1],["No, other data",0]]},
+     {"k":"agreed","l":"Is it on the list of agreed decisions?","opts":[["No",0],["Yes",1]]},
+     {"k":"repro","l":"Does a second document, differing in one variable, show it too?","opts":[["Yes",1],["No",0],["Not tried yet",2]]}],
+   "out":[
+     {"l":"Class","f":"agreed == 1 ? 'Agreed design decision' : data == 0 ? 'Test-data problem' : design == 2 ? 'Not classified yet' : design == 1 ? 'Reviewer error' : repro == 1 ? 'Defect' : repro == 2 ? 'Probable defect, not yet proven' : 'Not reproducible'","text":true,"cls":"key"},
+     {"l":"Next action","f":"agreed == 1 ? 'Pass the step. Quote the decision in the actual result so the next reviewer does not raise it again.' : data == 0 ? 'No defect. Tell the step owner which value differs from the script and ask for a new posting. Check the new document from the start.' : design == 2 ? 'Read the functional design for this field first. Without it there is no expected value, only an opinion.' : design == 1 ? 'Recompute your expected value. If you already wrote a finding, withdraw it now, in writing, in the same place.' : repro == 1 ? 'Open one defect on one anchor document: action wanted, expected against actual, the arithmetic, the evidence.' : repro == 2 ? 'Find a second document that differs in one variable and check it before writing.' : 'Look for what makes the first document special: its data, its date, its master records. Do not raise it yet.'","text":true}],
+   "note":"The order of the questions is the order I ask them. An agreed decision ends the discussion; wrong input data ends it next."}
+  </script></div>
+</article>
+
+<!-- ================= 8 · EVIDENCE AND VERDICT ================= -->
+<article class="xt-sec" id="evidence" aria-labelledby="evidence-h">
+  <span class="xt-tag">Evidence and verdict</span>
+  <h2 class="xt-h2" id="evidence-h">Evidence a stranger can verify, <em>and a verdict that leads with the action.</em></h2>
+  <p class="xt-p">My team lead asks three questions of every finding: what is the problem, what is the right value and how is it calculated, and can I see it? The evidence standard makes the third answer yes for someone who was not there.</p>
+  <ul class="vt-rules">
+    <li><b>One block per step.</b> Each script step gets its own evidence block, in the order of the argument.</li>
+    <li><b>One document per claim.</b> A finding names one anchor document; a second one is a reproduction, not a bundle.</li>
+    <li><b>The whole screen, sharp.</b> System bar visible, pointer aside, no zoomed composites, popups as they appear.</li>
+    <li><b>The ledger view, zoomed out.</b> Ledger 0L, with tax code, withholding, business place, branch code and segment in one picture.</li>
+    <li><b>Tight red boxes.</b> Each box frames the value named in the text and nothing else.</li>
+    <li><b>One-line captions.</b> Ending “as expected result” when it passes. “FI document”, not an abbreviation.</li>
+  </ul>
+  <p class="xt-p">The fourth rule needs one piece of preparation. A default layout rarely shows every tax field in one picture, so I build my own once and use it for every capture.</p>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FB03","title":"Display Document: General Ledger View","menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+     "tools":["Taxes","Display Currency","Entry View","Other Ledger"],
+     "body":[
+       {"text":"Ledger 0L"},
+       {"pop":{"title":"Change Layout","w":640,"body":[
+         {"tabs":["Displayed Columns","Sort Order","Filter","View","Display"],"on":0},
+         {"cols":[
+           [{"h":"Column Content"},{"grid":{"dense":1,"cols":["Column Name"],"rows":[["Account"],["Description"],["Amount"],{"co":"1","cop":"r","c":["Tax Code"]},{"co":"1","cop":"r","c":["Withholding Tax"]},{"co":"1","cop":"r","c":["Business Place"]},["Cost Center"],["Profit Center"],{"co":"1","cop":"r","c":["Segment"]},["Amount in LC2"],["Amount in LC3"]]}}],
+           [{"h":"Column Set"},{"grid":{"dense":1,"cols":["Column Name"],"rows":[{"co":"2","cop":"r","c":["Order"]},{"co":"2","cop":"r","c":["WBS Element"]},{"co":"2","cop":"r","c":["Network"]},["Assignment"],["Text"],["Partner Profit Center"]]}}]
+         ]}
+       ],"btns":[{"t":"Transfer","emph":1},{"t":"Save Layout","co":"3"},"Cancel"]}}
+     ],
+     "status":false,
+     "cap":"Setting up the ledger view once, so every capture shows the tax fields in one picture.",
+     "callouts":[
+       {"n":"1","t":"The tax columns","d":"Tax code, withholding, business place and segment move into the displayed columns. Without them the picture cannot prove the fields the verdict names."},
+       {"n":"2","t":"Cost objects on demand","d":"Order, WBS element and network stay in the column set and come out when a line is posted to one of them, because segment follows the real cost object."},
+       {"n":"3","t":"Save Layout under your own name","d":"Never over a shared layout that other testers rely on. Overwriting it changes their evidence without telling them."}
+     ]}
+    </script>
+  </figure>
+
+  <p class="xt-p">With the layout in place, the captures go into the evidence block in the order of the argument. Here are the six parts of the block for the sample invoice, shuffled: put them back in order.</p>
+  <div class="xo"><script type="application/json">
+  {"title":"Capture the evidence in order",
+   "items":["Source document screen that shows the FI document number","FB03 document header: reference key, reversed-with blank","FB03 general ledger view, ledger 0L, tax fields in one picture","Taxes popup and vendor-line withholding data: code, base, amount","Configuration proof: rate and tax account of the code","Actual result typed, then read back"],
+   "why":"The block follows the argument: first prove it is the right document, then show what it holds, then show what it should hold, then say so. A reader going top to bottom never meets a value before the document it belongs to."}
+  </script></div>
+
+  <h3 class="xt-h3">The written result</h3>
+  <p class="xt-p">The first line is always the FI document number. I left it out once; now I read every cell back after typing it. A pass is short and in the agreed wording.</p>
+  <div class="vt-out" aria-label="Actual result text for the sample invoice">
+    <span class="vt-k">Accounting Document:</span> 1900000481<br>Company Code: TH01 · Fiscal Year: 2026<br><br>Tax Code D7, Tax Base 200,000.00, Tax Amount 14,000.00 (= base × 7%, per tax code settings). WHT type W2, code S3, base 200,000.00; amount posts at payment.<br>Business Place 0001 per test data; BP Branch Code 00000 = BP master.<br>Segment SEG-A and SEG-B per cost centre on all lines.<br><span class="vt-k">All line items have correct TAX parameters, as expected result.</span>
+  </div>
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Situation</th><th>N/A wording I use</th></tr></thead>
+    <tbody>
+      <tr><td>Goods receipt, goods issue, stock posting</td><td class="m">N/A - material document, no tax line</td></tr>
+      <tr><td>Invoice without withholding</td><td class="m">N/A - no WHT on this document</td></tr>
+      <tr><td>Withholding deducted at payment</td><td class="m">WHT type/code correct; amount posts at payment</td></tr>
+      <tr><td>No partner line</td><td class="m">BP Branch Code N/A - no vendor / customer line</td></tr>
+      <tr><td>Non-Thai company code</td><td class="m">Business Place / BP Branch Code N/A - Thai company codes only</td></tr>
+    </tbody>
+  </table></div>
+  <div class="xt-box is-trap"><b>Trap</b>The N/A reason must fit the document. “Thai company codes only” on a Thai document, copied from the last block, tells the reader the check was not done.</div>
+
+  <h3 class="xt-h3">A defect note, written to be acted on</h3>
+  <p class="xt-p">A defect note opens with the action wanted, then expected against actual, the document and the reason. A likely cause goes in only if I reproduced it; otherwise the note states the facts and stops. The defect from the classification above:</p>
+  <div class="vt-out" aria-label="Sample defect note">
+    <span class="vt-k">Title:</span> Segment of split VAT line differs between leading ledger and tax ledger<br><span class="vt-k">Action wanted:</span> Please correct the segment of split tax lines in ledger 2L so it equals ledger 0L.<br><span class="vt-k">Document:</span> TH01 1900000489 2026, ledger line 000006, the input VAT split from the expense line on cost centre 201010.<br>However, Segment in ledger 2L shows SEG-A.<br>The expected value is SEG-B, as in ledger 0L: cost centre 201010 belongs to profit centre 2010, segment SEG-B.<br><span class="vt-k">Reproduced on:</span> TH01 1900000491 2026, same set-up, other vendor.<br><span class="vt-k">Evidence:</span> figure 1 ledger 0L, figure 2 ledger 2L, figure 3 cost centre master.
+  </div>
+</article>
+
+<!-- ================= 9 · PRACTICE ================= -->
+<article class="xt-sec" id="practice" aria-labelledby="practice-h">
+  <span class="xt-tag">Practice</span>
+  <h2 class="xt-h2" id="practice-h">Four documents, <em>one of them clean.</em></h2>
+  <p class="xt-p">Compute the expected values from each scenario first, then flag every value you would not sign off. A flag on a correct value counts against you, as a false defect would. Where one cause moves several values, flag it where it starts.</p>
+
+  <div class="sp" data-label="Review desk" data-next="Next document" data-all="Show all four" id="lab-review">
+    <div class="sp-stage">
+
+      <div class="sp-step" id="rev-1" data-k="1" data-t="Goods invoice">
+        <h3 class="sp-title">A supplier invoice for spare parts</h3>
+        <div class="xt-box is-tip"><b>Scenario</b>Company code TH01, posting date 12.11.2026. Spare parts (goods) from vendor 1000234, 60,000.00 THB plus 7% input VAT. Script: tax code V7, posting to input VAT 1540100. Goods purchase: no withholding. Cost centre 101010 (profit centre 1010, SEG-A). Business place 0001. LC2 at 36.50.</div>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: General Ledger View",
+           "review":{"ask":"Document 1 of 4. Click every value you would not sign off, then submit. Flag each error where it starts.","note":"Two errors from two different places. The tax code is an entry error: D7 is for services, where the claim waits for payment, and it also sent the VAT to the deferred account. The withholding came from the vendor master, which offers a type, and someone filled a code on a goods purchase. Both go back to the step owner as test-data problems."},
+           "body":[
+             {"text":"Ledger 0L · Document 1900000483 · TH01 · 2026 · THB"},
+             {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Tx","WT","BusPl","Cost Ctr","Profit Ctr","Segment",{"t":"LC2 Amount","r":1}],
+               "rows":[
+                 ["1","31","2100100","Trade payables, domestic",{"v":"62,400.00-","r":1,"dep":1},"","","0001","","1010","SEG-A",{"v":"1,709.59-","r":1,"dep":1}],
+                 ["2","40","6200100","Spare parts",{"v":"60,000.00","r":1},{"v":"D7","bug":"Spare parts are goods. Input VAT on goods is claimed on the invoice with V7. D7 is the deferred code for services.","fix":"V7"},"","0001","101010","1010","SEG-A",{"v":"1,643.84","r":1}],
+                 ["3","40",{"v":"1540200","dep":1},{"v":"Deferred input VAT","dep":1},{"v":"4,200.00","r":1},{"v":"D7","dep":1},"","0001","","1010","SEG-A",{"v":"115.07","r":1}],
+                 [{"v":"4","dep":1},{"v":"50","dep":1},{"v":"2160100","dep":1},{"v":"WHT payable","dep":1},{"v":"1,800.00-","r":1,"dep":1},"",{"v":"W1","bug":"A goods purchase carries no withholding. The vendor master offered type W1 and a code was filled at entry: 3% of 60,000.00 = 1,800.00 withheld for nothing.","fix":"(no withholding line)"},"0001","","1010","SEG-A",{"v":"49.32-","r":1,"dep":1}]
+               ]}}
+           ],
+           "status":false}
+          </script>
+        </figure>
+      </div>
+
+      <div class="sp-step" id="rev-2" data-k="2" data-t="Payment, WHT">
+        <h3 class="sp-title">A payment with withholding at payment</h3>
+        <div class="xt-box is-tip"><b>Scenario</b>Company code TH01, posting date 27.11.2026. Payment of invoice 1900000478: consulting service 120,000.00 THB plus 8,400.00 deferred VAT (D7), total 128,400.00, cost centre 101010 (profit centre 1010, SEG-A), business place 0001. The invoice's withholding data: type W2 (at payment), base 120,000.00, amount 0.00. Script: code S3, service 3%, recipient type 53. LC2 at 36.50.</div>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: General Ledger View",
+           "review":{"ask":"Document 2 of 4. Check the ledger lines and the withholding data of the vendor line. Flag each error where it starts.","note":"Expected: base 120,000.00, code S3, withholding 3,600.00, bank 124,800.00. The payment took the gross as base and a rent code: 128,400.00 × 5% = 6,420.00. Both were keyed in the payment's withholding data; the invoice carried the right base. The note to the step owner names both, with the arithmetic."},
+           "body":[
+             {"text":"Ledger 0L · Document 1500000254 · TH01 · 2026 · THB"},
+             {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"WT","BusPl","Profit Ctr","Segment",{"t":"LC2 Amount","r":1}],
+               "rows":[
+                 ["1","25","2100100","Trade payables, domestic",{"v":"128,400.00","r":1},"W2","0001","1010","SEG-A",{"v":"3,517.81","r":1}],
+                 ["2","50","1110100","Bank",{"v":"121,980.00-","r":1,"dep":1},"","0001","1010","SEG-A",{"v":"3,341.92-","r":1,"dep":1}],
+                 ["3","50","2160100","WHT payable",{"v":"6,420.00-","r":1,"dep":1},"W2","0001","1010","SEG-A",{"v":"175.89-","r":1,"dep":1}]
+               ]}},
+             {"box":"Withholding tax data, line 1","body":[
+               {"grid":{"dense":1,"cols":["Name of WTax Type","W/tax code","Recip. type",{"t":"W/Tax Base","r":1},{"t":"W/Tax Amt","r":1}],
+                 "rows":[["Deduct at payment (W2)",{"v":"R5","bug":"The scenario is a consulting service: code S3, 3%. R5 is the rent code.","fix":"S3"},"53",{"v":"128,400.00","r":1,"bug":"The withholding base is the amount before VAT: 120,000.00. 128,400.00 includes the 8,400.00 VAT.","fix":"120,000.00"},{"v":"6,420.00","r":1,"dep":1}]]}}
+             ]}
+           ],
+           "status":false}
+          </script>
+        </figure>
+      </div>
+
+      <div class="sp-step" id="rev-3" data-k="3" data-t="Customer invoice">
+        <h3 class="sp-title">A customer invoice for services</h3>
+        <div class="xt-box is-tip"><b>Scenario</b>Company code TH01, posting date 18.11.2026. Service revenue billed to customer 2000118, 45,000.00 THB plus 7% output VAT (O7). Profit centre 1010 (SEG-A). Business place 0001. The customer deducts 3% withholding when it pays; that is recorded at receipt. LC2 at 36.50.</div>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: General Ledger View",
+           "review":{"ask":"Document 3 of 4. Click every value you would not sign off, then submit.","clean":"Nothing to raise. 45,000.00 × 7% = 3,150.00, the base equals the revenue line, LC2 nets to zero (1,232.88 + 86.30 = 1,319.18), and the blank WT column is right because the customer's withholding belongs to the receipt. A revenue line with a profit centre and no cost centre is normal. Passing a clean document without inventing a finding is part of the job."},
+           "body":[
+             {"text":"Ledger 0L · Document 1900000485 · TH01 · 2026 · THB"},
+             {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Tx","WT","BusPl","Cost Ctr","Profit Ctr","Segment",{"t":"LC2 Amount","r":1}],
+               "rows":[
+                 ["1","01","1200100","Trade receivables",{"v":"48,150.00","r":1},"","","0001","","1010","SEG-A",{"v":"1,319.18","r":1}],
+                 ["2","50","4100100","Revenue, services",{"v":"45,000.00-","r":1},"O7","","0001","","1010","SEG-A",{"v":"1,232.88-","r":1}],
+                 ["3","50","2150100","Output VAT",{"v":"3,150.00-","r":1},"O7","","0001","","1010","SEG-A",{"v":"86.30-","r":1}]
+               ]}},
+             {"box":"Taxes","body":[
+               {"grid":{"dense":1,"cols":["G/L",{"t":"Tax Amount","r":1},{"t":"Tax Base","r":1},"Tx",{"t":"Tax Rate","r":1}],
+                 "rows":[["2150100",{"v":"3,150.00-","r":1},{"v":"45,000.00-","r":1},"O7",{"v":"7.000000","r":1}]]}}
+             ]}
+           ],
+           "status":false}
+          </script>
+        </figure>
+      </div>
+
+      <div class="sp-step" id="rev-4" data-k="4" data-t="USD invoice">
+        <h3 class="sp-title">A harder one: spare parts invoiced in USD</h3>
+        <div class="xt-box is-tip"><b>Scenario</b>Company code TH01, document date 10.11.2026, posting date 16.11.2026. Spare parts 4,000.00 USD plus 7% VAT (V7), domestic vendor 1000234, cost centre 101010 (SEG-A), business place 0001. Rule in this sample: every line translates at the rate of the posting date, 36.50 THB per USD; the rate on 10.11.2026 was 35.80. Agreed tax account for V7: 1540100, input VAT. LC2 is USD, so it equals the document amount.</div>
+        <figure class="sg-fig">
+          <script type="application/json">
+          {"tcode":"FB03","title":"Display Document: General Ledger View",
+           "review":{"ask":"Document 4 of 4. Check the header and every line. One cause can move a whole column: flag it where it starts.","note":"Divide LC1 by the amount on any line: 143,200.00 ÷ 4,000.00 = 35.80, the rate of the document date. The translation date was keyed as the document date, so every LC1 value is 2,996.00 short in total (156,220.00 against 153,224.00). That is an entry error. The tax account is a different layer: nobody keys the account of a tax line, it comes from the account determination of V7's account key. V7 landing on the deferred account goes to the configuration owner, with the tax account settings as evidence."},
+           "body":[
+             {"form":[{"l":"Document Number","v":"1900000487","ro":1},{"l":"Currency","v":"USD","ro":1},{"l":"Posting Date","v":"16.11.2026","ro":1},{"l":"Translation dte","v":"10.11.2026","ro":1,"bug":"The rule is the posting-date rate. The translation date was keyed as the document date, so the header rate became 35.80.","fix":"16.11.2026"},{"l":"Exchange Rate","v":"35.80000","ro":1,"dep":1}],"cols":3,"lw":118},
+             {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Crcy","Tx","BusPl","Cost Ctr","Segment",{"t":"LC1 Amount","r":1},{"t":"LC2 Amount","r":1}],
+               "rows":[
+                 ["1","31","2100100","Trade payables, domestic",{"v":"4,280.00-","r":1},"USD","","0001","","SEG-A",{"v":"153,224.00-","r":1,"dep":1},{"v":"4,280.00-","r":1}],
+                 ["2","40","6200100","Spare parts",{"v":"4,000.00","r":1},"USD","V7","0001","101010","SEG-A",{"v":"143,200.00","r":1,"dep":1},{"v":"4,000.00","r":1}],
+                 ["3","40",{"v":"1540200","bug":"V7 is claimable input VAT and should post to 1540100. 1540200 is the deferred input VAT account: the account determination of V7's account key points to the wrong account.","fix":"1540100"},{"v":"Deferred input VAT","dep":1},{"v":"280.00","r":1},"USD","V7","0001","","SEG-A",{"v":"10,024.00","r":1,"dep":1},{"v":"280.00","r":1}]
+               ]}}
+           ],
+           "status":false}
+          </script>
+        </figure>
+      </div>
+
+    </div>
+  </div>
+</article>
+
+<!-- ================= 10 · SELF-CHECK ================= -->
+<article class="xt-sec" id="check" aria-labelledby="check-h">
+  <span class="xt-tag">Self-check</span>
+  <h2 class="xt-h2" id="check-h">Eight judgement calls, <em>six to pass.</em></h2>
+  <div class="kq" data-pass="6"><script type="application/json">
+  [{"q":"An invoice shows withholding type W2, code S3, base 200,000.00 and amount 0.00. What do you write?","a":["Defect: the 3% withholding of 6,000.00 is missing from the invoice","Type and code correct; amount posts at payment. Then check the payment","Test-data problem: the vendor master offers the wrong withholding type"],"ok":1,"why":"An at-payment type always shows zero on the invoice. The amount is created by the payment, so that is where you check it. Calling the zero a defect is the most common false finding on invoices."},
+   {"q":"The entry view shows one VAT line of 14,000.00; the ledger view shows two, 10,500.00 and 3,500.00. Which view do you sign off from?","a":["The ledger view in 0L: only the split lines show each segment","The entry view: it matches the vendor's tax invoice line for line","Either view: both show the same 14,000.00 of VAT in total"],"ok":0,"why":"Document splitting happens after entry. Only the ledger view shows each split line with its profit centre and segment, and only ledger 0L is accepted as evidence."},
+   {"q":"Taxes shows code V7, base 120,000.00, tax 7,000.00. The paper invoice says 100,000.00 at 7% plus 20,000.00 without VAT. What do you look for first?","a":["A rounding difference","A wrong rate in the tax code","A line carrying V7 that should carry another code"],"ok":2,"why":"The base is the sum of all lines with the code. 120,000.00 is the taxed and the untaxed line together, so one line has the wrong code. The rate is fine: 7,000.00 was keyed from the paper."},
+   {"q":"A consulting invoice of 120,000.00 plus 8,400.00 VAT is paid with 3% withholding. What withholding amount do you expect?","a":["3,852.00","3,600.00","3,364.49"],"ok":1,"why":"Withholding is computed on the base before VAT: 120,000.00 × 3% = 3,600.00. 3,852.00 is 3% of the gross; the extra 252.00 is withholding on the VAT. 3,364.49 treats 120,000.00 as if it already included VAT and backs it out first: the base is already net."},
+   {"q":"Every LC1 value on a USD invoice divided by its amount gives 35.80. The posting-date rate is 36.50. Where do you flag it?","a":["On the header's translation date: it set the rate for every line","On every LC1 cell: each value is wrong, so each is a finding","On the vendor line's LC1: it is the total the others build"],"ok":0,"why":"One cause, one finding. All LC1 values follow from the header rate, so the finding is the translation date. Listing every cell makes one problem look like four."},
+   {"q":"You are sure a value is wrong and the input data matches the script. What do you do before writing a defect?","a":["Write it at once, with the evidence, while the details are fresh","Ask the configuration owner in chat whether a setting changed","Check the agreed decisions and reproduce it on a second document"],"ok":2,"why":"An agreed design decision is not a defect, and a variance seen on one document may come from that document's data. Two checks, then one defect with one anchor document."},
+   {"q":"The day after you raised a defect, you find the step was posted with another tax code than the script prescribes. What now?","a":["Keep it open: the posted result is still wrong, whatever the cause","Withdraw it in the same thread and ask for a new posting with the script's code","Lower its priority and wait for the developer's analysis"],"ok":1,"why":"It is a test-data problem: the system did what it was told. A defect left open, even at low priority, sends a developer looking for a bug that does not exist. Retracting fast and in writing keeps the defect list honest and your next finding credible."},
+   {"q":"Which capture counts as evidence for segment?","a":["FB03 entry view with the segment column added, full screen, segment boxed","FB03 general ledger view in ledger 2L, full screen, segment boxed","FB03 general ledger view in ledger 0L, full screen, segment boxed"],"ok":2,"why":"The entry view shows segment only on some lines, and 2L is the tax ledger. The leading ledger, with the value boxed and the screen whole, is what a stranger can verify."}]
+  </script></div>
+
+  <h3 class="xt-h3">Where to go next</h3>
+  <div class="xt-grid">
+    <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Lesson 9</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>Which rate and which date each currency uses, line by line: the rule behind practice document 4.</p></a>
+    <a class="xt-card" href="lesson-segment-derivation.html"><span class="k">Lesson 10</span><h3>How a line gets its segment</h3><p>The derivation behind every segment check on this page, including split lines.</p></a>
+    <a class="xt-card" href="sap-tax-machine.html"><span class="k">Story</span><h3>The Tax Machine: FI-Tax, end to end</h3><p>Where this review sits in the whole tax flow, with three more documents to review.</p></a>
+  </div>
+</article>
+
+  <div class="xt-pager" role="navigation" aria-label="Lessons">
+    <a href="lesson-tax-process-map.html"><small>← Previous</small><b>The tax process map, scenario by scenario</b></a>
+    <a href="lesson-three-currencies.html"><small>Next →</small><b>LC1, LC2, LC3 and the WHT FX adjustment</b></a>
+  </div>
+  <p class="xt-ribbon"><b>About this lesson</b> The method I use as tax reviewer in integration testing, described from my own working notes. Screens are recreated in HTML with sample data; no client system, configuration value or document is shown. The examples are rebuilt patterns with sample numbers, not copies of real findings.</p>
+</div>
+</main>
+
+<footer>
+  <p>© 2026 Chatree Kengpipat · SAP FI/CO &amp; ERP Implementation Consultant · Business Architecture Analyst</p>
+  <p>Bangkok · Thailand</p>
+  <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
+</footer>
+
+<script src="sap3d.js?v=1" defer></script>
+<script src="sap3d-figures.js?v=1" defer></script>
+<script src="sapkit.js?v=1" defer></script>
+<script src="search.js?v=14" defer></script>
+<script src="fx-flow.js?v=7" defer></script>
+</body>
+</html>

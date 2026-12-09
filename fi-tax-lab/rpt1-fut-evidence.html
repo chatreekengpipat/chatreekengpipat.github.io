@@ -110,7 +110,7 @@
 <link rel="stylesheet" href="../fx-depth.css?v=1">
 <script src="../fx-depth.js?v=1" defer></script>
 </head>
-<body data-page="tax-r074-fut">
+<body data-page="tax-rpt1-fut">
 <div class="wrap">
 
   <a class="crumb" href="index.html">← หน้ารวม (Hub)</a>
@@ -188,7 +188,7 @@
         <tr><td><code>AP2</code></td><td>WHT Certificate for Thailand &amp; Form No. 54</td><td>ไม่ใช่ตัวใช้งาน — สาย certificate (เคยเข้าใจผิดจากคำว่า “Form 54”)</td></tr>
         <tr><td><code>E08</code></td><td>Attachment P.N.D. 1 Kor &amp; E-Filing</td><td>คนละกระบวนการ (ภงด.1ก) · render เป็น classic list</td></tr>
         <tr><td><code>CER</code></td><td>เหมือน AP2 เป๊ะ</td><td><span class="lab open">Open</span> — group ซ้ำ/legacy? ถาม config owner ก่อน UAT</td></tr>
-        <tr><td><code>E01–E10, E1K, E2K</code></td><td>Attachment + E-Filing แยกตามแบบ ภงด.</td><td>สูตรของ objects ตระกูล text file (TAX-ENH-1/077/079)</td></tr>
+        <tr><td><code>E01–E10, E1K, E2K</code></td><td>Attachment + E-Filing แยกตามแบบ ภงด.</td><td>สูตรของ objects ตระกูล text file (TAX-ENH-1 · ENH-5 · ENH-6)</td></tr>
       </tbody>
     </table>
     </div>
@@ -219,9 +219,9 @@
     <div class="callout"><b>Precision ที่มักสลับ:</b> ช่อง <b>Document Number บน selection รับเลข “Invoice” (AP Voucher)</b> ไม่ใช่เลข payment · selection กรองที่จุดตั้งต้นฝั่ง invoice แล้วโปรแกรมไต่ clearing ไปหา payment เอง (FD 19/27) · “พร้อมกัน” = “ถูกเย็บถึงกันแล้ว ณ วัน run” · invoice ที่ยังไม่จ่าย = ไม่โผล่ (ภาระเกิด ณ จุดเงินออก)</div>
 
     <h3>1.5 Execution chain = read-only <span class="lab ok">Confirmed</span></h3>
-    <p class="body">ลำดับ business: (01) AP posting → (02) <code>ZTAXA_R03</code>/TAX-ENH-2 → (03) <code>ZTAXA_R02</code>/TAX-ENH-3 → (04) RPT-1 · ประโยค KT sheet (“report generated after E032 &amp; E040”) = <b>ลำดับงาน user สิ้นเดือน ไม่ใช่เงื่อนไขทางเทคนิค</b></p>
-    <div class="keybox"><b>ข้อเท็จจริงสำคัญ:</b> RPT-1 <b>read-only · run ได้เสมอ ไม่ error ไม่ block</b> — chain กระทบแค่ 2 column: “Doc WHT FX Adj” ว่างจนกว่า E032 run · “VAT36 Doc No.” ว่างจนกว่า E040 run · ที่เหลือ (WHT amounts, 2 FX columns, VAT36 base/amt FC, PC, RI) มาจาก doc + logic เอง<br>→ <b>กฎออกแบบ TC ข้อเดียว:</b> run chain เฉพาะเมื่อ column ที่ TC ตรวจต้องพึ่งมัน</div>
-    <div class="callout"><span class="lab open">Open</span> <b>VAT36 base/amt (FC)</b> น่าจะขึ้นจากฝั่ง invoice โดยไม่รอ R030 — แต่ยังไม่ verify ด้วยตาบน doc ที่ R030 ยังไม่แตะ · TC-007 step 3 (baseline) คือการทดลองที่จะตอบ</div>
+    <p class="body">ลำดับ business: (01) AP posting → (02) <code>ZTAXA_R03</code>/TAX-ENH-2 → (03) <code>ZTAXA_R02</code>/TAX-ENH-3 → (04) RPT-1 · ประโยค KT sheet (“report generated after ENH-2 &amp; ENH-3”) = <b>ลำดับงาน user สิ้นเดือน ไม่ใช่เงื่อนไขทางเทคนิค</b></p>
+    <div class="keybox"><b>ข้อเท็จจริงสำคัญ:</b> RPT-1 <b>read-only · run ได้เสมอ ไม่ error ไม่ block</b> — chain กระทบแค่ 2 column: “Doc WHT FX Adj” ว่างจนกว่า ENH-2 run · “VAT36 Doc No.” ว่างจนกว่า ENH-3 run · ที่เหลือ (WHT amounts, 2 FX columns, VAT36 base/amt FC, PC, RI) มาจาก doc + logic เอง<br>→ <b>กฎออกแบบ TC ข้อเดียว:</b> run chain เฉพาะเมื่อ column ที่ TC ตรวจต้องพึ่งมัน</div>
+    <div class="callout"><span class="lab open">Open</span> <b>VAT36 base/amt (FC)</b> น่าจะขึ้นจากฝั่ง invoice โดยไม่รอ ZTAXA_R02 — แต่ยังไม่ verify ด้วยตาบน doc ที่ ZTAXA_R02 ยังไม่แตะ · TC-007 step 3 (baseline) คือการทดลองที่จะตอบ</div>
 
     <h3>1.6 ระบบ rate: เลน · valid-from · ความเสี่ยงวันจันทร์ <span class="lab ok">Confirmed</span> <span class="lab open">ครึ่ง</span></h3>
     <p class="body"><code>OB08/TCURR</code> เก็บแบบ <b>valid-from</b> (แต่ละบรรทัดมีผล “ตั้งแต่วันนั้นจนกว่าจะมีบรรทัดใหม่”) · standard หา rate ด้วย <b>ล่าสุดที่ ≤ วัน posting</b> · เสาร์อาทิตย์/วันหยุดไม่มี rate ใหม่ → ใช้บรรทัดวันทำการล่าสุด (<span class="lab ok">พิสูจน์แล้ว</span>: จ่ายอาทิตย์ 02.08 ระบบดึง <code>32.57230</code> ของศุกร์ 31.07)</p>
@@ -244,7 +244,7 @@
       <p class="body"><b>คู่หลัก (มี WHT):</b> invoice <code>2004326539</code> GBP 1,000, V2, backdate 24.07, vendor line 44,060.10 THB · payment <code>8084322489</code> USD 1,140.19 (=85% ของ 1,341.40 หลังหัก WHT 15%), จ่าย 02.08</p>
       <div class="tblwrap">
       <table>
-        <thead><tr><th>บรรทัด (doc 502)</th><th style="width:80px">USD</th><th style="width:90px">THB (LC)</th><th>Rate แฝง</th><th style="width:70px">ตัดสิน</th></tr></thead>
+        <thead><tr><th>บรรทัด (doc 489)</th><th style="width:80px">USD</th><th style="width:90px">THB (LC)</th><th>Rate แฝง</th><th style="width:70px">ตัดสิน</th></tr></thead>
         <tbody>
           <tr><td>Bank (A102X003)</td><td>1,140.19</td><td>43,679.45</td><td><b>38.31</b> — ไม่มีจริงใน TCURR ทุก type</td><td class="bad">❌ พัง</td></tr>
           <tr><td>Vendor (clear)</td><td>1,341.40</td><td>44,060.10</td><td>มูลค่าวัน invoice ยกทั้งก้อน</td><td class="ok">✅ ปกติ</td></tr>
@@ -255,19 +255,19 @@
       </div>
       <p class="body"><b>ที่ถูกต้อง:</b> bank = 1,140.19 × 32.5723 ≈ <b>37,138.6</b> → GL เพี้ยน ≈ <b>6,540.9 THB</b></p>
       <div class="callout"><b>ความหมายคู่แฝด:</b> ตัวแปรเดียวที่ต่าง = WHT line · ใบไม่มี WHT ถูก / ใบมี WHT พัง = <b>คำตอบ KT ข้อ 1</b> (“ทำไมเกิดเฉพาะ payment ที่มี WHT”) ด้วยหลักฐานสร้างเอง</div>
-      <div class="trap"><b>กลไก (ใบ 502):</b> ขา bank <b>ไม่ได้คูณ rate ผิดวัน — มันไม่ได้คูณอะไรเลย</b> · ยอดบาทถูก derive จากมูลค่าวัน invoice (43,679.45 ≈ 44,060.10 ปรับผล WHT) · เลข <b>38.31 เป็นผลหาร ไม่ใช่ rate</b> · เหมือนเป็นหนี้ตอนทองบาทละ 30,000 จ่ายวันทอง 33,000 แต่สมุดจดว่าเงินที่ออกวันนี้มีค่าเท่าราคาทองวันก่อ</div>
+      <div class="trap"><b>กลไก (ใบ 489):</b> ขา bank <b>ไม่ได้คูณ rate ผิดวัน — มันไม่ได้คูณอะไรเลย</b> · ยอดบาทถูก derive จากมูลค่าวัน invoice (43,679.45 ≈ 44,060.10 ปรับผล WHT) · เลข <b>38.31 เป็นผลหาร ไม่ใช่ rate</b> · เหมือนเป็นหนี้ตอนทองบาทละ 30,000 จ่ายวันทอง 33,000 แต่สมุดจดว่าเงินที่ออกวันนี้มีค่าเท่าราคาทองวันก่อ</div>
       <p class="body"><b>สมมติฐานที่ตัดออก:</b> (1) rate type ผิด → USD ทุก type ตระกูล 32.x, 38.31 ไม่ match · (2) rate ไม่มีในตาราง → OB08 ครบทุกวันทำการ · (3) ขั้นตอน post ผิด → control ขั้นตอนเดียวกันออกถูก · <b>ทิศทางหลักฐาน:</b> program logic ของ clearing/WHT path (ฝั่ง b) &gt; config (ฝั่ง a) เพราะ config ผิดจะกระทบทุกใบ ไม่เลือกเฉพาะใบมี WHT</p>
 
       <h4>ใบ 8084322444 (ของทีม, จ่าย 14.07) + correction</h4>
-      <div class="trap"><span class="lab fix">Correction</span> ระหว่างวิเคราะห์สด เคยสรุปว่า “ใบ 457 ขา bank/WHT ใช้ rate ผิดวัน (32.588 แทน 32.637)” — <b>อ่านผิด</b> เพราะอ่านตาราง OB08 คลาดบรรทัด: rate M USD→THB มีผล 14.07 คือ <b>32.58770</b> ไม่ใช่ 32.637 · ดังนั้นขา bank (37,530.28÷1,151.67=32.588) และ WHT (6,622.95÷203.23=32.589) ของใบ 457 <b>แปลง USD→THB ที่ rate วันจ่ายถูกต้อง</b></div>
-      <p class="body">ความผิดปกติของ 457 อยู่คนละจุด: การแปลง <b>GBP→USD</b> (vendor 1,354.90 / bank net 1,151.67) ใช้ cross rate ของ <b>07.07</b> ทั้งที่จ่าย 14.07 · สอดคล้องกลไกกับ 502: <b>ทั้งคู่ยอดถูก derive จากมูลค่า ณ วันเก่า แทนแปลงจริง ณ วันจ่าย</b> — แค่คนละมิติ (457 เพี้ยนเลน USD, 502 เพี้ยนเลน THB) · การ map กลไกต่อใบเป็นงาน triage ของ GL team · หน้าที่เรา = ส่งเลข observed ครบ</p>
+      <div class="trap"><span class="lab fix">Correction</span> ระหว่างวิเคราะห์สด เคยสรุปว่า “ใบ 444 ขา bank/WHT ใช้ rate ผิดวัน (32.588 แทน 32.637)” — <b>อ่านผิด</b> เพราะอ่านตาราง OB08 คลาดบรรทัด: rate M USD→THB มีผล 14.07 คือ <b>32.58770</b> ไม่ใช่ 32.637 · ดังนั้นขา bank (37,530.28÷1,151.67=32.588) และ WHT (6,622.95÷203.23=32.589) ของใบ 444 <b>แปลง USD→THB ที่ rate วันจ่ายถูกต้อง</b></div>
+      <p class="body">ความผิดปกติของ 444 อยู่คนละจุด: การแปลง <b>GBP→USD</b> (vendor 1,354.90 / bank net 1,151.67) ใช้ cross rate ของ <b>07.07</b> ทั้งที่จ่าย 14.07 · สอดคล้องกลไกกับ 489: <b>ทั้งคู่ยอดถูก derive จากมูลค่า ณ วันเก่า แทนแปลงจริง ณ วันจ่าย</b> — แค่คนละมิติ (444 เพี้ยนเลน USD, 489 เพี้ยนเลน THB) · การ map กลไกต่อใบเป็นงาน triage ของ GL team · หน้าที่เรา = ส่งเลข observed ครบ</p>
 
       <details class="fold">
         <summary>บทเรียนการอ่าน FI doc ที่ได้จากคู่นี้ (3 ข้อ)</summary>
         <div class="fold-body">
           <ul class="clean">
             <li>rate แต่ละบรรทัดของ doc ที่ถูกต้อง <b>ไม่จำเป็นต้องเท่ากัน</b> — vendor ตรึงมูลค่าวัน invoice (อดีต), bank/WHT ใช้วันจ่าย (ปัจจุบัน), ส่วนต่างลง Realized FX · <b>ผิดคือเมื่อขาปัจจุบันไปใช้ค่าอดีต</b></li>
-            <li>จำนวนบรรทัด<b>ไม่ fix</b> — RealizedFX แตก 2 บรรทัดใน 502 (THB 6,173.21 / group 15.24-) เพราะแต่ละเลนสกุลเพี้ยนไม่เท่ากัน · เทียบ doc ให้เทียบ <b>โครงหน้าที่</b> ไม่ใช่นับแถว</li>
+            <li>จำนวนบรรทัด<b>ไม่ fix</b> — RealizedFX แตก 2 บรรทัดใน 489 (THB 6,173.21 / group 15.24-) เพราะแต่ละเลนสกุลเพี้ยนไม่เท่ากัน · เทียบ doc ให้เทียบ <b>โครงหน้าที่</b> ไม่ใช่นับแถว</li>
             <li>ขยะจาก bug (FX lines) ลง PC <code>C_PC11</code> / RI <code>CP</code> — ไหลเข้า profit center เดียวกับที่ RPT-1 และ TC-005 answer key อ่าน = เหตุผลต้องแก้ที่ posting ไม่ใช่ปัดที่รายงาน</li>
           </ul>
         </div>
@@ -280,7 +280,7 @@
       <p class="body"><b>อาการ:</b> invoice THB + payment FC → “FX on posting date” blank และ VAT36 base/amt (THB) = 0.00 ทั้งคู่ (หลักฐานแรก: doc <code>2004322073</code> / VAT36 <code>9004322999</code>, 31.07)</p>
       <p class="body"><b>กลไก:</b> FD step 28 case 2 บอก “ไม่ต้อง convert” แต่ dev implement เป็น <b>SELECT TCURR ทุกกรณีโดยไม่มี same-currency guard</b> — ไม่มีใครเมนเทน rate THB→THB → SELECT ไม่เจอ → rate ค้าง initial → domino: THB columns = FC×0 = 0.00 (<b>สองอาการ สาเหตุเดียว</b>)</p>
       <p class="body"><b>Expected หลัง fix</b> (confirm โดย SI functional 31.07): FX on posting date = 1.00000, VAT36 THB = ยอด DC ตรง ๆ · <b>Proposed fix:</b> ถ้า <code>BKPF-WAERS = THB</code> → hard-set rate = 1.00000 แล้วข้าม TCURR fetch</p>
-      <div class="trap"><b>Scope discipline:</b> แยก ticket จาก 163211 เด็ดขาด (report logic vs GL posting) · อย่าพ่วง GDATU exact-match/Monday (ยัง open ไม่ใช่ observed defect) · owner = TAX ABAP dev (<span class="lab open">ยังต้องได้ contact — KT ข้อ 5</span>) · column นี้อยู่ฝั่ง <b>ภพ.36 ไม่ใช่ ภงด.54</b> — เล่าให้ระบุชั้นตรง</div>
+      <div class="trap"><b>Scope discipline:</b> แยก ticket จาก TKT-02 เด็ดขาด (report logic vs GL posting) · อย่าพ่วง GDATU exact-match/Monday (ยัง open ไม่ใช่ observed defect) · owner = TAX ABAP dev (<span class="lab open">ยังต้องได้ contact — KT ข้อ 5</span>) · column นี้อยู่ฝั่ง <b>ภพ.36 ไม่ใช่ ภงด.54</b> — เล่าให้ระบุชั้นตรง</div>
     </div>
 
     <div class="dfc">
@@ -303,24 +303,24 @@
     <div class="sec-head"><span class="sec-num">3</span><h2>Unit Testing — ระบบ · ทักษะ · สถานะ</h2></div>
 
     <h3>3.1 โครง 9 Test Cases + Document Sets A–H</h3>
-    <p class="body">ทุก TC <b>self-contained: post เอกสารใหม่เอง</b> บน master data ที่ proven · ยอดมาตรฐาน base 1,000 / WHT 15%=150 / VAT36 7%=70 · ใช้ <b>posting date เดียวกันทุกใบเป็น isolation key</b> (E032 เลือกด้วย period → วันเดียวร่วมทำให้ write ครอบเฉพาะจักรวาลเรา ใน shared client)</p>
+    <p class="body">ทุก TC <b>self-contained: post เอกสารใหม่เอง</b> บน master data ที่ proven · ยอดมาตรฐาน base 1,000 / WHT 15%=150 / VAT36 7%=70 · ใช้ <b>posting date เดียวกันทุกใบเป็น isolation key</b> (ENH-2 เลือกด้วย period → วันเดียวร่วมทำให้ write ครอบเฉพาะจักรวาลเรา ใน shared client)</p>
     <div class="tblwrap">
     <table>
       <thead><tr><th style="width:40px">Set</th><th style="width:70px">TC</th><th>Invoice</th><th>Payment</th><th style="width:80px">WHT/VAT36</th><th>บทบาท</th></tr></thead>
       <tbody>
-        <tr><td>A</td><td>TC-002</td><td>THB</td><td>THB</td><td>✓/✓</td><td>No-conversion; E032 pass-through (zero adj)</td></tr>
+        <tr><td>A</td><td>TC-002</td><td>THB</td><td>THB</td><td>✓/✓</td><td>No-conversion; ENH-2 pass-through (zero adj)</td></tr>
         <tr><td>B</td><td>TC-003</td><td>THB</td><td>USD</td><td>✓/✓</td><td>Reproduce defect FX blank</td></tr>
-        <tr><td>C</td><td>TC-004</td><td>USD</td><td>THB</td><td>✓/✓</td><td>Invoice-currency conv @T-1; side-evidence 163211</td></tr>
+        <tr><td>C</td><td>TC-004</td><td>USD</td><td>THB</td><td>✓/✓</td><td>Invoice-currency conv @T-1; side-evidence TKT-02</td></tr>
         <tr><td>D</td><td>TC-001</td><td>EUR/GBP <b>(post หลัง fix)</b></td><td>USD</td><td>✓/✓</td><td>Case 1 full chain</td></tr>
         <tr><td>E</td><td>TC-008</td><td>THB</td><td>THB</td><td>✓/✗</td><td>PND54-ไม่มี-VAT36 (ว่างโดย design)</td></tr>
-        <tr><td>F</td><td>TC-006</td><td>THB</td><td><b>USD</b></td><td>✓/✓</td><td>E032 transition (ต้องจ่าย FC ไม่งั้นไม่มี FX diff)</td></tr>
-        <tr><td>G</td><td>TC-007</td><td>THB</td><td>USD</td><td>✓/✓</td><td>E040 transition (VAT36 Doc No. ก่อน/หลัง)</td></tr>
+        <tr><td>F</td><td>TC-006</td><td>THB</td><td><b>USD</b></td><td>✓/✓</td><td>ENH-2 transition (ต้องจ่าย FC ไม่งั้นไม่มี FX diff)</td></tr>
+        <tr><td>G</td><td>TC-007</td><td>THB</td><td>USD</td><td>✓/✓</td><td>ENH-3 transition (VAT36 Doc No. ก่อน/หลัง)</td></tr>
         <tr><td>H</td><td>TC-009</td><td>THB</td><td>THB</td><td>✗/✓</td><td>Negative — ต้องไม่โผล่</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="body"><b>Stage บังคับ 5 ขั้น:</b> (1) Post ทั้งหมดยกเว้น D → (2) Baselines + read-only ทั้งหมด <b>ก่อน update run ใด ๆ</b> → (3) Chain writes: E032 test→update (=TC-006), R030 test→update ราย doc (=TC-007 + เติม TC-002/004) → (4) Post-chain verifications → (5) Gated: TC-001 หลัง GL fix / TC-003 retest หลัง report fix</p>
-    <div class="callout"><b>Chain → TC mapping:</b> TC-001/002 = เดินครบ chain end-to-end · TC-006 = test ของ E032 โดด ๆ · TC-007 = ของ E040 โดด ๆ · TC-003/004 ตรวจ FX ไม่พึ่ง chain (R030 ใส่เพื่อความครบของ row) · TC-005 filter ไม่พึ่ง chain · TC-008 = E040 ไม่มีอะไรให้ gen นั่นคือ case · TC-009 = run R030 แล้วต้องยังไม่โผล่</div>
+    <p class="body"><b>Stage บังคับ 5 ขั้น:</b> (1) Post ทั้งหมดยกเว้น D → (2) Baselines + read-only ทั้งหมด <b>ก่อน update run ใด ๆ</b> → (3) Chain writes: ENH-2 test→update (=TC-006), ZTAXA_R02 test→update ราย doc (=TC-007 + เติม TC-002/004) → (4) Post-chain verifications → (5) Gated: TC-001 หลัง GL fix / TC-003 retest หลัง report fix</p>
+    <div class="callout"><b>Chain → TC mapping:</b> TC-001/002 = เดินครบ chain end-to-end · TC-006 = test ของ ENH-2 โดด ๆ · TC-007 = ของ ENH-3 โดด ๆ · TC-003/004 ตรวจ FX ไม่พึ่ง chain (ZTAXA_R02 ใส่เพื่อความครบของ row) · TC-005 filter ไม่พึ่ง chain · TC-008 = ENH-3 ไม่มีอะไรให้ gen นั่นคือ case · TC-009 = run ZTAXA_R02 แล้วต้องยังไม่โผล่</div>
 
     <h3>3.2 Discipline ทุก run</h3>
     <ul class="clean">
@@ -357,9 +357,9 @@
       <div class="fold-body"><ul class="clean">
         <li>posting keys: 31 เครดิตเจ้าหนี้ / 25 เดบิตล้างเจ้าหนี้ / 40-50 เดบิต-เครดิต G/L · vendor line โชว์ reconciliation account ไม่ใช่ expense</li>
         <li><b>LC Amount (THB)</b> = เลนที่รายงานภาษีไทยอ่าน · Group Curr (USD) = LC2 เพื่อ consolidation อ่านข้ามได้</li>
-        <li>เทคนิค <b>implied rate</b>: LC ÷ Amount ของแต่ละบรรทัด บอกทันทีว่าแปลงด้วย rate อะไร (เครื่องมือหลักที่ใช้จับ 163211)</li>
+        <li>เทคนิค <b>implied rate</b>: LC ÷ Amount ของแต่ละบรรทัด บอกทันทีว่าแปลงด้วย rate อะไร (เครื่องมือหลักที่ใช้จับ TKT-02)</li>
         <li>Data Entry View = สิ่งที่คนกรอก · General Ledger View = สิ่งที่รายงาน/ACDOCA อ่าน (<code>KTOSL='WIT'</code> อยู่มุมนี้)</li>
-        <li>VAT36 reverse charge = ขาคู่ Def Inp VAT (สิทธิ์) + Inp VAT Pay (หน้าที่) หักล้างศูนย์ รอ R030 ประมวลสิ้นเดือน</li>
+        <li>VAT36 reverse charge = ขาคู่ Def Inp VAT (สิทธิ์) + Inp VAT Pay (หน้าที่) หักล้างศูนย์ รอ ZTAXA_R02 ประมวลสิ้นเดือน</li>
       </ul></div>
     </details>
     <div class="trap"><b>Tax codes (client จริง):</b> V1/V2 = 7% ClaimPP36 (สเปรดชีต config เก่าที่ว่า V2=10% <b>outdated</b> — ยึด label ในระบบเสมอ) · <b>V0 ห้ามใช้แทน “ไม่มี VAT36”</b> (ยังเป็น code กลุ่ม VAT36 อัตรา 0% → แยกไม่ออกว่า 0.00 เพราะอัตราหรือ defect) · V3–V6 unclaimable = นอก scope TC หลัก (edge case SIT + ถาม config)</div>
@@ -374,11 +374,11 @@
         <tr><td>Control pair (GBP no-WHT + USD payment)</td><td>⚠️ ยืนยัน post จบ + เก็บเลข doc + capture ขา bank (×32.5723) · ใช้เป็น mini TC-009 FC</td></tr>
         <tr><td>TC-005 baseline (116 records, 30.07)</td><td>⚠️ re-verify บน R03 + re-export answer key หลัง Stage 1 (population เปลี่ยน)</td></tr>
         <tr><td>Doc sets B, C, E, F, G, H</td><td>⏳ ยังไม่ post — pattern พร้อม (B/F/G=THB→USD, C=USD→THB)</td></tr>
-        <tr><td>Doc set D (TC-001)</td><td>🔒 Gate: ห้าม post จนกว่า 163211 fix transport</td></tr>
+        <tr><td>Doc set D (TC-001)</td><td>🔒 Gate: ห้าม post จนกว่า TKT-02 fix transport</td></tr>
       </tbody>
     </table>
     </div>
-    <div class="callout"><b>ไฟล์ที่สร้าง:</b> <code>TAXR074_FUT_Execution_Workbook_TC001-TC009_v2.xlsx</code> · <code>Client_FUT_..._TAX-RPT-1_...xlsx</code> (template ทางการ 9 TC, 50 steps) · <code>DEFECT_REPRO_TKT-02_Summary_20260802.xlsx</code> — <b>ทั้งสามไฟล์ยังเขียน AP2 ต้องอัปเดตเป็น R03</b> (งานค้างอันดับต้น)</div>
+    <div class="callout"><b>ไฟล์ที่สร้าง:</b> FUT execution workbook ของ TAX-RPT-1 (TC-001 – TC-009) · FUT template ทางการของโครงการ (9 TC, 50 steps) · สรุป defect repro ของ TKT-02 — <b>ทั้งสามไฟล์ยังเขียน AP2 ต้องอัปเดตเป็น R03</b> (งานค้างอันดับต้น)</div>
   </section>
 
   <!-- 4 · KT QUESTIONS -->
@@ -389,7 +389,7 @@
       <thead><tr><th style="width:40px">#</th><th>คำถาม</th><th style="width:150px">สถานะ</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>ทำไม wrong-date เกิดเฉพาะ payment ที่มี WHT line</td><td><span class="lab ok">ตอบแล้ว</span> ด้วยคู่ control/repro</td></tr>
-        <tr><td>2</td><td>Fx on TaxPmt (T) vs E032 (T-1) — ค่าไหนยื่นจริง / E032 ต้อง run ก่อน RPT-1?</td><td>ครึ่งแรก <span class="lab open">เปิด</span> · ครึ่งหลัง <span class="lab ok">ตอบ</span> (business order ไม่ใช่เทคนิค)</td></tr>
+        <tr><td>2</td><td>Fx on TaxPmt (T) vs ENH-2 (T-1) — ค่าไหนยื่นจริง / ENH-2 ต้อง run ก่อน RPT-1?</td><td>ครึ่งแรก <span class="lab open">เปิด</span> · ครึ่งหลัง <span class="lab ok">ตอบ</span> (business order ไม่ใช่เทคนิค)</td></tr>
         <tr><td>3</td><td>Step 28 อ่าน TCURR exact GDATU=BUDAT−1 หรือ ≤ fallback</td><td>GL พิสูจน์ ≤ แล้ว · report รอ “ทดลองวันจันทร์” <span class="lab open">เปิด</span></td></tr>
         <tr><td>4</td><td>OB08 maintenance timing + เจ้าของหลัง go-live</td><td><span class="lab open">เปิด</span> · TCURR = client-wide ห้ามเมนเทนเองโดยไม่ประกาศ</td></tr>
         <tr><td>5</td><td>Handover artifacts + ABAP dev contact ของ RPT-1</td><td><span class="lab open">เปิด</span> · สำคัญขึ้นเพราะ TC-003 fix ต้องมี dev contact</td></tr>
@@ -403,11 +403,11 @@
   <!-- 5 · PRINCIPLES -->
   <section id="principles">
     <div class="sec-head"><span class="sec-num">5</span><h2>หลักการทำงานที่ตกผลึก</h2></div>
-    <div class="obj"><b>Scope discipline:</b> 1 defect 1 ticket — TC-003 blank / 163211 / GETWA dump / Monday-fallback = 4 เรื่องแยกแม้อาการคล้าย · ยำรวม = partial fix ปิด ticket แล้วเรื่องจริงหลุด</div>
-    <div class="obj"><b>Evidence-first:</b> ทุก claim trace กลับ source ได้ (code/FD/screenshot/เลขใน doc) · “เห็นกับตา” ชนะ “มีคนบอก” · evidence ขัดความเชื่อเดิม (R03 vs AP2, ใบ 457) → แก้ความเชื่อ ไม่ใช่เก็บ evidence เข้าลิ้นชัก · จด correction ตรง ๆ</div>
+    <div class="obj"><b>Scope discipline:</b> 1 defect 1 ticket — TC-003 blank / TKT-02 / GETWA dump / Monday-fallback = 4 เรื่องแยกแม้อาการคล้าย · ยำรวม = partial fix ปิด ticket แล้วเรื่องจริงหลุด</div>
+    <div class="obj"><b>Evidence-first:</b> ทุก claim trace กลับ source ได้ (code/FD/screenshot/เลขใน doc) · “เห็นกับตา” ชนะ “มีคนบอก” · evidence ขัดความเชื่อเดิม (R03 vs AP2, ใบ 444) → แก้ความเชื่อ ไม่ใช่เก็บ evidence เข้าลิ้นชัก · จด correction ตรง ๆ</div>
     <div class="obj"><b>Ownership boundaries:</b> GL posting → GL team · report logic → TAX ABAP dev · config → Config owner · comms → Comms lead · อย่าให้ภาษาทำให้คนแก้ผิดที่ (“แก้ Fx on TaxPmt” ฟังเหมือนแก้รายงาน ทั้งที่ fix อยู่ posting — ยึดภาษา acceptance criterion)</div>
     <div class="obj"><b>Inference vs Confirmed:</b> ระวังอนุมานจากชื่อ (AP2 มี “Form 54” ≠ group ใช้งาน · “E” ใน E08 เดา e-filing บังเอิญถูก) · inference ตั้งสมมติฐานได้ แต่ปิดด้วย config/คนยืนยัน/การทดลองเสมอ</div>
-    <div class="obj"><b>สื่อสารในทีม:</b> ตอบ senior ให้ระบุ <b>“ขาไหน”</b> ชัด (บทเรียนจากตอบ “Vendor” ทั้งที่ตัวพังคือขา bank) · ประโยคปลอดภัยของ 163211: <b>“bank outgoing line converts at the wrong value when the payment carries a WHT line”</b> — ระบุตัวพัง (bank) + ตัวกระตุ้น (WHT) แยกในประโยคเดียว · route ผ่าน senior ก่อน commit ใน public channel</div>
+    <div class="obj"><b>สื่อสารในทีม:</b> ตอบ senior ให้ระบุ <b>“ขาไหน”</b> ชัด (บทเรียนจากตอบ “Vendor” ทั้งที่ตัวพังคือขา bank) · ประโยคปลอดภัยของ TKT-02: <b>“bank outgoing line converts at the wrong value when the payment carries a WHT line”</b> — ระบุตัวพัง (bank) + ตัวกระตุ้น (WHT) แยกในประโยคเดียว · route ผ่าน senior ก่อน commit ใน public channel</div>
   </section>
 
   <!-- 6 · NEXT ACTIONS -->
@@ -431,7 +431,7 @@
 
     <h3>Test cases (current set)</h3>
     <ul class="clean">
-      <li><b>TC-001</b> FC invoice → USD payment — <span class="st block" style="background:var(--warn);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px">blocked</span> by 163211 · one-shot retest หลัง deploy</li>
+      <li><b>TC-001</b> FC invoice → USD payment — <span class="st block" style="background:var(--warn);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px">blocked</span> by TKT-02 · one-shot retest หลัง deploy</li>
       <li><b>TC-002 / 003 / 004</b> runnable (004 พิสูจน์ว่า USD→THB ไม่โดน)</li>
       <li><b>TC-005</b> PC/RI 4-run method: baseline → positive → negative (คาดว่าว่าง / ไม่ dump) → RI · rerun หลัง split change</li>
       <li><b>TC-006 / 007</b> write data (ENH-2 ก่อน / ENH-3 ก่อน) บนเอกสาร dedicated</li>
@@ -443,19 +443,19 @@
     <div class="tblwrap"><table>
       <thead><tr><th>Doc(s)</th><th>ใช้พิสูจน์อะไร</th></tr></thead>
       <tbody>
-        <tr><td><code>581 / 5184</code></td><td>EUR→USD ผ่าน ENH-2 · step-28 = 38.03240</td></tr>
-        <tr><td><code>558 / 4943</code></td><td>same-day gap</td></tr>
-        <tr><td><code>552 / 4882</code></td><td>USD→THB · กับดัก Sunday fallback (ดูถูกเพราะบังเอิญ)</td></tr>
-        <tr><td><code>568 / 5069</code></td><td>ratio-vs-table discriminator · step-28 = 32.72500</td></tr>
-        <tr><td><code>580</code></td><td>LC3 fail (“Balance in Hard currency USDTH”)</td></tr>
-        <tr><td><code>611</code></td><td>GBP→USD · step-28 = 44.14480</td></tr>
-        <tr><td><code>5473</code></td><td>multi-PC</td></tr>
-        <tr><td><code>4941</code> + <code>5690</code></td><td>5A docs</td></tr>
-        <tr><td><code>8084322636 / 650</code></td><td>multi-invoice payment</td></tr>
+        <tr><td><code>568 / 7171</code></td><td>EUR→USD ผ่าน ENH-2 · step-28 = 38.03240</td></tr>
+        <tr><td><code>545 / 6930</code></td><td>same-day gap</td></tr>
+        <tr><td><code>539 / 6869</code></td><td>USD→THB · กับดัก Sunday fallback (ดูถูกเพราะบังเอิญ)</td></tr>
+        <tr><td><code>555 / 7056</code></td><td>ratio-vs-table discriminator · step-28 = 32.72500</td></tr>
+        <tr><td><code>567</code></td><td>LC3 fail (“Balance in Hard currency USDTH”)</td></tr>
+        <tr><td><code>598</code></td><td>GBP→USD · step-28 = 44.14480</td></tr>
+        <tr><td><code>7460</code></td><td>multi-PC</td></tr>
+        <tr><td><code>6928</code> + <code>7677</code></td><td>5A docs</td></tr>
+        <tr><td><code>8084322636 / 637</code></td><td>multi-invoice payment</td></tr>
         <tr><td><code>2004328305 / 2004328295</code></td><td>split lines</td></tr>
       </tbody>
     </table></div>
-    <div class="callout"><b>Statutory conflict (ไม่ใช่ defect):</b> PND54 = สกุลจ่ายจริง @ T-1 vs VAT36 = ยอด invoice × table rate @ T-1 → doc 581 ต่าง 76.57 THB · รอคำตัดสิน (D1) — ดู <a href="decisions.html#locked" style="color:var(--petrol);font-weight:600">Decisions</a> · backlog ทั้งทีมอยู่ที่ <a href="delivery-fut.html#backlog" style="color:var(--petrol);font-weight:600">FUT backlog</a></div>
+    <div class="callout"><b>Statutory conflict (ไม่ใช่ defect):</b> PND54 = สกุลจ่ายจริง @ T-1 vs VAT36 = ยอด invoice × table rate @ T-1 → doc 568 ต่าง 76.57 THB · รอคำตัดสิน (D1) — ดู <a href="decisions.html#locked" style="color:var(--petrol);font-weight:600">Decisions</a> · backlog ทั้งทีมอยู่ที่ <a href="delivery-fut.html#backlog" style="color:var(--petrol);font-weight:600">FUT backlog</a></div>
   </section>
 
   <footer>

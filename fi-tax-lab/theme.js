@@ -37,12 +37,12 @@
     { k: "tax-wricef", f: "wricef-portfolio.html", t: "My 5 WRICEFs — portfolio", s: "My 5 WRICEFs", g: "r1", d: "สถานะ · shared engine ZTAXB_R01 · dependencies & blockers · objects ข้างเคียง" },
     { k: "tax-engine", f: "wht-engine-xray.html", t: "ZTAXA_R01 X-ray — โปรแกรมเดียว 11 WRICEFs", s: "ZTAXA_R01 X-ray", g: "r1", d: "Event flow · output-group routing ตามโค้ด · change history · blast radius ต่อ WRICEF" },
     { k: "tax-models", f: "model-lab.html", t: "SAP Model Lab — 5 interactive models", s: "SAP Model Lab", g: "r1", d: "Split lines หลาย PC · alternative payee · 1 payment หลาย invoice · realized FX ข้ามสกุล LC1/2/3 · รายงาน PC × RI" },
-    { k: "tax-r074", f: "rpt1-wht-vat-recon.html", t: "TAX-RPT-1 — PND54 ↔ VAT36 (design)", s: "RPT-1 · design", g: "r1", o: "RPT-1", d: "FD v0.1 + agreed design · 2 FX columns · step 28 final · split lines · multi-invoice · 34 columns" },
-    { k: "tax-r074-fut", f: "rpt1-fut-evidence.html", t: "TAX-RPT-1 — FUT evidence", s: "RPT-1 · FUT evidence", g: "r1", o: "RPT-1", d: "TKT-02 · TC-003 · GETWA dump · 9-TC doc sets · open issues · specimen registry" },
-    { k: "tax-r044", f: "rpt2-oman-vat.html", t: "TAX-RPT-2 — Oman VAT + cash call", s: "RPT-2 · Oman VAT", g: "r1", o: "RPT-2", d: "ZTAXA_R04 · BSET vs BSEG · JVA lookup 3 ชั้น · multi-PC Total · ZVAR_CC / ZVAR_FULL" },
-    { k: "tax-f078", f: "frm1-wht-attachment.html", t: "TAX-FRM-1 — ใบแนบ ภ.ง.ด.3/53/54", s: "FRM-1 · ใบแนบ PND3/53/54", g: "r1", o: "FRM-1", d: "R03 · 6 logic paths (PC/RI) · DFKKBPTAXNUM · 18 fields · vendor copy · alternative payee" },
-    { k: "tax-e075", f: "enh1-rd-text-files.html", t: "TAX-ENH-1 — RD text files ภ.ง.ด.1/1ก/2/2ก/3/53", s: "ENH-1 · RD text files", g: "r1", o: "ENH-1", d: "DMEEX 6 trees · exits · ZTAXA_E01 · output groups E01–E04 · Tambon (ADRC) gap" },
-    { k: "tax-f008", f: "frm2-mm-wht-certificate.html", t: "TAX-FRM-2 — WHT certificate Myanmar", s: "FRM-2 · Myanmar WHT cert", g: "r1", o: "FRM-2", d: "ZTAXA_F01_MM3 · IRD(IT)-05-01 · MMK/USD/doc · DTA remark · 24 fields · scope TBC" },
+    { k: "tax-rpt1", f: "rpt1-wht-vat-recon.html", t: "TAX-RPT-1 — PND54 ↔ VAT36 (design)", s: "RPT-1 · design", g: "r1", o: "RPT-1", d: "FD v0.1 + agreed design · 2 FX columns · step 28 final · split lines · multi-invoice · 34 columns" },
+    { k: "tax-rpt1-fut", f: "rpt1-fut-evidence.html", t: "TAX-RPT-1 — FUT evidence", s: "RPT-1 · FUT evidence", g: "r1", o: "RPT-1", d: "TKT-02 · TC-003 · GETWA dump · 9-TC doc sets · open issues · specimen registry" },
+    { k: "tax-rpt2", f: "rpt2-oman-vat.html", t: "TAX-RPT-2 — Oman VAT + cash call", s: "RPT-2 · Oman VAT", g: "r1", o: "RPT-2", d: "ZTAXA_R04 · BSET vs BSEG · JVA lookup 3 ชั้น · multi-PC Total · ZVAR_CC / ZVAR_FULL" },
+    { k: "tax-frm1", f: "frm1-wht-attachment.html", t: "TAX-FRM-1 — ใบแนบ ภ.ง.ด.3/53/54", s: "FRM-1 · ใบแนบ PND3/53/54", g: "r1", o: "FRM-1", d: "R03 · 6 logic paths (PC/RI) · DFKKBPTAXNUM · 18 fields · vendor copy · alternative payee" },
+    { k: "tax-enh1", f: "enh1-rd-text-files.html", t: "TAX-ENH-1 — RD text files ภ.ง.ด.1/1ก/2/2ก/3/53", s: "ENH-1 · RD text files", g: "r1", o: "ENH-1", d: "DMEEX 6 trees · exits · ZTAXA_E01 · output groups E01–E04 · Tambon (ADRC) gap" },
+    { k: "tax-frm2", f: "frm2-mm-wht-certificate.html", t: "TAX-FRM-2 — WHT certificate Myanmar", s: "FRM-2 · Myanmar WHT cert", g: "r1", o: "FRM-2", d: "ZTAXA_F01_MM3 · IRD(IT)-05-01 · MMK/USD/doc · DTA remark · 24 fields · scope TBC" },
     { k: "tax-docverify", f: "doc-verification.html", t: "FI document verification (Role 2)", s: "FI doc verification", g: "r25", d: "11 ช่องที่ต้องถูก · กฎ LC 3 ข้อ · 5 quick checks · TAX-ENH-4 · FB03" },
     { k: "tax-kut", f: "kut.html", t: "KUT preparation & planning (Role 3)", s: "KUT prep & planning", g: "r25", d: "Tax course programme · tracker · deck template · TAX-405 slide map · TAX-402 · TAX-401-1" },
     { k: "tax-delivery", f: "delivery-fut.html", t: "Delivery & FUT (Role 4)", s: "Delivery & FUT", g: "r25", d: "Plan on a page SG1–SG12 · WRICEF lifecycle · FUT loop · diagnostics · JIRA format · backlog" },
@@ -52,9 +52,9 @@
     { k: "tax-se16n", f: "se16n.html", t: "SE16N — ดึงข้อมูลให้ครบ", s: "SE16N guide", g: "ref", d: "Selection · fields · subtotal · export · 12 recipes · 10 กับดัก" },
     { k: "tax-glossary", f: "glossary.html", t: "FI-TAX Glossary", s: "Glossary", g: "ref", r: 0, d: "ศัพท์ consultant · ค้น instant · flashcards" },
     { k: "tax-quiz", f: "quiz.html", t: "FI-TAX Quiz", s: "Quiz", g: "ref", r: 0, d: "Active recall · เฉลยทันที · เกณฑ์ผ่าน 80%" },
-    { k: "tax-r028", f: "rel-current-tax-th.html", t: "TAX-RPT-3 — Current Tax ไทย", s: "RPT-3 · Current Tax TH", g: "rel", d: "ZTAXA_R05 · GL/UP/CL nodes · LC1/2/3 · IBCSVCS · IBCTC · BOI" },
-    { k: "tax-r020", f: "rel-current-tax-intl.html", t: "TAX-RPT-4 — Current Tax ต่างประเทศ", s: "RPT-4 · Current Tax overseas", g: "rel", d: "ZTAXB_R02 · overlay 14 ประเทศ · ZTAXB_T02 · TAX_INFO · Malaysia ACL7–16" },
-    { k: "tax-r022", f: "rel-loss-carryforward.html", t: "TAX-RPT-5 — Loss Carried Forward", s: "RPT-5 · LCF", g: "rel", d: "ZTAXB_R03_LCF · Update table for LCF · ZTAXB_T03/003 · LC2 conv" }
+    { k: "tax-rpt3", f: "rel-current-tax-th.html", t: "TAX-RPT-3 — Current Tax ไทย", s: "RPT-3 · Current Tax TH", g: "rel", d: "ZTAXA_R05 · GL/UP/CL nodes · LC1/2/3 · IBC-S · IBC-T · BOI" },
+    { k: "tax-rpt4", f: "rel-current-tax-intl.html", t: "TAX-RPT-4 — Current Tax ต่างประเทศ", s: "RPT-4 · Current Tax overseas", g: "rel", d: "ZTAXB_R02 · overlay 14 ประเทศ · ZTAXB_T02 · TAX_INFO · Malaysia ACL7–16" },
+    { k: "tax-rpt5", f: "rel-loss-carryforward.html", t: "TAX-RPT-5 — Loss Carried Forward", s: "RPT-5 · LCF", g: "rel", d: "ZTAXB_R03_LCF · Update table for LCF · ZTAXB_T03 / ZTAXB_T01 · LC2 conv" }
   ];
   window.KIT_GROUPS = GROUPS;
   window.KIT_PAGES = PAGES;

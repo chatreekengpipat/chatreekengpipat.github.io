@@ -99,7 +99,7 @@
 <link rel="stylesheet" href="../fx-depth.css?v=1">
 <script src="../fx-depth.js?v=1" defer></script>
 </head>
-<body data-page="tax-r020">
+<body data-page="tax-rpt4">
 <div class="wrap">
 
   <a class="crumb" href="index.html">← หน้ารวม (Hub)</a>
@@ -147,7 +147,7 @@
     <a href="#overview">1 · ภาพรวม</a>
     <a href="#deps">2 · Dependencies</a>
     <a href="#tables">3 · ตาราง 12 ตัว</a>
-    <a href="#t023">4 · ZTAXB_T02</a>
+    <a href="#gl-map">4 · ZTAXB_T02</a>
     <a href="#screen">5 · Selection screen</a>
     <a href="#flow">6 · Processing flow</a>
     <a href="#sources">7 · 6 แหล่งข้อมูล</a>
@@ -164,7 +164,7 @@
     <b>Key Takeaways — 8 ข้อ</b>
     <ul>
       <li><b>Standard layout 3 ต้น</b> — <code>CIT_Standard</code> · <code>PITA_Standard</code> · <code>PSC_Standard</code> · ประเทศต่าง ๆ = standard + overlay</li>
-      <li><b>ยกเว้น 2 ตัวที่ไม่ใช้ standard layout เลย</b> — <code>PSC_MY</code> และ <code>MTJDA_MY</code></li>
+      <li><b>ยกเว้น 2 ตัวที่ไม่ใช้ standard layout เลย</b> — <code>PSC_MY</code> และ <code>SEG-J_MY</code></li>
       <li><b><code>ZTAXB_T02</code></b> คือตารางใหม่ที่รวม “ความต่างรายประเทศ” ไว้ทั้งหมด (GL mapping + % + capped + profit center + validity)</li>
       <li>บริษัทเดียวกัน layout เดียวกัน <b>ยัง map GL คนละชุดได้</b> (เช่น <code>PSC_OM</code> ของ OM01 กับ OM02)</li>
       <li>ยืมตารางของ <a href="rel-current-tax-th.html" style="color:var(--petrol);font-weight:600">RPT-3</a> 6 ตัว โดยเพิ่ม flag <b>“Overseas”</b> ใน <code>ZTAXA_T05</code>/<code>ZTAXA_T06</code></li>
@@ -180,7 +180,7 @@
 
     <h3>โจทย์</h3>
     <p class="body">
-      Client มีกิจการใน <b>แอลจีเรีย · โอมาน · คาซัคสถาน · UAE · ไซปรัส · โมซัมบิก · เมียนมา · เวียดนาม · มาเลเซีย</b> ฯลฯ
+      Client มีกิจการใน <b>โอมาน · เมียนมา · มาเลเซีย</b> และประเทศอื่นอีกหลายแห่ง (หน้านี้เรียกด้วยชื่อกลาง X1–X6)
       แต่ละประเทศมี (ก) กฎหมายภาษีต่างกัน (ข) ผังบัญชี/GL ที่ใช้ต่างกัน (ค) ระบบภาษีปิโตรเลียมคนละแบบ
       จะเขียนรายงานแยกประเทศละตัว = 12+ โปรแกรม = maintain ไม่ไหว
     </p>
@@ -294,9 +294,9 @@
     <div class="tw"><table>
       <thead><tr><th>Period/Year</th><th>Comp Code</th><th class="num">CR%</th></tr></thead>
       <tbody>
-        <tr><td>1.2024</td><td>1010</td><td class="num">15</td></tr>
-        <tr><td>2.2024</td><td>1010</td><td class="num">10</td></tr>
-        <tr><td>4.2024</td><td>1010</td><td class="num">20</td></tr>
+        <tr><td>1.2024</td><td>XB11</td><td class="num">15</td></tr>
+        <tr><td>2.2024</td><td>XB11</td><td class="num">10</td></tr>
+        <tr><td>4.2024</td><td>XB11</td><td class="num">20</td></tr>
       </tbody>
     </table></div>
     <div class="fx">Scenario 1: เลือกงวด <b>3.2024</b> → ใช้ <b>10%</b> (จาก 2.2024 = งวดล่าสุดที่มีในตาราง)
@@ -306,14 +306,14 @@ Scenario 2: เลือกงวด <b>4.2024</b> → ใช้ <b>20%</b> (จ
   </section>
 
   <!-- 4 -->
-  <section id="t023">
+  <section id="gl-map">
     <div class="sec-head"><span class="sec-num">4</span><h2><code>ZTAXB_T02</code> — ตารางที่ทำให้ object นี้เป็นไปได้</h2></div>
     <p class="sec-sub">GL mapping table สำหรับ overseas · 14 คอลัมน์ · เก็บทั้ง mapping และ “กติกาเฉพาะประเทศ”</p>
 
     <div class="tw"><table>
       <thead><tr><th style="width:38px">#</th><th>Column</th><th>ทำหน้าที่</th></tr></thead>
       <tbody>
-        <tr><td class="n">1</td><td><b>Layout</b></td><td>ผูกกับ tax regime (เช่น <code>PSC_OM</code>, <code>CIT_DZ</code>)</td></tr>
+        <tr><td class="n">1</td><td><b>Layout</b></td><td>ผูกกับ tax regime (เช่น <code>PSC_OM</code>, <code>CIT_X1</code>)</td></tr>
         <tr><td class="n">2</td><td><b>Com code</b></td><td><b>ตัวที่ทำให้ layout เดียวกันมี mapping ต่างกันได้</b></td></tr>
         <tr><td class="n">3</td><td>Segment</td><td>Segment ทางบัญชี</td></tr>
         <tr><td class="n">4</td><td>Node</td><td>Node ในรายงาน</td></tr>
@@ -323,7 +323,7 @@ Scenario 2: เลือกงวด <b>4.2024</b> → ใช้ <b>20%</b> (จ
         <tr><td class="n">8</td><td><b>%Add back from Each GL account</b></td><td>คูณ % <b>รายบัญชี</b> (แต่ละบัญชี % ต่างกันได้)</td></tr>
         <tr><td class="n">9</td><td><b>%Add back from total GL NODE</b></td><td>คูณ % กับ <b>ผลรวมทั้ง node</b></td></tr>
         <tr><td class="n">10</td><td><b>Profit center</b></td><td>ถ้าใส่ = ดึงเฉพาะ profit center นั้น</td></tr>
-        <tr><td class="n">11</td><td><b>Capped amount</b></td><td>ยอดเพดานคงที่ (ใช้กับ <b>แอลจีเรีย</b>)</td></tr>
+        <tr><td class="n">11</td><td><b>Capped amount</b></td><td>ยอดเพดานคงที่ (ใช้กับ <b>ประเทศ X1</b>)</td></tr>
         <tr><td class="n">12</td><td>CCY</td><td>สกุลเงินของ capped amount</td></tr>
         <tr><td class="n">13–14</td><td><b>Valid from / Valid to</b></td><td>ควบคุมช่วงเวลาที่ mapping มีผล</td></tr>
         <tr><td class="n">15</td><td><b>Exclude GL</b></td><td>ตัดบัญชีบางตัวออกจากช่วงที่ระบุ</td></tr>
@@ -351,8 +351,8 @@ Scenario 2: เลือกงวด <b>4.2024</b> → ใช้ <b>20%</b> (จ
     <div class="tw"><table>
       <thead><tr><th>คอลัมน์</th><th>คูณกับอะไร</th><th>ตัวอย่างการใช้</th></tr></thead>
       <tbody>
-        <tr><td><b>%Add back from Each GL account</b></td><td><b>ยอดของแต่ละบัญชี</b> แล้วค่อยรวม</td><td>แอลจีเรีย — “REPRESENTATION EXPENSES” แต่ละบัญชีมี % ไม่เท่ากัน (%Actual non-deduction ของ 3 ปีก่อน)</td></tr>
-        <tr><td><b>%Add back from total GL NODE</b></td><td><b>ยอดรวมทั้ง node</b> ครั้งเดียว</td><td>UAE — “Abu Dhabi administrative costs” × 20% · โมซัมบิก — 80% / 50% · คาซัคสถาน — “Non-deductible OPEX”</td></tr>
+        <tr><td><b>%Add back from Each GL account</b></td><td><b>ยอดของแต่ละบัญชี</b> แล้วค่อยรวม</td><td>ประเทศ X1 — “REPRESENTATION EXPENSES” แต่ละบัญชีมี % ไม่เท่ากัน (%Actual non-deduction ของ 3 ปีก่อน)</td></tr>
+        <tr><td><b>%Add back from total GL NODE</b></td><td><b>ยอดรวมทั้ง node</b> ครั้งเดียว</td><td>ประเทศ X3 — “administrative costs” ของสำนักงานในประเทศ × 20% · ประเทศ X5 — 80% / 50% · ประเทศ X2 — “Non-deductible OPEX”</td></tr>
       </tbody>
     </table></div>
 
@@ -410,18 +410,18 @@ Scenario 2: เลือกงวด <b>4.2024</b> → ใช้ <b>20%</b> (จ
     <h3>TAX_INFO — field ที่ต้องเข้าใจให้ลึก</h3>
     <p class="body">
       ปัญหา: บางกรณี <b>company code เดียวกัน · profit center เดียวกัน · segment เดียวกัน</b>
-      แต่ต้องคำนวณภาษีตามกฎของ <b>สองประเทศ</b> (เช่น กิจการร่วมไทย–มาเลเซีย)
+      แต่ต้องคำนวณภาษีตามกฎของ <b>สองประเทศ</b> (เช่น พื้นที่พัฒนาร่วมที่เสียภาษีสองประเทศ)
       → ระบบแยกไม่ออกว่าจะใช้ tax rate ตัวไหน
     </p>
     <div class="fx">ตัวอย่างค่าใน ZTAXA_T02:
    COMCODE  TYPE   Segment   PROFIT CENTER  <b>TAX_INFO</b>   TAX RATE%   VALID FROM   VALID TO
    TH02                CIT_TH    10000x                              20      01.06.2019   31.12.9999
-   TH02                CIT_TH    10000x        <b>CIT_THMM</b>          25                   (MM)
-   TH02     MTJDA      MTJDA     *             <b>MTJDA_TH</b>          10      01.01.2024   31.12.9999
-   TH02     MTJDA      MTJDA     *             <b>MTJDA_MY</b>          10      01.01.2024   31.12.9999
+   TH02                CIT_TH    10000x        <b>CIT_TH_MM</b>         25                   (MM)
+   TH02     SEG-J      SEG-J     *             <b>SEG-J_TH</b>          10      01.01.2024   31.12.9999
+   TH02     SEG-J      SEG-J     *             <b>SEG-J_MY</b>          10      01.01.2024   31.12.9999
 
-<b>MTJDA_MY</b> = segment MTJDA + ประเทศ MY → ใช้กฎมาเลเซีย
-<b>MTJDA_TH</b> = segment MTJDA + ประเทศ TH → ใช้กฎไทย</div>
+<b>SEG-J_MY</b> = segment SEG-J + ประเทศ MY → ใช้กฎมาเลเซีย
+<b>SEG-J_TH</b> = segment SEG-J + ประเทศ TH → ใช้กฎไทย</div>
     <p class="body" style="font-size:13.5px;color:var(--ink-soft)">
       TAX_INFO ยังถูกส่งต่อไปที่ <a href="rel-loss-carryforward.html" style="color:var(--petrol);font-weight:600">TAX-RPT-5</a>
       เพื่อแยก LCF ของสองประเทศไม่ให้ปนกัน — ดังนั้น <b>ถ้ารัน RPT-4 โดยไม่ใส่ TAX_INFO ในเคสเหล่านี้ LCF จะผิด</b>
@@ -442,7 +442,7 @@ Scenario 2: เลือกงวด <b>4.2024</b> → ใช้ <b>20%</b> (จ
         <tr><td class="n">040</td><td>Manual adjustment ผ่าน flat file</td><td><code>ZTAXA_T03</code> (ผ่าน <b>TAX-ENH-10</b>)</td></tr>
         <tr><td class="n">050</td><td>User รันรายงาน</td><td>selection screen input</td></tr>
         <tr><td class="n">060</td><td>ดึงข้อมูล 3 ทาง: trial balance · asset history sheet · flat file</td><td>ACDOCA · AHS · custom table</td></tr>
-        <tr><td class="n">070</td><td>ดึงจาก custom table ของ WRICEF อื่น</td><td><code>ZTAXB_T01</code> · <code>012</code> · <code>014</code> · <code>016</code> · <code>018</code></td></tr>
+        <tr><td class="n">070</td><td>ดึงจาก custom table ของ WRICEF อื่น</td><td><code>ZTAXB_T01</code> · <code>ZTAXB_T06</code> · <code>ZTAXB_T08</code> · <code>ZTAXB_T07</code> · <code>ZTAXB_T09</code></td></tr>
         <tr><td class="n">080</td><td>แสดงค่าตาม <b>tax regime</b> ที่เลือก</td><td>—</td></tr>
         <tr><td class="n">090</td><td>แสดงราย <b>node</b> · คอลัมน์แยกตาม <b>segment + profit center</b> · มีคอลัมน์ Total</td><td>—</td></tr>
         <tr><td class="n">100</td><td>กด <b>“Update LCF table”</b> → เก็บผลขาดทุนลงตาราง</td><td><code>ZTAXB_T01</code> (<b>TAX-RPT-5</b>)</td></tr>
@@ -502,7 +502,7 @@ Scenario 2: เลือกงวด <b>4.2024</b> → ใช้ <b>20%</b> (จ
       <thead><tr><th>Item type</th><th>Source</th><th>กติกา asset class</th></tr></thead>
       <tbody>
         <tr><td>PPE: DD&amp;A PER TAX <b>(ASSET HISTORY SHEET)</b></td><td>AHS <code>S_ALR_87011990</code></td><td><b>Exclude</b> asset class ตาม <code>ZTAXA_T08</code></td></tr>
-        <tr><td>PPE: DD&amp;A PER TAX <b>(PRE-OPERATING)</b></td><td>AHS</td><td><b>Include</b> เฉพาะ asset class ที่กำหนด เช่น <code>N999910</code>, <code>N999920</code></td></tr>
+        <tr><td>PPE: DD&amp;A PER TAX <b>(PRE-OPERATING)</b></td><td>AHS</td><td><b>Include</b> เฉพาะ asset class ที่กำหนด (asset class กลุ่ม pre-operating)</td></tr>
         <tr><td>PPE: DD&amp;A PER TAX <b>(TAX AA REPORT)</b></td><td><code>ZTAXB_T09</code> (TAX-RPT-9)</td><td>ค่าถูกคำนวณมาแล้วจากรายงาน AA</td></tr>
       </tbody>
     </table></div>
@@ -581,34 +581,34 @@ Scenario 2: เลือกงวด <b>4.2024</b> → ใช้ <b>20%</b> (จ
     <div class="tw"><table>
       <thead><tr><th>Layout</th><th>ประเทศ</th><th>Com code</th><th>ต่อยอดจาก</th><th>จุดเด่นที่ต้องจำ</th></tr></thead>
       <tbody>
-        <tr><td><code>CIT_DZ</code></td><td>แอลจีเรีย</td><td class="n">XB01</td><td>CIT_Standard</td><td><b>Capped amount</b> ค่าเช่ารถ 200,000 DZD · REPRESENTATION EXPENSES %รายบัญชี · TRP tax expense เฉพาะ segment <code>PITA_DZ</code> งวดปัจจุบัน</td></tr>
-        <tr><td><code>PITA_OM</code></td><td>โอมาน (Block 6)</td><td class="n">OM02</td><td>PITA_Standard</td><td>ADDITIONAL MAKE-UP PAYMENT · MUKHAIZNA differential revenue · HO ALLOCATION CHARGED · OS_PU26/27 (%MEC)</td></tr>
-        <tr><td><code>PITA_KZ</code></td><td>คาซัคสถาน</td><td class="n">1119</td><td>PITA_Standard</td><td>เงื่อนไข <b>profit center เฉพาะ <code>C_PC31</code></b> (HO / PGH / realized FX) · NON-DEDUCTIBLE OPEX ×%</td></tr>
-        <tr><td><code>PITA_UAE</code></td><td>UAE (AGP)</td><td class="n">1110</td><td>PITA_Standard</td><td><b>ABU DHABI ADMIN COSTS ×20% non-deductible</b> · ROU กลุ่มหนึ่งใช้ <b>Formula reverse sign</b> · PPE DD&amp;A PER TAX (TB) เฉพาะ PC <code>N_PC35</code></td></tr>
-        <tr><td><code>CIT_CY</code></td><td>ไซปรัส</td><td class="n">1074</td><td>CIT_Standard</td><td>COMPANY REGISTRATION FEE · REVOLVING INTEREST TO INTERCO · pre-op asset class <code>N999910</code>/<code>N999920</code> (ใช้ทั้ง 1074 และ 1081)</td></tr>
-        <tr><td><code>PITA_MZ</code></td><td>โมซัมบิก</td><td class="n">1081</td><td>PITA_Standard</td><td><b>3 อัตรา %:</b> REPRESENTATION 80% · TRAVEL ALLOWANCES 50% · VEHICLE (rental/repair/fuel) 50%</td></tr>
+        <tr><td><code>CIT_X1</code></td><td>ประเทศ X1</td><td class="n">XB01</td><td>CIT_Standard</td><td><b>Capped amount</b> ค่าเช่ารถ 200,000 (สกุลท้องถิ่น) · REPRESENTATION EXPENSES %รายบัญชี · petroleum-revenue tax expense เฉพาะ segment <code>PITA_X1</code> งวดปัจจุบัน</td></tr>
+        <tr><td><code>PITA_OM</code></td><td>โอมาน</td><td class="n">OM02</td><td>PITA_Standard</td><td>ADDITIONAL MAKE-UP PAYMENT · differential revenue ของแหล่งผลิต · HO ALLOCATION CHARGED · OS_PU26/27 (คิดเป็น %)</td></tr>
+        <tr><td><code>PITA_X2</code></td><td>ประเทศ X2</td><td class="n">XB06</td><td>PITA_Standard</td><td>เงื่อนไข <b>profit center เฉพาะ <code>C_PC31</code></b> (HO / realized FX และรายการเฉพาะอีกหนึ่งกลุ่ม) · NON-DEDUCTIBLE OPEX ×%</td></tr>
+        <tr><td><code>PITA_X3</code></td><td>ประเทศ X3</td><td class="n">XB07</td><td>PITA_Standard</td><td><b>ADMIN COSTS ของสำนักงานในประเทศ ×20% non-deductible</b> · ROU กลุ่มหนึ่งใช้ <b>Formula reverse sign</b> · PPE DD&amp;A PER TAX (TB) เฉพาะ PC <code>N_PC35</code></td></tr>
+        <tr><td><code>CIT_X4</code></td><td>ประเทศ X4</td><td class="n">XB08</td><td>CIT_Standard</td><td>COMPANY REGISTRATION FEE · REVOLVING INTEREST TO INTERCO · pre-op asset class 2 ตัว (ใช้ทั้ง XB08 และ XB09)</td></tr>
+        <tr><td><code>PITA_X5</code></td><td>ประเทศ X5</td><td class="n">XB09</td><td>PITA_Standard</td><td><b>3 อัตรา %:</b> REPRESENTATION 80% · TRAVEL ALLOWANCES 50% · VEHICLE (rental/repair/fuel) 50%</td></tr>
         <tr><td><code>CIT_MM</code></td><td>เมียนมา</td><td class="n">—</td><td>CIT_Standard</td><td>PROVISION FOR PENSION &amp; SEVERANCE PAY (+ accretion + unrealized FX reval)</td></tr>
-        <tr><td><code>PSC_DZ</code></td><td>แอลจีเรีย</td><td class="n">1012</td><td>PSC_Standard</td><td><b>DEEMED SALES</b> — สูตร 3 ขั้นเทียบกับ LCF (ดู §10)</td></tr>
+        <tr><td><code>PSC_X1</code></td><td>ประเทศ X1</td><td class="n">XB05</td><td>PSC_Standard</td><td><b>DEEMED SALES</b> — สูตร 3 ขั้นเทียบกับ LCF (ดู §10)</td></tr>
         <tr><td><code>PSC_MM</code></td><td>เมียนมา</td><td class="n">TH02</td><td>PSC_Standard</td><td>SALE PER TAX · TRANSPORTATION FEE · ROYALTY · COST RECOVERED จาก <code>ZTAXB_T08</code></td></tr>
-        <tr><td><code>PSC_VN</code></td><td>เวียดนาม</td><td class="n">1009 · 1010</td><td>PSC_Standard</td><td>เหมือน PSC_MM แต่ <b>ไม่มี TRANSPORTATION FEE</b> ในตาราง node</td></tr>
+        <tr><td><code>PSC_X6</code></td><td>ประเทศ X6</td><td class="n">XB10 · XB11</td><td>PSC_Standard</td><td>เหมือน PSC_MM แต่ <b>ไม่มี TRANSPORTATION FEE</b> ในตาราง node</td></tr>
         <tr><td><code>PSC_OM</code></td><td>โอมาน</td><td class="n">OM01 · OM02</td><td>PSC_Standard</td><td><b>OM01 เท่านั้น</b> มี SALE PER TAX–GL · <b>OM02 เท่านั้น</b> มี SALE PER TAX–TAX CR REPORT · DEEMED SALES ใช้ทั้งคู่</td></tr>
-        <tr><td><code>MTJDA_MY</code></td><td>ไทย–มาเลเซีย JDA</td><td class="n">—</td><td><b>ไม่ใช้ standard</b></td><td>โครง ACL7–ACL16 (ดู §11)</td></tr>
-        <tr><td><code>PSC_MY</code></td><td>มาเลเซีย</td><td class="n">1102</td><td><b>ไม่ใช้ standard</b></td><td>Entertainment 50%/100% ตาม text · abandonment cess (doc type <code>KR</code>) · FPS lease (SNP/GK) · marginal 25% / non-marginal 38%</td></tr>
-        <tr><td><code>CIT_MY</code></td><td>มาเลเซีย</td><td class="n">—</td><td>—</td><td>Interest income (<code>75090100</code> interco · <code>75000100</code>) · <b>Tax at 15%</b></td></tr>
+        <tr><td><code>SEG-J_MY</code></td><td>พื้นที่พัฒนาร่วม (กฎมาเลเซีย)</td><td class="n">—</td><td><b>ไม่ใช้ standard</b></td><td>โครง ACL7–ACL16 (ดู §11)</td></tr>
+        <tr><td><code>PSC_MY</code></td><td>มาเลเซีย</td><td class="n">MY02</td><td><b>ไม่ใช้ standard</b></td><td>Entertainment 50%/100% ตาม text · abandonment cess (doc type <code>KR</code>) · FPS lease (2 สัญญา) · marginal 25% / non-marginal 38%</td></tr>
+        <tr><td><code>CIT_MY</code></td><td>มาเลเซีย</td><td class="n">—</td><td>—</td><td>Interest income (บัญชี interco และบัญชีทั่วไป) · <b>Tax at 15%</b></td></tr>
       </tbody>
     </table></div>
 
     <div class="trap"><b>⚠ ประโยคที่ต้องขีดเส้นใต้ใน FD:</b>
-      “<b>Noted: The standard layout will <u>not</u> apply to PSC_MY, MTJDA_MY</b>”
+      “<b>Noted: The standard layout will <u>not</u> apply to PSC_MY, SEG-J_MY</b>”
       → สอง layout นี้ต้องอ่าน spec ของตัวเองล้วน ๆ ห้าม assume ว่าต่อยอดจาก PSC_Standard
       เป็นจุดที่ทำให้ประเมิน effort ผิดได้ง่ายที่สุด</div>
 
-    <h3>PITA_KZ — ตัวอย่างพฤติกรรม segment/profit center บนหน้าจอ</h3>
+    <h3>PITA_X2 — ตัวอย่างพฤติกรรม segment/profit center บนหน้าจอ</h3>
     <div class="tw"><table>
       <thead><tr><th>Case</th><th>Input</th><th>ผลลัพธ์</th></tr></thead>
       <tbody>
-        <tr><td><b>Case 1</b></td><td>Com 1119 · profit center <b>blank</b> · segment <b>blank</b> · report <code>PITA_KZ</code></td><td>แสดง <b>ทุก segment และทุก profit center</b> (เช่น <code>CIT_KZ</code> / <code>C_PC31</code> = 5,000 และ <code>PSC_KZ</code> / <code>N_PC36</code> = 1,000)</td></tr>
-        <tr><td><b>Case 2</b></td><td>Com 1119 · profit center <b>blank</b> · segment <b><code>PSC_KZ</code></b></td><td>แสดง <b>เฉพาะ segment นั้น</b> และ profit center ที่ผูกกับ segment นั้น</td></tr>
+        <tr><td><b>Case 1</b></td><td>Com XB06 · profit center <b>blank</b> · segment <b>blank</b> · report <code>PITA_X2</code></td><td>แสดง <b>ทุก segment และทุก profit center</b> (เช่น <code>CIT_X2</code> / <code>C_PC31</code> = 5,000 และ <code>PSC_X2</code> / <code>N_PC36</code> = 1,000)</td></tr>
+        <tr><td><b>Case 2</b></td><td>Com XB06 · profit center <b>blank</b> · segment <b><code>PSC_X2</code></b></td><td>แสดง <b>เฉพาะ segment นั้น</b> และ profit center ที่ผูกกับ segment นั้น</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -617,26 +617,26 @@ Scenario 2: เลือกงวด <b>4.2024</b> → ใช้ <b>20%</b> (จ
   <section id="special">
     <div class="sec-head"><span class="sec-num">10</span><h2>สูตรพิเศษ 2 ตัวที่ถามบ่อยที่สุด</h2></div>
 
-    <h3>ก) Capped amount — แอลจีเรีย (CIT_DZ)</h3>
+    <h3>ก) Capped amount — ประเทศ X1 (CIT_X1)</h3>
     <div class="fx">Item type: <b>PCL_T — Car rental expense (Capped amount)</b>
 ดึงค่าจากคอลัมน์ <b>Capped amount</b> ใน ZTAXB_T02
 
-<b>LC1</b> → ใช้ค่าตรง ๆ = <b>200,000 DZD</b>
+<b>LC1</b> → ใช้ค่าตรง ๆ = <b>200,000</b> (สกุลท้องถิ่น)
 <b>LC2</b> → แปลงจาก LC1 ด้วย <b>exchange rate type ZTH</b> (standard setup)
 <b>LC3</b> → แสดงยอดเท่ากับ capped amount ในตาราง</div>
     <div class="callout"><b>ทำไม LC3 ไม่แปลง:</b> LC3 คือ freely-defined currency ที่เก็บค่าที่ตีราคาแล้ว —
       เพดานตามกฎหมายเป็นจำนวนเงินคงที่ในสกุลท้องถิ่น จึงไม่ควรถูกตีราคาใหม่
-      · ส่วน LC2 (สกุลกลุ่ม) ต้องแปลงเพื่อให้เทียบกับรายการอื่นได้ → นี่คือเหตุผลที่ TC-011/012/013 แยกเทสต์ LC1/LC2/LC3 ของแอลจีเรียโดยเฉพาะ</div>
+      · ส่วน LC2 (สกุลกลุ่ม) ต้องแปลงเพื่อให้เทียบกับรายการอื่นได้ → นี่คือเหตุผลที่ TC-011/012/013 แยกเทสต์ LC1/LC2/LC3 ของประเทศ X1 โดยเฉพาะ</div>
 
-    <h3>ข) Deemed sales — แอลจีเรีย (PSC_DZ) · สูตร 3 ขั้น</h3>
+    <h3>ข) Deemed sales — ประเทศ X1 (PSC_X1) · สูตร 3 ขั้น</h3>
     <div class="fx"><b>ขั้นที่ 1 — เช็ค LCF ก่อน</b>
    มี LCF (จาก TAX-RPT-5) ?  → <b>Deemed sale = 0</b>  (จบ)
    ไม่มี                     → ไปขั้นที่ 2
 
 <b>ขั้นที่ 2 — เทียบ EBT กับ LCF</b>
    EBT &gt; 0  (ขาดทุน)                → <b>Deemed sale = 0</b>
-   EBT &lt; 0  (กำไร) และ &gt; LCF-R022   → ไปขั้นที่ 3
-   EBT &lt; LCF-R022                   → <b>Deemed sale = 0</b>
+   EBT &lt; 0  (กำไร) และ &gt; LCF (RPT-5)  → ไปขั้นที่ 3
+   EBT &lt; LCF (RPT-5)                → <b>Deemed sale = 0</b>
 
 <b>ขั้นที่ 3 — คำนวณ</b>
    X = [ (Manual Adj SALE PER TAX)
@@ -657,7 +657,7 @@ Scenario 2: เลือกงวด <b>4.2024</b> → ใช้ <b>20%</b> (จ
     + (Manual Adj Other Temp diff) ]  ÷ (1 − tax rate) × tax rate
 
 Deemed sales = [X] − [GL A410X031 … YTD − PREVIOUS MONTH]
-ใช้ได้ทั้ง <b>OM01 และ OM02</b>  (PSC_OM <b>ไม่ต้องเช็ค LCF ก่อน</b> ต่างจาก PSC_DZ)</div>
+ใช้ได้ทั้ง <b>OM01 และ OM02</b>  (PSC_OM <b>ไม่ต้องเช็ค LCF ก่อน</b> ต่างจาก PSC_X1)</div>
 
     <div class="callout"><b>“Deemed sales tax paid by government” คืออะไร:</b>
       ในสัญญาแบ่งปันผลผลิตบางฉบับ <b>รัฐเป็นผู้ชำระภาษีแทนผู้รับสัมปทาน</b>
@@ -678,7 +678,7 @@ Source:
   <!-- 11 -->
   <section id="malaysia">
     <div class="sec-head"><span class="sec-num">11</span><h2>มาเลเซีย — โครง ACL7 → ACL16 (ต่างจากที่อื่นทั้งหมด)</h2></div>
-    <p class="sec-sub">ใช้กับ <code>MTJDA_MY</code> และ <code>PSC_MY</code> · มี 2 ชั้นการหักขาดทุน</p>
+    <p class="sec-sub">ใช้กับ <code>SEG-J_MY</code> และ <code>PSC_MY</code> · มี 2 ชั้นการหักขาดทุน</p>
 
     <div class="fx"><b>ACL7</b>   Current year: ADJUSTED (Income)/Loss
          = ผลรวมของ perm non-deductible + perm taxable + temp non-deductible
@@ -753,8 +753,8 @@ Source:
     <ul class="clean">
       <li><b>Entertainment</b> — อ่าน <b>text ของบรรทัด</b>: ถ้าเป็น <code>"BUSS ENT"</code> คิด <b>50%</b> · ถ้าเป็น <code>"OTHER ENT"</code> คิด <b>100%</b> · <b>ไม่ต้องกลับเครื่องหมาย</b></li>
       <li><b>Abandonment cess payment paid</b> — ดึงจาก ACDOCA (BUKRS, GJAHR, POPER, SEGMENT, PRCTR, RLDNR) แล้วกรอง <b>document type <code>KR</code></b></li>
-      <li><b>FPS Lease Payment–SNP</b> — เหมือนข้างบนแต่กรองด้วย <b>text “SNP FPS:Lease pymt”</b> ไม่ใช่ doc type</li>
-      <li><b>FPS Lease Payment–GK</b> — กรองด้วย <b>document type <code>RE</code></b> (<code>BLART</code>)</li>
+      <li><b>FPS Lease Payment (สัญญา A)</b> — เหมือนข้างบนแต่กรองด้วย <b>text ของบรรทัด</b> (คำระบุสัญญาเช่า FPS) ไม่ใช่ doc type</li>
+      <li><b>FPS Lease Payment (สัญญา B)</b> — กรองด้วย <b>document type <code>RE</code></b> (<code>BLART</code>)</li>
       <li><b>IDC per tax และ First schedule allowance (QEE)</b> — ใช้ <code>ZTAXA_T12</code> เพื่อ <b>include</b> asset class แล้วดึงจาก AHS <span class="todo">TODO: verify</span> <span style="font-size:12.5px;color:var(--ink-soft)">(FD สะกด ZTAXA_T12 — น่าจะหมายถึง ZTAXB_T07)</span></li>
       <li><b>C/F unabsorbed มี 4 ประเภท</b> — marginal / non-marginal / investment / non-investment · <b>โอนข้ามประเภทไม่ได้</b> (marginal ใช้ได้เฉพาะกับ marginal)</li>
     </ul>
@@ -773,16 +773,16 @@ Source:
     <div class="tw"><table>
       <thead><tr><th style="width:96px">กลุ่ม</th><th>Test ID</th><th>ทดสอบอะไร</th></tr></thead>
       <tbody>
-        <tr><td><b>A · พื้นฐาน</b></td><td class="n">TC-001 – TC-003</td><td>selection screen · ledger field · เคส main + branch company code (เช่น main CY 1074 + branch MZ 1081 แต่เลือก layout CY → ต้องแสดงตาม CY)</td></tr>
+        <tr><td><b>A · พื้นฐาน</b></td><td class="n">TC-001 – TC-003</td><td>selection screen · ledger field · เคส main + branch company code (เช่น main XB08 + branch XB09 แต่เลือก layout ของ main → ต้องแสดงตาม main)</td></tr>
         <tr><td><b>B · ตาราง</b></td><td class="n">TC-004 – TC-009 · TC-045</td><td><code>ZTAXB_T02</code> (GL mapping ต่าง com code) · <code>ZTAXB_T09</code> (DD&amp;A) · <code>ZTAXB_T07</code> (asset class) · <code>ZTAXB_T01</code> (LCF) · <code>ZTAXB_T06</code> (CR%) · <code>ZTAXB_T08</code> (cost recovery)</td></tr>
-        <tr><td><b>C · Layout</b></td><td class="n">TC-010 · 014 · 017 · 020 · 023 · 026 · 029 · 032 · 033 · 035 · 038 · 039 · 043 · 044</td><td>ทุก layout ต้องแสดงถูกต้องพร้อม calculation logic — CIT_DZ · PITA_OM · PITA_KZ · PITA_UAE · CIT_CY · PITA_MZ · CIT_MM · PSC_DZ · PSC_MM · PSC_VN · PSC_OM · MTJDA_MY · PSC_MY · CIT_MY</td></tr>
-        <tr><td><b>D · สกุลเงิน</b></td><td class="n">TC-011 – 013 · 015 – 016 · 018 – 019 · 021 – 022 · 024 – 025 · 027 – 028 · 030 – 031 · 036 – 037 · 040 – 041</td><td>LC1 / LC2 (และ LC3 เฉพาะแอลจีเรีย) ของแต่ละประเทศ</td></tr>
+        <tr><td><b>C · Layout</b></td><td class="n">TC-010 · 014 · 017 · 020 · 023 · 026 · 029 · 032 · 033 · 035 · 038 · 039 · 043 · 044</td><td>ทุก layout ต้องแสดงถูกต้องพร้อม calculation logic — CIT_X1 · PITA_OM · PITA_X2 · PITA_X3 · CIT_X4 · PITA_X5 · CIT_MM · PSC_X1 · PSC_MM · PSC_X6 · PSC_OM · SEG-J_MY · PSC_MY · CIT_MY</td></tr>
+        <tr><td><b>D · สกุลเงิน</b></td><td class="n">TC-011 – 013 · 015 – 016 · 018 – 019 · 021 – 022 · 024 – 025 · 027 – 028 · 030 – 031 · 036 – 037 · 040 – 041</td><td>LC1 / LC2 (และ LC3 เฉพาะประเทศ X1) ของแต่ละประเทศ</td></tr>
         <tr><td><b>E · เฉพาะเคส</b></td><td class="n">TC-034 · TC-042</td><td>TC-034: ดึง tax rate จาก <code>ZTAXA_T02</code> ผ่าน <b>TAX_INFO</b> (เคสเมียนมา) · TC-042: <b>ledger S1</b> สำหรับนิติบุคคลมาเลเซีย</td></tr>
       </tbody>
     </table></div>
 
     <div class="callout"><b>สังเกต pattern ของ test:</b> ทุก layout มี “คู่แฝด” — <b>1 เคสทดสอบ layout · 2 เคสทดสอบสกุลเงิน</b>
-      ยกเว้นแอลจีเรียที่มี 3 (LC1/LC2/LC3 เพราะมี capped amount)
+      ยกเว้นประเทศ X1 ที่มี 3 (LC1/LC2/LC3 เพราะมี capped amount)
       → เวลาวางแผน FUT ให้เตรียมข้อมูลทดสอบ <b>ต่อประเทศ</b> ไม่ใช่ต่อเคส จะประหยัดเวลามาก</div>
   </section>
 
@@ -800,7 +800,7 @@ Source:
 
     <h3>2) จุดที่ design นี้ “แตก” — และ FD ก็ยอมรับ</h3>
     <p class="body">
-      <code>PSC_MY</code> และ <code>MTJDA_MY</code> <b>ไม่ใช้ standard layout</b> เพราะกฎหมายมาเลเซีย
+      <code>PSC_MY</code> และ <code>SEG-J_MY</code> <b>ไม่ใช้ standard layout</b> เพราะกฎหมายมาเลเซีย
       มีโครงการหักขาดทุน 2 ชั้น (capital allowance → business loss) ที่ยัดเข้าโครง permanent/temporary ไม่ได้
       → บทเรียน: <b>pattern ที่ดีไม่ได้แปลว่าครอบคลุม 100%</b> · การยอมรับข้อยกเว้นแต่เนิ่น ๆ ดีกว่าฝืนบิด standard
     </p>
@@ -814,14 +814,14 @@ Source:
         <tr><td>GL movement (ROU / DECOM LIAB unrealized FX reval)</td><td><b>ไม่</b></td><td>FD ย้ำ “with no reversed sign” ทุกประเทศ</td></tr>
         <tr><td>ACL5 (income tax expense)</td><td><b>ใช่</b></td><td>ผลคูณ ACL3 × ACL4 ต้องกลับเครื่องหมาย</td></tr>
         <tr><td>PSC_MY Entertainment</td><td><b>ไม่</b></td><td>FD ระบุ “For this sign reverse is not required”</td></tr>
-        <tr><td>PITA_UAE — ROU กลุ่ม Formula</td><td><b>ใช่</b></td><td>“Reversed sign of GL Node”</td></tr>
+        <tr><td>PITA_X3 — ROU กลุ่ม Formula</td><td><b>ใช่</b></td><td>“Reversed sign of GL Node”</td></tr>
       </tbody>
     </table></div>
 
     <h3>4) ข้อควรระวังเรื่องเอกสาร (สำหรับคนที่ต้อง review FD)</h3>
     <ul class="clean">
       <li>ชื่อตาราง GL mapping ปรากฏ 3 แบบ: <code>ZTAXB_T02</code> (ถูก) · <code>ZTAXB_T10</code> · <code>ZTAXA_T01</code> <span class="todo">TODO: verify</span></li>
-      <li>Processing flow ref 070 เขียน <code>ZTAXB_R05/013/014/016/018</code> (ตัว R) แต่ควรเป็น <code>ZTAXB_T*</code> (ตัว T = table) <span class="todo">TODO: verify</span></li>
+      <li>Processing flow ref 070 เขียนชื่อ custom table กลุ่ม CR% / cost recovery / asset class / DD&amp;A ด้วยตัว R (program) แต่ควรเป็น <code>ZTAXB_T*</code> (ตัว T = table) <span class="todo">TODO: verify</span></li>
       <li>บาง item type อ้าง <code>ZTAXA_R05</code> เป็นแหล่ง tax rate ทั้งที่ควรเป็นตาราง <code>ZTAXA_T02</code> <span class="todo">TODO: verify</span></li>
       <li>คำว่า “Node” ถูก find-replace ทับคำว่า “Under” ในหลายจุดของ FD — อ่านแล้วสะดุด แต่ความหมายคือ “under”</li>
     </ul>
@@ -850,7 +850,7 @@ Source:
         <p>1. Standard layout มีกี่ต้น และมี layout ไหนที่ไม่ใช้ standard เลย?</p>
         <details class="ans"><summary></summary><div class="a">
           <b>3 ต้น</b> — <code>CIT_Standard</code> · <code>PITA_Standard</code> · <code>PSC_Standard</code> ·
-          layout ที่ <b>ไม่ใช้ standard</b> คือ <b><code>PSC_MY</code></b> และ <b><code>MTJDA_MY</code></b>
+          layout ที่ <b>ไม่ใช้ standard</b> คือ <b><code>PSC_MY</code></b> และ <b><code>SEG-J_MY</code></b>
         </div></details>
       </div>
       <div class="selfq">
@@ -865,7 +865,7 @@ Source:
         <p>3. TAX_INFO ใช้แก้ปัญหาอะไร ยกตัวอย่าง</p>
         <details class="ans"><summary></summary><div class="a">
           แก้กรณีที่ <b>company code + profit center + segment เหมือนกัน แต่ต้องคำนวณตามกฎ 2 ประเทศ</b>
-          เช่น <code>MTJDA_MY</code> (มาเลเซีย) vs <code>MTJDA_TH</code> (ไทย) หรือ <code>CIT_THMM</code> —
+          เช่น <code>SEG-J_MY</code> (มาเลเซีย) vs <code>SEG-J_TH</code> (ไทย) หรือ <code>CIT_TH_MM</code> —
           ระบบจะใช้ TAX_INFO เลือก tax rate จาก <code>ZTAXA_T02</code> และแยก LCF ใน
           <a href="rel-loss-carryforward.html" style="color:var(--petrol);font-weight:600">TAX-RPT-5</a> ไม่ให้ปนกัน
         </div></details>
@@ -893,11 +893,11 @@ Source:
         </div></details>
       </div>
       <div class="selfq">
-        <p>7. Deemed sales ของ PSC_DZ ต่างจาก PSC_OM ตรงไหน?</p>
+        <p>7. Deemed sales ของ PSC_X1 ต่างจาก PSC_OM ตรงไหน?</p>
         <details class="ans"><summary></summary><div class="a">
-          <b>PSC_DZ ต้องเช็ค LCF และเทียบ EBT ก่อน 2 ขั้น</b> — ถ้ามี LCF หรือขาดทุน → deemed sale = 0 ·
+          <b>PSC_X1 ต้องเช็ค LCF และเทียบ EBT ก่อน 2 ขั้น</b> — ถ้ามี LCF หรือขาดทุน → deemed sale = 0 ·
           ส่วน <b>PSC_OM คำนวณตรง ๆ</b> ไม่มีขั้นเช็ค LCF · นอกจากนี้ฐานการคำนวณต่างกัน
-          (DZ ใช้ Manual Adj SALE PER TAX · OM ใช้ Sale per tax + Cost recovered − Utilised)
+          (X1 ใช้ Manual Adj SALE PER TAX · OM ใช้ Sale per tax + Cost recovered − Utilised)
           ทั้งคู่ปิดท้ายด้วยการหัก GL <code>A410X031</code> ของเดือนก่อน
         </div></details>
       </div>

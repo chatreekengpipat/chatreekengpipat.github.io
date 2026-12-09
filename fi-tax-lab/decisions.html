@@ -236,7 +236,7 @@
     {q:"เรื่องนี้อยู่ใน Locked decisions หรือรายการ “SIT — expected ไม่ใช่ defect” ไหม?",h:"เช่น VAT36 base ≠ WT base บนแถวจ่าย FC · LC3 ว่างของ MY/MM · WHT amount 0 ตอน invoice ของ MY/MM · NVV ไม่มีบรรทัดภาษี · RPT-2 report-only",yes:"by",no:1},
     {q:"Selection screen ถูกไหม? (CoCd · output group / variant · ช่วงวันที่ · ไม่มี placeholder ค้าง · กด Go แล้ว)",h:"บทเรียน: CoCd ผิด (Client-Intl vs MY01) · “SEL_VN” ค้างในช่อง venture · value-help บังปุ่ม Go",yes:2,no:"setup"},
     {q:"Layer 1 — master data มีและถูกไหม?",h:"BP WHT tab / recipient type · branch ใน DFKKBPTAXNUM · PC ↔ segment ใน CEPC (KE53) · cost center / WBS ที่ถูกตัวจริง · PO item tax code",yes:3,no:"data"},
-    {q:"Layer 2 — config ของ CoCd ถูกไหม?",h:"FTXP / OB40 · T059P / T059Z / OBWW · TCURR (OB08) · ZTAXB_T04 / 010 validity · ZCAX_P01 whitelist · T8JJ RI",yes:4,no:"config"},
+    {q:"Layer 2 — config ของ CoCd ถูกไหม?",h:"FTXP / OB40 · T059P / T059Z / OBWW · TCURR (OB08) · ZTAXB_T04 / ZTAXB_T05 validity · ZCAX_P01 whitelist · T8JJ RI",yes:4,no:"config"},
     {q:"Layer 3 — ค่าที่ post จริงใน BSEG / BSET / WITH_ITEM / ACDOCA ถูกไหม?",h:"ตรวจด้วย SE16N + FB03 GL view · Σ HSL/KSL/OSL = 0 · implied rate ต่อบรรทัด",yes:5,no:"post"},
     {q:"Layer 4 — ข้อมูลในตารางถูก แต่ output (report / form / file) ผิดหรือหาย?",h:"ไล่ row-disappearance ladder: select → BAdI → check_witht → PC/RI filter → output",yes:"code",no:"pass"}
   ];
@@ -244,7 +244,7 @@
     by:["ไม่ใช่ defect — by design","ถ้าธุรกิจอยากให้เปลี่ยน ต้องเป็น CR · อ้างข้อ locked ในคำตอบ","decisions.html#locked","ดู locked decisions"],
     setup:["Test-setup error","แก้ selection แล้วรันใหม่ · capture selection screen ก่อน Execute ทุกครั้ง · ห้ามเปิด JIRA","delivery-fut.html#loop","FUT loop"],
     data:["Data issue (master data)","ส่งเจ้าของ master: BP / MDG (partner, branch, WHT tab) · CO (PC, segment, cost center) · JVA (venture, RI) · MM (PO tax code) — ไม่ใช่ defect ของ WRICEF","doc-verification.html#tworef","2 references / field"],
-    config:["Config issue","Tax config owner (FTXP, OB40, T059*, OBWW) · Client config owner (TCURR / OB08) · Tax team (validity ของ ZTAXB_T04 / 010) — เตรียม evidence: what we found / what it means / what we need","decisions.html#gaps","Gaps radar"],
+    config:["Config issue","Tax config owner (FTXP, OB40, T059*, OBWW) · Client config owner (TCURR / OB08) · Tax team (validity ของ ZTAXB_T04 / ZTAXB_T05) — เตรียม evidence: what we found / what it means / what we need","decisions.html#gaps","Gaps radar"],
     post:["Posting logic","GL team สำหรับ posting / LC (เช่น TKT-02, GL-ENH-1) · owner ของ enhancement ที่เขียนข้อมูล (ENH-2 WITH_ITEM, ENH-3 VAT36, ENH-4 segment) · route: project lead → GL lead → GL team","delivery-fut.html#jira","Routing"],
     code:["Report / form logic → FUT defect","เปิด JIRA หนึ่งเอกสาร หนึ่ง root cause · ระบุ FD step + expected numbers · regression sibling บน ZTAXB_R01","delivery-fut.html#jiraTool","เปิด JIRA drafter"],
     pass:["ไม่พบปัญหา","บันทึก evidence ว่า Pass (AQ) · ถ้ายังสงสัย ให้หา discriminating pair เพิ่ม","sit.html#aqTool","AQ note builder"]
@@ -311,7 +311,7 @@
     </ul>
 
     <h3>Statutory conflict — รอคำตัดสิน (ไม่ใช่ defect)</h3>
-    <div class="callout"><b>PND54</b> = สกุลจ่ายจริง @ T-1 · <b>VAT36</b> = ยอด invoice × table rate @ T-1 → ต่างกันได้ต่อเอกสาร (doc 581: <b>76.57 THB</b>) · ต้องได้ sign-off จาก Client tax reviewer / team lead หรือตัดสินย้ายจุด — ดู D1</div>
+    <div class="callout"><b>PND54</b> = สกุลจ่ายจริง @ T-1 · <b>VAT36</b> = ยอด invoice × table rate @ T-1 → ต่างกันได้ต่อเอกสาร (doc 568: <b>76.57 THB</b>) · ต้องได้ sign-off จาก Client tax reviewer / team lead หรือตัดสินย้ายจุด — ดู D1</div>
 
     <h3>DRC statutory forms — ไม่ใช้ (Cadence 23-Jul-2026) <span class="ev agreed">AGREED</span></h3>
     <ul class="clean">
@@ -343,7 +343,7 @@
     <div class="tblwrap"><table class="reg">
       <thead><tr><th>#</th><th>คำถาม</th><th>รอใคร (role)</th></tr></thead>
       <tbody>
-        <tr><td>D1</td><td>ฐานทางกฎหมาย PND54 vs VAT36 (doc 581 ต่าง 76.57 THB)</td><td>Client tax reviewer / team lead</td></tr>
+        <tr><td>D1</td><td>ฐานทางกฎหมาย PND54 vs VAT36 (doc 568 ต่าง 76.57 THB)</td><td>Client tax reviewer / team lead</td></tr>
         <tr><td>D2</td><td>คอลัมน์ VAT36 บนแถว split ของ RPT-1 · partial payment</td><td>Team lead (SI)</td></tr>
         <tr><td>D3</td><td>RPT-1 multi-invoice payment: แบ่ง WHT ของ payment ตาม invoice (<code>WT_QBSHB</code>) หรือ prorate ตาม base</td><td>Team lead (SI)</td></tr>
         <tr><td>D4</td><td>RPT-2 / RPT-6: PC ของเอกสาร multi-PC มาจาก tax line หรือ document · total แบบไม่กรอง PC อิง BSET หรือ Σ ACDOCA split lines</td><td>Project lead</td></tr>
@@ -376,7 +376,7 @@
         <tr><td>G13</td><td>VIM WHT capture “may need enhancement”</td><td>AP / VIM</td><td>ยืนยัน WRICEF</td></tr>
         <tr><td>G14</td><td>Go-live 1-Jul-2027 vs Jan-2027</td><td>PMO</td><td>ยืนยัน → งวดยื่นแรก</td></tr>
         <tr><td>G15</td><td>ชื่อชน JVA-RPT-1 vs TAX-RPT-2</td><td>PMO</td><td>ใช้ prefix เต็มเสมอ</td></tr>
-        <tr><td>G16</td><td>PCO (ENH-22/062), non-op billing (ENH-18), JV funding (GJFDP) ยังไม่มี tax treatment</td><td>Tax TH + JVA</td><td>ถามก่อน JVA SIT round</td></tr>
+        <tr><td>G16</td><td>PCO (ENH-22), non-op billing (ENH-18), JV funding (GJFDP) ยังไม่มี tax treatment</td><td>Tax TH + JVA</td><td>ถามก่อน JVA SIT round</td></tr>
         <tr><td>G17</td><td>ลำดับ JVA-ENH-2 vs TAX-ENH-4 ใน GGB1 (ทั้งคู่ key ด้วย G/L)</td><td>เจ้าของ JVA-ENH-2 + ENH-4</td><td>เทสเอกสารที่โดนทั้งคู่ แล้วอ่าน <code>SEGMENT</code> / <code>RECID</code> ใน ACDOCA</td></tr>
       </tbody>
     </table></div>
@@ -397,9 +397,9 @@
         <tr><td>C9</td><td>RPT-1 step 28</td><td>FD v0.1 vs design 3-Sep (= G3)</td></tr>
         <tr><td>C10</td><td>Segment substitution</td><td>TAX-ENH-9 (เดิม) vs TAX-ENH-4 (แทนที่ด้วย CR-TKT-03)</td></tr>
         <tr><td>C11</td><td>RPT-6 split</td><td>ต่อ PC vs ต่อ PC + RI</td></tr>
-        <tr><td>C13</td><td>Doc types ของ cash call</td><td>FD / RPT-2 FUT: <code>JD</code> / <code>JK</code> (JD ยังไม่ maintain ใน ZGLX_T01) vs GL KDS: cash call = <code>CC</code> / <code>DA</code> / <code>KK</code> · ECC ใช้ CC (<code>CC_21500020_I0</code>) · rate: JK = LC1 M / LC3 PITB · JD = LC1 B / LC3 PITM (email 14-Aug)</td></tr>
+        <tr><td>C13</td><td>Doc types ของ cash call</td><td>FD / RPT-2 FUT: <code>JD</code> / <code>JK</code> (JD ยังไม่ maintain ใน ZGLX_T01) vs GL KDS: cash call = <code>CC</code> / <code>DA</code> / <code>KK</code> · ECC ใช้ CC (<code>CC_ECC-GL-1_I0</code>) · rate: JK = LC1 M / LC3 PITB · JD = LC1 B / LC3 PITM (email 14-Aug)</td></tr>
         <tr><td>C14</td><td>Tax procedure</td><td>QAS <code>T005-KALSM</code> + BPE: <code>TAXTH</code> vs training deck / knowledge base เดิม: <code>ZTXP_TH</code> → <b>ยึด TAXTH</b> <span class="ev sys">SYS</span></td></tr>
-        <tr><td>C17 / C20</td><td>ชื่อชน “074”, “RPT-2”</td><td>TAX-RPT-1 vs ตัวเลขเดียวกันใน workstream อื่น · TAX-RPT-2 vs JVA-RPT-1 → ใช้ prefix TAX- / FIAR- / JVA- เสมอ</td></tr>
+        <tr><td>C17 / C20</td><td>ชื่อชน “RPT-1”, “RPT-2”</td><td>TAX-RPT-1 vs ตัวเลขเดียวกันใน workstream อื่น · TAX-RPT-2 vs JVA-RPT-1 → ใช้ prefix TAX- / AR- / JVA- เสมอ</td></tr>
         <tr><td>C18</td><td>FX ของ RPT-2</td><td><code>ZOM</code> vs mid rate (= G10)</td></tr>
         <tr><td>C21</td><td>Company code ของ Oman</td><td>Tax / RPT-2 ใช้ <code>OM01</code> vs FA BP: Oman = <code>OM02</code> (area 54–56 “tax not posted”) และไม่มี AA data ของ OM01 → อาจคนละ entity ต้องยืนยัน</td></tr>
         <tr><td>C22</td><td>LC1 ของ WHT at payment</td><td>LC concept: M @ posting date (“M9”) vs AP BPE: selling @ payment date −1</td></tr>
@@ -441,7 +441,7 @@
       <li>กับฝั่ง client อย่าเสนอวันที่เอง และอย่าขอให้เขา “ช่วยเช็กงานเรา”</li>
       <li>FD ขึ้นหน้าใหม่ซ่อนเงื่อนไขได้ — เคยสรุปว่า RPT-1 step 33 “ไม่มี KTOSL” ผิด (เงื่อนไขอยู่หน้าถัดไป) และถอนคำพูดแล้ว</li>
       <li>เคยเดาเกินหลักฐาน: ค่าความมั่นใจของ 5A, root cause “FC = 0” ก่อนเวลา, ใช้ CPUDT เป็นวันอ้างอิง WHT — เช็ก config และเอกสารก่อนเสมอ</li>
-      <li>Same-day vs backdated · Sunday fallback: TCURR “−1” ที่ตกวันหยุดจะถอยไปศุกร์ — doc 552 ดูถูกเพราะบังเอิญ</li>
+      <li>Same-day vs backdated · Sunday fallback: TCURR “−1” ที่ตกวันหยุดจะถอยไปศุกร์ — doc 539 ดูถูกเพราะบังเอิญ</li>
       <li>แก้ RPT-2 path เดียวโดยไม่แก้อีก path — กลับมาเป็น defect เสมอ</li>
       <li>ห้ามใช้คำว่า “T-1” กับ GL team เรื่อง TKT-02 — acceptance คือ “bank line uses the payment doc’s date”</li>
     </ol>

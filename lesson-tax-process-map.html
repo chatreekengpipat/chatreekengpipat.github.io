@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en" data-fx-off>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The tax process map: every scenario from posting to filing · Chatree Kengpipat</title>
+<link rel="canonical" href="https://chatreekengpipat.github.io/lesson-tax-process-map.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Chatree Kengpipat (Cee)">
+<meta property="og:title" content="The tax process map: every scenario from posting to filing — Chatree Kengpipat">
+<meta property="og:description" content="Thai, Malaysian, Myanmar and Omani tax scenarios, from the posting that starts each one to the return, certificate or file that ends it. Recreated SAP screens.">
+<meta property="og:url" content="https://chatreekengpipat.github.io/lesson-tax-process-map.html">
+<meta property="og:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The tax process map: every scenario from posting to filing">
+<meta name="twitter:description" content="Thai, Malaysian, Myanmar and Omani tax scenarios, from the posting that starts each one to the return, certificate or file that ends it. Recreated SAP screens.">
+<meta name="twitter:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="description" content="Thai, Malaysian, Myanmar and Omani tax scenarios, from the posting that starts each one to the return, certificate or file that ends it. Recreated SAP screens.">
+<meta name="theme-color" content="#0b1525">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="sapkit.css?v=1">
+<script src="theme.js?v=19"></script>
+<script src="animation.js?v=8" defer></script>
+<style>
+/* lesson-tax-process-map: page-scoped layout touches (prefix pm-) */
+.pm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; align-items: start; }
+.pm-two > * { margin: 0; max-width: none; min-width: 0; }
+
+.pm-gap { margin-top: 1.5rem; }
+
+.pm-fine { font-size: .82rem; line-height: 1.55; color: var(--text-muted); max-width: 80ch; margin: .5rem 0 1rem; }
+
+.pm-cal { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin: 1.2rem 0 .4rem; }
+.pm-cal > li { border: 1px solid var(--border); border-top: 3px solid var(--border-strong); border-radius: 10px; background: var(--surface); padding: .75rem .85rem .85rem; min-width: 0; }
+.pm-cal > li.is-write { border-top-color: var(--gold); }
+.pm-cal > li.is-file { border-top-color: var(--accent); }
+.pm-cal span { display: block; font: 700 .62rem/1.3 'JetBrains Mono', monospace; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); }
+.pm-cal b { display: block; font-weight: 700; font-size: .98rem; line-height: 1.3; color: var(--text-strong); margin: .3rem 0; }
+.pm-cal p { margin: 0; font-size: .82rem; line-height: 1.5; color: var(--text); }
+
+.pm-cert { max-width: 640px; margin: 1rem 0 .4rem; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); box-shadow: 4px 4px 0 color-mix(in srgb, var(--border) 70%, transparent); }
+.pm-cert-h { padding: .8rem 1rem .7rem; border-bottom: 1px solid var(--border); display: grid; gap: .2rem; }
+.pm-cert-h b { font-size: 1rem; font-weight: 800; letter-spacing: -.01em; color: var(--text-strong); }
+.pm-cert-h span { font: 500 .68rem/1.4 'JetBrains Mono', monospace; color: var(--gold-text); }
+.pm-cert dl { margin: 0; padding: .2rem 1rem .6rem; }
+.pm-cert dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .8rem; padding: .5rem 0; border-top: 1px solid var(--border); align-items: baseline; }
+.pm-cert dl > div:first-child { border-top: 0; }
+.pm-cert dt { font: 600 .64rem/1.4 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.pm-cert dd { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--text); display: flex; flex-wrap: wrap; gap: .35rem .9rem; }
+.pm-cert .is-num dd { font: 600 .98rem/1.4 'JetBrains Mono', monospace; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.pm-tick { display: inline-flex; align-items: center; gap: .4rem; font-size: .84rem; color: var(--text-muted); white-space: nowrap; }
+.pm-tick::before { content: ''; width: .78rem; height: .78rem; border: 1.5px solid var(--border-strong); border-radius: 2px; background: var(--bg); flex: none; }
+.pm-tick.is-on { color: var(--text-strong); font-weight: 600; }
+.pm-tick.is-on::before { background: var(--accent-fill); border-color: var(--accent-fill); box-shadow: inset 0 0 0 2px var(--surface); }
+
+@media (max-width: 900px) {
+  .pm-cal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .pm-two { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .pm-cal { grid-template-columns: 1fr; }
+  .pm-cert dl > div { grid-template-columns: 1fr; gap: .15rem; }
+}
+</style>
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main-content">Skip to main content</a>
+<nav>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="primary-nav">
+    <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
+    <li><a href="index.html">Home</a></li>
+    <li class="nav-dd">
+      <button type="button" class="nav-dd-btn" aria-haspopup="true">Projects <span class="nav-dd-caret" aria-hidden="true">▾</span></button>
+      <div class="nav-dd-panel">
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">ERP Cloud · Learn Balance</div>
+          <a href="project1.html">Inventory &amp; Procurement (P2P)</a>
+          <a href="project2.html">Strategic Pricing &amp; AR</a>
+          <a href="project3.html">CRM Star Reward Loyalty</a>
+          <a href="project4.html">STEM Portfolio Financial Tracking</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Business Architecture · Accenture</div>
+          <a href="business-architecture.html">Business Architecture Hub</a>
+          <a href="capability-map.html">Capability Map</a>
+          <a href="value-streams.html">Value Streams</a>
+          <a href="information-map.html">Information Map</a>
+          <a href="organization-map.html">Organization Map</a>
+          <a href="traceability.html">Traceability Explorer</a>
+          <a href="operating-model.html">Target Operating Model</a>
+          <a href="ba-glossary.html">BIZBOK Glossary</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">My SAP Specification Design</div>
+          <a href="sap-design.html">Technical Coding &amp; Business Flow</a>
+          <a href="fico-config-simulator.html">FI/CO Configuration Simulator</a>
+          <a href="functional-specification.html">Functional Specification (FD)</a>
+          <a href="business-process-map.html">Business Process Master List</a>
+          <a href="data-migration-cutover.html">Data Migration &amp; Cutover</a>
+          <a href="integration-architecture.html">Integration Architecture</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP Reference &amp; Knowledge</div>
+          <a href="knowledge-hub.html">SAP Knowledge Hub</a>
+          <a href="knowledge-data.html">Reference Data &amp; API</a>
+          <a href="glossary.html">Glossary &amp; T-codes</a>
+          <a href="ricefw-register.html">RICEFW Register</a>
+          <a href="metrics.html">Metrics, Audited</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP FI · General Ledger &amp; Tax · Accenture</div>
+          <a href="sap-tax-machine.html">The Tax Machine — FI-Tax, end to end</a>
+          <a href="sap-expert-track.html" class="active" aria-current="page">SAP Expert Track — lessons &amp; labs</a>
+          <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a>
+          <a href="fi-document-simulator.html">FI Document Simulator — tables &amp; columns</a>
+          <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a>
+          <a href="oman-vat-report-case-study.html">Oman VAT Report — Forensic FUT Case Study</a>
+          <a href="fi-tax-lab/index.html">FI-Tax Knowledge Lab — 27 interactive pages</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">AI Deep Learning · Chula × CU Smartmobility</div>
+          <a href="senior-project.html">LiDAR Autonomous Driving (DDPG)</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">EV Software &amp; Hardware · Chula × MUVMI</div>
+          <a href="muvmi.html">Regen-Brake Software &amp; Ergonomics</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Engineering Design &amp; SAP · MMTh</div>
+          <a href="project5.html">FPDU Assist Device · PHEV</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="index.html#contact">Contact</a></li>
+    <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
+  </ul>
+</nav>
+<canvas id="techCanvas"></canvas>
+<main id="main-content" tabindex="-1" class="xt-main">
+<header class="xt-hero">
+  <div class="xt-wrap">
+    <div class="xt-crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="sap-expert-track.html">SAP Expert Track</a><span>/</span><span>The tax process map, scenario by scenario</span></div>
+    <div class="xt-kicker">
+      <span class="xt-chip is-accent">Lesson 7 · Tax</span>
+      <span class="xt-chip">Standard SAP · sample data</span>
+      <span class="xt-chip is-gold">~30 min · 3 labs</span>
+    </div>
+    <h1 class="xt-h1">Follow any tax from the posting that starts it <em>to the form that ends it.</em></h1>
+    <p class="xt-lede">I drew this map to plan integration tests across four company codes. For each business event it answers five questions: which tax arises, which posting carries it, which table proves it, which report or form reads it, and when it is filed. It is why I look for a 3,000.00 withholding in <code class="tk is-t">WITH_ITEM</code> before I look for it on PND53. Standard SAP, recreated screens, sample data; on the entry screens my own practice was <b>display or simulate only</b>.</p>
+    <dl class="xt-meta">
+      <div><dt>Module</dt><dd>FI · Tax (VAT and withholding)</dd></div>
+      <div><dt>Transactions</dt><dd>FB60, F-53, FB03, SE16N, S_ALR_87012357, S_P00_07000134</dd></div>
+      <div><dt>Tables</dt><dd>BKPF, BSET, WITH_ITEM, ACDOCA</dd></div>
+      <div><dt>You will</dt><dd>name the tax, posting, evidence and form of a scenario, then check a document against them</dd></div>
+    </dl>
+    <div class="xt-toc" role="navigation" aria-label="On this page">
+      <a href="#hook">Two taxes</a><a href="#map">The map</a><a href="#thailand">Thailand</a><a href="#lab">Lab · one service</a><a href="#foreign">Foreign service</a><a href="#month">The month</a><a href="#countries">Four countries</a><a href="#review">Review</a><a href="#test">As a test</a><a href="#check">Self-check</a>
+    </div>
+  </div>
+</header>
+
+<div class="xt-wrap">
+
+<!-- ================= 1 · HOOK ================= -->
+<article class="xt-sec" id="hook" aria-labelledby="hook-h">
+  <span class="xt-tag">Why a map</span>
+  <h2 class="xt-h2" id="hook-h">One foreign invoice started two Thai taxes, <em>and their bases disagreed by 1,000.00 baht.</em></h2>
+  <p class="xt-p">Company code <code class="tk">TH01</code> receives a consulting invoice from a vendor abroad: 10,000.00 USD. Later that month the vendor is paid, and that one payment sets off two forms: <b>PND54</b> (ภ.ง.ด.54) for the 15% income tax withheld from the remittance, and <b>PP36</b> (ภ.พ.36) for the 7% VAT the company assesses on itself, because the provider is not registered for VAT in Thailand.</p>
+  <p class="xt-p">When I first laid the two outputs side by side, the same payment showed a base of 362,000.00 THB on one and 363,000.00 THB on the other. My instinct was to raise a defect. I opened the payment in <code class="tk">FB03</code> instead.</p>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FB03","title":"Display Document: Data Entry View",
+     "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+     "tools":["Taxes","Display Currency","General Ledger View"],
+     "body":[
+       {"form":[{"l":"Document Number","v":"1500000231","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},
+                {"l":"Posting Date","v":"20.11.2026","ro":1},{"l":"Currency","v":"USD","ro":1},{"l":"Exchange rate","v":"36.20000","ro":1,"co":"1"}],"cols":3,"lw":118},
+       {"grid":{"dense":1,
+         "cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Crcy",{"t":"LC Amount","r":1},"LCurr"],
+         "rows":[
+           ["1","50","1110100","Bank",{"v":"8,500.00-","r":1},"USD",{"v":"307,700.00-","r":1},"THB"],
+           ["2","25","1000310","Vendor (foreign)",{"v":"10,000.00","r":1},"USD",{"v":"365,000.00","r":1,"co":"2"},"THB"],
+           ["3","50","2160100","WHT payable",{"v":"1,500.00-","r":1},"USD",{"v":"54,300.00-","r":1,"co":"3"},"THB"],
+           ["4","50","7900100","Realised FX difference",{"v":"0.00","r":1},"USD",{"v":"3,000.00-","r":1,"co":"4"},"THB"],
+           {"total":1,"c":["","","","",{"v":"0.00","r":1},"USD",{"v":"0.00","r":1},"THB"]}
+         ]}}
+     ],
+     "status":false,
+     "cap":"The payment of the foreign invoice, with the local-currency column switched on.",
+     "callouts":[
+       {"n":"1","t":"Exchange rate 36.20","d":"The rate of the payment document, stored in BKPF-KURSF. Every line posted new by this payment is valued with it."},
+       {"n":"2","t":"Vendor line 365,000.00","d":"Not 362,000.00. The payable is cleared at the value it was booked with, 10,000.00 × 36.50, the rate of the invoice."},
+       {"n":"3","t":"Withholding 54,300.00","d":"1,500.00 USD × 36.20. This is the PND54 tax, and it implies a base of 10,000.00 × 36.20 = 362,000.00 THB."},
+       {"n":"4","t":"Realised FX 3,000.00","d":"365,000.00 less 307,700.00 less 54,300.00. Zero in USD, 3,000.00 in THB: the gap between the invoice rate and the payment rate, booked as a gain."}
+     ],
+     "tip":"Nothing on this document says 363,000.00. The second base had to come from somewhere else."}
+    </script>
+  </figure>
+
+  <p class="xt-p pm-gap">It came from the other tax. In the design I was testing, the withholding side values a payment at the rate of the payment document, 36.20, while the self-assessed VAT side reads a table rate from the day before, 36.30. Two rules, two bases, and both numbers correct for their own form.</p>
+
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>One payment of 10,000.00 USD</th><th>PND54 · withholding 15%</th><th>PP36 · self-assessed VAT 7%</th></tr></thead>
+    <tbody>
+      <tr><td>Who bears it</td><td>The vendor: 8,500.00 USD is remitted</td><td>The company, which may claim it later</td></tr>
+      <tr><td>Rate in the design I tested</td><td class="m">36.20 · payment document</td><td class="m">36.30 · table rate, previous day</td></tr>
+      <tr class="is-hl"><td>Base in THB</td><td class="m">362,000.00</td><td class="m">363,000.00</td></tr>
+      <tr><td>Tax in THB</td><td class="m">54,300.00</td><td class="m">25,410.00</td></tr>
+      <tr><td>Route in the process I mapped</td><td>Return printed from the statutory reporting tool</td><td>Paper only, at the Revenue Department</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="xt-box is-tip"><b>From practice</b>A tax result is only wrong relative to a rule, and every station on the way to a filed form has its own. Whether a 1,000.00 baht gap is acceptable is the tax team's ruling. My part was to show the arithmetic of both sides, so the ruling was made once and the gap stopped coming back as a new defect.</div>
+  <p class="xt-p">Since then I write the route down before I test: the rule each station applies and the table it reads. The next chapter is that route for every Thai scenario.</p>
+</article>
+
+<!-- ================= 2 · THE MAP ================= -->
+<article class="xt-sec" id="map" aria-labelledby="map-h">
+  <span class="xt-tag">The model</span>
+  <h2 class="xt-h2" id="map-h">Every tax scenario is one sentence with five parts: <em>event, posting, evidence, output, filing.</em></h2>
+  <p class="xt-p">Tax is a downstream process. It is born when an invoice, a billing or a payment posts. By the time a tax accountant runs a report the facts already sit in four tables, and no report can read what the posting did not write. So I ask the same five questions of every scenario.</p>
+
+  <ol class="xt-flow">
+    <li><div class="st"><b>Event</b><small>who did what</small></div></li>
+    <li><div class="st"><b>Posting</b><small>FB60 · VF01 · F-53</small></div></li>
+    <li><div class="st is-own"><b>Evidence</b><small>BSET · WITH_ITEM</small></div></li>
+    <li><div class="st is-own"><b>Output</b><small>report · form · file</small></div></li>
+    <li><div class="st"><b>Filing</b><small>return · receipt</small></div></li>
+  </ol>
+  <p class="pm-fine">The marked stations are mine: proving that tables and outputs show what the posting should have written.</p>
+
+  <p class="xt-p">The figure puts the Thai scenarios on one floor. Trace a route, or pick a station to read what I check there.</p>
+
+  <div class="xf" data-fig="graph">
+    <script type="application/json">
+    {"label":"From business event to filing: events, postings, evidence tables, outputs and filings of the Thai tax scenarios",
+     "fallback":"Five groups. Events: goods purchase, service purchase, foreign service, sale. Postings: invoice, billing, payment, deferred tax transfer, WHT FX adjustment, self-assessed VAT posting. Evidence tables: BKPF, BSET, WITH_ITEM, ACDOCA. Outputs: VAT report, withholding report, 50 Tawi certificate, attachment and file, reconciliation report. Filing: PP30, PP36, PND3, PND53, PND54.",
+     "radius":7.4,"hint":"drag to orbit · click a station",
+     "groups":[{"id":"ev","label":"Events"},{"id":"po","label":"Postings"},{"id":"tb","label":"Evidence tables"},{"id":"ou","label":"Outputs"},{"id":"fi","label":"Filing"}],
+     "nodes":[
+   {"id":"Goods","group":"ev","pos":[-2.15,0.4,-6.0]},
+   {"id":"Service","group":"ev","pos":[-1.67,1.4,-8.66]},
+   {"id":"Foreign svc","group":"ev","pos":[0.83,0.4,-7.63]},
+   {"id":"Sale","group":"ev","pos":[1.32,1.4,-10.29]},
+   {"id":"Invoice","group":"po","pos":[5.49,0.4,-0.38]},
+   {"id":"Billing","group":"po","pos":[5.32,1.2,-2.57]},
+   {"id":"Payment","group":"po","pos":[7.42,0.4,-1.43]},
+   {"id":"Transfer","group":"po","pos":[7.6,1.2,-3.81]},
+   {"id":"FX adjust","group":"po","pos":[9.35,0.4,-2.49]},
+   {"id":"PP36 post","group":"po","pos":[5.78,2.0,-4.64]},
+   {"id":"BKPF","group":"tb","pos":[5.75,1.4,3.06]},
+   {"id":"BSET","group":"tb","pos":[3.02,1.4,4.55]},
+   {"id":"WITH_ITEM","group":"tb","pos":[2.67,0.4,7.13]},
+   {"id":"ACDOCA","group":"tb","pos":[5.39,0.4,5.65]},
+   {"id":"VAT report","group":"ou","pos":[-0.13,0.4,3.93]},
+   {"id":"WHT report","group":"ou","pos":[-2.94,0.4,5.46]},
+   {"id":"50 Tawi","group":"ou","pos":[-4.99,1.0,5.04]},
+   {"id":"Attachment","group":"ou","pos":[-5.75,0.4,6.99]},
+   {"id":"Recon","group":"ou","pos":[-2.19,1.0,3.51]},
+   {"id":"PP30","group":"fi","pos":[-3.96,0.4,-3.74]},
+   {"id":"PP36","group":"fi","pos":[-6.46,1.4,-4.77]},
+   {"id":"PND3","group":"fi","pos":[-9.93,0.4,-0.48]},
+   {"id":"PND53","group":"fi","pos":[-9.44,1.4,-3.14]},
+   {"id":"PND54","group":"fi","pos":[-6.94,0.4,-2.11]}],
+     "links":[["Goods","Invoice"],["Service","Invoice"],["Foreign svc","Invoice"],["Sale","Billing"],["Invoice","BKPF"],["Invoice","BSET"],["Invoice","ACDOCA"],["Billing","BSET"],["Billing","ACDOCA"],["Invoice","Payment"],["Payment","BKPF"],["Payment","WITH_ITEM"],["Payment","ACDOCA"],["Payment","Transfer"],["Transfer","BSET"],["Payment","FX adjust"],["FX adjust","WITH_ITEM"],["Payment","PP36 post"],["PP36 post","BSET"],["BSET","VAT report"],["VAT report","PP30"],["WITH_ITEM","50 Tawi"],["50 Tawi","WHT report"],["WITH_ITEM","WHT report"],["WHT report","Attachment"],["Attachment","PND3"],["Attachment","PND53"],["Attachment","PND54"],["BSET","Recon"],["WITH_ITEM","Recon"],["Recon","PP36"]],
+     "paths":[
+   {"t":"Goods · input VAT","ids":["Goods","Invoice","BSET","VAT report","PP30"],"d":"Dr cost or stock, Dr input VAT with V7, Cr vendor. One BSET row, account key VST. Claimable in the month of the tax invoice, on the input side of PP30."},
+   {"t":"Service · deferred VAT","ids":["Service","Invoice","Payment","Transfer","BSET","VAT report","PP30"],"d":"Invoice: Dr cost, Dr deferred input VAT with D7, Cr vendor. Nothing is reportable yet. After the payment the transfer posts Dr input VAT with V7, Cr deferred input VAT, and only that row reaches PP30."},
+   {"t":"Service · withholding","ids":["Service","Invoice","Payment","WITH_ITEM","50 Tawi","WHT report","Attachment","PND53"],"d":"Payment: Dr vendor, Cr bank, Cr WHT payable. The WITH_ITEM row feeds the 50 Tawi, the report and the attachment. A company lands on PND53, an individual on PND3."},
+   {"t":"Foreign · PND54","ids":["Foreign svc","Invoice","Payment","FX adjust","WITH_ITEM","WHT report","Attachment","PND54"],"d":"Payment in foreign currency: Dr vendor, Cr bank, Cr WHT payable at 15%. The FX adjustment sets the THB amounts the form needs, then the report and attachment read WITH_ITEM. Form: PND54."},
+   {"t":"Foreign · PP36","ids":["Foreign svc","Invoice","Payment","PP36 post","BSET","Recon","PP36"],"d":"Invoice: two tax lines on S7 that cancel, vendor owed the net. After the payment the amount to remit is posted at the table rate, checked against the withholding side in the reconciliation report, and filed on PP36."},
+   {"t":"Sale · output VAT","ids":["Sale","Billing","BSET","VAT report","PP30"],"d":"Billing: Dr customer, Cr revenue, Cr output VAT with O7. One BSET row, account key MWS. Output side of PP30."}],
+     "info":{
+   "Goods":{"h":"Goods purchase","sub":"event · domestic vendor","f":[["Tax","input VAT 7%, claimable at the tax invoice"],["Withholding","none on a plain goods purchase in my map"]],"p":"The simplest route on the map and my baseline: if this one fails, nothing else is worth testing yet."},
+   "Service":{"h":"Service purchase","sub":"event · domestic vendor","f":[["VAT","deferred at the invoice, claimable when paid"],["Withholding","deducted at payment: PND3 or PND53"]],"p":"One event, two taxes, and both wait for the payment. This is the scenario the lab below walks."},
+   "Foreign svc":{"h":"Foreign service","sub":"event · provider abroad","f":[["VAT","self-assessed by the buyer: PP36"],["Withholding","deducted from the remittance: PND54"]],"p":"The vendor never charges Thai VAT and never files in Thailand. The company does both jobs, on two forms."},
+   "Sale":{"h":"Sale","sub":"event · customer","f":[["Tax","output VAT 7% at billing"],["Service sale","output tax can stay deferred until the customer pays"]],"p":"The mirror of a purchase: the same tax table, the other side of PP30."},
+   "Invoice":{"h":"Vendor invoice","sub":"FB60 · MIRO · document type KR or RE","f":[["Tax code","keyed in FB60, copied from the purchase order in MIRO"],["Withholding","type and code recorded on the vendor line"],["Business place","Thai company codes only"]],"p":"The posting where most tax data is decided. For an at-payment withholding type the amount here is 0.00, and that is correct."},
+   "Billing":{"h":"Customer billing","sub":"FB70 · VF01 · document type DR or RV","f":[["Tax code","from the pricing condition in billing, keyed in FB70"],["Account key","MWS, output tax"]],"p":"I check that the base equals the net billing value and that the tax code is the one this customer and item should produce."},
+   "Payment":{"h":"Vendor payment","sub":"F-53 · F110 · document type KZ or ZP","f":[["Withholding","calculated here for an at-payment type"],["Account key","WIT on the withholding line"],["Rate","BKPF-KURSF values the lines this payment creates"]],"p":"The moment both waiting taxes wake up. When withholding is the thing under test I use F-53, where every line can be simulated before anything posts."},
+   "Transfer":{"h":"Deferred tax transfer","sub":"S_AC0_52000644 · program RFUMSV50","f":[["Reads","paid invoices that carry a deferred code"],["Writes","Dr claimable input VAT, Cr deferred input VAT"]],"p":"A writer. Until it has run, the service VAT is on no return and PP30 comes out short.","more":{"href":"lesson-vat-engine.html","t":"Lesson 6 walks this program"}},
+   "FX adjust":{"h":"WHT FX adjustment","sub":"a custom program, described by function","f":[["Reads","withholding rows of foreign-currency payments"],["Writes","the local-currency amounts the Thai forms must show"]],"p":"A writer. It runs before any withholding report, and a reversed payment has to take its adjustment back with it.","more":{"href":"lesson-three-currencies.html","t":"Lesson 9: three currencies"}},
+   "PP36 post":{"h":"Self-assessed VAT posting","sub":"a custom program, described by function","f":[["Trigger","the foreign vendor has been paid"],["Rate","a table rate, not the payment rate"]],"p":"A writer. Standard SAP gives the offsetting pair at the invoice. In the design I tested, the amount to remit is booked only after the payment."},
+   "BKPF":{"h":"BKPF · document header","sub":"one row per document","f":[["BUDAT","posting date: decides the tax month"],["KURSF","exchange rate of the document"],["AWKEY","the source document behind it"],["STBLG","filled when the document is reversed"]],"p":"I start every check here: right company code, right month, not reversed.","more":{"href":"lesson-essential-tables.html","t":"Lesson 4: the tables"}},
+   "BSET":{"h":"BSET · tax rows","sub":"one row per tax code and account key","f":[["MWSKZ","tax code"],["KTOSL","account key: VST, MWS, NVV, XST"],["FWBAS · FWSTE","base and tax, document currency"],["HWBAS · HWSTE","base and tax, local currency"]],"p":"What the VAT report reads. No row here means nothing on the return, whatever the G/L line says."},
+   "WITH_ITEM":{"h":"WITH_ITEM · withholding rows","sub":"one row per withholding type on a vendor line","f":[["WITHT · WT_WITHCD","type and code"],["WT_QSSHH","base, local currency"],["WT_QBSHH","tax withheld, local currency"],["QSREC","recipient type: individual, company, abroad"],["CTNUMBER","certificate number"]],"p":"What every withholding report, certificate and file reads."},
+   "ACDOCA":{"h":"ACDOCA · ledger lines","sub":"one row per line, ledger and currency","f":[["KTOSL","WIT marks the withholding line"],["PRCTR · SEGMENT","profit centre and segment"],["HSL · KSL · OSL","the three currencies"]],"p":"Where I confirm that the tax line landed on the right account, segment and currency in every ledger.","more":{"href":"lesson-segment-derivation.html","t":"Lesson 10: segments"}},
+   "VAT report":{"h":"Advance return for tax on sales/purchases","sub":"S_ALR_87012357 · program RFUMSV00","f":[["Reads","BSET, by posting date"],["Shows","line items and totals per tax code"]],"p":"Run as a list with the tax payable posting switched off. Deferred codes are not reportable, so a service invoice appears only through its transfer document.","more":{"href":"lesson-vat-engine.html","t":"Lesson 6: the VAT engine"}},
+   "WHT report":{"h":"Generic withholding tax reporting","sub":"S_P00_07000134 · program RFIDYYWT","f":[["Selection","process type, output group, country, period"],["Reads","WITH_ITEM and vendor master data"]],"p":"One engine, several outputs. The output group decides which lists and forms a run produces. Test run first, always."},
+   "50 Tawi":{"h":"50 Tawi · withholding certificate","sub":"handed to the vendor","f":[["Shows","payee, form, income type, amount paid, tax withheld"],["Number","kept in WITH_ITEM-CTNUMBER"]],"p":"The vendor uses it as a tax credit, so it is the output outsiders check first. Not issued where the bank files e-WHT."},
+   "Attachment":{"h":"Return attachment and e-filing file","sub":"one line per payee and payment","f":[["Lines","the same rows as the certificates, listed"],["Total","must equal the return and the ledger"]],"p":"The list behind each PND form, and the text file that carries it to the portal."},
+   "Recon":{"h":"Reconciliation report","sub":"a custom report, described by function","f":[["One side","withholding base and tax at the payment rate"],["Other side","self-assessed VAT base and tax at the table rate"]],"p":"An internal check, never filed. It is where the two bases of one foreign payment sit side by side, and where I first met the 1,000.00 baht gap."},
+   "PP30":{"h":"PP30 (ภ.พ.30)","sub":"the monthly VAT return","f":[["Output side","billing rows, code O7"],["Input side","claimable rows, code V7"],["Due","15th of the next month on paper, 23rd online, at the time of writing"]],"p":"Output tax less input tax. Deferred rows are not on it until they are transferred."},
+   "PP36":{"h":"PP36 (ภ.พ.36)","sub":"VAT remitted on behalf of a provider abroad","f":[["Base","the amount paid abroad, in THB"],["Due","7th of the next month on paper, at the time of writing"]],"p":"The self-assessed VAT becomes claimable input tax only after it has been remitted with this form."},
+   "PND3":{"h":"PND3 (ภ.ง.ด.3)","sub":"withholding return · individuals","f":[["Reads","payments to individuals"],["Due","7th of the next month on paper, 15th online, at the time of writing"]],"p":"Same posting as PND53. The recipient type on the vendor decides which of the two a row belongs to."},
+   "PND53":{"h":"PND53 (ภ.ง.ด.53)","sub":"withholding return · companies","f":[["Reads","payments to companies"],["Sample rates","service 3%, rent 5%, advertising 2%, transport 1%"]],"p":"The return the lab scenario ends on: 3,000.00 withheld from a 100,000.00 service."},
+   "PND54":{"h":"PND54 (ภ.ง.ด.54)","sub":"withholding return · recipients abroad","f":[["Reads","remittances abroad"],["Sample rate","service fee 15%"]],"p":"Filed in THB although the payment was not, so the exchange rate rule is part of the test."}},
+     "home":{"h":"Pick a station","p":"Or trace one of the six scenarios above. Every trace starts at a business event and ends at a filed form."}}
+    </script>
+  </div>
+
+  <div class="xt-box"><b>Three document patterns</b>Every posting is one of three. <b>No tax, no withholding</b>: a goods receipt or a plain transfer, where <code class="tk is-t">BSET</code> and <code class="tk is-t">WITH_ITEM</code> stay empty and that emptiness is the expected result. <b>A tax code present</b>: an invoice or a billing. <b>Tax moving at payment</b>: a withholding deduction or a deferred tax transfer.</div>
+  <div class="xt-box is-tip"><b>Writers before readers</b>Three stations write data: the deferred tax transfer, the WHT FX adjustment and the self-assessed VAT posting. Every report only reads. When a report comes out short, I ask whether a writer has run before I look at the report.</div>
+</article>
+
+<!-- ================= 3 · THAILAND ================= -->
+<article class="xt-sec" id="thailand" aria-labelledby="thailand-h">
+  <span class="xt-tag">Thailand</span>
+  <h2 class="xt-h2" id="thailand-h">Seven Thai scenarios, <em>and only three questions separate them.</em></h2>
+  <p class="xt-p">When is the tax born: at the invoice or at the payment? Who bears it? Which form reads it? Answer those and the posting pattern follows. Rates are samples at the time of writing.</p>
+
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Scenario</th><th>Posting pattern</th><th>Evidence</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td><b>Goods purchase</b><br>input VAT at the invoice</td><td>Dr cost, Dr <code class="tk is-t">1540100</code> <code class="tk">V7</code>, Cr vendor</td><td><code class="tk is-t">BSET</code> V7, key VST</td><td>PP30 input</td></tr>
+      <tr><td><b>Service purchase</b><br>input VAT deferred until paid</td><td>Dr cost, Dr <code class="tk is-t">1540200</code> <code class="tk">D7</code>, Cr vendor, then transfer to <code class="tk">V7</code></td><td><code class="tk is-t">BSET</code> D7, then V7</td><td>PP30 of the payment month</td></tr>
+      <tr><td><b>Withholding</b><br>deducted at payment</td><td>Dr vendor, Cr bank, Cr <code class="tk is-t">2160100</code></td><td><code class="tk is-t">WITH_ITEM</code> type <code class="tk">W2</code></td><td>50 Tawi, PND3 or PND53</td></tr>
+      <tr class="is-hl"><td><b>Foreign service</b><br>two taxes at the remittance</td><td>Invoice: two tax lines on <code class="tk">S7</code>. Payment: Cr <code class="tk is-t">2160100</code> <code class="tk">F15</code></td><td><code class="tk is-t">BSET</code> pair, <code class="tk is-t">WITH_ITEM</code></td><td>PP36 and PND54</td></tr>
+      <tr><td><b>Sale</b><br>output VAT at billing</td><td>Dr customer, Cr revenue, Cr <code class="tk is-t">2150100</code> <code class="tk">O7</code></td><td><code class="tk is-t">BSET</code> O7, key MWS</td><td>PP30 output</td></tr>
+      <tr><td><b>Credit or debit note</b><br>corrects the original tax</td><td>Same accounts and code, opposite side for a credit</td><td><code class="tk is-t">BSET</code>, opposite sign</td><td>Same form, netted</td></tr>
+      <tr><td><b>Gross-up</b><br>the company bears the tax</td><td>Dr vendor, Dr expense, Cr bank, Cr <code class="tk is-t">2160100</code></td><td><code class="tk is-t">WITH_ITEM</code> code <code class="tk">G3</code></td><td>50 Tawi, other bearer box</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="xt-h3">A service is claimable when it is paid</h3>
+  <p class="xt-p">For services the Thai input tax point is the payment. The invoice parks the VAT on a deferred account with <code class="tk">D7</code>; a transfer moves it to the claimable account once the vendor is paid. The payment in between carries the second tax. Post it yourself:</p>
+
+  <div class="jx"><script type="application/json">
+  {"title":"Payment of the service invoice, withholding at payment","cur":"THB","dec":2,"tx":false,
+   "lines":[{"pk":"25","acct":"1000234 Vendor (domestic)","dr":107000,"note":"clears the whole invoice, VAT included"},
+            {"pk":"50","acct":"1110100 Bank","cr":104000,"note":"what the vendor receives"},
+            {"pk":"50","acct":"2160100 WHT payable","cr":3000,"note":"3% of the 100,000.00 net, never of the 107,000.00 gross"}],
+   "note":"Withholding type W2, code S3. The base excludes VAT. After this payment the transfer posts Dr 1540100 Input VAT (V7) 7,000.00, Cr 1540200 Deferred input VAT 7,000.00.",
+   "done":"107,000.00 on each side. The 3,000.00 now waits on the balance sheet until PND53 is filed and paid next month: Dr 2160100, Cr bank."}
+  </script></div>
+
+  <p class="xt-p">Which return the 3,000.00 lands on depends on who was paid: <b>PND3</b> (ภ.ง.ด.3) for an individual, <b>PND53</b> (ภ.ง.ด.53) for a company, <b>PND54</b> for a recipient abroad, each with its certificate, the <b>50 Tawi</b> (50 ทวิ). In the system I worked on, the recipient type on the vendor master did the sorting, so a company set up as an individual posts perfectly and files on the wrong return.</p>
+  <div class="xt-box is-trap"><b>Trap · e-WHT</b>Where the bank withholds, files and remits on the company's behalf, no certificate comes out of SAP and those items stay off the company's own return. A scenario must say which route it takes.</div>
+
+  <h3 class="xt-h3">Gross-up: when the company bears the tax</h3>
+  <p class="xt-p">If the vendor must receive the full amount, the company pays the tax on top as its own expense. The withholding code decides the formula: one cycle, amount × rate ÷ 100, or full gross-up, amount × rate ÷ (100 − rate). On 40,000.00 at 3% the full gross-up is 1,237.11, and 3% of 41,237.11 is again 1,237.11. Try the three bearers:</p>
+  <div class="xc"><script type="application/json">
+  {"title":"Withholding at payment: who bears it",
+   "inputs":[{"k":"amt","l":"Amount net of VAT","v":40000,"unit":"THB"},
+             {"k":"rate","l":"Rate","opts":[["3% service",3],["5% rent",5],["2% advertising",2],["1% transport",1]],"sel":0},
+             {"k":"mode","l":"Who bears the tax","opts":[["Vendor (normal)",0],["Company, one cycle",1],["Company, full gross-up",2]],"sel":2}],
+   "out":[{"k":"wht","l":"Withholding tax","f":"mode==2 ? round(amt*rate/(100-rate),2) : round(amt*rate/100,2)","cls":"key","unit":"THB"},
+          {"l":"Vendor receives","f":"mode==0 ? amt-wht : amt","unit":"THB"},
+          {"l":"Expense the company adds","f":"mode==0 ? 0 : wht","unit":"THB"},
+          {"l":"Proof: rate on amount plus tax","f":"mode==2 ? round((amt+wht)*rate/100,2) : round(amt*rate/100,2)","unit":"THB"},
+          {"l":"Posting","f":"mode==0 ? 'Dr vendor · Cr bank · Cr 2160100 WHT payable' : 'Dr vendor · Dr 6190100 tax borne (expense) · Cr bank · Cr 2160100 WHT payable'","text":true},
+          {"l":"Certificate box","f":"mode==0 ? 'Withheld at source' : mode==1 ? 'Paid by the payer, one time' : 'Paid by the payer, every time'","text":true}],
+   "note":"Default: 40,000.00 at 3% with full gross-up, code G3. Leaving VAT aside, the vendor is debited 40,000.00, the expense 1,237.11, the bank is credited 40,000.00 and WHT payable 1,237.11: 41,237.11 on each side."}
+  </script></div>
+  <div class="xt-box is-tip"><b>From practice</b>The expense line of an automatic gross-up is generated without a cost object, so the simulation stops with a message asking me to verify the segment. Double-click the marked line, press Back, and the document posts. It is an assignment completed on a generated line, not a defect.</div>
+
+  <h3 class="xt-h3">A sale is the same route with the sign turned</h3>
+  <p class="xt-p">Billing posts the customer, the revenue and an output tax line with <code class="tk">O7</code>. A service sale can defer its output tax too, with <code class="tk">DO</code>, until the customer pays.</p>
+
+  <div class="jx"><script type="application/json">
+  {"title":"Customer billing with output VAT","cur":"THB","dec":2,
+   "lines":[{"pk":"01","acct":"2000118 Customer","dr":107000,"note":"the customer owes the gross"},
+            {"pk":"50","acct":"4100100 Revenue","tx":"O7","cr":100000,"note":"the base of the tax row"},
+            {"pk":"50","acct":"2150100 Output VAT","tx":"O7","cr":7000,"note":"7% of 100,000.00, account key MWS"}],
+   "note":"Document type DR. One BSET row: code O7, base 100,000.00, tax 7,000.00.",
+   "done":"Balanced at 107,000.00. The 7,000.00 is on the output side of PP30 for the billing month."}
+  </script></div>
+
+  <p class="xt-p">A credit note posts the same accounts on the opposite side, so its tax row nets against the original in the month of the note. I check that its tax code matches the document it corrects and that the Reference carries the note's own number.</p>
+</article>
+
+<!-- ================= 4 · LAB A ================= -->
+<article class="xt-sec" id="lab" aria-labelledby="lab-h">
+  <span class="xt-tag">Lab · one service</span>
+  <h2 class="xt-h2" id="lab-h">One service invoice, followed <em>until the withholding table shows its numbers.</em></h2>
+  <p class="xt-p">The scenario: <code class="tk">TH01</code> buys a consulting service from a domestic company, vendor <code class="tk">1000234</code>, for 100,000.00 THB plus 7% VAT. Deferred code <code class="tk">D7</code>, withholding at payment with code <code class="tk">S3</code>. Expected, written before I open SAP: the invoice owes 107,000.00, the bank pays 104,000.00, 3,000.00 is withheld for PND53, and 7,000.00 of VAT becomes claimable in the month of payment.</p>
+  <div class="xt-box"><b>Scope</b>The entry screens are shown as I practised them: simulated, never posted by me. The posted documents are the kind accounts payable hands over in integration test.</div>
+
+  <div class="sp" data-label="Service invoice to withholding evidence" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+
+      <div class="sp-step" id="lab-1" data-k="1" data-t="FB60 · header">
+        <h3 class="sp-title">Enter the invoice header</h3>
+        <p class="sp-note">Vendor, dates, reference, gross amount. With <b>Calculate tax</b> ticked, SAP splits the tax out of the gross.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB60","title":"Enter Vendor Invoice: Company Code TH01",
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["Tree on","Company Code","Hold",{"t":"Simulate","emph":1,"co":"6"},"Park"],
+         "body":[
+           {"tabs":["Basic data","Payment","Details","Tax","Withholding tax"],"on":0,"co":[null,null,null,null,"5"]},
+           {"form":[{"l":"Vendor","v":"1000234","req":1,"f4":1,"co":"1"},{"l":"Invoice date","v":"02.11.2026","req":1},
+                    {"l":"Posting Date","v":"03.11.2026","req":1},{"l":"Reference","v":"IV2611007","co":"2"},
+                    {"l":"Amount","v":"107,000.00","num":1,"v2":"THB","req":1,"co":"3"},{"chk":"Calculate tax","on":1,"co":"3"},
+                    {"l":"Tax code","v":"D7","d":"Deferred input VAT 7%","co":"4"},{"l":"Bus.place/sectn","v":"0001"},
+                    {"l":"Text","v":"Consulting service, November"}],"cols":2,"lw":120},
+           {"grid":{"dense":1,"cols":["St","G/L acct","Short text","D/C",{"t":"Amount in doc.curr.","r":1},"Tx","Cost center"],
+             "rows":[["✓","6100100","Consulting expense","Debit",{"v":"107,000.00","r":1},"D7","101010"]]}}
+         ],
+         "status":false,
+         "cap":"FB60, basic data. One expense line, keyed gross.",
+         "callouts":[
+           {"n":"1","t":"Vendor","d":"Its master data decides what the Withholding tax tab will offer. I confirm it is the domestic company I expect before anything else."},
+           {"n":"2","t":"Reference","d":"The vendor's tax invoice number. The tax listing prints the reference, so a blank here is a blank in front of the tax team."},
+           {"n":"3","t":"Amount and Calculate tax","d":"Ticked means the amount is gross: 107,000.00, of which 107,000.00 × 7 ÷ 107 = 7,000.00 is tax. Unticked, I would have to key the tax myself."},
+           {"n":"4","t":"Tax code D7","d":"A service: the input VAT is claimable when it is paid, so the code must be the deferred one. V7 here would put the VAT on a return before the vendor is paid."},
+           {"n":"5","t":"Withholding tax tab","d":"The next stop. I never simulate before I have looked at it."},
+           {"n":"6","t":"Simulate","d":"Shows the lines SAP will generate. In my practice sessions this is where I stop."}
+         ],
+         "tip":"Trap: if SAP answers \"Account is not tax-relevant, tax code will be ignored\", the expense account cannot carry a tax code and the line posts without VAT. The fix is another account or a master data change, never a manual tax line."}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="lab-2" data-k="2" data-t="FB60 · withholding">
+        <h3 class="sp-title">Choose the withholding code on the right row</h3>
+        <p class="sp-note">The tab lists the withholding types assigned to the vendor. A code goes only on the row that applies.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB60","title":"Enter Vendor Invoice: Company Code TH01",
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["Tree on","Company Code","Hold",{"t":"Simulate","emph":1},"Park"],
+         "body":[
+           {"tabs":["Basic data","Payment","Details","Tax","Withholding tax"],"on":4},
+           {"grid":{"cols":[{"t":"Name of WTax Type","co":"1"},"W/tax code",{"t":"W/Tax Base FC","r":1},{"t":"WTax Amt in FC","r":1},{"t":"W/Tax Base LC","r":1},{"t":"WTax Amt in LC","r":1}],
+             "rows":[
+               ["At invoice (W1)",{"v":"","in":1,"co":"2"},{"v":"","r":1},{"v":"","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}],
+               ["At payment (W2)",{"v":"\u00a0\u00a0\u00a0S3","in":1,"co":"3"},{"v":"","r":1},{"v":"","r":1},{"v":"0.00","r":1,"co":"4"},{"v":"0.00","r":1}]
+             ]}}
+         ],
+         "status":false,
+         "cap":"FB60, Withholding tax tab. Two types come from the vendor master; one gets a code.",
+         "callouts":[
+           {"n":"1","t":"Rows from the vendor master","d":"I do not add these rows; the vendor's withholding assignment does (table LFBW). An empty tab means nothing will ever be withheld from this vendor, whatever the contract says."},
+           {"n":"2","t":"No code on the at-invoice row","d":"No code, no withholding. A code on both rows withholds twice: once now and once at payment. It is the first thing I look for on a vendor with several types."},
+           {"n":"3","t":"Code S3 on the at-payment row","d":"Service, 3%. The type says when and for which form; the code says how much."},
+           {"n":"4","t":"Base and amount still 0.00","d":"They are calculated at simulation, and for an at-payment type nothing is deducted on the invoice at all. The base can be typed here when it differs from the net of VAT."}
+         ],
+         "tip":"From practice: a withholding popup that nobody expected is not a system fault. The vendor carries a withholding type in its master data. I check the vendor before I question the posting."}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="lab-3" data-k="3" data-t="FB03 · invoice">
+        <h3 class="sp-title">Read the posted invoice</h3>
+        <p class="sp-note">In integration test this is my first screen. One line was keyed, three exist.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB03","title":"Display Document: Data Entry View",
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":[{"t":"Taxes","co":"4"},"Display Currency","General Ledger View"],
+         "body":[
+           {"form":[{"l":"Document Number","v":"1900000418","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},
+                    {"l":"Posting Date","v":"03.11.2026","ro":1},{"l":"Reference","v":"IV2611007","ro":1},{"l":"Doc. type","v":"KR","ro":1}],"cols":3,"lw":118},
+           {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Curr.","Tx","Cost Ctr"],
+             "rows":[
+               ["1","31","1000234","Vendor (domestic)",{"v":"107,000.00-","r":1,"co":"1"},"THB","D7",""],
+               ["2","40","6100100","Consulting expense",{"v":"100,000.00","r":1,"co":"2"},"THB","D7","101010"],
+               ["3","40","1540200","Deferred input VAT",{"v":"7,000.00","r":1,"co":"3"},"THB","D7",""],
+               {"total":1,"c":["","","","",{"v":"0.00","r":1},"THB","",""]}
+             ]}}
+         ],
+         "status":false,
+         "cap":"The posted invoice. Line 3 was generated from the tax code.",
+         "callouts":[
+           {"n":"1","t":"Vendor line 107,000.00","d":"The full gross is owed. There is no withholding line, because the type deducts at payment. That absence is the expected result, not a gap."},
+           {"n":"2","t":"Expense 100,000.00","d":"SAP reduced the keyed 107,000.00 to the net. This is the base of both taxes: 7% VAT now, 3% withholding later."},
+           {"n":"3","t":"Line 3 on account 1540200","d":"The deferred account, not 1540100. This VAT is not claimable yet and no report will show it."},
+           {"n":"4","t":"Taxes","d":"Shows the tax row behind the document: code D7, base 100,000.00, tax 7,000.00. It is the BSET row, and what I compare with the lines."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="lab-4" data-k="4" data-t="F-53 · items">
+        <h3 class="sp-title">Pay it: select the open item</h3>
+        <p class="sp-note">In <code class="tk">F-53</code> I key the bank account and the amount that leaves the bank, 104,000.00, then choose <b>Process Open Items</b>.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-53","title":"Post Outgoing Payments Process open items",
+         "menu":["Document","Edit","Goto","Settings","Environment","System","Help"],
+         "body":[
+           {"tabs":["Standard","Partial Pmt","Res.Items","WH Tax"],"on":0,"co":[null,null,null,"3"]},
+           {"text":"Account items 1000234 Domestic service company"},
+           {"grid":{"dense":1,"cols":["Document Number","Doc type","Document Date","PK","Days",{"t":"THB Gross","r":1},{"t":"CashDiscount","r":1},"CDPer"],
+             "rows":[
+               [{"v":"1900000409","dim":1},{"v":"KR","dim":1},{"v":"20.10.2026","dim":1},{"v":"31","dim":1},{"v":"28","dim":1},{"v":"53,500.00-","r":1,"dim":1},"",""],
+               [{"v":"1900000415","dim":1},{"v":"KR","dim":1},{"v":"28.10.2026","dim":1},{"v":"31","dim":1},{"v":"20","dim":1},{"v":"21,400.00-","r":1,"dim":1},"",""],
+               {"sel":1,"c":["1900000418","KR","02.11.2026","31","15",{"v":"107,000.00-","r":1,"co":"1"},"",""]}
+             ]}},
+           {"btns":["Select All","Amount","Gross<>Net","Currency","Activate Items","Deactivate Items"]},
+           {"box":"Processing Status","body":[{"form":[{"l":"Number of Items","v":"3","ro":1},{"l":"Display from Item","v":"1","ro":1},
+                    {"l":"Amount Entered","v":"104,000.00-","ro":1,"num":1,"co":"2"},{"l":"Assigned","v":"104,000.00-","ro":1,"num":1,"co":"4"},
+                    {"l":"Not Assigned","v":"0.00","ro":1,"num":1,"co":"5"}],"cols":2,"lw":130}]}
+         ],
+         "status":{"type":"S","text":"3 items were selected"},
+         "cap":"F-53, open item processing. One item active, two switched off.",
+         "callouts":[
+           {"n":"1","t":"One active item","d":"On entry every open item of the vendor was active. I pressed Select All, then Deactivate Items, and activated only the invoice I am paying."},
+           {"n":"2","t":"Amount Entered","d":"104,000.00: what leaves the bank. The gross of the item is 107,000.00."},
+           {"n":"3","t":"WH Tax tab","d":"Holds the 3,000.00 in between. It shows the withholding per item at payment time, and I check the base there before I simulate."},
+           {"n":"4","t":"Assigned","d":"The active item after its withholding: 107,000.00 less 3,000.00."},
+           {"n":"5","t":"Not Assigned 0.00","d":"Amount Entered less Assigned. Anything other than 0.00 means a wrong item is active or the amount is wrong. Posting needs zero."}
+         ],
+         "tip":"Trap: \"3 items were selected\" means three items were found, not three chosen. With everything active, Not Assigned shows the vendor's whole open balance against my 104,000.00, and the payment looks wrong when only the selection is."}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="lab-5" data-k="5" data-t="F-53 · simulate">
+        <h3 class="sp-title">Simulate and read the generated lines</h3>
+        <p class="sp-note">Document, Simulate. I keyed one line; SAP adds the clearing line and the withholding line.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"F-53","title":"Post Outgoing Payments Display Overview",
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["Supplement","Display Currency","Taxes","Reset"],
+         "body":[
+           {"form":[{"l":"Document Date","v":"17.11.2026","ro":1},{"l":"Type","v":"KZ","ro":1},{"l":"Company Code","v":"TH01","ro":1},
+                    {"l":"Posting Date","v":"17.11.2026","ro":1},{"l":"Period","v":"11","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":3,"lw":110},
+           {"h":"Items in document currency"},
+           {"grid":{"dense":1,"cols":["","PK","Acct","Description",{"t":"THB Amount","r":1},{"t":"Tax amnt","r":1}],
+             "rows":[
+               ["001","50","1110100","Bank",{"v":"104,000.00-","r":1,"co":"1"},""],
+               ["002","25","1000234","Domestic service company",{"v":"107,000.00","r":1,"co":"2"},""],
+               ["003","50","2160100","WHT payable",{"v":"3,000.00-","r":1,"co":"3"},""]
+             ]}},
+           {"text":"\u00a0\u00a0D 107,000.00\u00a0\u00a0 C 107,000.00\u00a0\u00a0 0.00\u00a0\u00a0 * 3 Line Items","co":"4"}
+         ],
+         "status":false,
+         "cap":"F-53, simulated overview. Lines 002 and 003 were generated.",
+         "callouts":[
+           {"n":"1","t":"Bank 104,000.00","d":"The only line I keyed."},
+           {"n":"2","t":"Vendor 107,000.00","d":"Generated to clear the invoice in full. The vendor account is settled although less money left the bank."},
+           {"n":"3","t":"WHT payable 3,000.00","d":"Generated by code S3: 3% of the 100,000.00 net. If this reads 3,210.00, the base included the VAT."},
+           {"n":"4","t":"D equals C","d":"107,000.00 on each side, difference 0.00. Only now is the document worth posting."}
+         ],
+         "tip":"From practice: if the status bar says \"Correct the marked line items\", a generated line is missing a field. Double-click the marked line, fill in what it asks for and go back to the overview."}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="lab-6" data-k="6" data-t="FB03 · WHT data">
+        <h3 class="sp-title">Open the withholding data of the posted payment</h3>
+        <p class="sp-note">The line items show the amount, not the base. In <code class="tk">FB03</code> I open the vendor line and press <b>Withholding Tax Data</b>.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB03","title":"Display Document: Line Item 002",
+         "menu":["Document","Edit","Goto","Extras","Environment","System","Help"],
+         "tools":["Additional Data",{"t":"Withholding Tax Data","emph":1,"co":"1"}],
+         "body":[
+           {"form":[{"l":"Vendor","v":"1000234","ro":1,"d":"Domestic service company"},{"l":"G/L Acct","v":"2100100","ro":1},
+                    {"l":"Company Code","v":"TH01","ro":1},{"l":"Doc. No.","v":"1500000224","ro":1}],"cols":2,"lw":110},
+           {"h":"Line Item 2 / Outgoing payment / 25"},
+           {"form":[{"l":"Amount","v":"107,000.00","ro":1,"num":1,"v2":"THB"},{"l":"Bus.place/sectn","v":"0001","ro":1}],"cols":2,"lw":110},
+           {"pop":{"title":"Display Withholding Tax Information","w":680,
+             "body":[{"grid":{"dense":1,"cols":["Name of WTax Type","W/tax code",{"t":"W/Tax Base","r":1},{"t":"W/Tax Amt","r":1},{"t":"W/Tax Base LC","r":1,"co":"2"},{"t":"W/Tax Amnt LC","r":1}],
+               "rows":[
+                 ["At invoice (W1)","",{"v":"0.00","r":1},{"v":"0.00","r":1,"co":"3"},{"v":"0.00","r":1},{"v":"0.00","r":1}],
+                 {"sel":1,"c":["At payment (W2)","S3",{"v":"100,000.00","r":1},{"v":"3,000.00","r":1,"co":"4"},{"v":"100,000.00","r":1},{"v":"3,000.00","r":1}]}
+               ]}}],
+             "btns":[{"t":"Continue","emph":1}]}}
+         ],
+         "status":false,
+         "cap":"The vendor line of payment 1500000224 and its withholding information.",
+         "callouts":[
+           {"n":"1","t":"Withholding Tax Data","d":"The button on the vendor line. It is the only place in the document display that shows the base next to the amount."},
+           {"n":"2","t":"Local currency columns","d":"Equal to the document currency because this payment is in THB. On a USD payment these are the numbers the Thai forms read."},
+           {"n":"3","t":"The at-invoice row","d":"No code, all zeros. The vendor master pre-assigns several types; a row without a code withholds nothing."},
+           {"n":"4","t":"The at-payment row","d":"Code S3, base 100,000.00, amount 3,000.00. The base is the net of VAT: 107,000.00 less 7,000.00."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="lab-7" data-k="7" data-t="SE16N · WITH_ITEM">
+        <h3 class="sp-title">Prove it in the table every output reads</h3>
+        <p class="sp-note"><code class="tk">SE16N</code> on <code class="tk is-t">WITH_ITEM</code>, technical names as headings: the lab payment and, for contrast, the foreign payment from the first chapter.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"SE16N","title":"WITH_ITEM: Display of Entries Found",
+         "body":[
+           {"grid":{"dense":1,"cols":[{"t":"BUKRS","co":"1"},"BELNR","GJAHR","BUZEI","WITHT",{"t":"WT_WITHCD","co":"2"},{"t":"WT_QSSHH","r":1,"co":"3"},{"t":"WT_QSSHB","r":1},{"t":"WT_QBSHH","r":1,"co":"4"},{"t":"WT_QBSHB","r":1}],
+             "rows":[
+               ["TH01","1500000224","2026","2","W2","S3",{"v":"100,000.00-","r":1},{"v":"100,000.00-","r":1},{"v":"3,000.00-","r":1},{"v":"3,000.00-","r":1}],
+               ["TH01","1500000231","2026","2","W2","F15",{"v":"362,000.00-","r":1},{"v":"10,000.00-","r":1},{"v":"54,300.00-","r":1},{"v":"1,500.00-","r":1}]
+             ]}}
+         ],
+         "status":{"type":"S","text":"2 entries found"},
+         "cap":"WITH_ITEM for two payments: one in THB, one in USD.",
+         "callouts":[
+           {"n":"1","t":"The key","d":"Company code, document, year, line item and withholding type. One row per type on a vendor line, joined to the document by the first three fields."},
+           {"n":"2","t":"WT_WITHCD","d":"The code: S3 and F15. With the recipient type on the vendor it decides the rate and the form."},
+           {"n":"3","t":"WT_QSSHH and WT_QSSHB","d":"The base in local and in document currency. Equal on the THB payment. On the USD payment 10,000.00 became 362,000.00 at 36.20."},
+           {"n":"4","t":"WT_QBSHH","d":"Tax withheld in local currency: 3,000.00 and 54,300.00. These two numbers must be findable on the certificate, the report, the attachment and G/L account 2160100."}
+         ],
+         "tip":"SE16N shows the amounts with the sign they are stored with. I compare absolute values with the forms."}
+        </script></figure>
+        <div class="xt-box is-ok"><b>Check</b>Expected 3,000.00 on a base of 100,000.00 with code S3: found on the simulation, the document and the table. The posting side is proven; the month end follows two chapters down.</div>
+      </div>
+
+    </div>
+  </div>
+</article>
+
+<!-- ================= 5 · FOREIGN SERVICE ================= -->
+<article class="xt-sec" id="foreign" aria-labelledby="foreign-h">
+  <span class="xt-tag">Foreign service</span>
+  <h2 class="xt-h2" id="foreign-h">The foreign service again, slowly: <em>two legs on the invoice, two rates at the payment.</em></h2>
+  <p class="xt-p">Back to the invoice from the first chapter. The vendor abroad charged no VAT and files nothing in Thailand, so the company carries both duties. The self-assessed code <code class="tk">S7</code> does what an ordinary input code never does: it posts two tax lines that cancel. Post the invoice:</p>
+
+  <div class="jx"><script type="application/json">
+  {"title":"Foreign service invoice, self-assessed VAT (code S7)","cur":"USD","dec":2,
+   "lines":[{"pk":"40","acct":"6100100 Consulting expense","tx":"S7","dr":10000,"note":"the base of both taxes"},
+            {"pk":"40","acct":"1540300 Input VAT awaiting PP36","tx":"S7","dr":700,"note":"leg one, account key VST: claimable after PP36 is remitted"},
+            {"pk":"50","acct":"2150300 VAT payable, self-assessed","tx":"S7","cr":700,"note":"leg two, account key XST: VAT the company remits itself"},
+            {"pk":"31","acct":"1000310 Vendor (foreign)","cr":10000,"note":"the vendor is owed the net only"}],
+   "note":"Posting date 03.11.2026, rate 36.50. Withholding type W2 with code F15 is recorded on the vendor line, amount 0.00.",
+   "done":"10,700.00 on each side. The two tax lines cancel, so the vendor line equals the expense. That is the signature of a self-assessed code."}
+  </script></div>
+
+  <p class="xt-p">On a posted document the same picture must appear twice: in the line items, and in the tax table the reports read.</p>
+      <figure class="sg-fig"><script type="application/json">
+    {"tcode":"FB03","title":"Display Document: Data Entry View",
+     "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+     "tools":["Taxes","Display Currency","General Ledger View"],
+     "body":[
+       {"form":[{"l":"Document Number","v":"1900000419","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Posting Date","v":"03.11.2026","ro":1},{"l":"Exchange rate","v":"36.50000","ro":1}],"cols":2,"lw":118},
+       {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Crcy","Tx"],
+         "rows":[
+           ["1","31","1000310","Vendor (foreign)",{"v":"10,000.00-","r":1,"co":"1"},"USD","S7"],
+           ["2","40","6100100","Consulting expense",{"v":"10,000.00","r":1},"USD","S7"],
+           ["3","40","1540300","Input VAT awaiting PP36",{"v":"700.00","r":1,"co":"2"},"USD","S7"],
+           ["4","50","2150300","VAT payable, self-assessed",{"v":"700.00-","r":1,"co":"3"},"USD","S7"]
+         ]}}
+     ],
+     "status":false,
+     "cap":"The posted foreign invoice.",
+     "callouts":[
+       {"n":"1","t":"Vendor 10,000.00","d":"The net. A vendor line of 10,700.00 would mean an ordinary input code was used and the company is about to pay VAT nobody charged."},
+       {"n":"2","t":"Leg one, debit","d":"700.00 on input VAT awaiting PP36. Not claimable until the VAT has been remitted with PP36."},
+       {"n":"3","t":"Leg two, credit","d":"700.00 owed to the tax office by the company itself. Line 3 and line 4 come from one code and cancel."}
+     ]}
+    </script></figure>
+    <figure class="sg-fig pm-gap"><script type="application/json">
+    {"tcode":"SE16N","title":"BSET: Display of Entries Found",
+     "body":[
+       {"grid":{"dense":1,"cols":["BELNR","BUZEI","MWSKZ",{"t":"KTOSL","co":"1"},"SHKZG",{"t":"FWBAS","r":1},{"t":"FWSTE","r":1},{"t":"HWBAS","r":1,"co":"2"},{"t":"HWSTE","r":1}],
+         "rows":[
+           ["1900000419","1","S7","VST","S",{"v":"10,000.00","r":1},{"v":"700.00","r":1},{"v":"365,000.00","r":1},{"v":"25,550.00","r":1}],
+           ["1900000419","2","S7","XST","H",{"v":"10,000.00","r":1},{"v":"700.00","r":1},{"v":"365,000.00","r":1},{"v":"25,550.00","r":1}]
+         ]}}
+     ],
+     "status":{"type":"S","text":"2 entries found"},
+     "cap":"The tax rows of the same invoice.",
+     "callouts":[
+       {"n":"1","t":"Two rows, two account keys","d":"VST on the debit side (S), XST on the credit side (H). An ordinary input code writes one row; a self-assessed code writes this pair."},
+       {"n":"2","t":"Local currency at 36.50","d":"365,000.00 and 25,550.00, valued on the invoice date. This is not yet the PP36 base: the form is valued again when the vendor is paid."}
+     ]}
+    </script></figure>
+
+  <p class="xt-p pm-gap">Then the payment. The vendor bears the withholding, so 15% of the fee never leaves the country:</p>
+  <div class="jx"><script type="application/json">
+  {"title":"Remittance abroad with withholding (code F15)","cur":"USD","dec":2,"tx":false,
+   "lines":[{"pk":"25","acct":"1000310 Vendor (foreign)","dr":10000,"note":"clears the invoice"},
+            {"pk":"50","acct":"1110100 Bank","cr":8500,"note":"what is remitted"},
+            {"pk":"50","acct":"2160100 WHT payable","cr":1500,"note":"15% of 10,000.00: the PND54 tax"}],
+   "note":"Posting date 20.11.2026, payment rate 36.20. In THB the document also carries the 3,000.00 exchange difference from the first chapter.",
+   "done":"Balanced at 10,000.00 USD. From here two writers run: the WHT FX adjustment for the PND54 side and the self-assessed VAT posting for the PP36 side."}
+  </script></div>
+
+  <p class="xt-p">Change the numbers and watch both taxes move. The defaults are the invoice above: 1,500.00 withheld, 8,500.00 remitted, 700.00 of self-assessed VAT; in baht, 54,300.00 for PND54 and 25,410.00 for PP36.</p>
+  <div class="xc"><script type="application/json">
+  {"title":"Foreign service: both taxes from one payment",
+   "inputs":[{"k":"amt","l":"Invoice amount","v":10000,"unit":"USD"},
+             {"k":"w","l":"Withholding rate","opts":[["15% (service fee)",15],["10% (sample reduced rate)",10]],"sel":0},
+             {"k":"vat","l":"VAT rate","v":7,"unit":"%"},
+             {"k":"mode","l":"Who bears the withholding","opts":[["Vendor (deducted)",0],["Company, one cycle",1],["Company, full",2]],"sel":0},
+             {"k":"rp","l":"Rate of the payment document","v":36.2,"unit":"THB/USD"},
+             {"k":"rv","l":"Table rate of the previous day","v":36.3,"unit":"THB/USD"}],
+   "out":[{"k":"wht","l":"Withholding tax","f":"mode==2 ? round(amt*w/(100-w),2) : round(amt*w/100,2)","cls":"key","unit":"USD"},
+          {"l":"Remitted to the vendor","f":"mode==0 ? amt-wht : amt","unit":"USD"},
+          {"l":"Cost to the company","f":"mode==0 ? amt : amt+wht","unit":"USD"},
+          {"l":"Self-assessed VAT","f":"round(amt*vat/100,2)","cls":"key","unit":"USD"},
+          {"l":"PND54 tax in baht","f":"round(wht*rp,2)","unit":"THB"},
+          {"l":"PP36 VAT in baht","f":"round(amt*rv*vat/100,2)","unit":"THB"},
+          {"l":"Base gap between the two forms","f":"round(abs(amt*(rv-rp)),2)","cls":"bad","unit":"THB"},
+          {"l":"Withholding rule","f":"mode==2 ? 'amount × rate ÷ (100 − rate)' : 'amount × rate ÷ 100'","text":true}],
+   "note":"Sample rates. With full gross-up at 15% the tax is 10,000.00 × 15 ÷ 85 = 1,764.71 and the cost 11,764.71. The base gap uses the invoice amount at the two rates; which base each form shows under gross-up is a question I take to the tax team, not one I answer from a formula."}
+  </script></div>
+
+  <div class="xt-box is-trap"><b>Trap · paying in foreign currency</b>In <code class="tk">F-53</code> I leave the translation date empty, so it equals the posting date. The header rate values every line of the payment, bank and withholding alike. A translation date copied from the document date values them at another day's rate: the document balances, and the baht amounts are wrong.</div>
+  <div class="xt-box"><b>By design</b>Two exchange rate columns for one payment, and a VAT base that differs from the withholding base on foreign-currency rows, belong on a "by design" list that every tester reads before raising a finding. I wrote that list for our test cycle.</div>
+</article>
+
+<!-- ================= 6 · THE MONTH ================= -->
+<article class="xt-sec" id="month" aria-labelledby="month-h">
+  <span class="xt-tag">The month</span>
+  <h2 class="xt-h2" id="month-h">The month closes in one order: <em>programs that write first, reports that read after.</em></h2>
+  <p class="xt-p">The tax process starts when the month is closed, and VAT and withholding share its six phases: source data, generate, verify and draft, review, file and pay, receipt and archive. Inside those phases the combined close is seven steps. Put them in order first.</p>
+
+  <div class="xo"><script type="application/json">
+  {"title":"Put the monthly tax close in order",
+   "items":["Close the month's invoice and payment postings",
+            "Run the programs that write: WHT FX adjustment, deferred VAT transfer, PP36 posting",
+            "Run the withholding and VAT reports as lists",
+            "Reconcile each report total with its tax G/L account",
+            "Draft the returns and attachments and send them for review",
+            "After approval, request the tax payment and file",
+            "Archive the receipt with the return and its evidence"],
+   "why":"Reports only read, so the writers go first. Reconciling before review means the reviewer sees numbers that already tie to the ledger. Money leaves only after approval, and the receipt exists only after filing."}
+  </script></div>
+
+  <ol class="pm-cal" aria-label="Thai filing calendar for a November tax month, at the time of writing">
+    <li class="is-write"><span>Early December</span><b>Write, then read</b><p>FX adjustment and deferred transfer for November. Certificates handed to vendors. Reports run as lists.</p></li>
+    <li class="is-file"><span>By 7 December</span><b>Paper deadline</b><p>PND3, PND53, PND54 and PP36 when filed on paper.</p></li>
+    <li class="is-file"><span>By 15 December</span><b>PP30 on paper</b><p>Also the withholding returns when filed online.</p></li>
+    <li class="is-file"><span>By 23 December</span><b>PP30 online</b><p>Then the receipts are archived.</p></li>
+  </ol>
+  <p class="pm-fine">Dates at the time of writing; the tax team confirms the calendar. A paper filing keeps the earlier date, so the map records every form's route.</p>
+
+  <p class="xt-p">For the lab invoice the month end is five screens. <a href="lesson-vat-engine.html">Lesson 6</a> walks the two VAT programs field by field.</p>
+
+  <div class="sp" data-label="Month end for the lab invoice" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+
+      <div class="sp-step" id="close-1" data-k="1" data-t="Transfer · run">
+        <h3 class="sp-title">Transfer the deferred VAT: look, test, then update</h3>
+        <p class="sp-note"><code class="tk">S_AC0_52000644</code> picks up paid invoices with a deferred code. I went no further than this selection screen; the update run is the business owner's step.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_AC0_52000644","title":"Deferred Tax Transfer (New)",
+         "menu":["Program","Edit","Goto","System","Help"],
+         "tools":["Save as Variant…",{"t":"Execute","emph":1}],
+         "body":[
+           {"box":"General Selections","body":[{"form":[{"l":"Company Code","v":"TH01","req":1,"co":"1"},{"l":"Document Number","v":""},{"l":"Fiscal Year","v":"2026"},{"l":"Time Frame","v":"01.11.2026","v2":"30.11.2026","req":1,"co":"1"}],"cols":2,"lw":130}]},
+           {"cols":[
+             [{"box":"Type of Run","co":"2","body":[{"checks":[{"chk":"Do Not Update","radio":1},{"chk":"Update Documents: Update Run","radio":1},{"chk":"Update Documents: Test Run","radio":1,"on":1}]}]}],
+             [{"box":"Currency Translation","co":"3","body":[{"checks":[{"chk":"Invoice Posting Date","radio":1,"on":1},{"chk":"Payment Posting Date","radio":1},{"chk":"Transfer Posting Date","radio":1},{"chk":"Exact invoice VAT","radio":1}]}]}]
+           ]}
+         ],
+         "status":false,
+         "cap":"Deferred Tax Transfer, selection screen. Test run chosen.",
+         "callouts":[
+           {"n":"1","t":"Company Code and Time Frame","d":"The two mandatory fields. The time frame is the month being closed."},
+           {"n":"2","t":"Type of Run","d":"Do Not Update only lists the items. Test Run simulates the postings. Update Run really posts the transfer documents, and comes last, with approval."},
+           {"n":"3","t":"Currency Translation","d":"Which date's rate values the transfer of a foreign-currency invoice. The choice decides how much exchange difference the transfer produces, so I note it with every result I record."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="close-2" data-k="2" data-t="Transfer · document">
+        <h3 class="sp-title">Read the transfer document</h3>
+        <p class="sp-note">The update run posts a document for the paid invoice.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB03","title":"Display Document: Data Entry View",
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["Taxes","Display Currency","General Ledger View"],
+         "body":[
+           {"form":[{"l":"Document Number","v":"1000000712","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},
+                    {"l":"Posting Date","v":"17.11.2026","ro":1,"co":"1"},{"l":"Doc. type","v":"SA","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":3,"lw":118},
+           {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Curr.","Tx","Text"],
+             "rows":[
+               ["1","40","1540100","Input VAT",{"v":"7,000.00","r":1,"co":"2"},"THB","V7","Transfer posting, deferred tax"],
+               ["2","50","1540200","Deferred input VAT",{"v":"7,000.00-","r":1,"co":"3"},"THB","D7","Transfer posting, deferred tax"]
+             ]}}
+         ],
+         "status":false,
+         "cap":"The transfer document for invoice 1900000418.",
+         "callouts":[
+           {"n":"1","t":"Posting date in November","d":"The VAT lands on the November return because the payment was in November. An October invoice paid on the same day would land here too."},
+           {"n":"2","t":"Dr input VAT with V7","d":"The claimable code. This line, not the invoice, is what the VAT report will pick up."},
+           {"n":"3","t":"Cr deferred input VAT","d":"7,000.00 out of the deferred account. For this invoice its balance is now zero: 7,000.00 in on 03.11, 7,000.00 out here."}
+         ],
+         "tip":"From practice: on a foreign-currency invoice the transfer document can carry a third line, 0.00 in local currency and a few cents in the second and third currencies. It is the currency translation option at work, not a defect. Lesson 6 has the arithmetic."}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="close-3" data-k="3" data-t="VAT report">
+        <h3 class="sp-title">Find the service on the VAT report</h3>
+        <p class="sp-note"><code class="tk">S_ALR_87012357</code> for November, run as a list with the tax payable posting switched off.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_ALR_87012357","title":"Tax on Sls/Purch. Adv. Ret.: Posting Date 01.11.2026 to 30.11.2026",
+         "menu":["List","Edit","Goto","Settings","System","Help"],
+         "tools":["Selections"],
+         "body":[{"list":[
+           "Input Tax: Line Items",
+           "",
+           {"h":"CoCd  Year Pstng Date   DocumentNo  Tx Trs     Tax Base Amount    Deduct. Input Tax"},
+           "",
+           "TH01  2026 06.11.2026   1900000420  V7 VST           50,000.00             3,500.00",
+           {"v":"TH01  2026 17.11.2026  {{1| 1000000712}}  V7 VST        {{2|  100,000.00             7,000.00}}"},
+           {"t":"* TH01                              V7            {{3|  150,000.00            10,500.00}}"},
+           "",
+           {"m":"Invoice 1900000418 (code D7) is not listed."}
+         ]}],
+         "status":false,
+         "cap":"Input Tax: Line Items for November, two documents.",
+         "callouts":[
+           {"n":"1","t":"The transfer document","d":"Document 1000000712 carries the service VAT. The invoice itself, posted with D7, is nowhere on the list: deferred codes are not reportable."},
+           {"n":"2","t":"Base 100,000.00, tax 7,000.00","d":"The expected result written before the test. It feeds the input side of PP30 for November."},
+           {"n":"3","t":"Total for V7","d":"150,000.00 and 10,500.00, including a goods invoice of 50,000.00. I tie the tax total to the November movement on G/L 1540100."}
+         ]}
+        </script></figure>
+        <div class="xt-box is-trap"><b>Trap</b>Run the report before the transfer and input tax reads 3,500.00: PP30 is 7,000.00 short and the report gets the blame. The report is right. A writer has not run.</div>
+      </div>
+
+      <div class="sp-step" id="close-4" data-k="4" data-t="WHT report">
+        <h3 class="sp-title">Run the withholding report, and tick off the certificate</h3>
+        <p class="sp-note"><code class="tk">S_P00_07000134</code> is one engine with several outputs. In practice I viewed this selection screen only.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_P00_07000134","title":"Generic Withholding Tax Reporting",
+         "menu":["Program","Edit","Goto","System","Help"],
+         "tools":["Save as Variant…",{"t":"Execute","emph":1,"co":"4"}],
+         "body":[
+           {"box":"Output Groups","body":[{"form":[{"l":"Process Type","v":"STD","req":1,"f4":1,"co":"1"},{"l":"Output Group","v":"TH1","co":"1"}],"cols":2,"lw":150}]},
+           {"box":"Mandatory Selections","body":[{"form":[{"l":"Country/Region Key","v":"TH","req":1,"co":"2"},{"l":"Reporting Period","v":"01.11.2026","v2":"30.11.2026","req":1,"co":"3"}],"cols":2,"lw":150}]},
+           {"box":"General Selections","body":[{"form":[{"l":"Company Code","v":"TH01"}],"cols":2,"lw":150}]}
+         ],
+         "status":false,
+         "cap":"Generic Withholding Tax Reporting, selection screen simplified, with sample values.",
+         "callouts":[
+           {"n":"1","t":"Process Type and Output Group","d":"Together they pick which lists, forms and numbering a run produces. The values are sample ones: each system defines its own (table T059ID01), and I read that table before trusting a variant name."},
+           {"n":"2","t":"Country/Region Key","d":"TH. Mandatory, and the first key of the output group definition."},
+           {"n":"3","t":"Reporting Period","d":"The month being filed. For an at-payment type it is the payment date that puts a row in the month, not the invoice date."},
+           {"n":"4","t":"Execute","d":"As a test run first. A real run numbers certificates and records the numbers on the withholding rows, which is not something to repeat casually."}
+         ]}
+        </script></figure>
+        <p class="xt-p">The vendor uses the certificate as a tax credit, so outsiders check it first. I tick four values against the document and one box against the scenario.</p>
+        <div class="pm-cert" role="group" aria-label="Schematic of a withholding tax certificate with sample data">
+          <div class="pm-cert-h"><b>Withholding tax certificate</b><span>50 Tawi (หนังสือรับรองการหักภาษี ณ ที่จ่าย) · schematic, sample data</span></div>
+          <dl>
+            <div><dt>Payer</dt><dd>Sample Co., Ltd. · TH01 · branch 00001</dd></div>
+            <div><dt>Payee</dt><dd>Domestic service company · vendor 1000234</dd></div>
+            <div><dt>Return</dt><dd><span class="pm-tick">PND3</span><span class="pm-tick is-on">PND53</span><span class="pm-tick">PND54</span></dd></div>
+            <div><dt>Income</dt><dd>Service fee · paid 17.11.2026</dd></div>
+            <div class="is-num"><dt>Amount paid</dt><dd>100,000.00</dd></div>
+            <div class="is-num"><dt>Tax withheld</dt><dd>3,000.00</dd></div>
+            <div><dt>Tax borne by</dt><dd><span class="pm-tick is-on">Withheld at source</span><span class="pm-tick">Payer, every time</span><span class="pm-tick">Payer, one time</span></dd></div>
+          </dl>
+        </div>
+        <p class="pm-fine">Amount paid is <code class="tk is-t">WT_QSSHH</code>, tax withheld is <code class="tk is-t">WT_QBSHH</code>. A gross-up shows in the last row: "every time" or "one time".</p>
+      </div>
+
+      <div class="sp-step" id="close-5" data-k="5" data-t="FBL3N · ledger">
+        <h3 class="sp-title">Tie the forms to the ledger</h3>
+        <p class="sp-note">Last stop: <code class="tk">FBL3N</code> on the withholding payable account for November.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FBL3N","title":"G/L Account Line Item Display",
+         "menu":["List","Edit","Goto","Extras","Environment","Settings","System","Help"],
+         "body":[
+           {"form":[{"l":"G/L Account","v":"2160100","ro":1,"d":"WHT payable"},{"l":"Company Code","v":"TH01","ro":1}],"cols":2,"lw":110},
+           {"grid":{"dense":1,"cols":[{"t":"DocumentNo","co":"1"},"Doc. Type","Doc. Date","PK",{"t":"Amount in Local Crcy","r":1},"LCurr","Text"],
+             "rows":[
+               ["1500000224","KZ","17.11.2026","50",{"v":"3,000.00-","r":1},"THB","Service, code S3"],
+               ["1500000231","KZ","20.11.2026","50",{"v":"54,300.00-","r":1,"co":"2"},"THB","Fee abroad, code F15"],
+               ["1500000236","KZ","26.11.2026","50",{"v":"1,237.11-","r":1},"THB","Gross-up, code G3"],
+               {"total":1,"c":["","","","",{"v":"58,537.11-","r":1,"co":"3"},"THB",""]}
+             ]}}
+         ],
+         "status":{"type":"S","text":"3 items displayed"},
+         "cap":"Withholding payable, November postings.",
+         "callouts":[
+           {"n":"1","t":"One line per withholding posting","d":"The document number is the join to WITH_ITEM, and from there to the certificate and the attachment line."},
+           {"n":"2","t":"54,300.00 belongs to PND54","d":"The account is shared; the forms are not. Before comparing I split the lines by recipient: 4,237.11 for PND53 (both domestic payees are companies), 54,300.00 for PND54."},
+           {"n":"3","t":"Total 58,537.11","d":"3,000.00 + 54,300.00 + 1,237.11. The ledger side of the check. The returns for the month, added together, must equal it."}
+         ]}
+        </script></figure>
+        <div class="xt-box is-ok"><b>Check · the golden thread</b>Totals: ledger = report = attachment = return. Documents: <code class="tk is-t">WITH_ITEM</code> row = report row = attachment line = file line. If the totals agree and one document does not, two errors are hiding each other.</div>
+      </div>
+
+    </div>
+  </div>
+</article>
+
+<!-- ================= 7 · FOUR COUNTRIES ================= -->
+<article class="xt-sec" id="countries" aria-labelledby="countries-h">
+  <span class="xt-tag">Four countries</span>
+  <h2 class="xt-h2" id="countries-h">Malaysia, Myanmar and Oman keep the map <em>and change what is written on it.</em></h2>
+  <p class="xt-p">The five questions do not change at a border. The answers do. And the rules follow the company code on the document, not the name of the scenario: I have checked a flow labelled as Thai that posted in the Myanmar company code, under Myanmar rules.</p>
+
+  <div class="xt-grid">
+    <div class="xt-card"><span class="k">TH01 · THB · USD · tax currency</span><h3>Thailand</h3><p>VAT 7% with deferred and self-assessed codes. Withholding at invoice or payment, with certificates. A business place on every tax-relevant document.</p></div>
+    <div class="xt-card"><span class="k">MY01 · MYR · USD</span><h3>Malaysia</h3><p>Service tax (6% in my samples) and sales tax, not a VAT. Withholding only on non-residents, remitted within one month of paying. E-invoices through MyInvois. No business place.</p></div>
+    <div class="xt-card"><span class="k">MM01 · MMK · USD</span><h3>Myanmar</h3><p>Commercial tax, 5% in my samples, with deferred codes that transfer only on full payment. Withholding at payment; the certificate follows the cashier's payment. Returns quarterly and annual.</p></div>
+    <div class="xt-card"><span class="k">OM01 · OMR, three decimals · USD</span><h3>Oman</h3><p>VAT 5% with zero-rated, exempt and out-of-scope codes, and a reverse charge on services from abroad. No withholding in my map. The return is drafted outside SAP.</p></div>
+  </div>
+
+  <div class="pm-two">
+    <div class="xt-box is-trap"><b>Trap · Malaysia</b>A purchase invoice with a tax code and no tax line is not a defect. The tax is not claimable, so it sits inside the expense line. Look for account key NVV in <code class="tk is-t">BSET</code>.</div>
+    <div class="xt-box is-trap"><b>Trap · Oman</b>5% of 1,250.500 OMR is 62.525, and all three decimals are money. A spreadsheet that rounds to two shows 62.53 and drifts on every line.</div>
+  </div>
+  <div class="xt-box is-tip"><b>From practice · Oman</b>Partner cash calls carry a 0% input code and write nothing to <code class="tk is-t">BSET</code>, yet belong on the VAT report. A report that reads only the tax table never sees them, so it needs a second path through the line items, and I test both. See the <a href="oman-vat-report-case-study.html">Oman VAT report case study</a>.</div>
+
+  <p class="xt-p">The tool holds the map as a lookup, and says so when a combination is outside it.</p>
+  <div class="xc"><script type="application/json">
+  {"title":"Which taxes does this trigger?",
+   "inputs":[{"k":"c","l":"Company code","opts":[["TH01 Thailand",0],["MY01 Malaysia",1],["MM01 Myanmar",2],["OM01 Oman",3]],"sel":0},
+             {"k":"e","l":"Business event","opts":[["Purchase of goods (invoice)",0],["Purchase of a service (invoice)",1],["Foreign service (invoice)",2],["Sale (billing)",3],["Payment to the vendor",4]],"sel":2},
+             {"k":"p","l":"Counterparty","opts":[["Domestic company",0],["Domestic individual",1],["Foreign",2]],"sel":2}],
+   "out":[{"k":"s","l":"case","f":"c==0 ? (e==0 ? (p<2?1:0) : e==1 ? (p==0?2:p==1?3:4) : e==2 ? 4 : e==3 ? (p<2?5:0) : (p==0?6:p==1?7:8)) : c==1 ? (e==0 ? (p<2?9:0) : e==1 ? (p<2?9:10) : e==2 ? 10 : e==3 ? (p<2?11:0) : (p<2?12:13)) : c==2 ? (e==0 ? (p<2?14:0) : e==1 ? (p<2?14:15) : e==2 ? 15 : e==3 ? (p<2?16:0) : 17) : (e==0 ? (p<2?18:0) : e==1 ? (p<2?18:19) : e==2 ? 19 : e==3 ? (p<2?20:0) : 21)","dec":0,"hide":true},
+          {"l":"Read as","f":"s==0||s==15||s==21 ? 'Not covered here' : s==1 ? 'Thailand: goods from a domestic vendor' : s==2 ? 'Thailand: service from a domestic company' : s==3 ? 'Thailand: service from an individual' : s==4 ? 'Thailand: service from a provider abroad' : s==5 ? 'Thailand: sale to a domestic customer' : s==6 ? 'Thailand: paying a domestic company' : s==7 ? 'Thailand: paying an individual' : s==8 ? 'Thailand: remitting a fee abroad' : s==9 ? 'Malaysia: purchase from a resident supplier' : s==10 ? 'Malaysia: service from a non-resident' : s==11 ? 'Malaysia: sale to a domestic customer' : s==12 ? 'Malaysia: paying a resident supplier' : s==13 ? 'Malaysia: paying a non-resident' : s==14 ? 'Myanmar: purchase from a local supplier' : s==16 ? 'Myanmar: sale to a domestic customer' : s==17 ? 'Myanmar: paying a vendor' : s==18 ? 'Oman: purchase from a local supplier' : s==19 ? 'Oman: service from a provider abroad' : 'Oman: sale to a domestic customer'","text":true,"cls":"key"},
+          {"l":"Tax that arises","f":"s==0 ? 'Outside the scenarios I mapped. Ask the tax team before assuming a rule.' : s==1 ? 'Input VAT 7% (V7). No withholding on a plain goods purchase in my map.' : s==2 ? 'Deferred input VAT 7% (D7) now. Withholding 3% (sample code S3) waits until payment.' : s==3 ? 'Deferred input VAT 7% (D7) if the vendor is VAT registered. Withholding 3% (sample code S3) waits until payment.' : s==4 ? 'Self-assessed VAT 7% (S7) and withholding 15% (sample code F15). Both fall due at payment.' : s==5 ? 'Output VAT 7% (O7). A service sale can carry deferred output (DO) until the customer pays.' : s==6 ? 'Withholding 3% of the net (sample code S3). The deferred input VAT turns claimable.' : s==7 ? 'Withholding 3% of the net (sample code S3). Any deferred input VAT turns claimable.' : s==8 ? 'Withholding 15% (sample code F15) and the self-assessed VAT 7% both fall due.' : s==9 ? 'Service tax or sales tax charged by the supplier. Not claimable: it is cost.' : s==10 ? 'Self-assessed service tax (6% or 8% in my notes) and withholding at payment.' : s==11 ? 'Service tax (6% sample) or sales tax, by the tax code on the billing.' : s==12 ? 'None in my map: withholding applies to non-residents only.' : s==13 ? 'Withholding at payment, rate by the withholding code.' : s==14 ? 'Commercial tax 5% (sample code I1), directly or through a deferred code.' : s==15 ? 'Myanmar, non-resident vendor: the tax code was still an open question in my notes.' : s==16 ? 'Commercial tax 5% on the billing.' : s==17 ? 'Withholding at payment, resident or non-resident, rate by code. Gross-up codes exist.' : s==18 ? 'Input VAT 5% (sample code I1). Zero-rated, exempt and out-of-scope codes also exist.' : s==19 ? 'Reverse-charge VAT 5%. No withholding in my map.' : s==20 ? 'Output VAT 5%, or a 0%, exempt or out-of-scope code.' : 'Oman: no withholding scenario exists in my map. A plain payment moves no tax.'","text":true},
+          {"l":"When it posts","f":"s==0||s==15||s==21 ? 'n/a' : s==1 ? 'At the invoice: Dr cost or stock, Dr input VAT, Cr vendor.' : s==2||s==3 ? 'The invoice parks the VAT on the deferred account. Nothing is claimable or withheld yet.' : s==4 ? 'The invoice posts the S7 pair: input VAT awaiting PP36 against VAT payable. The vendor is owed the net only.' : s==5||s==20 ? 'At billing: Dr customer, Cr revenue, Cr output VAT.' : s==6||s==7 ? 'Payment: Dr vendor, Cr bank, Cr WHT payable. Then the deferred tax transfer.' : s==8 ? 'Payment: Dr vendor, Cr bank, Cr WHT payable. Then the FX adjustment and the PP36 posting.' : s==9 ? 'At the invoice, inside the expense line (account key NVV). No separate tax line.' : s==10 ? 'Invoice: a tax payable line paired with a cost line. The withholding amount stays 0.00 until payment.' : s==11 ? 'At billing. A non-taxable billing needs a tax exemption reason on the e-invoice.' : s==12 ? 'The payment clears the vendor against the bank. No tax line.' : s==13 ? 'Payment: Dr vendor, Cr bank, Cr WHT payable, at the central bank rate of the payment day.' : s==14 ? 'At the invoice. A deferred code transfers only when the invoice is paid in full.' : s==16 ? 'At billing: Dr customer, Cr revenue, Cr commercial tax.' : s==17 ? 'Payment: Dr vendor, Cr bank, Cr WHT payable.' : s==18 ? 'At the invoice: Dr cost, Dr input VAT, Cr vendor, in OMR with three decimals.' : 'At the invoice: two tax rows expected, one on each side. I had no posted example to prove the pair.'","text":true},
+          {"l":"Form or filing","f":"s==0||s==15||s==21 ? 'n/a' : s==1 ? 'PP30, input side, month of the tax invoice.' : s==2 ? 'None yet. PP30 and PND53 follow the payment.' : s==3 ? 'None yet. PP30 and PND3 follow the payment.' : s==4 ? 'None yet. PP36 and PND54 follow the payment.' : s==5 ? 'PP30, output side.' : s==6 ? 'PND53 with a 50 Tawi to the vendor. PP30 of the payment month.' : s==7 ? 'PND3 with a 50 Tawi to the vendor. PP30 of the payment month.' : s==8 ? 'PND54 and PP36: two forms out of one payment.' : s==9 ? 'Nothing to claim. The line shows in the indirect tax report.' : s==10 ? 'The SST filing first, the withholding remittance after payment.' : s==11 ? 'The SST filing. The e-invoice goes through MyInvois.' : s==12 ? 'None.' : s==13 ? 'Remitted within one month of paying the non-resident (rule at the time of writing).' : s==14||s==16 ? 'Commercial tax filing: quarterly, plus an annual one.' : s==17 ? 'Withholding report and certificate. The certificate is issued after the cashier has paid.' : 'VAT filing drafted outside SAP from the VAT report.'","text":true},
+          {"l":"Evidence to open","f":"s==0||s==15||s==21 ? 'n/a' : s==1 ? 'BSET: one row, tax code V7, account key VST.' : s==2||s==3 ? 'BSET row with D7. Withholding data on the vendor line: type and code, amount 0.00.' : s==4 ? 'BSET: two rows on S7, keys VST and XST. Withholding data: code F15, amount 0.00.' : s==5 ? 'BSET: one row, tax code O7, account key MWS.' : s==6||s==7 ? 'WITH_ITEM of the payment. BSET of the transfer posting, code V7.' : s==8 ? 'WITH_ITEM, BKPF-KURSF of the payment, and the rate table read by the PP36 side.' : s==9 ? 'BSET row with key NVV. In the ledger, look inside the cost line.' : s==10 ? 'BSET pair on one tax code. Withholding data: type and code, amount 0.00.' : s==11 ? 'BSET row. The statutory report also needs a material on the line.' : s==12 ? 'WITH_ITEM stays empty. Check that the vendor master carries no withholding type.' : s==13||s==17 ? 'WITH_ITEM of the payment. No business place, no third currency.' : s==14 ? 'BSET row. After full payment, the transfer posting.' : s==16 ? 'BSET row with the output code.' : s==18 ? 'BSET row. Every amount carries three decimals.' : s==19 ? 'BSET: expect two rows on one tax code. Verify before trusting it.' : 'BSET row. Three decimals: 5% of 1,000.000 is 50.000.'","text":true}],
+   "note":"Built only from the scenarios I mapped. Rates are samples at the time of writing. The rules follow the company code on the posting, not the name of the scenario."}
+  </script></div>
+</article>
+
+<!-- ================= 8 · REVIEW ================= -->
+<article class="xt-sec" id="review" aria-labelledby="review-h">
+  <span class="xt-tag">Review</span>
+  <h2 class="xt-h2" id="review-h">Now sign off three documents. <em>One of them is clean.</em></h2>
+  <p class="xt-p">The daily unit of the work: a posted document, a brief that says what it should be, and a decision. Passing a clean document without inventing a finding counts as much as catching a wrong one.</p>
+
+  <div class="sp" data-label="Three documents to review" data-next="Next document" data-all="Show all documents">
+    <div class="sp-stage">
+
+      <div class="sp-step" id="rev-1" data-k="1" data-t="Invoice">
+        <h3 class="sp-title">A service invoice</h3>
+        <div class="xt-box is-tip"><b>Scenario</b>TH01, business place 0001. Consulting service from domestic company 1000234: 200,000.00 THB plus 7% VAT, deferred code D7. Withholding at payment (type W2) with service code S3, 3%. The at-invoice type W1 stays without a code.</div>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB03","title":"Display Document: Data Entry View",
+         "review":{"ask":"Document 1 of 3. Click every value you would not sign off, then submit.","note":"Both errors are silent today: the document balances and the tax amount is right. The business place surfaces a month later on the VAT report, under the wrong branch. The withholding code surfaces at payment, when 10,000.00 is withheld where 6,000.00 is due. The invoice is the cheap moment to catch them."},
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["Taxes","Display Currency","General Ledger View"],
+         "body":[
+           {"form":[{"l":"Document Number","v":"1900000422","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Posting Date","v":"09.11.2026","ro":1},
+                    {"l":"Doc. type","v":"KR","ro":1},{"l":"Currency","v":"THB","ro":1},
+                    {"l":"Bus.place/sectn","v":"0002","ro":1,"bug":"The brief says business place 0001. The VAT report splits by business place and prints it as the branch number, so this invoice would be reported under the wrong branch.","fix":"0001"}],"cols":3,"lw":118},
+           {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Tx","Cost Ctr"],
+             "rows":[
+               ["1","31","1000234","Vendor (domestic)",{"v":"214,000.00-","r":1},"D7",""],
+               ["2","40","6100100","Consulting expense",{"v":"200,000.00","r":1},"D7","101010"],
+               ["3","40","1540200","Deferred input VAT",{"v":"14,000.00","r":1},"D7",""]
+             ]}},
+           {"h":"Withholding tax data of the vendor line"},
+           {"grid":{"dense":1,"cols":["Name of WTax Type","W/tax code",{"t":"W/Tax Base","r":1},{"t":"W/Tax Amt","r":1}],
+             "rows":[
+               ["At invoice (W1)","",{"v":"0.00","r":1},{"v":"0.00","r":1}],
+               ["At payment (W2)",{"v":"R5","bug":"R5 is the rent code, 5%. A consulting service takes S3, 3%. Nothing is wrong in the amounts yet, because an at-payment type shows 0.00 on the invoice.","fix":"S3"},{"v":"0.00","r":1},{"v":"0.00","r":1}]
+             ]}}
+         ],
+         "status":false}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="rev-2" data-k="2" data-t="Payment">
+        <h3 class="sp-title">The payment of that invoice</h3>
+        <div class="xt-box is-tip"><b>Scenario</b>The invoice was corrected, then paid: 200,000.00 net, 14,000.00 deferred VAT, 214,000.00 gross. Withholding: type W2, code S3, 3% of the net.</div>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB03","title":"Display Document: Data Entry View",
+         "review":{"ask":"Document 2 of 3. Something is wrong and it spreads. Flag it where it starts, then submit.","note":"One cause, four numbers. The withholding base included the VAT, so the amount, the withholding line and the bank line are all wrong together (dashed outlines). I log it once, against the base, with the arithmetic: 3% of 200,000.00 is 6,000.00, and the bank should pay 208,000.00. The vendor was underpaid by 420.00 and the tax office would be overpaid by the same."},
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["Taxes","Display Currency","General Ledger View"],
+         "body":[
+           {"form":[{"l":"Document Number","v":"1500000233","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Posting Date","v":"24.11.2026","ro":1},
+                    {"l":"Doc. type","v":"KZ","ro":1},{"l":"Currency","v":"THB","ro":1},{"l":"Bus.place/sectn","v":"0001","ro":1}],"cols":3,"lw":118},
+           {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1}],
+             "rows":[
+               ["1","50","1110100","Bank",{"v":"207,580.00-","r":1,"dep":1}],
+               ["2","25","1000234","Vendor (domestic)",{"v":"214,000.00","r":1}],
+               ["3","50","2160100","WHT payable",{"v":"6,420.00-","r":1,"dep":1}]
+             ]}},
+           {"h":"Withholding tax data of the vendor line"},
+           {"grid":{"dense":1,"cols":["Name of WTax Type","W/tax code",{"t":"W/Tax Base","r":1},{"t":"W/Tax Amt","r":1}],
+             "rows":[
+               ["At invoice (W1)","",{"v":"0.00","r":1},{"v":"0.00","r":1}],
+               ["At payment (W2)","S3",{"v":"214,000.00","r":1,"bug":"The base must exclude VAT. 6,420.00 is 3% of the 214,000.00 gross; 3% of the 200,000.00 net is 6,000.00. Three more numbers follow from this one.","fix":"200,000.00"},{"v":"6,420.00","r":1,"dep":1}]
+             ]}}
+         ],
+         "status":false}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="rev-3" data-k="3" data-t="Foreign invoice">
+        <h3 class="sp-title">A foreign service invoice</h3>
+        <div class="xt-box is-tip"><b>Scenario</b>TH01, business place 0001. Consulting service from foreign vendor 1000310, used in Thailand: 5,000.00 USD at 36.50. Self-assessed VAT code S7, 7%. Withholding F15, 15%, deducted at payment (type W2).</div>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FB03","title":"Display Document: Data Entry View",
+         "review":{"ask":"Document 3 of 3. Click every value you would not sign off, then submit.","clean":"Two tax lines that cancel are how a self-assessed code posts. The vendor is owed the net because it never charged VAT. The withholding amount is 0.00 because the type deducts at payment. And 5,000.00 × 36.50 is 182,500.00, 350.00 × 36.50 is 12,775.00. A reviewer who flags behaviour that is by design costs the team as much time as one who misses a defect."},
+         "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+         "tools":["Taxes","Display Currency","General Ledger View"],
+         "body":[
+           {"form":[{"l":"Document Number","v":"1900000436","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Posting Date","v":"10.11.2026","ro":1},
+                    {"l":"Doc. type","v":"KR","ro":1},{"l":"Exchange rate","v":"36.50000","ro":1},{"l":"Bus.place/sectn","v":"0001","ro":1}],"cols":3,"lw":118},
+           {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Crcy","Tx",{"t":"LC Amount","r":1},"LCurr"],
+             "rows":[
+               ["1","31","1000310","Vendor (foreign)",{"v":"5,000.00-","r":1},"USD","S7",{"v":"182,500.00-","r":1},"THB"],
+               ["2","40","6100100","Consulting expense",{"v":"5,000.00","r":1},"USD","S7",{"v":"182,500.00","r":1},"THB"],
+               ["3","40","1540300","Input VAT awaiting PP36",{"v":"350.00","r":1},"USD","S7",{"v":"12,775.00","r":1},"THB"],
+               ["4","50","2150300","VAT payable, self-assessed",{"v":"350.00-","r":1},"USD","S7",{"v":"12,775.00-","r":1},"THB"]
+             ]}},
+           {"h":"Withholding tax data of the vendor line"},
+           {"grid":{"dense":1,"cols":["Name of WTax Type","W/tax code",{"t":"W/Tax Base","r":1},{"t":"W/Tax Amt","r":1}],
+             "rows":[
+               ["At invoice (W1)","",{"v":"0.00","r":1},{"v":"0.00","r":1}],
+               ["At payment (W2)","F15",{"v":"0.00","r":1},{"v":"0.00","r":1}]
+             ]}}
+         ],
+         "status":false}
+        </script></figure>
+      </div>
+
+    </div>
+  </div>
+</article>
+
+<!-- ================= 9 · AS A TEST ================= -->
+<article class="xt-sec" id="test" aria-labelledby="test-h">
+  <span class="xt-tag">From map to test</span>
+  <h2 class="xt-h2" id="test-h">A scenario becomes a test <em>when every station has an expected number.</em></h2>
+  <p class="xt-p">In an integration test the tax team rarely creates its own data: invoices, billings and payments come from upstream teams. So I design from the map. Pick the route. Walk every junction, because one route is one scenario. Add the risky variables: currency, withholding at invoice or payment, gross-up, several invoices in one payment. Name who creates each document. Then write the expected result for every station before anything is posted.</p>
+
+  <div class="xt-grid">
+    <div class="xt-card"><span class="k">Before</span><h3>Precondition data</h3><p>Vendor with the right recipient type and withholding types. Exchange rates for every test day and the day before.</p></div>
+    <div class="xt-card"><span class="k">During</span><h3>Steps</h3><p>One action and one owning team per step, with concrete data. The run order of the writers is a step, never an assumption.</p></div>
+    <div class="xt-card"><span class="k">Expected</span><h3>Result per station</h3><p>"Tax is correct" is not an expected result. "WHT payable 3,000.00, base 100,000.00, code S3" is.</p></div>
+    <div class="xt-card"><span class="k">After</span><h3>Evidence</h3><p>Three layers: what was posted, its source, the rule. Every screenshot shows the document number.</p></div>
+  </div>
+
+  <h3 class="xt-h3">The lab scenario as expected results</h3>
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Station</th><th>Where I look</th><th>Expected</th></tr></thead>
+    <tbody>
+      <tr><td>Invoice</td><td><code class="tk">FB03</code> 1900000418</td><td>Vendor 107,000.00, deferred input VAT 7,000.00 with D7, no withholding line</td></tr>
+      <tr><td>Payment</td><td><code class="tk">FB03</code> 1500000224</td><td>Bank 104,000.00, WHT payable 3,000.00 on base 100,000.00, code S3</td></tr>
+      <tr><td>VAT report</td><td><code class="tk">S_ALR_87012357</code></td><td>V7, base 100,000.00, tax 7,000.00, on transfer document 1000000712</td></tr>
+      <tr><td>Certificate</td><td>The certificate form</td><td>PND53, paid 100,000.00, withheld 3,000.00</td></tr>
+      <tr class="is-hl"><td>Ledger</td><td><code class="tk">FBL3N</code> 2160100</td><td>3,000.00 credit, inside a month total equal to the returns</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="xt-h3">When a station disagrees, I climb one ladder</h3>
+  <ol class="xt-flow">
+    <li><div class="st"><b>By design?</b><small>the known list</small></div></li>
+    <li><div class="st"><b>Master data</b><small>vendor · customer</small></div></li>
+    <li><div class="st"><b>Configuration</b><small>read, not changed</small></div></li>
+    <li><div class="st"><b>Posting</b><small>code · base · date</small></div></li>
+    <li><div class="st is-own"><b>Report logic</b><small>last, with proof</small></div></li>
+  </ol>
+  <p class="xt-p">Defects surface downstream and are born upstream, so I rule out the cheap causes first and blame the report last. To isolate a cause I compare two documents that differ in one variable. And one finding means one document: a ticket with a document number, the numbers and the rule can be retested.</p>
+</article>
+
+<!-- ================= 10 · SELF-CHECK ================= -->
+<article class="xt-sec" id="check" aria-labelledby="check-h">
+  <span class="xt-tag">Self-check</span>
+  <h2 class="xt-h2" id="check-h">Eight decisions from the map. <em>Six right is a pass.</em></h2>
+  <div class="kq" data-pass="6"><script type="application/json">
+  [{"q":"A consulting invoice from a domestic company is posted on 28.10 with deferred code D7 and paid on 17.11. In which month's PP30 is the input VAT?",
+    "a":["October, the month of the tax invoice","November, the month the transfer moves it to the claimable code","Neither: services are outside VAT"],"ok":1,
+    "why":"For a service the input tax point is the payment. The invoice parks the VAT on the deferred account; the transfer after the payment posts it with V7, and only that row is reportable. October would be right for goods."},
+   {"q":"The November VAT report shows input tax 7,000.00 lower than the tax team expected. What do you check first?",
+    "a":["Whether the deferred tax transfer has run for November","The percentage on tax code V7","The selection variant of the report"],"ok":0,
+    "why":"Reports only read. A service paid in November reaches the report through its transfer document, so a missing writer is the cheapest explanation. The rate and the variant are worth a look only after that."},
+   {"q":"A payment clears a 107,000.00 invoice (100,000.00 net plus 7% VAT) with a 3% withholding code. The withholding line shows 3,210.00. What happened?",
+    "a":["A cash discount was deducted","The code is really 3.21%","The withholding base included the VAT"],"ok":2,
+    "why":"3,210.00 is 3% of 107,000.00. The base for a Thai vendor is the net of VAT, 100,000.00, which gives 3,000.00. I would open the Withholding Tax Data of the vendor line and look at the base."},
+   {"q":"A foreign service invoice shows two tax lines of 700.00 on opposite sides, and the vendor line holds the net only. Your call?",
+    "a":["Defect: the tax was posted twice","Correct: this is how a self-assessed code posts","Defect: the vendor is short by the VAT"],"ok":1,
+    "why":"A self-assessed code posts an input leg, awaiting PP36, and a payable leg that cancel. The vendor abroad never charged VAT, so it is owed the net. A vendor line of 10,700.00 would be the real defect."},
+   {"q":"On one USD payment the PND54 base is 362,000.00 THB and the PP36 base is 363,000.00 THB. What is your first move?",
+    "a":["Find which exchange rate rule each side is designed to use and recompute both","Raise a defect against the PP36 side, because its rate is not the rate of the payment document","Ask for the payment to be reversed and reposted at one rate, so the two forms agree"],"ok":0,
+    "why":"Two forms can value one payment with two rules. 10,000.00 at 36.20 and at 36.30 explains the whole gap. Only when a number fails its own rule is there a defect, and whether the gap itself is acceptable is a ruling for the tax team."},
+   {"q":"A vendor master carries an at-invoice withholding type and an at-payment type. On the invoice both rows have a code. What follows?",
+    "a":["Nothing: SAP uses the first row only","The invoice cannot be posted","Tax is withheld twice, once at the invoice and once at the payment"],"ok":2,
+    "why":"Each type with a code withholds on its own event. The vendor master pre-assigns several types so the user can choose; the rule is a code on the row that applies and no code on the others."},
+   {"q":"A Malaysian purchase invoice has a tax code but no separate tax line, although the supplier charged service tax. Defect?",
+    "a":["Yes: every tax code must produce a tax line","No: the tax is not claimable, so it sits inside the cost line","Yes: the business place is missing"],"ok":1,
+    "why":"Non-deductible input tax is added to the expense line (account key NVV). The evidence is the tax row and the cost amount, not a separate G/L line. A business place is a Thai requirement and stays empty in Malaysia."},
+   {"q":"Withholding payable shows 58,537.11 for the month. The PND53 attachment totals 4,237.11. What do you conclude?",
+    "a":["Nothing yet: the account also feeds other forms, so I split the ledger by recipient before comparing","Defect: 54,300.00 sits on withholding payable but is missing from the PND53 attachment","The ledger is overstated and needs a correction posting down to 4,237.11"],"ok":0,
+    "why":"The payable account is shared by PND3, PND53 and PND54. Here 54,300.00 belongs to a payment abroad and is filed on PND54. The check is the sum of all returns against the ledger, then form by form."}]
+  </script></div>
+
+  <h3 class="xt-h3">Where to go next</h3>
+  <div class="xt-grid">
+    <a class="xt-card" href="lesson-validate-tax-posting.html"><span class="k">Lesson 8</span><h3>Validate Tax Posting, field by field</h3><p>The check sheet behind every expected result.</p></a>
+    <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Lesson 9</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>Why one payment has three values.</p></a>
+    <a class="xt-card" href="sap-tax-machine.html"><span class="k">Story</span><h3>The Tax Machine</h3><p>The same line as one seat's work.</p></a>
+  </div>
+</article>
+
+  <div class="xt-pager" role="navigation" aria-label="Lessons">
+    <a href="lesson-vat-engine.html"><small>← Previous</small><b>The standard VAT engine</b></a>
+    <a href="lesson-validate-tax-posting.html"><small>Next →</small><b>Validate Tax Posting, field by field</b></a>
+  </div>
+  <p class="xt-ribbon"><b>About this lesson</b> Statutory forms and standard SAP behaviour, from my own practice notes and integration-test work. Rates and filing dates are samples at the time of writing, not tax advice. Screens are recreated with sample data; no client system, configuration value or document is shown.</p>
+</div>
+</main>
+
+<footer>
+  <p>© 2026 Chatree Kengpipat · SAP FI/CO &amp; ERP Implementation Consultant · Business Architecture Analyst</p>
+  <p>Bangkok · Thailand</p>
+  <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
+</footer>
+
+<script src="sap3d.js?v=1" defer></script>
+<script src="sap3d-figures.js?v=1" defer></script>
+<script src="sapkit.js?v=1" defer></script>
+<script src="search.js?v=14" defer></script>
+<script src="fx-flow.js?v=7" defer></script>
+</body>
+</html>

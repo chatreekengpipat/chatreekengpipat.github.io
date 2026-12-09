@@ -233,7 +233,7 @@
         <tr><td><b>Tax Base / Amount</b></td><td>Tax invoice · rate ใน FTXP</td><td>FTXP · OB40</td><td><code>BSET</code> FWBAS/FWSTE · HWBAS/HWSTE · H2… · H3…</td></tr>
         <tr><td><b>WHT Type</b></td><td>KDS WHT · TH 3A–3F PND3 · 4A–4F PND53 · 5A/5D PND54</td><td>BP → CoCd → WHT tab · <code>T059P</code></td><td><code>WITH_ITEM-WITHT</code>, <code>QSREC</code></td></tr>
         <tr><td><b>WHT Code</b></td><td>KDS WHT + ประเภทเงินได้</td><td>BP default / ตอนจ่าย · <code>T059Z</code></td><td><code>WITH_ITEM-WT_WITHCD</code></td></tr>
-        <tr><td><b>Segment</b></td><td><code>ZTAXB_T04</code> → <code>010</code> → CEPC</td><td>GGB1 TAX-ENH-4</td><td><code>ACDOCA-SEGMENT</code></td></tr>
+        <tr><td><b>Segment</b></td><td><code>ZTAXB_T04</code> → <code>ZTAXB_T05</code> → CEPC</td><td>GGB1 TAX-ENH-4</td><td><code>ACDOCA-SEGMENT</code></td></tr>
         <tr><td><b>LC1 / LC2 / LC3</b></td><td>LC concept + TCURR</td><td>GL-ENH-1: OB22 → <code>ZGLX_T02</code> → <code>ZGLX_T01</code></td><td><code>ACDOCA</code> HSL / KSL / OSL</td></tr>
       </tbody>
     </table></div>
@@ -323,7 +323,7 @@
     <div class="rule"><span class="rn">กฎ 1 · Document currency ตัดสินว่าอะไร “ไม่ต้องแปลง”</span>
       <p>THB doc → <b>LC1 = doc amount</b> · USD doc → <b>LC2 = LC3 = doc amount</b> · FC อื่น → แปลงทั้งสามชั้น โดย LC2/LC3 เป็น cross rate ผ่าน THB = DC × ZTH(FC:THB) ÷ ZTH(USD:THB)</p></div>
     <div class="rule"><span class="rn">กฎ 2 · Segment ตัดสิน rate ของ LC3</span>
-      <p><code>CIT_TH</code> → ZTH ดังนั้น <b>LC3 = LC2 ทุกบรรทัด</b> · <code>PITA1_TH</code> / <code>PITA3_TH</code> / <code>PSC_TH</code> / <code>MTJDA</code> → <b>PITB</b> (ฝั่งซื้อ: expense, AP, liability) หรือ <b>PITM</b> (ฝั่งขาย: revenue, AR) เป็น rate รายเดือน <span class="ev tbc">C3: GL BPE ใช้ชื่อ PITB/PITS</span></p></div>
+      <p><code>CIT_TH</code> → ZTH ดังนั้น <b>LC3 = LC2 ทุกบรรทัด</b> · <code>PITA1_TH</code> / <code>PITA3_TH</code> / <code>PSC_TH</code> / <code>SEG-J</code> → <b>PITB</b> (ฝั่งซื้อ: expense, AP, liability) หรือ <b>PITM</b> (ฝั่งขาย: revenue, AR) เป็น rate รายเดือน <span class="ev tbc">C3: GL BPE ใช้ชื่อ PITB/PITS</span></p></div>
     <div class="rule"><span class="rn">กฎ 3 · ประเภทบรรทัดตัดสิน rate/วันที่ของ LC1 (เมื่อ doc ไม่ใช่ THB)</span>
       <div class="tblwrap"><table>
         <thead><tr><th>Line</th><th>LC1 rate @ date</th></tr></thead>
@@ -348,7 +348,7 @@
         <div class="fld"><span class="lbl">Document currency</span><div class="seg" data-name="cur">
           <button type="button" data-v="LOC" aria-pressed="true">Local (THB)</button><button type="button" data-v="USD">USD</button><button type="button" data-v="FC">FC อื่น (EUR/GBP…)</button></div></div>
         <div class="fld"><span class="lbl">Segment (TH)</span><div class="seg" data-name="seg">
-          <button type="button" data-v="CIT" aria-pressed="true">CIT_TH</button><button type="button" data-v="PITA">PITA1 / PITA3 / PSC / MTJDA</button></div></div>
+          <button type="button" data-v="CIT" aria-pressed="true">CIT_TH</button><button type="button" data-v="PITA">PITA1 / PITA3 / PSC / SEG-J</button></div></div>
         <div class="fld"><span class="lbl">Line type</span><div class="seg" data-name="line">
           <button type="button" data-v="EXP" aria-pressed="true">Expense / AP</button><button type="button" data-v="VAT">Input VAT / VAT36</button><button type="button" data-v="WHTI">WHT at invoice</button><button type="button" data-v="WHTP">WHT at payment</button><button type="button" data-v="AR">AR / sales / output VAT</button><button type="button" data-v="GRIR">PO invoice GR/IR</button><button type="button" data-v="REV">Reversal / clearing</button></div></div>
       </div>
@@ -381,7 +381,7 @@
     if(cur==="USD") set("lc2","= document amount (USD)","กฎ 1: USD doc → LC2 ไม่แปลง");
     else if(rev) set("lc2","Historical","reversal / clearing");
     else if(cc!=="TH") set("lc2","USD — ตามกฎ GL ของประเทศ",cc==="OM"?"RPT-2: LC2 USD · rate type ZOM ยังรอยืนยัน (G10)":"LC concept ไทยไม่ครอบ MY/MM — ถาม GL ก่อนเปิด LC2 variance");
-    else if(cur==="LOC") set("lc2",sell?"ZTH @ document date −1":"ZTH @ posting date","THB doc: บรรทัด "+(sell?"AR":"AP")+" · tax programs (ENH-8/032/040) ใช้ ZTH เช่นกัน");
+    else if(cur==="LOC") set("lc2",sell?"ZTH @ document date −1":"ZTH @ posting date","THB doc: บรรทัด "+(sell?"AR":"AP")+" · tax programs (ENH-2 · ENH-3 · ENH-8) ใช้ ZTH เช่นกัน");
     else set("lc2","cross rate ผ่าน THB","= DC × ZTH(FC:THB) ÷ ZTH(USD:THB)");
     // LC3
     if(cc!=="TH") set("lc3","— (blank)","LC3 มีเฉพาะ CoCd ไทย · blank = expected ไม่ใช่ defect");
@@ -389,7 +389,7 @@
     else if(rev) set("lc3","Historical","reversal / clearing");
     else if(seg==="CIT") set("lc3","= LC2 (ZTH)","กฎ 2: CIT_TH → ZTH ดังนั้น LC3 = LC2 ทุกบรรทัด");
     else if(cur==="FC") set("lc3","DC × "+(sell?"PITM":"PITB")+"(FC:THB) ÷ PITM(USD:THB)",'กฎ 2 + cross rate: สูตรตาม Verification Bible (GR doc) — ตัวหารเป็น PITM แม้ฝั่งซื้อ <span class="ev tbc">TBC เทสทั้งสองแบบ</span>'+(sell?' · ฝั่งขายใช้ PITM ที่ตัวตั้ง <span class="ev infer">INFER</span>':""));
-    else set("lc3",(sell?"PITM":"PITB")+" (monthly)","กฎ 2: PITA / PSC / MTJDA → "+(sell?"PITM ฝั่งขาย (revenue, AR)":"PITB ฝั่งซื้อ (expense, AP, liability)")+" · C3: GL BPE เรียก PITB/PITS");
+    else set("lc3",(sell?"PITM":"PITB")+" (monthly)","กฎ 2: PITA / PSC / SEG-J → "+(sell?"PITM ฝั่งขาย (revenue, AR)":"PITB ฝั่งซื้อ (expense, AP, liability)")+" · C3: GL BPE เรียก PITB/PITS");
     // notes
     if(cc==="TH" && cur!=="LOC" && line==="VAT") notes.push("เกิดบรรทัด <b>Realized FX (from VAT)</b> ใน LC1 เท่านั้น = DC × rate(doc date −1) − DC × rate(posting date) · GL ใหม่ <code>A490X035</code> Realized G/L FX Rate – Indirect tax (non-operating, รองรับ document splitting)");
     if(cc==="TH" && line==="WHTP") notes.push("ยอด WHT ตอนจ่ายจะถูกปรับอีกครั้งโดย <b>TAX-ENH-2</b> (doc SW, GL A212X021) — LC3 ของ WHT payable ต่าง rate ตาม segment");
@@ -421,7 +421,7 @@
   <section id="quick">
     <div class="sec-head"><span class="sec-num">4</span><h2>5 quick checks — SE16N ACDOCA (layout <code>/LC_CHECK</code>)</h2></div>
     <ol class="flow">
-      <li><b>Σ HSL, Σ KSL, Σ OSL = 0</b> ต่อเอกสารต่อ ledger — LC3 ไม่ balance จะ block posting (“Balance in Hard currency USDTH” เช่น ENH-2 doc 580)</li>
+      <li><b>Σ HSL, Σ KSL, Σ OSL = 0</b> ต่อเอกสารต่อ ledger — LC3 ไม่ balance จะ block posting (“Balance in Hard currency USDTH” เช่น ENH-2 doc 567)</li>
       <li>THB doc: <b>WSL = HSL</b></li>
       <li>USD doc: <b>WSL = KSL = OSL</b></li>
       <li><code>CIT_TH</code>: <b>OSL = KSL</b></li>
@@ -461,9 +461,9 @@
     </div>
 
     <div class="tool" id="segTool">
-      <div class="tool-h"><span class="tg">Simulator</span><b>Segment derivation — ข้อมูล QAS จริง (ZTAXB_T04 / 010 / CEPC, 05-Oct-2026)</b></div>
+      <div class="tool-h"><span class="tg">Simulator</span><b>Segment derivation — ข้อมูล QAS จริง (ZTAXB_T04 / ZTAXB_T05 / CEPC, 05-Oct-2026)</b></div>
       <div class="fld"><span class="lbl">ตัวอย่างจาก Segment Simulator workbook</span><div class="seg" id="segEx">
-        <button type="button" data-ex="1">EX-1 G/L ใน 009</button><button type="button" data-ex="2">EX-2 CC + IO</button><button type="button" data-ex="3">EX-3 CC อย่างเดียว</button><button type="button" data-ex="4">EX-4 stock 1096</button><button type="button" data-ex="5">EX-5 MM MM01</button><button type="button" data-ex="6">EX-6 ก่อน valid from</button></div></div>
+        <button type="button" data-ex="1">EX-1 G/L ใน T04</button><button type="button" data-ex="2">EX-2 CC + IO</button><button type="button" data-ex="3">EX-3 CC อย่างเดียว</button><button type="button" data-ex="4">EX-4 stock TH05</button><button type="button" data-ex="5">EX-5 MM MM01</button><button type="button" data-ex="6">EX-6 ก่อน valid from</button></div></div>
       <div class="fgrid">
         <div class="fld"><span class="lbl">ประเภทเอกสาร / บรรทัด</span><select id="sDoc">
           <option value="FI">FI posting (FB60 / FB01 / FB70 …)</option>
@@ -471,7 +471,7 @@
           <option value="GR">Goods / service receipt ของ PO (MIGO / ML81N)</option>
           <option value="TRM">TRM / BCM document</option></select></div>
         <div class="fld" id="sPairF"><span class="lbl">มีเอกสารคู่ที่ยังไม่ reverse ใน PO history?</span><select id="sPair"><option value="Y">มี (GR / IR ก่อนหน้า)</option><option value="N">ไม่มี (เอกสารนี้มาก่อน)</option></select></div>
-        <div class="fld"><span class="lbl">Company code</span><select id="sCc"><option>TH01</option><option>1084</option><option>1096</option><option>MM01</option><option>MY01</option></select></div>
+        <div class="fld"><span class="lbl">Company code</span><select id="sCc"><option>TH01</option><option>TH08</option><option>TH05</option><option>MM01</option><option>MY01</option></select></div>
         <div class="fld"><span class="lbl">Account assignment ของบรรทัด</span><select id="sAa"><option value="CC">Cost center / IO</option><option value="WBS">WBS / Network</option><option value="NONE">ไม่มี (BS line)</option></select></div>
         <div class="fld"><span class="lbl">G/L account</span><input type="text" id="sGl" placeholder="A104X004" spellcheck="false"></div>
         <div class="fld"><span class="lbl">Cost center</span><input type="text" id="sCcn" placeholder="C_PC09" spellcheck="false"></div>
@@ -490,20 +490,20 @@
 <script>
 (function(){
   var root=document.getElementById("segTool"); if(!root) return;
-  var R009=["A101X001-A101X002","A104X004-A104X005","A105X006-A105X007","A106X008-A106X009","A107X010-A107X011","A110X012-A110X013","A113X015-A113X016","A305X028-A305X028","A305X029-A305X029","A305X030-A305X030"];
-  var T009=[]; ["TH01","1084","1096"].forEach(function(c){ R009.forEach(function(r){ var p=r.split("-"); T009.push({cc:c,from:p[0],to:p[1],seg:"CIT_TH"}); }); });
-  var T010=[{cc:"TH01",ccn:"C_PC08",io:"",seg:"CIT_TH"},{cc:"TH01",ccn:"C_PC09",io:"",seg:"PITA1_TH"},{cc:"TH01",ccn:"C_PC09",io:"C40000000141",seg:"CIT_TH"},{cc:"1096",ccn:"C_PC10",io:"",seg:"CIT_TH"}];
+  var GLRANGE=["A101X001-A101X002","A104X004-A104X005","A105X006-A105X007","A106X008-A106X009","A107X010-A107X011","A110X012-A110X013","A113X015-A113X016","A305X028-A305X028","A305X029-A305X029","A305X030-A305X030"];
+  var TBGL=[]; ["TH01","TH08","TH05"].forEach(function(c){ GLRANGE.forEach(function(r){ var p=r.split("-"); TBGL.push({cc:c,from:p[0],to:p[1],seg:"CIT_TH"}); }); });
+  var TBCC=[{cc:"TH01",ccn:"C_PC08",io:"",seg:"CIT_TH"},{cc:"TH01",ccn:"C_PC09",io:"",seg:"PITA1_TH"},{cc:"TH01",ccn:"C_PC09",io:"IO_C01",seg:"CIT_TH"},{cc:"TH05",ccn:"C_PC10",io:"",seg:"CIT_TH"}];
   var VF="2026-09-01", VT="9999-12-31", CR="2026-09-29";
-  var PC={C_PC11:"CIT_TH",C_PC12:"CIT_TH",C_PC13:"PITA1_TH",C_PC14:"CIT_TH",C_PC15:"PSC_MM",C_PC16:"CIT_KY",C_PC17:"PITA3_TH",C_PC18:"PITA1_TH",C_PC19:"PITA1_TH",C_PC20:"PITA3_TH",C_PC21:"CIT_MM",C_PC22:"CIT_MY",C_PC23:"CIT_TH",C_PC24:"PSC_TH",C_PC25:"PSC_TH",C_PC26:"PSC_TH",C_PC27:"CIT_MY",C_PC28:"CIT_MY",C_PC33:"CIT_MY",O_PC42:"PITA1_TH",O_PC43:"PITA1_TH",O_PC44:"PSC_MM",O_PC45:"PSC_MM",O_PC46:"PSC_MM",O_PC48:"PSC_MY",O_PC52:"PSC_TH",N_PC37:"MTJDA",N_PC40:"MTJDA",N_PC41:"MTJDA",C_PC32:"MTJDA",N_PC39:"PSC_OM",O_PC50:"CIT_MM",O_PC51:"PSC_MM",O_PC53:"PSC_MM",T_PC54:"CIT_TH",B_PC01:"CIT_TH",B_PC06:"CIT_SG"};
+  var PC={C_PC11:"CIT_TH",C_PC12:"CIT_TH",C_PC13:"PITA1_TH",C_PC14:"CIT_TH",C_PC15:"PSC_MM",C_PC16:"CIT_X8",C_PC17:"PITA3_TH",C_PC18:"PITA1_TH",C_PC19:"PITA1_TH",C_PC20:"PITA3_TH",C_PC21:"CIT_MM",C_PC22:"CIT_MY",C_PC23:"CIT_TH",C_PC24:"PSC_TH",C_PC25:"PSC_TH",C_PC26:"PSC_TH",C_PC27:"CIT_MY",C_PC28:"CIT_MY",C_PC33:"CIT_MY",O_PC42:"PITA1_TH",O_PC43:"PITA1_TH",O_PC44:"PSC_MM",O_PC45:"PSC_MM",O_PC46:"PSC_MM",O_PC48:"PSC_MY",O_PC52:"PSC_TH",N_PC37:"SEG-J",N_PC40:"SEG-J",N_PC41:"SEG-J",C_PC32:"SEG-J",N_PC39:"PSC_OM",O_PC50:"CIT_MM",O_PC51:"PSC_MM",O_PC53:"PSC_MM",T_PC54:"CIT_TH",B_PC01:"CIT_TH",B_PC06:"CIT_X7"};
   var EX={1:{doc:"FI",cc:"TH01",aa:"NONE",gl:"A104X004",ccn:"",io:"",pc:"C_PC11",pd:"2026-10-05"},
-          2:{doc:"FI",cc:"TH01",aa:"CC",gl:"",ccn:"C_PC09",io:"C40000000141",pc:"C_PC11",pd:"2026-10-05"},
+          2:{doc:"FI",cc:"TH01",aa:"CC",gl:"",ccn:"C_PC09",io:"IO_C01",pc:"C_PC11",pd:"2026-10-05"},
           3:{doc:"FI",cc:"TH01",aa:"CC",gl:"",ccn:"C_PC09",io:"",pc:"C_PC11",pd:"2026-10-05"},
-          4:{doc:"FI",cc:"1096",aa:"CC",gl:"A111X014",ccn:"C_PC10",io:"",pc:"O_PC52",pd:"2026-10-05"},
+          4:{doc:"FI",cc:"TH05",aa:"CC",gl:"A111X014",ccn:"C_PC10",io:"",pc:"O_PC52",pd:"2026-10-05"},
           5:{doc:"FI",cc:"MM01",aa:"CC",gl:"A111X014",ccn:"O_PC47",io:"",pc:"O_PC44",pd:"2026-10-05"},
           6:{doc:"FI",cc:"TH01",aa:"NONE",gl:"A104X004",ccn:"",io:"",pc:"C_PC11",pd:"2026-08-31"}};
   var $=function(id){return document.getElementById(id);};
   var up=function(id){return $(id).value.trim().toUpperCase();};
-  var lc3=function(s){ if(!s||s.charAt(0)==="(") return "—"; if(s==="CIT_TH") return "LC3 = LC2 (ZTH)"; if(/^(PITA1_TH|PITA3_TH|PSC_TH|MTJDA)$/.test(s)) return "PITB (ซื้อ) / PITM (ขาย)"; return "ไม่มี LC3 (ไม่ใช่ CoCd ไทย)"; };
+  var lc3=function(s){ if(!s||s.charAt(0)==="(") return "—"; if(s==="CIT_TH") return "LC3 = LC2 (ZTH)"; if(/^(PITA1_TH|PITA3_TH|PSC_TH|SEG-J)$/.test(s)) return "PITB (ซื้อ) / PITM (ขาย)"; return "ไม่มี LC3 (ไม่ใช่ CoCd ไทย)"; };
   function step(ok,txt){ return '<li'+(ok?' style="font-weight:600"':' style="color:var(--ink-soft)"')+'>'+(ok?"✔ ":"✗ ")+txt+'</li>'; }
   function render(){
     var doc=$("sDoc").value, cc=$("sCc").value, aa=$("sAa").value, gl=up("sGl"), ccn=up("sCcn"), io=up("sIo"), pc=up("sPc"), pd=$("sPd").value, ed=$("sEd").value||pd, tr=[], seg=null, why="";
@@ -513,9 +513,9 @@
     else if((doc==="IR"||doc==="GR") && $("sPair").value==="Y"){ seg="(copy จาก"+(doc==="IR"?" GR":" IR")+" ใน PO history)"; why="CR-TKT-03: "+(doc==="IR"?"IR รับ segment ของ GR ที่ยังไม่ reverse (EKBE → บรรทัด WRX → BSEG-SEGMENT · key EBELN + EBELP + ZEKKN + XREF3)":"GR รับ segment ของ IR ที่ยังไม่ reverse (RBKP-STBLG ว่าง)")+" — ดูใน ME23N › PO history"; tr.push(step(true,"Procurement copy rule (rule 5)")); }
     if(seg===null){
       if(doc==="IR"||doc==="GR") tr.push(step(false,"ไม่มีเอกสารคู่ → derive ใหม่ด้วยข้อมูลบัญชีของ PO (EKKN: SAKTO / KOSTL / AUFNR)"));
-      if(cc==="MM01"||cc==="MY01"){ tr.push(step(false,"CoCd "+cc+" ไม่มีแถวใน ZTAXB_T04 / 010 (QAS) → ข้ามไปที่ PC")); }
+      if(cc==="MM01"||cc==="MY01"){ tr.push(step(false,"CoCd "+cc+" ไม่มีแถวใน ZTAXB_T04 / ZTAXB_T05 (QAS) → ข้ามไปที่ PC")); }
       else {
-        var r9=null; T009.forEach(function(r){ if(!r9 && r.cc===cc && gl && gl>=r.from && gl<=r.to) r9=r; });
+        var r9=null; TBGL.forEach(function(r){ if(!r9 && r.cc===cc && gl && gl>=r.from && gl<=r.to) r9=r; });
         if(r9 && valid && exists){ seg=r9.seg; why="Rule 1 · ZTAXB_T04: "+cc+" + G/L "+r9.from+"–"+r9.to; tr.push(step(true,"ZTAXB_T04 match "+r9.from+"–"+r9.to+" → "+r9.seg)); }
         else tr.push(step(false,"ZTAXB_T04: "+(r9?(!valid?"G/L อยู่ในช่วง แต่ posting date นอก validity (01.09.2026–31.12.9999)":"แถวถูกสร้าง 29.09.2026 หลังวันที่บันทึกเอกสาร"):"ไม่มีช่วง G/L ที่ตรงสำหรับ CoCd "+cc)));
         if(seg===null){
@@ -523,8 +523,8 @@
           else if(!ccn){ tr.push(step(false,"ไม่มี cost center → ข้าม ZTAXB_T05")); }
           else {
             var hit=null, lvl="";
-            if(io){ T010.forEach(function(r){ if(!hit && r.cc===cc && r.ccn===ccn && r.io===io){hit=r;lvl="CC + IO";} }); }
-            if(!hit){ T010.forEach(function(r){ if(!hit && r.cc===cc && r.ccn===ccn && r.io===""){hit=r;lvl="CC (IO ว่าง)";} }); }
+            if(io){ TBCC.forEach(function(r){ if(!hit && r.cc===cc && r.ccn===ccn && r.io===io){hit=r;lvl="CC + IO";} }); }
+            if(!hit){ TBCC.forEach(function(r){ if(!hit && r.cc===cc && r.ccn===ccn && r.io===""){hit=r;lvl="CC (IO ว่าง)";} }); }
             if(hit && valid && exists){ seg=hit.seg; why="Rule 2 · ZTAXB_T05 ("+lvl+"): "+ccn+(lvl==="CC + IO"?" + "+io:""); tr.push(step(true,"ZTAXB_T05 "+lvl+" → "+hit.seg)); }
             else tr.push(step(false,"ZTAXB_T05: "+(hit?(!valid?"แถวตรง แต่ posting date นอก validity":"แถวถูกสร้าง 29.09.2026 หลังวันที่บันทึก"):"ไม่มีแถวของ "+ccn+(io?" + "+io:"")+" ใน "+cc)));
           }
@@ -546,10 +546,10 @@
 </script>
     <h3>QAS ณ 05-Oct-2026 <span class="ev sys">SYS</span></h3>
     <ul class="clean">
-      <li><b>ZTAXB_T04</b> = 30 แถว: 10 ช่วง G/L (A101X001–A101X002 · A104X004–106 · A105X006–406 · A106X008–106 · A107X010–206 · A110X012–406 · A113X015–806 · A305X028 · A305X029 · A305X030) × CoCd TH01 / 1084 / 1096 → <code>CIT_TH</code> ทั้งหมด</li>
-      <li><b>ZTAXB_T05</b> = 4 แถว (ตารางด้านล่าง) · CEPC = 359 แถว / 356 PC / 36 segments (รวมต่างประเทศ เช่น CIT_OM, PSC_OM, PITA_AE, PSC_DZ)</li>
+      <li><b>ZTAXB_T04</b> = 30 แถว: 10 ช่วง G/L (A101X001–A101X002 · A104X004–A104X005 · A105X006–A105X007 · A106X008–A106X009 · A107X010–A107X011 · A110X012–A110X013 · A113X015–A113X016 · A305X028 · A305X029 · A305X030) × CoCd TH01 / TH08 / TH05 → <code>CIT_TH</code> ทั้งหมด</li>
+      <li><b>ZTAXB_T05</b> = 4 แถว (ตารางด้านล่าง) · CEPC = 359 แถว / 356 PC / 36 segments (รวมต่างประเทศ เช่น CIT_OM, PSC_OM, PITA_X3, PSC_X1)</li>
       <li><b>กับดัก “Created On”</b>: ทุกแถวสร้าง <b>29.09.2026</b> แม้ valid from 01.09.2026 — เอกสารที่บันทึกก่อนหน้านั้นได้ segment จาก PC (เช่น doc 4044322314 / 4024323984 posted 24.09 ได้ PITA1_TH) <b>ไม่ใช่ defect</b> · simulator ของ workbook ตรวจแค่ valid from/to</li>
-      <li>DEV120 ≠ QAS: O_PC44 เป็น PSC_TH ใน DEV120 แต่ PSC_MM ใน QAS → dry-run 22 บรรทัดของ CoCd MM01 จะได้ segment ต่างกัน · C_PC30 เปลี่ยนจาก CIT_AE เป็น PITA_AE</li>
+      <li>DEV120 ≠ QAS: O_PC44 เป็น PSC_TH ใน DEV120 แต่ PSC_MM ใน QAS → dry-run 22 บรรทัดของ CoCd MM01 จะได้ segment ต่างกัน · C_PC30 เปลี่ยนจาก CIT_X3 เป็น PITA_X3</li>
     </ul>
     <h3>Segment ไม่ตรง — ไล่แบบนี้</h3>
     <div class="tblwrap"><table>
@@ -564,13 +564,13 @@
         <tr><td>ผิดหลังเช็กทุกข้อแล้ว</td><td>โปรแกรม</td><td>Defect TAX-ENH-4 พร้อม expected / rule / actual</td></tr>
       </tbody>
     </table></div>
-    <div class="callout"><b>Quick check 3 ข้อต่อบรรทัด:</b> ① CoCd MM01 หรือ MY01? → ไปข้อ ③ เลย · ② G/L อยู่ในกลุ่ม 009 หรือ CC อยู่ใน 4 แถวของ 010? → ใช้ตารางนั้น (ยกเว้นเอกสารที่บันทึกก่อน 29.09.2026) · ③ ไม่งั้น → KE53 ของ PC บรรทัดนั้น</div>
+    <div class="callout"><b>Quick check 3 ข้อต่อบรรทัด:</b> ① CoCd MM01 หรือ MY01? → ไปข้อ ③ เลย · ② G/L อยู่ในกลุ่ม T04 หรือ CC อยู่ใน 4 แถวของ T05? → ใช้ตารางนั้น (ยกเว้นเอกสารที่บันทึกก่อน 29.09.2026) · ③ ไม่งั้น → KE53 ของ PC บรรทัดนั้น</div>
     <h3>Procurement (สิ่งที่ CR เพิ่ม)</h3>
     <div class="tblwrap"><table>
       <thead><tr><th>Case</th><th>Goods receipt</th><th>Invoice receipt (MIRO)</th></tr></thead>
       <tbody>
-        <tr><td><b>GR before IR</b> (เดิม)</td><td>009 → 010 → PC</td><td>เอา segment ของ GR ที่ยังไม่ reverse ใน PO history (<code>EKBE</code> → FI GR/IR line KTOSL <code>WRX</code>, <code>BSEG-SEGMENT</code>)</td></tr>
-        <tr><td><b>IR before GR</b> (ใหม่ตาม CR)</td><td>เอา segment ของ IR ที่ยังไม่ reverse ใน PO history</td><td>009 → 010 → PC โดยใช้ CoCd, G/L, cost center, IO ของ PO (<code>EKKN</code>)</td></tr>
+        <tr><td><b>GR before IR</b> (เดิม)</td><td>T04 → T05 → PC</td><td>เอา segment ของ GR ที่ยังไม่ reverse ใน PO history (<code>EKBE</code> → FI GR/IR line KTOSL <code>WRX</code>, <code>BSEG-SEGMENT</code>)</td></tr>
+        <tr><td><b>IR before GR</b> (ใหม่ตาม CR)</td><td>เอา segment ของ IR ที่ยังไม่ reverse ใน PO history</td><td>T04 → T05 → PC โดยใช้ CoCd, G/L, cost center, IO ของ PO (<code>EKKN</code>)</td></tr>
       </tbody>
     </table></div>
 
@@ -580,15 +580,15 @@
       <tbody>
         <tr><td>TH01</td><td><code>C_PC08</code></td><td>—</td><td><code>CIT_TH</code></td></tr>
         <tr><td>TH01</td><td><code>C_PC09</code></td><td>—</td><td><code>PITA1_TH</code></td></tr>
-        <tr><td>TH01</td><td><code>C_PC09</code></td><td><code>C40000000141</code></td><td><code>CIT_TH</code></td></tr>
-        <tr><td>1096</td><td><code>C_PC10</code></td><td>—</td><td><code>CIT_TH</code></td></tr>
+        <tr><td>TH01</td><td><code>C_PC09</code></td><td><code>IO_C01</code></td><td><code>CIT_TH</code></td></tr>
+        <tr><td>TH05</td><td><code>C_PC10</code></td><td>—</td><td><code>CIT_TH</code></td></tr>
       </tbody>
     </table></div>
     <ul class="clean">
       <li>แถวที่ IO ว่าง match บรรทัดที่มีแค่ CC นั้น · แถวที่มี IO match CC + IO · วันที่นอก validity ไม่ match · ตารางมีแต่ CoCd ไทย (MY/MM ตกไปที่ segment ของ PC)</li>
       <li>CC <code>C_PC09</code> กับ IO <b>อื่น</b> — ตกไปแถว IO ว่าง หรือไปที่ PC? <span class="ev tbc">TBC</span></li>
       <li><b>G17:</b> JVA-ENH-2 (substitute cost object / RI จาก G/L) กับ TAX-ENH-4 key ด้วย G/L ทั้งคู่ — ลำดับใน GGB1 ไม่ได้ระบุ · เทสเอกสารที่โดนทั้งคู่แล้วอ่าน <code>SEGMENT</code> / <code>RECID</code> <span class="ev tbc">TBC</span></li>
-      <li><b>Cost object rule:</b> แต่ละบรรทัดมี cost object “ตัวจริง” <b>ตัวเดียว</b> (ACCASTY KS / OR / PR / NV — คอลัมน์ AcctAssgmt ใน FB03 เช่น WBS <code>C-ZLK.D.00.26997.01</code> → <code>CZLKD002699701</code>) · segment / PC ต้องมาจากตัวจริงนี้ เว้นแต่แถว CC + IO ใน 010 override</li>
+      <li><b>Cost object rule:</b> แต่ละบรรทัดมี cost object “ตัวจริง” <b>ตัวเดียว</b> (ACCASTY KS / OR / PR / NV — คอลัมน์ AcctAssgmt ใน FB03 เช่น WBS ที่หน้าจอแสดงแบบมีขีดและจุดคั่น แต่ field เก็บติดกันไม่มีตัวคั่น) · segment / PC ต้องมาจากตัวจริงนี้ เว้นแต่แถว CC + IO ใน T05 override</li>
     </ul>
   </section>
 
@@ -667,7 +667,7 @@
         <tr><td>Output codes</td><td>O*, DB, S1, ON</td><td>O1 6%, O2, O3, O4 −6%, OX</td><td>DB 5%, O1 5%, OX</td></tr>
         <tr><td>Input codes</td><td>I*, N*/U*, D*, V*</td><td>R1/R2, U1 8%, U2 10%, U3 5% (NVV), UY, M1</td><td>I1 5%, I2 3%, I3 15%, IX, D1–D3, C1 (0% posted / 5% reported)</td></tr>
         <tr><td>WHT</td><td>3x / 4x / 5x</td><td>BA–BE at payment</td><td>B0 / B2 at payment</td></tr>
-        <tr><td>Segments</td><td>CIT_TH, PITA1_TH, PITA3_TH, PSC_TH, MTJDA</td><td>CIT_MY, PSC_MY</td><td>CIT_MM, PSC_MM</td></tr>
+        <tr><td>Segments</td><td>CIT_TH, PITA1_TH, PITA3_TH, PSC_TH, SEG-J</td><td>CIT_MY, PSC_MY</td><td>CIT_MM, PSC_MM</td></tr>
         <tr><td>LC1 / LC2 / LC3</td><td>THB / USD / USDTH</td><td>MYR / USD / –</td><td><span class="ev tbc">T001-WAERS</span> / USD / –</td></tr>
       </tbody>
     </table></div>
@@ -685,7 +685,7 @@
       <div class="selfq"><p>3. Segment ของบรรทัดมาจากไหน ตามลำดับ?</p>
         <details class="ans"><summary>ดูเฉลย</summary><div class="a">GGB1 TAX-ENH-4: ZTAXB_T04 (G/L) → ZTAXB_T05 (CC + IO) → segment ของ profit center</div></details></div>
       <div class="selfq"><p>4. MIRO ที่มาก่อน GR เอา segment จากไหน?</p>
-        <details class="ans"><summary>ดูเฉลย</summary><div class="a">IR derive เอง 009 → 010 → PC ด้วยข้อมูลของ PO (EKKN) · GR ที่มาทีหลังจะรับ segment จาก IR ใน PO history</div></details></div>
+        <details class="ans"><summary>ดูเฉลย</summary><div class="a">IR derive เอง T04 → T05 → PC ด้วยข้อมูลของ PO (EKKN) · GR ที่มาทีหลังจะรับ segment จาก IR ใน PO history</div></details></div>
       <div class="selfq"><p>5. เอกสาร stock ของ MY มี LC2 rate ต่างกันรายบรรทัด — เปิด defect ไหม?</p>
         <details class="ans"><summary>ดูเฉลย</summary><div class="a">ไม่ (อย่างเดียว) — LC2 ของ stock มาจาก material valuation · ตรวจว่า Σ KSL = 0 และ LC3 ว่าง (MY ไม่มี LC3)</div></details></div>
     </div>

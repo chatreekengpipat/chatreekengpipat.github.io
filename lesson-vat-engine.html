@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en" data-fx-off>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The standard VAT engine: from calculation procedure to the VAT return · Chatree Kengpipat</title>
+<link rel="canonical" href="https://chatreekengpipat.github.io/lesson-vat-engine.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Chatree Kengpipat (Cee)">
+<meta property="og:title" content="The standard VAT engine: from calculation procedure to the VAT return — Chatree Kengpipat">
+<meta property="og:description" content="Calculation procedure, account determination, G/L tax categories, the advance return report and the deferred tax transfer, and how to reconcile them. Recreated SAP screens.">
+<meta property="og:url" content="https://chatreekengpipat.github.io/lesson-vat-engine.html">
+<meta property="og:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The standard VAT engine: from calculation procedure to the VAT return">
+<meta name="twitter:description" content="Calculation procedure, account determination, G/L tax categories, the advance return report and the deferred tax transfer, and how to reconcile them. Recreated SAP screens.">
+<meta name="twitter:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
+<meta name="description" content="Calculation procedure, account determination, G/L tax categories, the advance return report and the deferred tax transfer, and how to reconcile them. Recreated SAP screens.">
+<meta name="theme-color" content="#0b1525">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="sapkit.css?v=1">
+<script src="theme.js?v=19"></script>
+<script src="animation.js?v=8" defer></script>
+<style>
+/* lesson-vat-engine: page-scoped layout touches (prefix ve-) */
+.ve-eq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1.2rem 0; }
+.ve-eq > div { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: .8rem .95rem; min-width: 0; }
+.ve-eq span { display: block; font: 700 .64rem/1.3 'JetBrains Mono', monospace; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); margin-bottom: .4rem; }
+.ve-eq b { display: block; font: 600 .95rem/1.45 'JetBrains Mono', monospace; color: var(--text-strong); white-space: nowrap; }
+.ve-eq b i { font-style: normal; color: var(--gold-text); }
+.ve-eq small { display: block; margin-top: .35rem; font-size: .78rem; line-height: 1.45; color: var(--text-muted); }
+.ve-eq > div.is-key { border-color: var(--gold); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+
+.ve-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .55rem; margin: 1.1rem 0 1.2rem; }
+.ve-steps > div { border: 1px solid var(--border); border-top: 3px solid var(--border-strong); border-radius: 10px; background: var(--surface); padding: .7rem .75rem .75rem; min-width: 0; }
+.ve-steps > div.is-post { border-top-color: var(--accent); }
+.ve-steps > div.is-cost { border-top-color: var(--gold); }
+.ve-steps span { display: block; font: 700 .62rem/1.3 'JetBrains Mono', monospace; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); }
+.ve-steps b { display: block; font: 700 1rem/1.3 'JetBrains Mono', monospace; color: var(--text-strong); margin: .25rem 0 .1rem; }
+.ve-steps em { display: block; font: 600 .74rem/1.3 'JetBrains Mono', monospace; font-style: normal; color: var(--accent); }
+.ve-steps > div.is-none em { color: var(--text-muted); }
+.ve-steps p { margin: .4rem 0 0; font-size: .8rem; line-height: 1.45; color: var(--text); }
+
+.ve-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; align-items: start; }
+.ve-two > * { margin: 0; max-width: none; min-width: 0; }
+
+.ve-chain { margin: 1rem 0; padding: .85rem 1.05rem; border-left: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); border-radius: 0 10px 10px 0; font-size: .95rem; line-height: 1.6; max-width: 86ch; color: var(--text); }
+.ve-chain b { color: var(--text-strong); }
+
+.ve-list { margin: .2rem 0 1rem; padding-left: 1.25rem; max-width: 74ch; font-size: .96rem; line-height: 1.65; color: var(--text); }
+.ve-list li { margin: .3rem 0; }
+.ve-list li b { color: var(--text-strong); }
+
+.ve-ok { color: var(--success); font-weight: 600; white-space: nowrap; }
+.ve-fine { font-size: .82rem; line-height: 1.55; color: var(--text-muted); max-width: 78ch; margin: .5rem 0 0; }
+
+@media (max-width: 1000px) {
+  .ve-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ve-eq { grid-template-columns: 1fr; }
+  .ve-two { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .ve-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main-content">Skip to main content</a>
+<nav>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="primary-nav">
+    <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
+    <li><a href="index.html">Home</a></li>
+    <li class="nav-dd">
+      <button type="button" class="nav-dd-btn" aria-haspopup="true">Projects <span class="nav-dd-caret" aria-hidden="true">▾</span></button>
+      <div class="nav-dd-panel">
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">ERP Cloud · Learn Balance</div>
+          <a href="project1.html">Inventory &amp; Procurement (P2P)</a>
+          <a href="project2.html">Strategic Pricing &amp; AR</a>
+          <a href="project3.html">CRM Star Reward Loyalty</a>
+          <a href="project4.html">STEM Portfolio Financial Tracking</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Business Architecture · Accenture</div>
+          <a href="business-architecture.html">Business Architecture Hub</a>
+          <a href="capability-map.html">Capability Map</a>
+          <a href="value-streams.html">Value Streams</a>
+          <a href="information-map.html">Information Map</a>
+          <a href="organization-map.html">Organization Map</a>
+          <a href="traceability.html">Traceability Explorer</a>
+          <a href="operating-model.html">Target Operating Model</a>
+          <a href="ba-glossary.html">BIZBOK Glossary</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">My SAP Specification Design</div>
+          <a href="sap-design.html">Technical Coding &amp; Business Flow</a>
+          <a href="fico-config-simulator.html">FI/CO Configuration Simulator</a>
+          <a href="functional-specification.html">Functional Specification (FD)</a>
+          <a href="business-process-map.html">Business Process Master List</a>
+          <a href="data-migration-cutover.html">Data Migration &amp; Cutover</a>
+          <a href="integration-architecture.html">Integration Architecture</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP Reference &amp; Knowledge</div>
+          <a href="knowledge-hub.html">SAP Knowledge Hub</a>
+          <a href="knowledge-data.html">Reference Data &amp; API</a>
+          <a href="glossary.html">Glossary &amp; T-codes</a>
+          <a href="ricefw-register.html">RICEFW Register</a>
+          <a href="metrics.html">Metrics, Audited</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">SAP FI · General Ledger &amp; Tax · Accenture</div>
+          <a href="sap-tax-machine.html">The Tax Machine — FI-Tax, end to end</a>
+          <a href="sap-expert-track.html" class="active" aria-current="page">SAP Expert Track — lessons &amp; labs</a>
+          <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a>
+          <a href="fi-document-simulator.html">FI Document Simulator — tables &amp; columns</a>
+          <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a>
+          <a href="oman-vat-report-case-study.html">Oman VAT Report — Forensic FUT Case Study</a>
+          <a href="fi-tax-lab/index.html">FI-Tax Knowledge Lab — 27 interactive pages</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">AI Deep Learning · Chula × CU Smartmobility</div>
+          <a href="senior-project.html">LiDAR Autonomous Driving (DDPG)</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">EV Software &amp; Hardware · Chula × MUVMI</div>
+          <a href="muvmi.html">Regen-Brake Software &amp; Ergonomics</a>
+        </div>
+        <div class="nav-dd-group">
+          <div class="nav-dd-head">Engineering Design &amp; SAP · MMTh</div>
+          <a href="project5.html">FPDU Assist Device · PHEV</a>
+        </div>
+      </div>
+    </li>
+    <li><a href="index.html#contact">Contact</a></li>
+    <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
+  </ul>
+</nav>
+<canvas id="techCanvas"></canvas>
+<main id="main-content" tabindex="-1" class="xt-main">
+<header class="xt-hero">
+  <div class="xt-wrap">
+    <div class="xt-crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="sap-expert-track.html">SAP Expert Track</a><span>/</span><span>The standard VAT engine</span></div>
+    <div class="xt-kicker">
+      <span class="xt-chip is-accent">Lesson 6 · Tax</span>
+      <span class="xt-chip">Standard SAP · sample data</span>
+      <span class="xt-chip is-gold">~35 min · 5 labs</span>
+    </div>
+    <h1 class="xt-h1">Follow one tax line from the calculation procedure to the VAT return, <em>and account for every cent on the way.</em></h1>
+    <p class="xt-lede">Three things that get reported as VAT defects are usually the standard engine working as designed: a 0.00 THB line, an OB40 double-click that seems to do nothing, a return that is short by one deferred transfer. I <b>learn the standard parent before the custom child</b>, because every custom tax report I test is built on a standard one. Display-only sessions on a practice client; nothing was posted.</p>
+    <dl class="xt-meta">
+      <div><dt>Module</dt><dd>FI · Tax (VAT)</dd></div>
+      <div><dt>Transactions</dt><dd>OBQ3 · OBBG · OB40 · FTXP · FS00 · S_ALR_87012357 · S_AC0_52000644 · FBL3N</dd></div>
+      <div><dt>Programs and tables</dt><dd>RFUMSV00 · RFUMSV50 · BSET · T007A · SKB1</dd></div>
+      <div><dt>You will</dt><dd>predict a tax posting, run the return safely, reconcile it to the ledger</dd></div>
+    </dl>
+    <div class="xt-toc" role="navigation" aria-label="On this page">
+      <a href="#hook">A 0.00 line</a><a href="#map">Four points</a><a href="#lab-procedure">Lab 1 · Procedure</a><a href="#lab-ob40">Lab 2 · OB40</a><a href="#lab-fs00">Lab 3 · FS00</a><a href="#cycle">The month</a><a href="#lab-return">Lab 4 · Return</a><a href="#lab-transfer">Lab 5 · Transfer</a><a href="#reconcile">Reconcile</a><a href="#check">Self-check</a>
+    </div>
+  </div>
+</header>
+
+<div class="xt-wrap">
+
+<!-- ================= 1 · HOOK ================= -->
+<article class="xt-sec" id="hook" aria-labelledby="hook-h">
+  <span class="xt-tag">Where it starts</span>
+  <h2 class="xt-h2" id="hook-h">A line of 0.00 THB is not a defect. <em>Two other currencies need it.</em></h2>
+  <p class="xt-p">This is the kind of document that gets reported as a bug. Three lines, and the third posts 0.00 THB to a realised exchange-difference account. Why would a system post nothing? I open it in <code class="tk">FB03</code> and stop reading the THB column.</p>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FB03","title":"Display Document: Data Entry View",
+     "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+     "tools":["Taxes","Display Currency","General Ledger View"],
+     "body":[
+       {"form":[{"l":"Document Number","v":"1000000739","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Posting Date","v":"02.06.2026","ro":1}],"cols":4,"lw":118},
+       {"grid":{"dense":1,
+         "cols":["CoCd","PK","Account","Description",{"t":"Amount","r":1},"Crcy",{"t":"LC Amount","r":1},"LCurr",{"t":"Group Curr.","r":1,"co":"3"},"GCurr",{"t":"LC3 Amount","r":1,"co":"4"},"Tx"],
+         "rows":[
+           ["TH01","40","1540100","Input VAT","70.00","THB",{"v":"70.00","co":"1"},"THB","2.13","USD","2.13","V7"],
+           ["TH01","50","1540200","Deferred input VAT","70.00-","THB",{"v":"70.00-","co":"1"},"THB","2.14-","USD","2.15-",""],
+           ["TH01","40","7900100","Realised FX difference","0.00","THB",{"v":"0.00","co":"2"},"THB","0.01","USD","0.02",""],
+           {"total":1,"c":["","","","","0.00","THB",{"v":"0.00","co":"5"},"THB",{"v":"0.00","co":"5"},"USD",{"v":"0.00","co":"5"},""]}
+         ]}}
+     ],
+     "cap":"A deferred VAT transfer document, opened in the entry view with all three currencies in the layout. Sample data.",
+     "callouts":[
+       {"n":"1","t":"The transfer itself","d":"Debit claimable input VAT with code V7, credit the deferred account. In THB the pair is complete: 70.00 against 70.00-."},
+       {"n":"2","t":"The line that gets reported","d":"0.00 in document currency and in local currency. On its own it looks like a posting of nothing."},
+       {"n":"3","t":"Group currency","d":"2.13, 2.14- and 0.01. The two tax lines were translated on different dates, so they are a cent apart."},
+       {"n":"4","t":"LC3, the tax currency","d":"2.13, 2.15- and 0.02. Same cause, another rate, two cents."},
+       {"n":"5","t":"Totals","d":"Every currency column sums to 0.00. Without line 3 the group and LC3 columns would not, and SAP does not post a document that is out of balance in any of its currencies."}
+     ]}
+    </script>
+  </figure>
+
+  <p class="xt-p">The document is a deferred VAT transfer. A service invoice had parked 70.00 THB of input VAT in a deferred account, because for services in Thailand the right to claim arrives with the payment. Once the invoice was paid, the standard program <code class="tk">RFUMSV50</code> moved the 70.00 to the claimable account. In THB that is a clean pair. In the two parallel currencies the lines were translated on different dates, so one cent is missing in one and two in the other. The third line carries them.</p>
+
+  <div class="ve-eq" aria-label="The document balances in each currency">
+    <div><span>LC1 · THB</span><b>70.00 − 70.00 + <i>0.00</i> = 0.00</b><small>Nothing to carry.</small></div>
+    <div class="is-key"><span>LC2 · group currency, USD</span><b>2.13 − 2.14 + <i>0.01</i> = 0.00</b><small>The third line exists for this cent.</small></div>
+    <div class="is-key"><span>LC3 · tax currency</span><b>2.13 − 2.15 + <i>0.02</i> = 0.00</b><small>And for these two.</small></div>
+  </div>
+
+  <p class="xt-p">Showing that arithmetic closes the question in two minutes, and no defect has to be raised and rejected. The rest of the lesson builds up to this document: how a tax line is made, what reads it at month-end, and how to prove that report and ledger agree. Three questions should be answerable at the end.</p>
+
+  <div class="xt-grid">
+    <a class="xt-card" href="#map"><span class="k">Question 1</span><h3>Why did this tax line post there?</h3><p>Tax code, step, account key, account.</p></a>
+    <a class="xt-card" href="#lab-fs00"><span class="k">Question 2</span><h3>Why will it not post?</h3><p>The G/L account has the last word.</p></a>
+    <a class="xt-card" href="#reconcile"><span class="k">Question 3</span><h3>Why does the return not match the ledger?</h3><p>Run order, and three equalities to test.</p></a>
+  </div>
+
+  <div class="xt-box is-tip"><b>Standard before custom</b>The custom VAT report I test on the programme is a clone of the standard advance return, and the withholding reports run on a copy of the standard withholding program. Read the parent first: most of what looks like custom logic is the parent behaving as designed.</div>
+</article>
+
+<!-- ================= 2 · MAP ================= -->
+<article class="xt-sec" id="map" aria-labelledby="map-h">
+  <span class="xt-tag">The model</span>
+  <h2 class="xt-h2" id="map-h">Four places have to agree before a tax line posts. <em>Miss one and you get no line, the wrong account, or no document.</em></h2>
+  <p class="xt-p">A user enters an amount and a tax code. Everything else is derived, in a fixed order. I keep that order as one chain, because every question about a tax posting is a question about one of its links.</p>
+
+  <ol class="xt-flow">
+    <li><div class="st"><b>Document line</b><small>amount + tax code V7</small></div></li>
+    <li><div class="st"><b>Country</b><small>OBBG · TH → procedure</small></div></li>
+    <li><div class="st"><b>Tax code</b><small>FTXP · rate per step</small></div></li>
+    <li><div class="st"><b>Account key</b><small>OB40 · key → G/L</small></div></li>
+    <li><div class="st"><b>G/L account</b><small>FS00 · tax category</small></div></li>
+  </ol>
+
+  <p class="xt-p">The calculation procedure is the country's formula: a short list of steps. Each step has a condition type that says <i>what</i> is calculated and, on most steps, an account key that says <i>where</i> it posts. A tax code switches steps on by giving them a rate. The procedure I read has six.</p>
+
+  <div class="ve-steps" aria-label="The six steps of the calculation procedure">
+    <div class="is-none"><span>Step 100</span><b>BASB</b><em>no account key</em><p>The tax base. Calculated, never posted.</p></div>
+    <div class="is-post"><span>Step 110</span><b>MWVS</b><em>key VST</em><p>Input tax that can be claimed.</p></div>
+    <div class="is-post"><span>Step 120</span><b>MWAS</b><em>key MWS</em><p>Output tax.</p></div>
+    <div class="is-cost"><span>Step 130</span><b>MWVN</b><em>key NAV</em><p>Input tax that cannot be claimed.</p></div>
+    <div class="is-cost"><span>Step 140</span><b>MWVZ</b><em>key NVV</em><p>Non-deductible, spread into the cost lines.</p></div>
+    <div class="is-post"><span>Step 150</span><b>XWVS</b><em>key XST</em><p>The offsetting leg of a reverse charge.</p></div>
+  </div>
+
+  <p class="xt-p">Code <b>V7</b> has a rate on step 110 only, so a V7 line produces one tax line on key VST: 1,000.00 × 7% = 70.00. Code <b>S7</b>, the self-assessed code for services bought from abroad, has rates on steps 110 and 150: a debit on VST and an equal credit on XST. The vendor is owed the base only.</p>
+
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Point</th><th>Where I read it</th><th>What must be true</th><th>If it is not</th></tr></thead>
+    <tbody>
+      <tr><td><b>Tax code</b></td><td class="m">FTXP</td><td>A rate on the intended step.</td><td>No tax line at all, or a line from the wrong step.</td></tr>
+      <tr><td><b>Procedure</b></td><td class="m">OBQ3 · OBBG</td><td>The country points to the procedure; the step calculates from the base.</td><td>No procedure, no tax calculation.</td></tr>
+      <tr><td><b>Account determination</b></td><td class="m">OB40 · FTXP</td><td>The key points to the account you expect.</td><td>The tax posts, to another account.</td></tr>
+      <tr class="is-hl"><td><b>G/L account</b></td><td class="m">FS00</td><td>The account's tax category accepts the code.</td><td>The posting is refused.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="xt-box"><b>Use it backwards</b>When a tax line looks wrong I walk the chain from the right: the account tells me the key, the key the step, the step which rate of the tax code fired. Each lookup is a lab below.</div>
+</article>
+
+<!-- ================= 3 · LAB 1 PROCEDURE ================= -->
+<article class="xt-sec" id="lab-procedure" aria-labelledby="lab-procedure-h">
+  <span class="xt-tag">Lab 1 · OBQ3 and OBBG</span>
+  <h2 class="xt-h2" id="lab-procedure-h">The procedure is six steps, <em>and a step without an account key never posts.</em></h2>
+  <p class="xt-p">Display only: the practice client is not modifiable and says so when I enter a customizing view, and for a reading session that lock is a feature. The screens call the procedure <b>TAXTH</b>; a project may run a copy under another name, and it reads the same way. The step numbers and keys are the ones I read on the practice client, so check your own system before you quote a step number.</p>
+
+  <div class="sp" data-label="Procedure steps" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+      <div class="sp-step" id="proc-1" data-k="1" data-t="Find the procedure">
+        <h3 class="sp-title">Find the procedure in the list</h3>
+        <p class="sp-note"><code class="tk">OBQ3</code>. Position on the name, select the row, then double-click <b>Procedures - Control Data</b>.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"OBQ3","title":"Display View \"Procedures\": Overview",
+         "menu":["Table View","Edit","Goto","Selection","Utilities","System","Help"],
+         "body":[
+           {"cols":[
+             [{"box":"Dialog Structure","body":[{"tree":[{"t":"Procedures","d":0,"open":1},{"t":"Procedures - Control Data","d":1,"leaf":1,"co":"3"}]}]}],
+             [{"form":[{"l":"Usage","v":"A","ro":1,"w":2,"co":"1"},{"l":"Application","v":"TX","ro":1,"w":3,"co":"1"}],"cols":2,"lw":90},
+              {"grid":{"cols":["","Procedure","Description"],"rows":[
+                ["","TAXSK","Sales Tax - Slovakia"],
+                {"sel":1,"co":"2","c":["","TAXTH","Sales Tax - Thailand"]},
+                ["","TAXTR","Sales Tax - Turkey"]]}},
+              {"btns":[{"t":"Position...","co":"4"}]},
+              {"text":"Entry 58 of 61","muted":1}]
+           ]}
+         ],
+         "cap":"The list of calculation procedures for taxes. Sample entries.",
+         "callouts":[
+           {"n":"1","t":"Usage A, Application TX","d":"Tax procedures are built with the same condition technique that sales pricing uses, under their own application. If you can read a pricing procedure, you can read this."},
+           {"n":"2","t":"TAXTH","d":"The procedure for Thailand. Every Thai tax code is calculated through it."},
+           {"n":"3","t":"Procedures - Control Data","d":"The steps inside the procedure. Select the row first, then double-click here."},
+           {"n":"4","t":"Position","d":"Jumps to a name. Faster than scrolling a long customizing list, and you cannot land on a neighbour by mistake."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="proc-2" data-k="2" data-t="Steps 100 to 120">
+        <h3 class="sp-title">Read the first three steps</h3>
+        <p class="sp-note">Six entries, three visible. Read three columns: step, condition type, from step.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"OBQ3","title":"Display View \"Procedures - Control Data\": Overview",
+         "menu":["Table View","Edit","Goto","Selection","Utilities","System","Help"],
+         "body":[
+           {"form":[{"l":"Procedure","v":"TAXTH","ro":1,"d":"Sales Tax - Thailand","co":"1"}],"lw":90},
+           {"h":"Reference Step Overview"},
+           {"grid":{"cols":["",{"t":"Step","co":"2"},"Counter",{"t":"Cond. Type","co":"3"},"Description",{"t":"From Step","co":"4"},"To Step","Manual","Required","Statistics"],
+             "rows":[
+               ["","100","0","BASB","Base Amount","0","0","","",""],
+               ["","110","0","MWVS","Input tax","100","0","","",""],
+               ["","120","0","MWAS","Output Tax","100","0","","",""]]}},
+           {"text":"Entry 1 of 6","muted":1}
+         ],
+         "cap":"Control data of the procedure, first three of six steps.",
+         "callouts":[
+           {"n":"1","t":"The procedure on screen","d":"Check the name before reading anything else. The counter under the grid says six entries: the whole formula is six steps."},
+           {"n":"2","t":"Step","d":"The order of calculation. A higher step may use the result of a lower one."},
+           {"n":"3","t":"Condition type","d":"What is calculated. BASB is the base, MWVS input tax, MWAS output tax. A tax code stores its rate per condition type."},
+           {"n":"4","t":"From step 100","d":"Both tax steps calculate from the value of step 100. Base × rate = tax, which is the arithmetic you can check on any tax line in FB03."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="proc-3" data-k="3" data-t="The account key">
+        <h3 class="sp-title">Scroll right to the account key</h3>
+        <p class="sp-note">The column that decides whether a step can post is off the screen to the right.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"OBQ3","title":"Display View \"Procedures - Control Data\": Overview",
+         "menu":["Table View","Edit","Goto","Selection","Utilities","System","Help"],
+         "body":[
+           {"form":[{"l":"Procedure","v":"TAXTH","ro":1,"d":"Sales Tax - Thailand"}],"lw":90},
+           {"h":"Reference Step Overview"},
+           {"grid":{"cols":["","Step","Counter",{"t":"Cond. Type","co":"1"},"Requirement","Alt. Calc. Type","Alt. Cond. Base Value",{"t":"Account Key","co":"2"},"Accruals"],
+             "rows":[
+               ["","100","0","BASB","0","0","0",{"v":"","co":"3"},""],
+               ["","110","0","MWVS","0","0","0","VST",""],
+               ["","120","0","MWAS","0","0","0","MWS",""]]}},
+           {"text":"Entry 1 of 6","muted":1}
+         ],
+         "cap":"The same three steps, scrolled to the right.",
+         "callouts":[
+           {"n":"1","t":"Condition type","d":"Decides what is calculated."},
+           {"n":"2","t":"Account key","d":"Decides which account is posted. VST and MWS are the names to look up in account determination."},
+           {"n":"3","t":"Empty on step 100","d":"No account key, no accounting line. The base is needed for the arithmetic, not for a posting of its own."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="proc-4" data-k="4" data-t="Steps 130 to 150">
+        <h3 class="sp-title">Scroll down: the other three steps</h3>
+        <p class="sp-note">Two steps for input tax that cannot be claimed and one for the reverse charge. Entry 4 of 6: the list ends here. Base, VST, MWS, NAV, NVV, XST.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"OBQ3","title":"Display View \"Procedures - Control Data\": Overview",
+         "menu":["Table View","Edit","Goto","Selection","Utilities","System","Help"],
+         "body":[
+           {"form":[{"l":"Procedure","v":"TAXTH","ro":1,"d":"Sales Tax - Thailand"}],"lw":90},
+           {"h":"Reference Step Overview"},
+           {"grid":{"cols":["","Step","Counter","Cond. Type","Requirement","Alt. Calc. Type","Alt. Cond. Base Value","Account Key","Accruals"],
+             "rows":[
+               {"co":"1","c":["","130","0","MWVN","0","0","0","NAV",""]},
+               {"co":"2","c":["","140","0","MWVZ","0","0","0","NVV",""]},
+               {"co":"3","c":["","150","0","XWVS","0","0","0","XST",""]}]}},
+           {"text":"Entry 4 of 6","muted":1}
+         ],
+         "cap":"Steps 130 to 150. Nothing follows step 150.",
+         "callouts":[
+           {"n":"1","t":"130 · MWVN · NAV","d":"Input tax that cannot be claimed."},
+           {"n":"2","t":"140 · MWVZ · NVV","d":"Also non-deductible. This key spreads the tax into the cost lines, so it changes what lands on a cost centre, a WBS element or an asset."},
+           {"n":"3","t":"150 · XWVS · XST","d":"The credit side of a reverse charge: tax the company remits itself on a foreign supplier's behalf, the amount that PP36 reports."}
+         ]}
+        </script></figure>
+        <div class="xt-box"><b>Not confirmed yet</b>Both NAV and NVV end as cost, not as a claim. The posting indicator of each key decides whether the tax shows as a line of its own, which is how SAP delivers NAV, or is spread into the expense lines, as with NVV. I have not opened that setting on this system, so check it on yours.</div>
+      </div>
+
+      <div class="sp-step" id="proc-5" data-k="5" data-t="Country to procedure">
+        <h3 class="sp-title">Check which country uses it</h3>
+        <p class="sp-note"><code class="tk">OBBG</code>. Position on TH. One line answers which formula every Thai company code runs.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"OBBG","title":"Display View \"Assign Country/Region -> Calculation Procedure\": Overview",
+         "menu":["Table View","Edit","Goto","Selection","Utilities","System","Help"],
+         "body":[
+           {"grid":{"cols":["","C/R","Country/Region",{"t":"Proc.","co":"2"}],
+             "rows":[
+               {"sel":1,"co":"1","c":["","TH","Thailand","TAXTH"]},
+               ["","TJ","Tajikistan",""],
+               ["","TK","Tokelau",""],
+               ["","TL","Timor-Leste",""],
+               ["","TM","Turkmenistan",""]]}},
+           {"btns":["Position..."]},
+           {"text":"Entry 217 of 248","muted":1}
+         ],
+         "cap":"Country to calculation procedure. Sample entries.",
+         "callouts":[
+           {"n":"1","t":"TH Thailand","d":"The country comes from the address of the company code. Every Thai company code therefore uses the same procedure."},
+           {"n":"2","t":"Proc.","d":"One procedure per country. A country with nothing in this column cannot calculate tax at all."}
+         ]}
+        </script></figure>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="xt-h3">Try it: one line through the procedure</h3>
+  <p class="xt-p">Pick a code and watch which steps fire.</p>
+  <div class="xc"><script type="application/json">
+  {"title":"What the procedure makes of one line",
+   "inputs":[{"k":"base","l":"Base amount","v":1000,"unit":"THB"},
+             {"k":"code","l":"Tax code on the line","opts":[["V7 · input VAT 7%",1],["S7 · self-assessed VAT 7%",2],["O7 · output VAT 7%",3]]}],
+   "out":[{"k":"tax","l":"Step 100 × 7%","f":"round(base*7/100,2)","cls":"key","unit":"THB"},
+          {"l":"Steps that carry a rate","f":"code==1 ? '110 MWVS' : code==2 ? '110 MWVS and 150 XWVS' : '120 MWAS'","text":true},
+          {"l":"Tax lines in the posting","f":"code==1 ? 'One debit on key VST' : code==2 ? 'A debit on VST and an equal credit on XST' : 'One credit on key MWS'","text":true},
+          {"l":"Net of the tax lines (debit +, credit −)","f":"code==1 ? tax : code==2 ? 0 : 0-tax","unit":"THB"},
+          {"l":"Vendor or customer line","f":"code==2 ? base : base+tax","unit":"THB"}],
+   "note":"Sample rates of 7% on each code. With S7 the vendor is owed the base only: the two tax lines cancel inside the posting."}
+  </script></div>
+</article>
+
+<!-- ================= 4 · LAB 2 OB40 ================= -->
+<article class="xt-sec" id="lab-ob40" aria-labelledby="lab-ob40-h">
+  <span class="xt-tag">Lab 2 · OB40</span>
+  <h2 class="xt-h2" id="lab-ob40-h">OB40 names the key. <em>On S/4HANA the account itself is one screen further.</em></h2>
+  <p class="xt-p">Account determination answers one question: this key, which G/L account? The classic place to look is <code class="tk">OB40</code>. On the S/4HANA release I practised on, that path stops short, and it is worth knowing how before someone concludes that the configuration is missing.</p>
+
+  <div class="sp" data-label="OB40 steps" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+      <div class="sp-step" id="ob40-1" data-k="1" data-t="Find the key">
+        <h3 class="sp-title">Find the transaction key</h3>
+        <p class="sp-note"><code class="tk">OB40</code>, in display. The tax keys sit together in one group. Scroll to VST.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"OB40","title":"Configuration Accounting Display : Automatic Posts - Procedures",
+         "menu":["Posting Transaction","Edit","Goto","Utilities","System","Help"],
+         "body":[
+           {"form":[{"l":"Group","v":"%TX","ro":1,"w":4,"d":"Taxes on sales/purchases","co":"1"}],"lw":70},
+           {"h":"Procedures"},
+           {"grid":{"cols":["","Description","Transaction",{"t":"Account Determ.","c":1,"co":"3"}],
+             "rows":[
+               ["","Input tax GST","VSF","✓"],
+               ["","Input tax HST rec.","VSH","✓"],
+               {"co":"2","c":["","Input tax",{"v":"VST","b":1},"✓"]},
+               ["","COFINS Withhold.Tax","WC3","✓"],
+               ["","COFINS WTax Offset","WC4","✓"]]}}
+         ],
+         "cap":"The tax transaction keys in OB40, scrolled to VST.",
+         "callouts":[
+           {"n":"1","t":"Group %TX","d":"Taxes on sales/purchases: the account determination group for every tax key."},
+           {"n":"2","t":"VST","d":"Input tax. The same three letters as the account key in the procedure and in the tax code. One name, three screens."},
+           {"n":"3","t":"Account Determ.","d":"Ticked: this key is meant to find its account automatically."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="ob40-2" data-k="2" data-t="The message">
+        <h3 class="sp-title">Double-click VST and read the answer</h3>
+        <p class="sp-note">I expected the screen with the account. SAP answers in the status bar instead, and stays where it is.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"OB40","title":"Configuration Accounting Display : Automatic Posts - Procedures",
+         "menu":["Posting Transaction","Edit","Goto","Utilities","System","Help"],
+         "body":[
+           {"form":[{"l":"Group","v":"%TX","ro":1,"w":4,"d":"Taxes on sales/purchases"}],"lw":70},
+           {"h":"Procedures"},
+           {"grid":{"cols":["","Description","Transaction",{"t":"Account Determ.","c":1}],
+             "rows":[
+               ["","Input tax GST","VSF","✓"],
+               ["","Input tax HST rec.","VSH","✓"],
+               {"sel":1,"co":"1","c":["","Input tax","VST","✓"]},
+               ["","COFINS Withhold.Tax","WC3","✓"],
+               ["","COFINS WTax Offset","WC4","✓"]]}}
+         ],
+         "status":{"type":"S","text":"C/R-Specific Tax Accts: Maintenance with View Cluster VC_T030K (SM34)","co":"2"},
+         "cap":"The same screen after the double-click. The message is the whole result.",
+         "callouts":[
+           {"n":"1","t":"The key I double-clicked","d":"On older releases this opens the account assignment for the key."},
+           {"n":"2","t":"What SAP says instead","d":"Tax accounts are specific to a country or region here, and they are maintained in view cluster VC_T030K, reached through SM34. Not an error and not a missing authorisation: a signpost."}
+         ]}
+        </script></figure>
+        <div class="xt-box is-tip"><b>From practice</b>A green message is still an answer. It is easy to read this status bar as nothing happened. The message says exactly where the data moved.</div>
+      </div>
+
+      <div class="sp-step" id="ob40-3" data-k="3" data-t="Read it in FTXP">
+        <h3 class="sp-title">Read the account from the tax code</h3>
+        <p class="sp-note"><code class="tk">FTXP</code>, country TH, tax code V7, button <b>Tax Accounts</b>, then the chart of accounts.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FTXP","title":"Maintain Tax Code: Tax Rates",
+         "menu":["Tax Code","Goto","Environment","System","Help"],
+         "tools":["Properties",{"t":"Tax Accounts","emph":1,"co":"1"}],
+         "body":[
+           {"form":[{"l":"Country/Region Key","v":"TH","ro":1,"w":3,"d":"Thailand"},{"l":"Tax Code","v":"V7","ro":1,"w":3,"d":"7% Input VAT"},{"l":"Procedure","v":"TAXTH","ro":1,"w":6},{"l":"Tax Type","v":"V","ro":1,"w":2,"d":"Input tax"}],"cols":2,"lw":140},
+           {"h":"Percentage Rates"},
+           {"grid":{"cols":["Tax Type","Acct Key",{"t":"Tax Percent. Rate","r":1},"Level","From Lvl","Cond. Type"],
+             "rows":[
+               ["Base Amount","","","100","0","BASB"],
+               ["Input tax","VST","7.000","110","100","MWVS"],
+               ["Output Tax","MWS","","120","100","MWAS"]]}},
+           {"pop":{"title":"Tax Accounts","w":440,"body":[
+             {"form":[{"l":"Chart of Accts","v":"INT","ro":1,"w":5,"co":"2"},{"l":"Tax Code","v":"V7","ro":1,"w":3}],"lw":110},
+             {"grid":{"cols":[{"t":"Process","co":"3"},"G/L Acct",{"t":"Additional Information","co":"4"}],
+               "rows":[["VST","1540100","For All C/Rs"]]}}],
+             "btns":[{"t":"Continue","emph":1}]}}
+         ],
+         "cap":"Tax code V7 with its Tax Accounts popup. The rate grid is cut to the first three of six steps, the popup to the one row that matters. Sample chart of accounts.",
+         "callouts":[
+           {"n":"1","t":"Tax Accounts","d":"The button next to Properties. It asks for the chart of accounts first."},
+           {"n":"2","t":"Chart of accounts","d":"Tax accounts are defined per chart of accounts, not per company code."},
+           {"n":"3","t":"Process: VST","d":"The account key of the step that carries the rate. A code with two rated steps shows two rows here."},
+           {"n":"4","t":"1540100, for all C/Rs","d":"The account behind the key, kept for all countries and regions: the wording the OB40 message announced. A document line on 1540100 with code V7 is this row at work."}
+         ]}
+        </script></figure>
+      </div>
+    </div>
+  </div>
+
+  <p class="ve-chain"><b>Three of the four points are read.</b> Tax code, procedure, account determination. The last one is the account itself.</p>
+</article>
+
+<!-- ================= 5 · LAB 3 FS00 ================= -->
+<article class="xt-sec" id="lab-fs00" aria-labelledby="lab-fs00-h">
+  <span class="xt-tag">Lab 3 · FS00</span>
+  <h2 class="xt-h2" id="lab-fs00-h">The G/L account has the last word. <em>Its tax category decides which codes may touch it.</em></h2>
+  <p class="xt-p">Two fields on the Control Data tab: <b>Tax Category</b> (<code class="tk is-t">SKB1-MWSKZ</code>) and <b>Posting without tax allowed</b> (<code class="tk is-t">SKB1-XMWNO</code>). Read together they tell you, before anyone presses Post, whether a line will be accepted.</p>
+
+  <div class="sp" data-label="FS00 steps" data-next="Next account" data-all="Show all three">
+    <div class="sp-stage">
+      <div class="sp-step" id="fs00-1" data-k="1" data-t="Input VAT account">
+        <h3 class="sp-title">The input VAT account</h3>
+        <p class="sp-note"><code class="tk">FS00</code> opens ready to change. Enter account and company code, press <b>Display</b> first, then open Control Data.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FS00","title":"Display G/L Account Centrally",
+         "menu":["G/L account","Edit","Goto","Extras","Environment","Settings","System","Help"],
+         "tools":[{"t":"Display","emph":1,"co":"1"},"Change","Create","|","Edit financial statement version","Edit set"],
+         "body":[
+           {"form":[{"l":"G/L Account","v":"1540100","req":1,"w":10,"d":"Input VAT","co":"2"},{"l":"Company Code","v":"TH01","req":1,"w":4,"d":"Sample Company (Thailand)"}],"lw":120},
+           {"tabs":["Type/Description","Control Data","Create/bank/interest","Key word/translation","Information (C/A)","Information (CoCd)"],"on":1,"co":[null,"3",null,null,null,null]},
+           {"form":[{"l":"Tax Category","v":"<","w":2,"d":"Input Tax Account","co":"4"},{"chk":"Posting without tax allowed","on":0,"co":"5"},{"l":"Recon. Account for Acct Type","v":"","w":12},{"l":"Alternative Account No.","v":"","w":10},{"chk":"Acct Managed in Ext. System","on":0},{"l":"Inflation key","v":"","w":4}],"lw":210}
+         ],
+         "cap":"Control Data of the input VAT account in company code TH01.",
+         "callouts":[
+           {"n":"1","t":"Display first","d":"The title must read Display. In change mode a stray keystroke on a G/L master is one keystroke too many."},
+           {"n":"2","t":"1540100 in TH01","d":"The account FTXP showed under Tax Accounts for V7."},
+           {"n":"3","t":"Control Data","d":"The tab with the company code controls. Both tax fields are here."},
+           {"n":"4","t":"Tax Category <","d":"Input tax account. It takes the input tax lines that the system generates from a tax code."},
+           {"n":"5","t":"Posting without tax allowed: empty","d":"A tax code is required on every line. Nobody can put an amount on the tax account by hand without one."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="fs00-2" data-k="2" data-t="Expense account">
+        <h3 class="sp-title">An expense account</h3>
+        <p class="sp-note">The account of the 1,000.00 base line.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FS00","title":"Display G/L Account Centrally",
+         "menu":["G/L account","Edit","Goto","Extras","Environment","Settings","System","Help"],
+         "tools":[{"t":"Display","emph":1},"Change","Create"],
+         "body":[
+           {"form":[{"l":"G/L Account","v":"6100100","req":1,"w":10,"d":"Consulting fees","co":"1"},{"l":"Company Code","v":"TH01","req":1,"w":4,"d":"Sample Company (Thailand)"}],"lw":120},
+           {"tabs":["Type/Description","Control Data","Create/bank/interest","Key word/translation","Information (C/A)","Information (CoCd)"],"on":1},
+           {"form":[{"l":"Tax Category","v":"-","w":2,"d":"Only input tax allowed","co":"2"},{"chk":"Posting without tax allowed","on":1,"co":"3"},{"l":"Recon. Account for Acct Type","v":"","w":12},{"l":"Alternative Account No.","v":"","w":10}],"lw":210}
+         ],
+         "cap":"Control Data of an expense account.",
+         "callouts":[
+           {"n":"1","t":"6100100 Consulting fees","d":"An expense account: the base line of a purchase invoice."},
+           {"n":"2","t":"Tax Category -","d":"Only input tax codes. V7 or D7 pass. An output code such as O7 on this account is an error."},
+           {"n":"3","t":"Posting without tax allowed: ticked","d":"A line with no tax code is accepted. Needed for postings that carry no VAT, an accrual for example."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="fs00-3" data-k="3" data-t="Output VAT account">
+        <h3 class="sp-title">The output VAT account</h3>
+        <p class="sp-note">The mirror image, on the sales side.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"FS00","title":"Display G/L Account Centrally",
+         "menu":["G/L account","Edit","Goto","Extras","Environment","Settings","System","Help"],
+         "tools":[{"t":"Display","emph":1},"Change","Create"],
+         "body":[
+           {"form":[{"l":"G/L Account","v":"2150100","req":1,"w":10,"d":"Output VAT","co":"1"},{"l":"Company Code","v":"TH01","req":1,"w":4,"d":"Sample Company (Thailand)"}],"lw":120},
+           {"tabs":["Type/Description","Control Data","Create/bank/interest","Key word/translation","Information (C/A)","Information (CoCd)"],"on":1},
+           {"form":[{"l":"Tax Category","v":">","w":2,"d":"Output Tax Account","co":"2"},{"chk":"Posting without tax allowed","on":0,"co":"3"},{"l":"Recon. Account for Acct Type","v":"","w":12},{"l":"Alternative Account No.","v":"","w":10}],"lw":210}
+         ],
+         "cap":"Control Data of the output VAT account.",
+         "callouts":[
+           {"n":"1","t":"2150100 Output VAT","d":"The target of account key MWS, step 120."},
+           {"n":"2","t":"Tax Category >","d":"Output tax account. The counterpart of < on the purchase side."},
+           {"n":"3","t":"Posting without tax allowed: empty","d":"A tax code on every line, exactly as on the input VAT account."}
+         ]}
+        </script></figure>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="xt-h3">The legend</h3>
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Tax category</th><th>Text on the screen</th><th>What the account accepts</th></tr></thead>
+    <tbody>
+      <tr><td class="m">&lt;</td><td>Input Tax Account</td><td>The input tax line the system generates.</td></tr>
+      <tr><td class="m">&gt;</td><td>Output Tax Account</td><td>The output tax line the system generates.</td></tr>
+      <tr><td class="m">-</td><td>Only input tax allowed</td><td>Lines with an input tax code.</td></tr>
+      <tr><td class="m">+</td><td>Only output tax allowed</td><td>Lines with an output tax code.</td></tr>
+      <tr><td class="m">*</td><td>All tax types allowed</td><td>Lines with any tax code.</td></tr>
+      <tr><td class="m">(blank)</td><td></td><td>No tax code at all.</td></tr>
+      <tr><td class="m">a tax code, for example V7</td><td></td><td>That one code only.</td></tr>
+      <tr class="is-hl"><td>Posting without tax allowed</td><td>checkbox</td><td>When ticked, a line with no tax code is accepted as well.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="xt-h3">Predict, then check</h3>
+  <p class="xt-p">Three lines, each about to be posted. Decide before you click.</p>
+  <div class="kq" data-pass="3"><script type="application/json">
+  [{"q":"Account 6100100: category -, posting without tax allowed is ticked. Someone enters the line with output code O7.","a":["It posts, because the flag is ticked","It is refused: the category accepts input tax codes only","It posts, but no tax line is created"],"ok":1,"why":"The flag only helps a line that has no tax code. A line that carries a code is tested against the category, and - means input codes only."},
+   {"q":"Same account. A month-end accrual is posted to it with no tax code.","a":["It posts","It is refused: an expense account always needs a tax code","It posts with V7 filled in by default"],"ok":0,"why":"Posting without tax allowed is ticked, so a line with no code is accepted. That is what the flag is there to permit: postings that carry no VAT."},
+   {"q":"Account 1540100: category <, flag empty. A manual journal puts 500.00 on it with no tax code.","a":["It posts: it is only a G/L account","It posts with a warning","It is refused: a tax code is required on every line"],"ok":2,"why":"The empty flag means a tax code every time. This is the control that keeps unexplained amounts off the tax account, and it is why every row in the ledger list later carries a code."}]
+  </script></div>
+
+  <h3 class="xt-h3">Will it post?</h3>
+  <p class="xt-p">The same legend as a tool. It answers from the two fields and nothing else.</p>
+  <div class="xc"><script type="application/json">
+  {"title":"Will it post?",
+   "inputs":[{"k":"cat","l":"Tax category of the G/L account","opts":[["<  Input tax account","lt"],[">  Output tax account","gt"],["-  Only input tax allowed","in"],["+  Only output tax allowed","out"],["*  All tax types allowed","any"],["(blank)  No tax code allowed","none"]],"sel":2},
+             {"k":"flag","l":"Posting without tax allowed","opts":[["Empty",0],["Ticked",1]],"sel":1},
+             {"k":"line","l":"What the line carries","opts":[["Input tax code (V7)","i"],["Output tax code (O7)","o"],["No tax code","n"]],"sel":1}],
+   "out":[{"k":"okin","l":"input ok","f":"cat=='lt'||cat=='in'||cat=='any' ? 1 : 0","hide":true},
+          {"k":"okout","l":"output ok","f":"cat=='gt'||cat=='out'||cat=='any' ? 1 : 0","hide":true},
+          {"k":"ok","l":"ok","f":"line=='n' ? (cat=='none'||flag ? 1 : 0) : line=='i' ? okin : okout","hide":true},
+          {"l":"Verdict","f":"ok ? 'Posts' : 'Refused'","text":true,"cls":"key"},
+          {"l":"Why","f":"line=='n' ? (cat=='none' ? 'A blank category takes no tax code, so a line without one is the normal case.' : flag ? 'The line has no tax code, and the account allows posting without tax.' : 'The account demands a tax code on every line, and the line has none.') : cat=='none' ? 'A blank category allows no tax code, and the line carries one.' : ok ? (cat=='lt'||cat=='gt' ? 'It is the tax line the system generated, sitting on its own tax account.' : cat=='any' ? 'Category * accepts any tax code.' : 'The code is of the type the category accepts.') : cat=='lt' ? 'An input tax account does not take an output tax code.' : cat=='gt' ? 'An output tax account does not take an input tax code.' : cat=='in' ? 'Only input tax codes are allowed, and O7 is an output code.' : 'Only output tax codes are allowed, and V7 is an input code.'","text":true},
+          {"l":"Did the flag matter?","f":"line=='n' ? (cat=='none' ? 'No: nothing to check on a blank category' : 'Yes: it decides a line with no code') : 'No: it only matters when the line has no code'","text":true}],
+   "note":"The default is the first prediction above: an output code on an expense account with category -."}
+  </script></div>
+
+  <div class="xt-box is-tip"><b>From practice</b>On a test system I met this gate as warning FF843: a tax category that did not match the input tax codes on the line. I kept the message number, not its wording, so I quote only the number.</div>
+</article>
+
+<!-- ================= 6 · THE MONTH ================= -->
+<article class="xt-sec" id="cycle" aria-labelledby="cycle-h">
+  <span class="xt-tag">The month</span>
+  <h2 class="xt-h2" id="cycle-h">One posted tax line drives the whole month. <em>Run the steps out of order and the return is short.</em></h2>
+  <p class="xt-p">Once the document exists, its row in the tax table <code class="tk is-t">BSET</code> is read again and again. Nothing downstream types a tax amount: lists, totals, transfer postings and forms are the same row seen through a different program. Engage a gear to see what each one reads and what I check there.</p>
+
+  <div class="xf" data-fig="engine"><script type="application/json">
+  {"label":"One posted tax line driving seven outputs: the return list, the totals, the tax payable posting, the deferred tax transfer, the PP30 figures, the PP36 self-assessment and the ledger reconciliation.",
+   "fallback":"One tax row in BSET drives seven things: the advance return list, the totals per tax code, the tax payable transfer posting, the deferred tax transfer, the PP30 figures, the PP36 self-assessment and the reconciliation against the ledger. Use the buttons to read each one.",
+   "input":"One tax line","inputSub":"a row in BSET",
+   "outputs":[
+     {"k":"Return list","s":"RFUMSV00","h":"Advance return: the line-item list"},
+     {"k":"Totals","s":"per tax code","h":"Input and output tax totals"},
+     {"k":"Tax payable","s":"batch input","h":"Tax payable transfer posting"},
+     {"k":"Deferred","s":"RFUMSV50","h":"Deferred tax transfer"},
+     {"k":"PP30","s":"monthly form","h":"PP30 figures"},
+     {"k":"PP36","s":"self-assessed","h":"PP36 self-assessment"},
+     {"k":"Ledger","s":"FBL3N","h":"Reconciliation against the ledger"}],
+   "info":{
+     "Return list":{"h":"Advance return: the line-item list","sub":"RFUMSV00 · S_ALR_87012357",
+       "f":[["BSET-MWSKZ","tax code, column Tx"],["BSET-KTOSL","account key, column Trs"],["BSET-HWBAS","Tax Base Amount"],["BSET-HWSTE","Deduct. Input Tax or Output Tax Payable"],["BKPF-BUDAT","posting date, the period of the run"]],
+       "p":"One list line per tax row of a document, output tax first, input tax second. <b>Check:</b> the line equals the BSET row of the same document, amount for amount.",
+       "more":{"href":"#lab-return","t":"Lab 4, step by step"}},
+     "Totals":{"h":"Input and output tax totals","sub":"RFUMSV00 · totals section",
+       "f":[["Trs · Tx","account key and tax code, one row each"],["Rate","7.000 for V7"],["* row","sub-total per key"],["** row","total of the company code"]],
+       "p":"The same lines, grouped by account key and tax code. <b>Check:</b> the ** total equals the sum of the line items, and it is the figure to hold against the balance of the tax account."},
+     "Tax payable":{"h":"Tax payable transfer posting","sub":"RFUMSV00 · block Tax Payable Posting",
+       "f":[["Batch Input Session Required","the switch"],["Posting Date · Posting Period","needed to post"],["Folder Name","the session to look for in SM35"]],
+       "p":"The one part of the report that can post: a batch input session that moves the net tax to the tax payable account. <b>Check:</b> on a display run the switch is off, and I look before every F8.",
+       "more":{"href":"#ret-2","t":"The pre-flight check"}},
+     "Deferred":{"h":"Deferred tax transfer","sub":"RFUMSV50 · S_AC0_52000644",
+       "f":[["Company Code · Time Frame","mandatory"],["Type of Run","list, test run, update run"],["Currency Translation","which date's rate is used"]],
+       "p":"Moves input tax from the deferred account to the claimable account once the invoice is paid. <b>Check:</b> it runs before the return, and each transfer document sums to zero in all three currencies.",
+       "more":{"href":"#lab-transfer","t":"Lab 5"}},
+     "PP30":{"h":"PP30 figures","sub":"ภ.พ.30 · the monthly VAT return",
+       "f":[["Tax Base Amount","base of the input or output side"],["Deduct. Input Tax","the input tax figure"],["Output Tax Payable","the output tax figure"],["Branch No.","filed per registered branch, or combined"]],
+       "p":"The form is prepared from the totals of the advance return. The same run also prints a Thai-format input tax report. <b>Check:</b> the period in the report title is the period on the form."},
+     "PP36":{"h":"PP36 self-assessment","sub":"ภ.พ.36 · VAT remitted for a supplier abroad",
+       "f":[["Tax code S7","two rated steps"],["Step 110 · VST","debit: input VAT awaiting its claim"],["Step 150 · XST","credit: VAT the company must remit"]],
+       "p":"A reverse-charge code writes two tax rows that cancel inside the document. The credit row is the liability the form reports; the debit becomes claimable after the remittance. <b>Check:</b> both rows exist and are equal."},
+     "Ledger":{"h":"Reconciliation against the ledger","sub":"FBL3N · SE16N on BSET",
+       "f":[["Report line","= tax table row"],["Report total","= sum of the lines"],["Ledger balance","= report total, or the difference is explained"]],
+       "p":"Same account, same dates, all items. Three equalities, tested in order: line to row, total to lines, ledger to total. The first one that fails is where the difference lives.",
+       "more":{"href":"#reconcile","t":"The method"}}}}
+  </script></div>
+
+  <h3 class="xt-h3">Seven steps, one order</h3>
+  <ol class="xt-flow">
+    <li><div class="st"><b>1 · Close postings</b><small>FB03 · FBL3N</small></div></li>
+    <li><div class="st is-own"><b>2 · Deferred VAT</b><small>RFUMSV50</small></div></li>
+    <li><div class="st is-own"><b>3 · The return</b><small>RFUMSV00</small></div></li>
+    <li><div class="st is-own"><b>4 · Reconcile</b><small>FBL3N · SE16N</small></div></li>
+    <li><div class="st"><b>5 · Forms</b><small>PP30 · PP36</small></div></li>
+    <li><div class="st"><b>6 · Net tax</b><small>batch input</small></div></li>
+    <li><div class="st"><b>7 · Pay</b><small>F-53 · evidence</small></div></li>
+  </ol>
+  <p class="xt-p">The gold steps are the ones I practised for this lesson. On the programme I work on, steps 2, 5 and 6 have custom programs layered on the standard ones, which is one more reason to know the standard ones first.</p>
+
+  <div class="ve-two">
+    <div class="xt-box is-trap"><b>Must not be skipped</b>Step 2 comes before step 3. If the return runs first, input tax on services already paid is still in the deferred account. The return cannot see it, and PP30 (ภ.พ.30) claims less than the company is entitled to.</div>
+    <div class="xt-box"><b>Two Thai forms</b>PP30 is the monthly VAT return: output tax, input tax, the net. PP36 (ภ.พ.36) is the self-assessment for VAT remitted on behalf of a supplier abroad, fed by reverse-charge codes such as S7.</div>
+  </div>
+</article>
+
+<!-- ================= 7 · LAB 4 RFUMSV00 ================= -->
+<article class="xt-sec" id="lab-return" aria-labelledby="lab-return-h">
+  <span class="xt-tag">Lab 4 · S_ALR_87012357</span>
+  <h2 class="xt-h2" id="lab-return-h">The advance return is a report with one block that can post. <em>Check that block before F8, every time.</em></h2>
+  <p class="xt-p"><code class="tk">S_ALR_87012357</code> starts program <code class="tk">RFUMSV00</code>, Advance Return for Tax on Sales/Purchases. It prepares the monthly figures, line by line and in total. It can also post the tax payable transfer through a batch input session, and on a client where I may only display, that is the first thing to rule out.</p>
+
+  <div class="sp" data-label="RFUMSV00 steps" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+      <div class="sp-step" id="ret-1" data-k="1" data-t="Selection">
+        <h3 class="sp-title">Restrict the run</h3>
+        <p class="sp-note">Company code, fiscal year, the posting dates of the tax period. Below the fields sit the collapsed option blocks.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_ALR_87012357","title":"Advance Return for Tax on Sales/Purchases",
+         "menu":["Program","Edit","Goto","System","Help"],
+         "tools":[{"t":"Execute","emph":1},"Save as Variant...","Data Sources"],
+         "body":[
+           {"form":[{"l":"Company Code","v":"TH01","w":10,"co":"1"},{"l":"to","v":"","w":10},{"l":"Document Number","v":"1900000451","w":10,"co":"2"},{"l":"to","v":"","w":10},{"l":"Fiscal Year","v":"2026","w":10},{"l":"to","v":"","w":10}],"cols":2,"lw":150},
+           {"box":"General Selections","body":[{"form":[{"l":"Posting Date","v":"01.06.2026","w":10,"co":"3"},{"l":"to","v":"30.06.2026","w":10,"co":"3"},{"l":"Reference Number","v":"","w":10},{"l":"to","v":"","w":10},{"chk":"Alternative Local Currency","on":0},{"l":"Translation Date","v":"10.07.2026","w":10}],"cols":2,"lw":150}]},
+           {"btns":[{"t":"Further Selections","co":"4"},{"t":"Tax Payable Posting","co":"5"},"Output Control",{"t":"Output Lists","co":"6"},"Posting Parameters"]}
+         ],
+         "cap":"Selection screen of the advance return, with the option blocks still closed.",
+         "callouts":[
+           {"n":"1","t":"Company Code","d":"The company code whose return this is."},
+           {"n":"2","t":"Document Number","d":"Filled only to keep this lesson's list to one invoice. In real work leave it empty to see the whole period."},
+           {"n":"3","t":"Posting Date","d":"The tax period, June 2026. Use the dates of the return that will be filed, and the same dates again in the ledger list."},
+           {"n":"4","t":"Further Selections","d":"More criteria, such as tax code or business place. This is how the report is split by branch."},
+           {"n":"5","t":"Tax Payable Posting","d":"The block that can post. Open it before you execute: next screen."},
+           {"n":"6","t":"Output Lists","d":"Which lists are printed: line items, totals, balance."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="ret-2" data-k="2" data-t="Pre-flight check">
+        <h3 class="sp-title">Open the block that can post</h3>
+        <p class="sp-note">Expand <b>Tax Payable Posting</b>. Three things to read before Execute is allowed.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_ALR_87012357","title":"Advance Return for Tax on Sales/Purchases",
+         "menu":["Program","Edit","Goto","System","Help"],
+         "tools":[{"t":"Execute","emph":1,"co":"4"},"Save as Variant...","Data Sources"],
+         "body":[
+           {"box":"Tax Payable Posting","body":[{"form":[
+             {"chk":"Batch Input Session Required","on":0,"co":"1"},
+             {"l":"Postings Document Type","v":"","w":3},
+             {"l":"Posting Date","v":"","w":10,"co":"2"},
+             {"l":"Posting Period","v":"","w":3,"co":"2"},
+             {"l":"Alternative Tax Payable Acct","v":"","w":10},
+             {"l":"Due Date of the Tax Payable","v":"","w":10},
+             {"l":"Folder Name","v":"RFUMSV00","w":12,"co":"3"},
+             {"chk":"Process Session Immediately","on":0},
+             {"chk":"Hold Processed Session","on":0},
+             {"l":"Run Deadline","v":"","w":10},
+             {"l":"Time for Processing","v":"00:00:00","w":8}],"lw":210}]}
+         ],
+         "cap":"The Tax Payable Posting block, expanded. Nothing in it is switched on.",
+         "callouts":[
+           {"n":"1","t":"Batch Input Session Required: empty","d":"No posting session will be created. I check it by eye. When a script drives the screen for me, the script confirms the box is false before it sends F8."},
+           {"n":"2","t":"Posting Date and Posting Period: empty","d":"Nothing to post with. A real transfer of the net tax needs both, and an approval before either is typed."},
+           {"n":"3","t":"Folder Name","d":"The name of the batch input session. After a real posting run, this is what to look for in SM35."},
+           {"n":"4","t":"Execute","d":"Only now."}
+         ]}
+        </script></figure>
+        <div class="xt-box is-trap"><b>Trap</b>A program reached from a reporting menu is not automatically read-only. If the box is ticked, F8 builds a session that posts to the ledger. A saved variant can carry the tick unnoticed, so the check is on the screen, not in memory.</div>
+      </div>
+
+      <div class="sp-step" id="ret-3" data-k="3" data-t="Output tax">
+        <h3 class="sp-title">Read the header and the output tax section</h3>
+        <p class="sp-note">F8. The list opens with the company header and the output side.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_ALR_87012357","title":"Tax on Sls/Purch. Adv. Ret.: Posting Date 01.06.2026 to 30.06.2026",
+         "menu":["List","Edit","Goto","Settings","System","Help"],
+         "tools":[{"t":"Selections","co":"1"}],
+         "body":[{"list":[
+           "  CONSULTANT/10.07.2026,10:15:42                                                                     1",
+           "",
+           {"v": "  Company   Sample Company (Thailand) Ltd.                      {{2|  VAT registration no.   0105XXXXXXXXX}}"},
+           "  Branch                                                                            Branch No.",
+           "",
+           {"v": "{{3|  Output Tax: Line Items}}"},
+           {"h": "  CoCd   M  Year Pstng Date DocumentNo Tax invoice no.  Tx Trs    Tax Base Amount   Output Tax Payable"},
+           "",
+           {"v": "{{4|  List does not contain any data}}"}
+         ]}],
+         "cap":"First part of the output. The registration number is masked in this recreation.",
+         "callouts":[
+           {"n":"1","t":"Period and selections","d":"The screen title carries the period, and Selections shows everything the run was restricted to. Both go into the evidence, every time."},
+           {"n":"2","t":"VAT registration no.","d":"The company's tax registration number, read from the company code. It has to be the number registered with the Revenue Department."},
+           {"n":"3","t":"Output Tax: Line Items","d":"The report always separates output tax from input tax. Output comes first."},
+           {"n":"4","t":"List does not contain any data","d":"Correct, not a failure. The selection holds one purchase invoice, so there is no output tax to list."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="ret-4" data-k="4" data-t="Input tax line">
+        <h3 class="sp-title">Read the input tax line</h3>
+        <p class="sp-note">One document, one tax code, one line. Code, key, base and tax map to fields of the tax table; the dates come from the document header.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_ALR_87012357","title":"Tax on Sls/Purch. Adv. Ret.: Posting Date 01.06.2026 to 30.06.2026",
+         "menu":["List","Edit","Goto","Settings","System","Help"],
+         "tools":["Selections"],
+         "body":[{"list":[
+           "  Input Tax: Line Items",
+           "",
+           {"h": "  CoCd   M  Year Pstng Date DocumentNo Tax invoice no.  Tx Trs    Tax Base Amount    Deduct. Input Tax"},
+           "",
+           {"v": "{{1|  TH01   6  2026 04.06.2026 1900000451}}   {{2|           }}  {{3|  V7 VST}}         {{4|  1,000.00}}              {{5|  70.00}}"},
+           {"t": "  * TH01                                                V7               1,000.00                70.00"},
+           {"t": "  **TH01                                                                 1,000.00                70.00"}
+         ]}],
+         "cap":"Input Tax: Line Items for the sample invoice.",
+         "callouts":[
+           {"n":"1","t":"The document","d":"Company code, period 6, year, posting date and document number. This line must equal the row of the same document in BSET."},
+           {"n":"2","t":"Under Tax invoice no.: empty","d":"I read this column as the Reference of the document, but the sample invoice had none, so that is still to confirm. In real work a tax invoice number has to be there for the claim."},
+           {"n":"3","t":"Tx V7, Trs VST","d":"Tax code and account key. The totals section groups by these two."},
+           {"n":"4","t":"Tax Base Amount","d":"1,000.00, the base. It feeds the input tax base on PP30."},
+           {"n":"5","t":"Deduct. Input Tax","d":"70.00, the claimable input tax. It feeds the input tax figure on PP30."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="ret-5" data-k="5" data-t="Totals">
+        <h3 class="sp-title">Totals per tax code, and a Thai report from the same run</h3>
+        <p class="sp-note">The totals repeat the line in grouped form, and a second list begins underneath.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_ALR_87012357","title":"Tax on Sls/Purch. Adv. Ret.: Posting Date 01.06.2026 to 30.06.2026",
+         "menu":["List","Edit","Goto","Settings","System","Help"],
+         "tools":["Selections"],
+         "body":[{"list":[
+           {"h": "  CoCd   Trs Tx Description             Rate   Tax Base Amount    Deduct. Input Tax"},
+           "",
+           {"v": "{{1|  TH01   VST V7 7% Input VAT           7.000          1,000.00                70.00}}"},
+           {"t": "  * TH01 VST                                          1,000.00                70.00"},
+           "",
+           {"t": "{{2|  **TH01                                              1,000.00                70.00}}"},
+           "",
+           "",
+           {"v": "{{3|  I N P U T   T A X   R E P O R T     as of June/2026}}     CONSULTANT/10.07.2026,10:15:42     I N P     5"},
+           "  Company   Sample Company (Thailand) Ltd.                        VAT registration no.   0105XXXXXXXXX"
+         ]}],
+         "cap":"Totals of the input tax section, then the header of the next list.",
+         "callouts":[
+           {"n":"1","t":"Total per tax code","d":"Key VST, code V7, rate 7.000. This is the row to hold against the balance of the input VAT account."},
+           {"n":"2","t":"** total of the company code","d":"1,000.00 and 70.00. With one document in the selection it equals the line, which is the point: total equals sum of lines."},
+           {"n":"3","t":"INPUT TAX REPORT","d":"The Thai localisation at work. The statutory input tax report comes out of the same standard program, in the same run."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="ret-6" data-k="6" data-t="Balance">
+        <h3 class="sp-title">Balance per company code</h3>
+        <p class="sp-note">The last section nets the keys and names the branch.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_ALR_87012357","title":"Tax on Sls/Purch. Adv. Ret.: Posting Date 01.06.2026 to 30.06.2026",
+         "menu":["List","Edit","Goto","Settings","System","Help"],
+         "tools":["Selections"],
+         "body":[{"list":[
+           "",
+           {"v": "  Branch    Sample Company (Thailand) Ltd.                                  {{1|  Branch No.   00000}}"},
+           "",
+           {"v": "{{2|  Balance per Company Code}}"},
+           {"h": "  CoCd   Trs Tx Description             Rate   Tax Base Amount   Amount to Be Paid Over   Deducti"},
+           "",
+           {"v": "  TH01   VST V7 7% Input VAT           7.000          1,000.00   {{3|                      }}"},
+           {"t": "  * TH01 VST                                          1,000.00"}
+         ]}],
+         "cap":"Balance per Company Code. The last column runs off the screen, as it did on my capture.",
+         "callouts":[
+           {"n":"1","t":"Branch No.","d":"The branch, which is the business place, in the five-digit form the Thai forms use. PP30 is filed per registered branch or combined."},
+           {"n":"2","t":"Balance per Company Code","d":"The tax balance of the company code: the basis for what is payable or refundable."},
+           {"n":"3","t":"Under Amount to Be Paid Over: empty","d":"Nothing on this row. It is an input tax row, and the selection has no output tax, so nothing is payable. The column to its right was cut off on my screen and I did not scroll, so I do not describe it."}
+         ]}
+        </script></figure>
+      </div>
+    </div>
+  </div>
+
+  <p class="ve-chain"><b>June's return claims 70.00, from one invoice.</b> It can only count input tax that already sits on the claimable account. Tax on a service invoice is parked somewhere else until the vendor is paid, and the next lab follows it out.</p>
+</article>
+
+<!-- ================= 8 · LAB 5 RFUMSV50 ================= -->
+<article class="xt-sec" id="lab-transfer" aria-labelledby="lab-transfer-h">
+  <span class="xt-tag">Lab 5 · S_AC0_52000644</span>
+  <h2 class="xt-h2" id="lab-transfer-h">Deferred VAT waits for the payment. <em>RFUMSV50 moves it, and one radio button decides the cents.</em></h2>
+  <p class="xt-p">For services in Thailand, input tax becomes claimable when the invoice is paid. So the invoice is posted with a deferred code, <b>D7</b> here, and the tax goes to a holding account. Post it line by line.</p>
+
+  <div class="jx"><script type="application/json">
+  {"title":"Service invoice with deferred input VAT (code D7)","cur":"THB","dec":2,
+   "lines":[{"pk":"40","acct":"6100100 Consulting fees","tx":"D7","dr":1000},
+            {"pk":"40","acct":"1540200 Deferred input VAT","tx":"D7","dr":70,"note":"7% of 1,000.00, parked. Not on the return yet."},
+            {"pk":"31","acct":"1000234 Vendor","cr":1070,"note":"Reconciliation account 2100100, trade payables domestic."}],
+   "note":"The return for this month does not claim the 70.00. It sits on 1540200 until the vendor is paid.",
+   "done":"Balanced. The tax exists in the ledger, on the deferred account, and waits for the payment."}
+  </script></div>
+
+  <p class="xt-p">After the payment, <code class="tk">S_AC0_52000644</code> (program <code class="tk">RFUMSV50</code>, Deferred Tax Transfer) picks up the paid invoices of a time frame and reposts their tax to the claimable account. I opened this screen to read it. I did not execute it.</p>
+
+  <div class="sp" data-label="RFUMSV50 steps" data-next="Next screen" data-all="Show all screens">
+    <div class="sp-stage">
+      <div class="sp-step" id="trf-1" data-k="1" data-t="Selection">
+        <h3 class="sp-title">Two mandatory fields</h3>
+        <p class="sp-note">Company code and time frame. Everything else narrows the run further.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_AC0_52000644","title":"Deferred Tax Transfer (New)",
+         "menu":["Program","Edit","Goto","System","Help"],
+         "tools":[{"t":"Execute","emph":1,"co":"3"},"Save as Variant..."],
+         "body":[
+           {"box":"General Selections","body":[{"form":[{"l":"Company Code","v":"TH01","req":1,"w":10,"co":"1"},{"l":"to","v":"","w":10},{"l":"Document Number","v":"","w":10},{"l":"to","v":"","w":10},{"l":"Fiscal Year","v":"","w":10},{"l":"to","v":"","w":10},{"l":"Time Frame","v":"","req":1,"focus":1,"w":10,"co":"2"},{"l":"to","v":"","w":10}],"cols":2,"lw":150}]},
+           {"box":"Further Selections","body":[{"form":[{"chk":"Nat.Crcy Instead of Local Crcy","on":0},{"gap":1},{"l":"Tax Return Country/Region","v":"","w":4},{"gap":1},{"l":"Posting Period","v":"","w":4},{"l":"to","v":"","w":4}],"cols":2,"lw":190}]}
+         ],
+         "cap":"First part of the selection screen of the deferred tax transfer, as I left it.",
+         "callouts":[
+           {"n":"1","t":"Company Code","d":"Mandatory. The same company code as the return that runs after it, so both cover the same documents."},
+           {"n":"2","t":"Time Frame","d":"Mandatory: the range of payment dates whose tax should be transferred. Normally the month, run at month-end before the return."},
+           {"n":"3","t":"Execute","d":"Not pressed. This lab is a reading of the screen."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="trf-2" data-k="2" data-t="Type of run">
+        <h3 class="sp-title">Three kinds of run</h3>
+        <p class="sp-note">The radio group decides whether the program lists, simulates or posts.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_AC0_52000644","title":"Deferred Tax Transfer (New)",
+         "menu":["Program","Edit","Goto","System","Help"],
+         "tools":[{"t":"Execute","emph":1},"Save as Variant..."],
+         "body":[
+           {"box":"Type of Run","body":[{"checks":[{"chk":"Do Not Update","on":1,"radio":1,"co":"1"},{"chk":"Update Documents: Update Run","radio":1,"co":"2"},{"chk":"Update Documents: Test Run","radio":1,"co":"3"}]}]},
+           {"box":"Prepare Printing of Forms","body":[{"form":[{"chk":"Entry in UMSV","on":0},{"gap":1},{"l":"Run Date","v":"","w":10},{"l":"RunId","v":"","w":6},{"l":"Tax Reporting Date","v":"","w":10},{"l":"to","v":"","w":10},{"l":"Document Date","v":"","w":10},{"l":"to","v":"","w":10}],"cols":2,"lw":150}]}
+         ],
+         "cap":"Type of Run, with the default selected.",
+         "callouts":[
+           {"n":"1","t":"Do Not Update","d":"The default. The run only lists what it would transfer. Always look first."},
+           {"n":"2","t":"Update Run","d":"Posts the transfer documents for real. It needs an approval, and it follows a test run, never the other way round."},
+           {"n":"3","t":"Test Run","d":"Simulates the posting. This is where amounts and accounts are checked."}
+         ]}
+        </script></figure>
+      </div>
+
+      <div class="sp-step" id="trf-3" data-k="3" data-t="Currency translation">
+        <h3 class="sp-title">The option behind the cents</h3>
+        <p class="sp-note">Four radio buttons choose which date's exchange rate translates the transferred tax.</p>
+        <figure class="sg-fig"><script type="application/json">
+        {"tcode":"S_AC0_52000644","title":"Deferred Tax Transfer (New)",
+         "menu":["Program","Edit","Goto","System","Help"],
+         "tools":[{"t":"Execute","emph":1},"Save as Variant..."],
+         "body":[
+           {"form":[{"l":"Doc.Hdr Text for Transfer Pstg","v":"","w":24}],"lw":220},
+           {"box":"Currency Translation","body":[
+             {"checks":[{"chk":"Invoice Posting Date","on":1,"radio":1,"co":"1"},{"chk":"Payment Posting Date","radio":1,"co":"2"},{"chk":"Transfer Posting Date","radio":1,"co":"3"},{"chk":"Exact invoice VAT","radio":1,"co":"4"}]},
+             {"checks":[{"chk":"Cust. Invoices on Full Payt"},{"chk":"Vend. Invoices on Full Payt"},{"chk":"Check Date in XREF1"}]}]}
+         ],
+         "cap":"Currency Translation, with the default selected.",
+         "callouts":[
+           {"n":"1","t":"Invoice Posting Date","d":"The default: translate with the rate of the invoice's posting date. Whichever option is chosen decides how large the exchange difference becomes."},
+           {"n":"2","t":"Payment Posting Date","d":"Use the rate of the payment date. It matters for invoices in a foreign currency."},
+           {"n":"3","t":"Transfer Posting Date","d":"Use the rate of the day the transfer is posted."},
+           {"n":"4","t":"Exact invoice VAT","d":"Transfer exactly the VAT amount of the invoice. Which of the four a real month-end variant uses is on my list to confirm."}
+         ]}
+        </script></figure>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="xt-h3">What the update run writes</h3>
+  <p class="xt-p">In the ledger list I read, each transfer document pointed back at one invoice. In local currency it is two lines.</p>
+  <div class="je"><table>
+    <caption>Deferred VAT transfer, local currency</caption>
+    <thead><tr><th></th><th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead>
+    <tbody>
+      <tr class="dr"><td class="dc">Dr</td><td>1540100 Input VAT, code V7</td><td class="n">70.00</td><td class="n"></td></tr>
+      <tr class="cr"><td class="dc">Cr</td><td>1540200 Deferred input VAT</td><td class="n"></td><td class="n">70.00</td></tr>
+      <tr class="sum"><td></td><td>Balance</td><td class="n">70.00</td><td class="n ok">70.00</td></tr>
+    </tbody></table></div>
+  <p class="xt-p">Now the same document in the group currency. Post the first two lines and look at the beam before you post the third.</p>
+
+  <div class="jx"><script type="application/json">
+  {"title":"The same transfer, read in the group currency","cur":"USD","dec":2,"tx":false,
+   "lines":[{"pk":"40","acct":"1540100 Input VAT","dr":2.13,"note":"70.00 THB at the later rate"},
+            {"pk":"50","acct":"1540200 Deferred input VAT","cr":2.14,"note":"leaves at the amount the invoice put there"},
+            {"pk":"40","acct":"7900100 Realised FX difference","dr":0.01,"note":"0.00 in THB. It exists so that this column balances."}],
+   "note":"This is the document from the top of the page.",
+   "done":"Balanced in USD as well. The line of 0.00 THB is this cent."}
+  </script></div>
+
+  <p class="xt-p">My reading of the three amounts: the deferred line leaves at the value the invoice gave it, the claimable line takes the rate of the date the run uses, and the difference goes to the exchange-difference account. The document shows amounts, not rates, so the rates in the calculator are ones I solved for.</p>
+
+  <div class="xc"><script type="application/json">
+  {"title":"Deferred VAT in three currencies",
+   "inputs":[{"k":"tax","l":"Tax amount","v":70,"unit":"THB"},
+             {"k":"gi","l":"Group rate at the invoice","v":32.70,"unit":"THB/USD"},
+             {"k":"gt","l":"Group rate at the transfer","v":32.85,"unit":"THB/USD"},
+             {"k":"ti","l":"LC3 rate at the invoice","v":32.55,"unit":"THB/unit"},
+             {"k":"tt","l":"LC3 rate at the transfer","v":32.85,"unit":"THB/unit"}],
+   "out":[{"k":"gd","l":"Group: deferred VAT cleared (credit)","f":"round(tax/gi,2)","unit":"USD"},
+          {"k":"gv","l":"Group: input VAT posted (debit)","f":"round(tax/gt,2)","unit":"USD"},
+          {"k":"gx","l":"Group: exchange-difference line","f":"round(gd-gv,2)","cls":"key","unit":"USD"},
+          {"k":"td","l":"LC3: deferred VAT cleared (credit)","f":"round(tax/ti,2)"},
+          {"k":"tv","l":"LC3: input VAT posted (debit)","f":"round(tax/tt,2)"},
+          {"k":"tx3","l":"LC3: exchange-difference line","f":"round(td-tv,2)","cls":"key"},
+          {"l":"Local currency: exchange-difference line","f":"tax-tax","unit":"THB"},
+          {"l":"Reading","f":"gi==gt && ti==tt ? 'Same rate on both dates: the third line is not needed' : gx==0 && tx3==0 ? 'The rates differ, but at this amount rounding leaves no cent to carry' : 'A positive difference is a debit line, a negative one a credit line'","text":true}],
+   "note":"Defaults reproduce the document at the top: 2.14 and 2.13 in the group currency, 2.15 and 2.13 in LC3, differences 0.01 and 0.02. The rates are reconstructed samples, not system rates."}
+  </script></div>
+
+  <h3 class="xt-h3">Your turn: sign it off, or not</h3>
+  <div class="xt-box is-tip"><b>Scenario</b>Company code TH01. Another service invoice carried 140.00 THB of deferred tax. Sample rates in THB: at the invoice 32.70 per USD for the group currency and 32.55 per unit of LC3; at the transfer 32.85 for both. A user has reported line 3 as a defect. Flag every value you would not sign off.</div>
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FB03","title":"Display Document: Data Entry View",
+     "review":{"ask":"Click every value you would not sign off, then submit.","clean":"Each currency sums to zero: 140.00 − 140.00 + 0.00 in THB, 4.26 − 4.28 + 0.02 in USD, 4.26 − 4.30 + 0.04 in LC3. And each amount follows from the rates: 140 ÷ 32.85 = 4.26, 140 ÷ 32.70 = 4.28, 140 ÷ 32.55 = 4.30. The 0.00 line is the document working as designed. The answer to the user is this arithmetic, not a defect."},
+     "menu":["Document","Edit","Goto","Extras","Settings","Environment","System","Help"],
+     "tools":["Taxes","Display Currency","General Ledger View"],
+     "body":[
+       {"form":[{"l":"Document Number","v":"1000000753","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},{"l":"Posting Date","v":"31.07.2026","ro":1}],"cols":4,"lw":118},
+       {"grid":{"dense":1,
+         "cols":["CoCd","PK","Account","Description",{"t":"Amount","r":1},"Crcy",{"t":"LC Amount","r":1},"LCurr",{"t":"Group Curr.","r":1},"GCurr",{"t":"LC3 Amount","r":1},"Tx"],
+         "rows":[
+           ["TH01","40","1540100","Input VAT","140.00","THB","140.00","THB","4.26","USD","4.26","V7"],
+           ["TH01","50","1540200","Deferred input VAT","140.00-","THB","140.00-","THB","4.28-","USD","4.30-",""],
+           ["TH01","40","7900100","Realised FX difference","0.00","THB","0.00","THB","0.02","USD","0.04",""],
+           {"total":1,"c":["","","","","0.00","THB","0.00","THB","0.00","USD","0.00",""]}
+         ]}}
+     ],
+     "cap":"A second transfer document from the late July run, in the entry view with all three currencies. Sample data."}
+    </script>
+  </figure>
+</article>
+
+<!-- ================= 9 · RECONCILE ================= -->
+<article class="xt-sec" id="reconcile" aria-labelledby="reconcile-h">
+  <span class="xt-tag">Reconciliation</span>
+  <h2 class="xt-h2" id="reconcile-h">Reconciliation is three equalities <em>and a short list of suspects.</em></h2>
+  <p class="xt-p">Why the tax report differs from the tax ledger is the question tax teams ask most at period close. I start from three things that must be equal, in this order, and stop at the first one that is not.</p>
+  <ol class="ve-list">
+    <li><b>A report line equals its tax table row.</b> One document from the return against its row in <code class="tk is-t">BSET</code>, in <code class="tk">SE16N</code>.</li>
+    <li><b>The report total equals the sum of its lines.</b> The ** row against the line items, per tax code.</li>
+    <li><b>The ledger balance equals the report total.</b> <code class="tk">FBL3N</code> on the tax account, same company code, same dates.</li>
+  </ol>
+
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Column in the return</th><th>Field in the tax table</th><th>Sample invoice</th></tr></thead>
+    <tbody>
+      <tr><td>DocumentNo, year</td><td class="m">BSET-BELNR · GJAHR</td><td class="m">1900000451 · 2026</td></tr>
+      <tr><td>Tx</td><td class="m">BSET-MWSKZ</td><td class="m">V7</td></tr>
+      <tr><td>Trs</td><td class="m">BSET-KTOSL</td><td class="m">VST</td></tr>
+      <tr><td>Tax Base Amount</td><td class="m">BSET-HWBAS</td><td class="n">1,000.00</td></tr>
+      <tr class="is-hl"><td>Deduct. Input Tax</td><td class="m">BSET-HWSTE</td><td class="n">70.00</td></tr>
+      <tr><td>G/L account</td><td class="m">BSET-HKONT</td><td class="m">1540100</td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="xt-p">For the third equality I list the input VAT account in <code class="tk">FBL3N</code> with three settings: <b>All items</b>, <b>Posting date</b> exactly as in the return, <b>Normal items</b> only. Then I read what kinds of rows the account holds.</p>
+
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FBL3N","title":"G/L Account Line Item Display",
+     "menu":["List","Edit","Goto","Extras","Environment","Settings","System","Help"],
+     "body":[
+       {"form":[{"l":"G/L Account","v":"1540100","ro":1,"d":"Input VAT","co":"1"},{"l":"Company Code","v":"TH01","ro":1}],"cols":2,"lw":110},
+       {"grid":{"dense":1,
+         "cols":["",{"t":"Assignment","co":"5"},"DocumentNo","Doc. Type","Doc. Date","PK",{"t":"Amount in Local Crcy","r":1},"LCurr",{"t":"Tx","co":"4"},"Text"],
+         "rows":[
+           {"co":"2","c":["✓","19000004412026","1900000441","KR","01.06.2026","40","70.00","THB","V7",""]},
+           {"co":"3","c":["✓","19000004272026003","1000000739","SA","02.06.2026","40","70.00","THB","V7","Transfer Postings for Deferred Taxes"]},
+           ["✓","19000004422026","1900000442","KR","22.05.2026","40","21.00","THB","V7",""],
+           ["✓","19000004292026003","1000000740","SA","02.06.2026","40","70.00","THB","V7","Transfer Postings for Deferred Taxes"],
+           ["✓","19000004432026","1900000443","KR","22.05.2026","40","21.00","THB","V7",""],
+           ["✓","19000004452026","1900000445","KR","02.06.2026","40","7.00","THB","V7",""],
+           {"total":1,"c":["","","","","","","259.00","THB","",""]}
+         ]}}
+     ],
+     "status":{"type":"S","text":"6 items displayed","co":"6"},
+     "cap":"The input VAT account for June, all items. Six sample rows; on the practice client the same selection returned a few hundred.",
+     "callouts":[
+       {"n":"1","t":"Account and company code","d":"The header of the list. One account at a time."},
+       {"n":"2","t":"An ordinary vendor invoice","d":"Type KR. The tax arrived together with an invoice."},
+       {"n":"3","t":"A deferred transfer","d":"The document from the top of the page. No invoice arrives with it: the item text says it was written by the transfer program. Type SA in this sample; a project may give these documents a type of their own."},
+       {"n":"4","t":"Tx on every row","d":"Every line carries a tax code. That is the FS00 setting from Lab 3 seen from the other side: no posting without tax on this account."},
+       {"n":"5","t":"Assignment","d":"On an invoice row: document number and year. On a transfer row: the number, year and item of the source invoice. That is the way back from a transfer to the invoice it belongs to."},
+       {"n":"6","t":"Items displayed","d":"Sum the amount column and hold the total against Deduct. Input Tax of the return for the same dates."}
+     ]}
+    </script>
+  </figure>
+
+  <h3 class="xt-h3">The usual suspects</h3>
+  <p class="xt-p">Three causes come up more than any others.</p>
+  <div class="xt-grid">
+    <div class="xt-card"><span class="k">Suspect 1</span><h3>Deferred transfer documents</h3><p>Tax on the claimable account with no invoice in that period. If the transfer ran after the return was produced, the ledger has them and the return on file does not.</p></div>
+    <div class="xt-card"><span class="k">Suspect 2</span><h3>Tax reporting date in another period</h3><p>The ledger list follows the posting date. FB03, button Taxes, shows the tax reporting date. When they fall in different months, find out which one the return was selected on.</p></div>
+    <div class="xt-card"><span class="k">Suspect 3</span><h3>Manual postings</h3><p>Lines posted to the tax account outside the invoice flow. Sort the ledger list by document type and they stand out.</p></div>
+  </div>
+
+  <h3 class="xt-h3">Reconciliation hunt</h3>
+  <div class="xt-box is-tip"><b>Scenario</b>Company code TH01, input VAT account 1540100, July 2026. A first deferred transfer ran on 29.07. The advance return was run and filed as evidence on the evening of 31.07: deductible input tax <b>189.00</b>. On 05.08 the ledger list for 01.07 to 31.07 shows <b>434.00</b>. Difference: <b>245.00</b>. The return on file cannot contain anything entered after 31.07. Click the <b>amount</b> of each row that explains the difference.</div>
+  <figure class="sg-fig">
+    <script type="application/json">
+    {"tcode":"FBL3N","title":"G/L Account Line Item Display",
+     "review":{"ask":"Click the amount of each row that explains the 245.00, then submit.","noun":"explaining row","nouns":"explaining rows","note":"70.00 + 140.00 + 35.00 = 245.00. Neither the report nor the ledger is wrong: the report is a snapshot, and the period was still moving when it was taken. The transfer of 29.07 was entered before the return ran, so the return already counts it. The fix is the order of the month-end, then a fresh run of the return."},
+     "menu":["List","Edit","Goto","Extras","Environment","Settings","System","Help"],
+     "body":[
+       {"form":[{"l":"G/L Account","v":"1540100","ro":1,"d":"Input VAT"},{"l":"Company Code","v":"TH01","ro":1}],"cols":2,"lw":110},
+       {"grid":{"dense":1,
+         "cols":["DocumentNo","Doc. Type","Pstng Date","Entry Date",{"t":"Amount in Local Crcy","r":1},"LCurr","Tx","PK","Assignment","Text"],
+         "rows":[
+           ["1900000461","KR","03.07.2026","03.07.2026","70.00","THB","V7","40","19000004612026",""],
+           ["1900000464","KR","10.07.2026","10.07.2026","21.00","THB","V7","40","19000004642026",""],
+           ["1900000467","KR","17.07.2026","17.07.2026","7.00","THB","V7","40","19000004672026",""],
+           ["1900000469","KR","24.07.2026","24.07.2026","21.00","THB","V7","40","19000004692026",""],
+           ["1000000751","SA","29.07.2026","29.07.2026","70.00","THB","V7","40","19000004532026003","Transfer Postings for Deferred Taxes"],
+           ["1000000752","SA","31.07.2026","03.08.2026",{"v":"70.00","bug":"A deferred transfer entered on 03.08 with posting date 31.07. The return was filed before this document existed. It explains 70.00."},"THB","V7","40","19000004552026003","Transfer Postings for Deferred Taxes"],
+           ["1000000753","SA","31.07.2026","03.08.2026",{"v":"140.00","bug":"The second transfer document of the same late run, also entered on 03.08. It is the document you signed off in Lab 5. It explains 140.00."},"THB","V7","40","19000004582026003","Transfer Postings for Deferred Taxes"],
+           ["1900000472","KR","31.07.2026","04.08.2026",{"v":"35.00","bug":"A vendor invoice entered on 04.08 and dated back to 31.07. Month-end step 1 was not finished when the return ran. It explains 35.00."},"THB","V7","40","19000004722026",""],
+           {"total":1,"c":["","","","","434.00","THB","","","",""]}
+         ]}}
+     ],
+     "status":{"type":"S","text":"8 items displayed"},
+     "cap":"The input VAT account for July, all items, listed on 05.08 with the entry date in the layout. Sample data."}
+    </script>
+  </figure>
+
+  <h3 class="xt-h3">The tie-out I keep with the evidence</h3>
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th></th><th>What is compared</th><th>Figures</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td class="m">A</td><td>Return line = tax table row (invoice 1900000451)</td><td class="m">1,000.00 / 70.00 on both</td><td><span class="ve-ok">✓ matches</span></td></tr>
+      <tr><td class="m">B</td><td>Return total = sum of lines</td><td class="m">** 1,000.00 / 70.00, one document</td><td><span class="ve-ok">✓ matches</span></td></tr>
+      <tr><td class="m">C</td><td>Output tax section empty</td><td>a purchase invoice, so no output tax</td><td><span class="ve-ok">✓ expected</span></td></tr>
+      <tr><td class="m">D</td><td>Transfer 1000000739 balances in all three currencies</td><td class="m">0.00 in THB, USD and LC3</td><td><span class="ve-ok">✓ matches</span></td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<!-- ================= 11 · SELF-CHECK ================= -->
+<article class="xt-sec" id="check" aria-labelledby="check-h">
+  <span class="xt-tag">Self-check</span>
+  <h2 class="xt-h2" id="check-h">Put the close in order, then make eight calls. <em>Six right to pass.</em></h2>
+  <p class="xt-p">The order comes first, because the gap in the hunt above was an order problem. Then eight situations from a month-end review: each asks what I would check, not where a menu is.</p>
+  <div class="xo"><script type="application/json">
+  {"title":"Put the monthly VAT close in order",
+   "items":["Close the month's postings and check the tax reporting dates","Transfer deferred VAT: test run, then update run","Run the advance return, input and output, by branch","Reconcile the report with the tax ledger and the tax table","Prepare PP30 and PP36","Transfer the net tax to the tax payable account","Pay, and file the reports as evidence"],
+   "why":"The transfer comes before the return because the return can only count input tax that has already left the deferred account. Reconciliation comes before the forms because a form built on a total nobody has tied out is a form to redo."}
+  </script></div>
+  <p class="xt-p">Now the eight calls. The reasoning opens under each answer, right or wrong.</p>
+
+  <div class="kq" data-pass="6"><script type="application/json">
+  [{"q":"A key user shows you a document with a line of 0.00 THB on an exchange-difference account and asks you to raise a defect. What do you do first?","a":["Raise it: a zero line is never intended","Read the group and LC3 columns of the same document and add each one up","Reverse the document and post it again"],"ok":1,"why":"A document must balance in every currency it carries. If its two tax lines were translated on different dates, the parallel currencies differ by cents and a third line has to carry them. Its local-currency amount is 0.00 by construction."},
+   {"q":"A V7 invoice posts its tax to an account nobody expected. Rate and amount are right. Which link of the chain do you open?","a":["Account determination for key VST: FTXP, Tax Accounts","The steps of the procedure in OBQ3","The tax category of the expense account"],"ok":0,"why":"Amount right, account wrong: the calculation worked and the key pointed somewhere else. The procedure would change what is calculated. The tax category would stop the posting, not redirect it."},
+   {"q":"In the procedure, step 100 has condition type BASB and no account key. What does that step add to the document?","a":["A base line on a clearing account","A statistical line","Nothing: without an account key there is no accounting line"],"ok":2,"why":"The condition type decides what is calculated, the account key decides where it posts. Step 100 exists so that later steps have a base to multiply."},
+   {"q":"On S/4HANA you double-click VST in OB40 and the status bar says: C/R-Specific Tax Accts: Maintenance with View Cluster VC_T030K (SM34). What do you conclude?","a":["The key has no account assigned","Tax accounts are kept per country or region in a view cluster. Read them there, or in FTXP under Tax Accounts","You lack the authorisation for OB40"],"ok":1,"why":"The message is a signpost, not an error. For one tax code the shortest route is FTXP, button Tax Accounts, which shows the account behind each key of that code."},
+   {"q":"You may only display on this client and you are about to run the advance return. What is the last thing you check before F8?","a":["That the output lists include the totals","That the translation date is today","That Batch Input Session Required in the Tax Payable Posting block is not ticked"],"ok":2,"why":"It is the one switch that turns a report into a posting run. With it off, and posting date and period empty, the program can only list."},
+   {"q":"PP30 for June claims less input tax than the tax team expected. The deferred input VAT account still shows service invoices that were paid in June. Most likely cause?","a":["The deferred transfer had not run when the return was produced","Tax code V7 has the wrong rate","The business place is missing on the invoices"],"ok":0,"why":"Tax on paid services stays in the deferred account until the transfer program moves it. A return produced before the transfer cannot count it, so the claim is short. Transfer first, return second."},
+   {"q":"Before an update run of the deferred tax transfer, what should already exist?","a":["Nothing: the other run types are only for audits","A test run whose amounts and accounts were checked, and an approval","A reversal of last month's transfer documents"],"ok":1,"why":"List first, simulate second, post third. The update run writes real documents, so it follows a test run and an approval."},
+   {"q":"The ledger list for the input VAT account shows more than the return total for the same dates. What is your first move?","a":["Change the figure on the form to the ledger balance","Raise a defect against the report","Sort the ledger rows by document type and entry date, and look for transfers, late postings and manual items"],"ok":2,"why":"A difference is a list of documents until proven otherwise. Find the rows the return could not have seen, add them up, and only what is left over is a question about the program."}]
+  </script></div>
+
+  <h3 class="xt-h3">What I have not confirmed</h3>
+  <p class="xt-p">A study session produces two lists: what I saw, and what I assumed. The second stays on the page until each line is closed on a system.</p>
+  <div class="xt-tablewrap"><table class="xt-table">
+    <thead><tr><th>Open point</th><th>Why it is open</th><th>How I will close it</th></tr></thead>
+    <tbody>
+      <tr><td><b>OBCN and OBCL</b></td><td>Known by name, not opened. OBCN holds the posting indicator that separates NAV from NVV.</td><td>Open both in display, note the indicator of each key.</td></tr>
+      <tr><td><b>Tax invoice no. in the return list</b></td><td>I read it as the Reference of the document. The sample invoice had none.</td><td>Run the list for a document that has one.</td></tr>
+      <tr><td><b>Currency Translation in a real run</b></td><td>Which option the tax team's variant uses is theirs to state. My reading of which line takes which rate rests on one document.</td><td>Ask the owner of the variant, then check the cents of two documents.</td></tr>
+      <tr><td><b>Wording of warning FF843</b></td><td>I kept the number, not the text.</td><td>Reproduce it on a test system.</td></tr>
+      <tr><td><b>Return selected by tax reporting date</b></td><td>Suspect 2 depends on it and I have not run the return that way.</td><td>Run both selections on one period and compare.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="xt-box"><b>Scope</b>Display sessions and list runs only. I do not configure tax, and I did not post with either program. On the programme my part is to test, verify, document and train.</div>
+
+  <h3 class="xt-h3">Where to go next</h3>
+  <div class="xt-grid">
+    <a class="xt-card" href="lesson-tax-process-map.html"><span class="k">Next lesson</span><h3>The tax process map, scenario by scenario</h3><p>Where each tax line is born, and what to check there.</p></a>
+    <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Currencies</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>The withholding side of the same cents.</p></a>
+    <a class="xt-card" href="sap-tax-machine.html"><span class="k">The whole line</span><h3>The Tax Machine: FI-Tax, end to end</h3><p>How this engine sits inside the daily work.</p></a>
+  </div>
+</article>
+
+<div class="xt-pager" role="navigation" aria-label="Lessons">
+  <a href="lesson-tax-foundations.html"><small>← Previous</small><b>Tax codes, withholding codes, business places</b></a>
+  <a href="lesson-tax-process-map.html"><small>Next →</small><b>The tax process map, scenario by scenario</b></a>
+</div>
+<p class="xt-ribbon"><b>About this lesson</b> Standard SAP behaviour described from my own practice notes. Screens are recreated in HTML with sample data; no client system, configuration value or document is shown.</p>
+
+</div>
+</main>
+
+<footer>
+  <p>© 2026 Chatree Kengpipat · SAP FI/CO &amp; ERP Implementation Consultant · Business Architecture Analyst</p>
+  <p>Bangkok · Thailand</p>
+  <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
+</footer>
+
+<script src="sap3d.js?v=1" defer></script>
+<script src="sap3d-figures.js?v=1" defer></script>
+<script src="sapkit.js?v=1" defer></script>
+<script src="search.js?v=14" defer></script>
+<script src="fx-flow.js?v=7" defer></script>
+</body>
+</html>

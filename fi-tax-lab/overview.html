@@ -244,7 +244,7 @@
     <ul>
       <li>ทุกบรรทัด FI + CO + AA อยู่ใน <code>ACDOCA</code> · ภาษีทางอ้อมเขียน <code>BSET</code> · WHT เขียน <code>WITH_ITEM</code> — รายงานภาษีทุกตัวแค่อ่านสองตารางนี้มาจัดรูป</li>
       <li>Ledger <b>0L</b> (IFRS) + <b>T1</b> (tax ledger) · สกุล <b>LC1 / LC2 USD / LC3 USDTH</b> (LC3 เฉพาะ CoCd ไทย)</li>
-      <li><b>Segment = ระบอบภาษี</b> (CIT / PITA / PSC / MTJDA) derive ด้วย substitution <b>TAX-ENH-4</b> และเป็นตัวตัดสิน rate ของ LC3</li>
+      <li><b>Segment = ระบอบภาษี</b> (CIT / PITA / PSC / SEG-J) derive ด้วย substitution <b>TAX-ENH-4</b> และเป็นตัวตัดสิน rate ของ LC3</li>
       <li>ทุกบรรทัดมี <b>venture + equity group + RI + cost object</b> (JVA) · cash call ไม่มีบรรทัดภาษี → Oman ต้อง I0</li>
       <li>โปรแกรมภาษีต้องรันตามลำดับ — คอลัมน์ว่างส่วนใหญ่ = upstream ยังไม่รัน ไม่ใช่ bug</li>
     </ul>
@@ -323,7 +323,7 @@
       </tbody>
     </table></div>
     <ul class="clean">
-      <li>Accounting principles: IFRS (0L) · GAAP (local) · Tax (T1) · Chart of accounts <b>PTEP</b> (operating COA เดียว) · ledger group ใช้กับ adjustment (เช่น T1 only)</li>
+      <li>Accounting principles: IFRS (0L) · GAAP (local) · Tax (T1) · Chart of accounts <b>ชุดเดียว</b> (operating COA เดียวใช้ทุก company code) · ledger group ใช้กับ adjustment (เช่น T1 only)</li>
       <li>Journal upload <b>GL-ENH-2</b>: park แล้ว post หลังอนุมัติ — ใช้กับ PITA, tax-ledger และ local GAAP adjustments · upload LC3 อย่างเดียวได้</li>
       <li>บัญชีขึ้นต้น <b>“C*”</b> สงวนไว้สำหรับ adjustment ของ non-leading ledger — post ใน 0L จะโดน validation block</li>
     </ul>
@@ -377,13 +377,13 @@
     <div class="tblwrap"><table>
       <thead><tr><th>Country</th><th>Segments</th></tr></thead>
       <tbody>
-        <tr><td>TH</td><td><code>CIT_TH</code> · <code>PITA1_TH</code> · <code>PITA3_TH</code> · <code>PSC_TH</code> · <code>MTJDA</code></td></tr>
+        <tr><td>TH</td><td><code>CIT_TH</code> · <code>PITA1_TH</code> · <code>PITA3_TH</code> · <code>PSC_TH</code> · <code>SEG-J</code></td></tr>
         <tr><td>MY</td><td><code>CIT_MY</code> · <code>PSC_MY</code></td></tr>
         <tr><td>MM</td><td><code>CIT_MM</code> · <code>PSC_MM</code></td></tr>
       </tbody>
     </table></div>
     <ul class="clean">
-      <li><b>CIT</b> = ธุรกิจที่ไม่ใช่ E&amp;P · <b>PITA1/PITA3</b> = petroleum concession regime I / III · <b>PSC</b> = production sharing contract · <b>MTJDA</b> = Malaysia–Thailand Joint Development Area</li>
+      <li><b>CIT</b> = ธุรกิจที่ไม่ใช่ E&amp;P · <b>PITA1/PITA3</b> = petroleum concession regime I / III · <b>PSC</b> = production sharing contract · <b>SEG-J</b> = segment ของพื้นที่พัฒนาร่วม (joint development area · ชื่อกลาง)</li>
       <li>Segment ตัดสิน LC3 rate: <code>CIT_TH</code> → ZTH (LC3 = LC2) · PITA/PSC → PITB / PITM</li>
       <li>Derive ด้วย substitution <b>TAX-ENH-4</b> (GGB1): <code>ZTAXB_T04</code> (G/L) → <code>ZTAXB_T05</code> (CoCd + CC + IO + validity) → standard segment ของ profit center · procurement: GR และ IR รับ segment จากกันผ่าน PO history (<code>EKBE</code>)</li>
     </ul>
@@ -407,7 +407,7 @@
         </tbody></table></div></div>
     </div>
     <div class="callout"><b>ผลต่องานซี:</b> บรรทัด BS (vendor, ภาษี, WHT) ถูกแตกตาม PC / segment ของบรรทัด P&amp;L → payment ที่หัก WHT จะมี <b>WIT line หลายบรรทัด</b> = ต้นเรื่อง RPT-1 split lines (TKT-01) และ multi-PC Total ของ RPT-2 / RPT-6 · LC3 ของแต่ละส่วนใช้ rate ตาม segment ของตัวเอง · ข้อจำกัด SAP (note 1359656/2025): line-item splitting ทำได้กับ <b>บัญชี BS</b> เท่านั้น — บัญชี P&amp;L ต้องแยกเองหรือ post ผ่าน BS ก่อน</div>
-    <div class="seealso"><span>ตาราง 010 + กรณี GR/IR</span><a href="doc-verification.html#segment">Segment substitution</a></div>
+    <div class="seealso"><span>ตาราง ZTAXB_T05 + กรณี GR/IR</span><a href="doc-verification.html#segment">Segment substitution</a></div>
   </section>
 
   <!-- JVA -->
@@ -443,7 +443,7 @@
         </ul></div>
       <div class="card"><span class="ct">FA · Fixed assets <span class="ev bp">BP FA</span></span>
         <ul class="clean">
-          <li>Dep. areas: 01–03 → 0L · 11–13 → S1 · 21–23 → S2 · <b>31–33 → T1</b> · 41–43 G1 PSC (1096, MM01) · 51–53 investment · 54–59 tax-not-posted (MTJDA / Oman OM02 / MZ01) · chart TH04 และ MY01 ไม่มี area USDTH</li>
+          <li>Dep. areas: 01–03 → 0L · 11–13 → S1 · 21–23 → S2 · <b>31–33 → T1</b> · 41–43 G1 PSC (TH05, MM01) · 51–53 investment · 54–59 tax-not-posted (SEG-J / Oman OM02 / ประเทศ X5) · chart of depreciation ของไทยชุดหนึ่งและของมาเลเซียไม่มี area USDTH</li>
           <li>UOP depreciation keys ต่อ project (TH) / field (MY)</li>
           <li>Output VAT ตอน asset write-off ยังไม่มี tax design (G9)</li>
         </ul></div>
@@ -559,7 +559,7 @@
       <thead><tr><th>ส่ง ↓ / รับ →</th><th>AP</th><th>AR</th><th>GL</th><th>FA</th><th>TAX</th></tr></thead>
       <tbody>
         <tr><th>AP</th><td class="x">—</td><td class="c" data-t="Pay-on-behalf (ENH-17) · MY netting (payment method O)">●</td><td class="c" data-t="Recon account · document splitting · rate M (บรรทัดภาษี B @ D−1)">●</td><td class="c" data-t="PO account assignment A · GR → RMA (ENH-20) · PR → RMA (ENH-21)">●</td><td class="c" data-t="D1 / V-code / I-code · WITH_ITEM 53 / 54 · XBLNR_ALT 'E'">●</td></tr>
-        <tr><th>AR</th><td class="c" data-t="IC E005 (blocked)">●</td><td class="x">—</td><td class="x"></td><td class="x"></td><td class="c" data-t="DB → D2 · indicator E/R · ENH-11 · WHT receivable">●</td></tr>
+        <tr><th>AR</th><td class="c" data-t="IC enhancement ของ AR (blocked)">●</td><td class="x">—</td><td class="x"></td><td class="x"></td><td class="c" data-t="DB → D2 · indicator E/R · ENH-11 · WHT receivable">●</td></tr>
         <tr><th>JVA</th><td class="c" data-t="Cash call non-op JVA-ENH-1 / operated K / L · PCO">●</td><td class="c" data-t="JVA-ENH-3 → ENH-19 billing">●</td><td class="x"></td><td class="c" data-t="RECA · GJ19A">●</td><td class="c" data-t="PC / RI / venture บนทุกบรรทัด · ⚠ cutback เข้า T1? (G7)">●</td></tr>
         <tr><th>FA</th><td class="x"></td><td class="c" data-t="ขายสินทรัพย์ผ่าน SD">●</td><td class="x"></td><td class="x">—</td><td class="c" data-t="dep. areas 31–33 → T1 · ZT## keys · output VAT ตอน write-off (G9)">●</td></tr>
         <tr><th>GL</th><td class="x"></td><td class="x"></td><td class="x">—</td><td class="c" data-t="GL-ENH-3 E&amp;E reclass">●</td><td class="c" data-t="T1 · LC3 · ENH-4 segment · GL-ENH-2 upload">●</td></tr>
@@ -587,9 +587,9 @@
       <div class="hook"><div class="big">ภาษี→<em>OB40</em> · MM→<em>OBYC</em></div><div class="exp">บัญชีภาษีมาจาก tax code (account key) · OBYC = MM auto postings เช่น BSX / WRX</div></div>
       <div class="hook d"><div class="big"><em>0L</em> IFRS · <em>T1</em> tax</div><div class="exp">tax depreciation areas 31/32/33 → T1</div></div>
       <div class="hook d"><div class="big">LC3 = <em>USDTH</em> · TH only</div><div class="exp">CIT_TH → LC3 = LC2 · PITA/PSC → PITB / PITM</div></div>
-      <div class="hook d"><div class="big">Segment = <em>regime</em></div><div class="exp">ENH-4: 009 (G/L) → 010 (CC+IO) → PC</div></div>
+      <div class="hook d"><div class="big">Segment = <em>regime</em></div><div class="exp">ENH-4: T04 (G/L) → T05 (CC+IO) → PC</div></div>
       <div class="hook"><div class="big"><em>SW</em> → <em>SA</em> → RPT-1</div><div class="exp">ENH-2 (batch) → ENH-3 (after month-end) → recon</div></div>
-      <div class="hook"><div class="big">R0<em>30</em> VAT36 · R0<em>32</em> WHT-FX</div><div class="exp">ZTAXA_R01 = engine ของ RPT-1 · ZTAXA_R04 = Oman</div></div>
+      <div class="hook"><div class="big">R<em>02</em> VAT36 · R<em>03</em> WHT-FX</div><div class="exp">ZTAXA_R01 = engine ของ RPT-1 · ZTAXA_R04 = Oman</div></div>
       <div class="hook w"><div class="big">PND54 form ≠ <em>DRC</em></div><div class="exp">FRM-5 ยกเลิก · ออกจาก FRM-3 output group AP1</div></div>
       <div class="hook w"><div class="big">output <em>group</em> ≠ code</div><div class="exp">โปรแกรมเดียว ZTAXB_R01 · output group เลือกผลลัพธ์</div></div>
       <div class="hook w"><div class="big">TaxPmt <em>T</em> · Posting <em>T-1</em></div><div class="exp">RPT-1 สอง FX columns ห้ามปน · อย่าพูด T-1 กับ GL</div></div>

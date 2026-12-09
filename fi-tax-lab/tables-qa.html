@@ -40,7 +40,7 @@
   section{margin-top:48px;scroll-margin-top:16px;}
   .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px;border-bottom:2px solid var(--ink);padding-bottom:10px;flex-wrap:wrap;}
   .sec-num{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--paper);background:var(--petrol);padding:3px 11px;border-radius:6px;white-space:nowrap;}
-  .sec-num.r044{background:var(--petrol);} .sec-num.r074{background:var(--petrol-deep);} .sec-num.f008{background:var(--brass);}
+  .sec-num.rpt2{background:var(--petrol);} .sec-num.rpt1{background:var(--petrol-deep);} .sec-num.frm2{background:var(--brass);}
   h2{font-size:22px;font-weight:700;letter-spacing:-.01em;}
   .sec-sub{color:var(--ink-soft);font-size:14px;margin:12px 0 18px;}
 
@@ -77,7 +77,7 @@
   /* object banner */
   .obanner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:12px;padding:12px 16px;margin:4px 0 10px;background:var(--card);border:1.5px solid var(--line);}
   .obanner .oid{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--paper);padding:3px 10px;border-radius:6px;}
-  .obanner.r044 .oid{background:var(--petrol);} .obanner.r074 .oid{background:var(--petrol-deep);} .obanner.f008 .oid{background:var(--brass);}
+  .obanner.rpt2 .oid{background:var(--petrol);} .obanner.rpt1 .oid{background:var(--petrol-deep);} .obanner.frm2 .oid{background:var(--brass);}
   .obanner .owhere{font-size:13px;color:var(--ink-soft);}
   .obanner .owhere b{color:var(--ink);}
 
@@ -182,14 +182,14 @@
         <tr><td><code>T001</code></td><td>company code</td><td>agent Tax ID <code>STCEG</code> (VAT reg no)</td></tr>
         <tr><td><code>LFA1 / KNA1</code></td><td>vendor / customer master</td><td>tax id <code>STCD3/STCD1</code> · country <code>LAND1</code></td></tr>
         <tr><td><code>/OPT/VIM_1HEAD</code></td><td>OpenText VIM header</td><td>Tax Invoice Received Date <code>SCAN_DATE</code> (RPT-2)</td></tr>
-        <tr><td><code>ZTAXA_T13/036</code></td><td>custom Z-tables</td><td>branch (PC↔company) · signature name/position (FRM-2)</td></tr>
+        <tr><td><code>ZTAXA_T13 / ZTAXA_T09</code></td><td>custom Z-tables</td><td>branch (PC↔company) · signature name/position (FRM-2)</td></tr>
         <tr><td><code>BSIK</code></td><td>open vendor items (คู่ของ BSAK)</td><td>invoice ที่ยังไม่จ่าย = ไม่โผล่ใน RPT-1</td></tr>
         <tr><td><code>BSEC</code></td><td>one-time / alternative payee บนเอกสาร</td><td><code>STCD3</code> → <code>STCD1</code> (FRM-1 alternative payee defect)</td></tr>
         <tr><td><code>T059ID01</code></td><td>output group config ของ Generic WHT</td><td>source, form names, output group (<code>R03</code> = WT_OG_REP_DOC)</td></tr>
         <tr><td><code>ZCAX_P01</code></td><td>whitelist WHT type ของ RPT-1</td><td><code>PROGRAM_NAME</code> · <code>PARAM</code> (WHT_TYPE_PND54) · <code>LOW</code></td></tr>
         <tr><td><code>CEPC_BUKRS</code></td><td>profit center ที่ authorized ต่อ CoCd</td><td>ชั้นที่ 2 ของ three-layer check</td></tr>
-        <tr><td><code>ZTAXB_T04 / 010</code></td><td>segment substitution TAX-ENH-4</td><td>G/L → segment · CoCd + CC (+ IO) → segment</td></tr>
-        <tr><td><code>ZGLX_T02 / 010</code></td><td>LC enhancement GL-ENH-1</td><td>กฎ rate รายบรรทัด · override ตาม doc type</td></tr>
+        <tr><td><code>ZTAXB_T04 / ZTAXB_T05</code></td><td>segment substitution TAX-ENH-4</td><td>G/L → segment · CoCd + CC (+ IO) → segment</td></tr>
+        <tr><td><code>ZGLX_T02 / ZGLX_T01</code></td><td>LC enhancement GL-ENH-1</td><td>กฎ rate รายบรรทัด · override ตาม doc type</td></tr>
         <tr><td><code>EKBE</code></td><td>PO history</td><td>GR / IR รับ segment จากกัน (KTOSL <code>WRX</code>)</td></tr>
         <tr><td><code>ADRC</code></td><td>addresses</td><td>Tambon อยู่ใน street fields (ENH-1, G11)</td></tr>
       </tbody>
@@ -216,7 +216,7 @@
         <tr><td><code>ZTAXA_T05</code></td><td>Node master</td><td>+ flag <b>Overseas</b> เพื่อแยกชุดไทย/ต่างประเทศ <span class="why">(RPT-3 · RPT-4)</span></td></tr>
         <tr><td><code>ZTAXA_T06</code></td><td>Define node + description</td><td>+ <b>Proportion/Fixed</b> (CHAR 1) · <b>Fixed Rate</b> (CHAR 5) · <b>Overseas</b></td></tr>
         <tr><td><code>ZTAXA_T01</code></td><td><b>GL account mapping (ไทย)</b></td><td>From GL–To GL · Exclude · + <b>Valid From/To</b> (DATS 8) · ใช้ <code>*999999999</code> รวม prefix A/B/C</td></tr>
-        <tr><td><code>ZTAXA_T07</code></td><td>Define report layout</td><td>+ <b>Valid From/To</b> · <b>Proportion/Fixed</b> · layout ใหม่ <b>BOI</b> และ <b>IBCTC</b></td></tr>
+        <tr><td><code>ZTAXA_T07</code></td><td>Define report layout</td><td>+ <b>Valid From/To</b> · <b>Proportion/Fixed</b> · layout ใหม่ <b>BOI</b> และ <b>IBC-T</b></td></tr>
         <tr><td><code>ZTAXB_T02</code></td><td><b>GL mapping (ต่างประเทศ)</b> — ตารางใหม่ของ RPT-4</td><td>Layout · <b>Com code</b> · GL (range/<code>*</code>/exclude) · <b>%Add back per GL</b> · <b>%Add back per NODE</b> · Profit center · <b>Capped amount</b> + CCY · Valid from/to</td></tr>
       </tbody>
     </table>
@@ -228,15 +228,15 @@
       <thead><tr><th style="width:150px">Table</th><th>เก็บอะไร</th><th>ใช้กับ (field เด่น)</th></tr></thead>
       <tbody>
         <tr><td><code>ZTAXA_T03</code></td><td>Upload data — manual adjustment (flat file)</td><td>+ <b>RLDNR</b> (CHAR 2) · check table <code>FINSC_LD_CMP</code> · item type ต่างประเทศใช้ prefix <b><code>OS_*</code></b> <span class="why">(TAX-ENH-10 เป็นตัวอัปโหลด)</span></td></tr>
-        <tr><td><code>ZTAXA_T08</code></td><td>Asset class include/exclude</td><td><b>ยุบรวม T029+T030+T031+T032</b> · + <b>Segment (custom)</b> CHAR 10 · <b>Include/Exclude</b> CHAR 1</td></tr>
+        <tr><td><code>ZTAXA_T08</code></td><td>Asset class include/exclude</td><td><b>ยุบรวม ZTAXA_T08 + T14 + T15 + T16</b> · + <b>Segment (custom)</b> CHAR 10 · <b>Include/Exclude</b> CHAR 1</td></tr>
         <tr><td><code>ZTAXA_T11</code></td><td>Tax rate for tax filing</td><td>ไม่เปลี่ยนจาก ECC</td></tr>
-        <tr><td><code>ZTAXA_T04</code></td><td>Trading partner ต่อ tax rate (IBC-TC)</td><td>+ <b>Valid From/To</b> · เปลี่ยนชื่อ field <b>Partner PC → Trading Partner</b> · intercompany = <code>R001</code></td></tr>
+        <tr><td><code>ZTAXA_T04</code></td><td>Trading partner ต่อ tax rate (IBC-T)</td><td>+ <b>Valid From/To</b> · เปลี่ยนชื่อ field <b>Partner PC → Trading Partner</b> · intercompany = รหัส trading partner ของบริษัทในกลุ่ม</td></tr>
         <tr><td><code>ZTAXA_T02</code></td><td><b>Master tax rate</b> + company code สำหรับ IBC/BOI</td><td>COMCODE · TYPE · Segment · PROFIT CENTER · <b>TAX_INFO</b> · <b>TAX RATE %</b> · Valid from/to <span class="why">(ใช้ทั้ง RPT-3 และ RPT-4)</span></td></tr>
         <tr><td><code>ZTAXA_T10</code></td><td>IBC tax rate + trading partner จาก customers</td><td>cost center ที่ไม่ระบุ → ใช้อัตรา default (3%)</td></tr>
         <tr><td><code>ZTAXB_T07</code></td><td><b>Specific asset classes</b> (TAX-RPT-9)</td><td>Country · Com code · Segment · Profit center · Asset Class · Asset type <span class="why">(IDC · QEE — กติกา “include” ไม่ใช่ exclude)</span></td></tr>
         <tr><td><code>ZTAXB_T09</code></td><td><b>Depreciation &amp; NBV</b> (TAX-RPT-9)</td><td>DD&amp;A ที่ item type “PPE: DD&amp;A PER TAX (TAX AA REPORT)” ดึงไปใช้</td></tr>
         <tr><td><code>ZTAXB_T06</code></td><td><b>CR%</b> (SAC-RPT-1)</td><td>Period/Year · Comp Code · CR% — <b>ใช้ค่างวดล่าสุดที่ไม่เกินงวดที่เลือก</b></td></tr>
-        <tr><td><code>ZTAXB_T08</code></td><td><b>ITD cost recovery balance</b> (SAC-RPT-1)</td><td>field <b>“Less: Utilised during the year”</b> — ใช้ใน PSC_MM / PSC_VN / PSC_OM</td></tr>
+        <tr><td><code>ZTAXB_T08</code></td><td><b>ITD cost recovery balance</b> (SAC-RPT-1)</td><td>field <b>“Less: Utilised during the year”</b> — ใช้ใน PSC_MM / PSC_X6 / PSC_OM</td></tr>
       </tbody>
     </table>
     </div>
@@ -258,12 +258,12 @@
     <div class="keybox">
       <b>6 ข้อที่ทำให้ตอบคำถามระดับ expert ได้</b>
       <ul>
-        <li><b>ทำไมต้องมี Valid From/To</b> — เพื่อรันย้อนหลังแล้วได้ config <b>ของปีนั้น</b> ไม่ใช่ปีปัจจุบัน (T026 · T027 · T034 · ZTAXB_T02)</li>
+        <li><b>ทำไมต้องมี Valid From/To</b> — เพื่อรันย้อนหลังแล้วได้ config <b>ของปีนั้น</b> ไม่ใช่ปีปัจจุบัน (ZTAXA_T01 · T07 · T04 · ZTAXB_T02)</li>
         <li><b><code>*999999999</code></b> — ดอกจันแทน prefix A/B/C ของผังบัญชี S/4 → 1 แถวแทน 3 แถว</li>
-        <li><b>flag “Overseas”</b> ใน T024/T025 — node code ซ้ำกันได้ แยกด้วย checkbox</li>
-        <li><b>prefix <code>OS_*</code></b> ใน T028 — แยก manual adjustment ต่างประเทศออกจากของไทยในตารางเดียว</li>
-        <li><b>TAX_INFO</b> — แยกไทย/ต่างประเทศเมื่อ company + profit center + segment ซ้ำกัน (<code>MTJDA_MY</code> · <code>CITTH_MM</code>)</li>
-        <li><b>Tax rate เป็น key ของ <code>ZTAXB_T01</code></b> — เพราะ IBCTC/IBCSVCS เก็บ LCF <b>ตามอัตรา</b> ไม่ใช่ตาม company segment</li>
+        <li><b>flag “Overseas”</b> ใน ZTAXA_T05 / T06 — node code ซ้ำกันได้ แยกด้วย checkbox</li>
+        <li><b>prefix <code>OS_*</code></b> ใน ZTAXA_T03 — แยก manual adjustment ต่างประเทศออกจากของไทยในตารางเดียว</li>
+        <li><b>TAX_INFO</b> — แยกไทย/ต่างประเทศเมื่อ company + profit center + segment ซ้ำกัน (<code>SEG-J_MY</code> · <code>CIT_TH_MM</code>)</li>
+        <li><b>Tax rate เป็น key ของ <code>ZTAXB_T01</code></b> — เพราะ IBC-T/IBC-S เก็บ LCF <b>ตามอัตรา</b> ไม่ใช่ตาม company segment</li>
       </ul>
     </div>
 
@@ -328,7 +328,7 @@
       <details class="ans"><summary>เฉลย</summary><div class="a">ภาษีหลักจาก <b>BSET</b> (ฐาน RFUMSV00) + <b>BKPF/BSEG</b> · Tax ID คู่ค้าจาก <b>LFA1/KNA1</b> → <code>STCD3</code> (นิติบุคคล) / <code>STCD1</code> (บุคคล)</div></details></div>
 
     <div class="ask"><div class="q"><span class="qi">Q7</span>RPT-2 retrofit อะไรจาก ECC บ้าง (ตอบเร็ว 4 ข้อ)?</div>
-      <details class="ans"><summary>เฉลย</summary><div class="a">(1) GL renumber 21500020→<code>A213X025</code> · (2) doc <code>CC</code>→<code>JD/JK</code> · (3) user exit <code>EJVA017</code> (substitute tax code cash-call) retrofit เข้าโปรแกรม · (4) selection +PC(CEPC)/RI-further + output +Alt Ref +VIM scan date (<code>/OPT/VIM_1HEAD</code>) → 36 คอลัมน์</div></details></div>
+      <details class="ans"><summary>เฉลย</summary><div class="a">(1) GL renumber ECC-GL-1 (8 หลัก) → <code>A213X025</code> · (2) doc <code>CC</code>→<code>JD/JK</code> · (3) user exit <code>EJVA017</code> (substitute tax code cash-call) retrofit เข้าโปรแกรม · (4) selection +PC(CEPC)/RI-further + output +Alt Ref +VIM scan date (<code>/OPT/VIM_1HEAD</code>) → 36 คอลัมน์</div></details></div>
 
     <div class="ask"><div class="q"><span class="qi">Q8</span>RPT-2 แปลงเป็นสกุลอะไร ด้วย rate type ใด มาจากตารางไหน?</div>
       <details class="ans"><summary>เฉลย</summary><div class="a">CoCd OM01: LC1 = <b>OMR</b> (3 ทศนิยม) · LC2 = USD · ไม่มี LC3 · exchange rate type ของรายงาน = <code>ZOM</code> (Oman avg daily) จาก <code>T005-KURST</code> → อัตราใน <code>TCURR</code> <span style="color:var(--warn)">(ZOM vs mid ยังเปิด — G10 / C18)</span></div></details></div>

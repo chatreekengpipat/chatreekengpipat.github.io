@@ -679,7 +679,7 @@
 
   /* ---------- Footer ---------- */
   footer {
-    margin-left: max(0px, calc(50vw - var(--content-w) / 2 - var(--rail-w)));
+    margin-left: max(var(--rail-w), calc(50vw - var(--content-w) / 2)); /* clear of the fixed rail, in line with the chapters */
     padding: 2.5rem 4rem;
     max-width: var(--content-w);
     margin-right: auto;
@@ -918,11 +918,73 @@
     .s4arrow { animation: none; }
     .hcp-res { animation: none; }
   }
+
+  /* ---------- Case-study additions: path strip, sub-heads, claims, read-next ---------- */
+  .chapter h3.sub { font-size: 1.15rem; margin: 2.2rem 0 0.5rem; }
+  .path { margin-top: 1.5rem; }
+  .path .wf-step .d { display: block; font-size: 0.8rem; }
+  a.wf-step { display: block; text-decoration: none; color: inherit; transition: border-color 0.2s, background 0.2s; }
+  a.wf-step:hover { border-color: var(--gas); background: rgba(var(--gas-rgb), 0.06); }
+  .wf-step.is-now { border-color: rgba(var(--gas-rgb), 0.6); }
+  .wf-step.is-now .s { color: var(--gold); }
+
+  .claims { list-style: none; margin: 1.3rem 0 0; padding: 0; display: grid; gap: 0.65rem; }
+  .claims li { display: grid; grid-template-columns: 9.4rem 1fr; gap: 0.9rem; align-items: baseline; font-size: 0.95rem; }
+  .claims .tcode { justify-self: start; }
+  @media (max-width: 560px) { .claims li { grid-template-columns: 1fr; gap: 0.3rem; } }
+
+  a.card.nx { display: block; text-decoration: none; color: inherit; transition: border-color 0.2s, background 0.2s; }
+  a.card.nx:hover { border-color: var(--gas); background: rgba(var(--gas-rgb), 0.05); }
+  .nx .k { display: block; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--haze); }
+  .nx h3 { font-size: 1.08rem; margin: 0.45rem 0 0.35rem; color: var(--gas); }
+  .nx p { margin: 0; font-size: 0.92rem; }
+  .nx--wide { grid-column: 1 / -1; }
+
+  /* ---------- Hypothesis matrix (profit-centre filter case) ---------- */
+  .hx { margin-top: 1.4rem; }
+  .hx-k { display: block; font-family: var(--mono); font-weight: 500; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+  .hx-intro { margin: 0.45rem 0 1.1rem; font-size: 0.95rem; }
+  .hx-ctl { display: grid; grid-template-columns: 2fr 3fr; gap: 0.9rem 1.1rem; }
+  @media (max-width: 760px) { .hx-ctl { grid-template-columns: 1fr; } }
+  .hx-lab { display: block; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--haze); margin-bottom: 0.4rem; }
+  .hx-lab--runs { margin-top: 1.1rem; }
+  .hx-ctl > div { display: flex; flex-direction: column; }
+  .hx .seg { margin: 0; flex-wrap: nowrap; flex: 1 1 auto; }
+  .hx .seg button { flex: 1 1 0; min-height: 2.75rem; white-space: normal; line-height: 1.25; font-size: 0.76rem; padding: 0.65rem 0.4rem; }
+  .hx .seg button:focus-visible { outline-offset: -3px; }
+  .hx-runs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+  @media (max-width: 640px) { .hx-runs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .hx-run {
+    font: inherit; text-align: left; cursor: pointer; min-width: 0;
+    color: var(--mist); background: var(--abyss); border: 1px solid var(--steel);
+    border-radius: 10px; padding: 0.6rem 0.7rem;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  .hx-run:hover { border-color: var(--gas); }
+  .hx-run[aria-pressed="true"] { border-color: var(--gas); background: rgba(var(--gas-rgb), 0.09); box-shadow: 0 0 0 1px var(--gas); }
+  .hx-run .n { display: block; font-family: var(--mono); font-weight: 600; font-size: 0.8rem; }
+  .hx-run .r { display: block; font-family: var(--mono); font-size: 0.68rem; line-height: 1.35; margin-top: 0.3rem; }
+  .hx-run.is-ok .r { color: var(--good); }
+  .hx-run.is-bad .r { color: var(--flare); }
+  .hx-sum { font-family: var(--mono); font-size: 0.74rem; color: var(--haze); margin: 0.6rem 0 0; }
+  .hx-out { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed var(--steel); }
+  .hx-table .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hx-table tr.is-sum td { color: var(--haze); }
+  .hx-table tr.is-tot td { font-weight: 600; }
+  .hx-table tr.is-gap.ok td.num { color: var(--good); }
+  .hx-table tr.is-gap.bad td.num { color: var(--flare); }
+  @media (max-width: 560px) { .hx-table th, .hx-table td { padding: 0.5rem 0.4rem; } .hx-table { font-size: 0.86rem; } }
+  .hx-verdict { margin-top: 0.9rem; }
+  .hcp-verdict.bad { background: color-mix(in srgb, var(--flare) 9%, transparent); border: 1px solid color-mix(in srgb, var(--flare) 40%, transparent); }
+  .hcp-verdict.bad .vlabel { color: var(--flare); }
+  .hx-read { margin: 0.9rem 0 0; font-size: 0.95rem; }
+  .hx-read .tcode { margin-right: 0.3rem; }
+  .hx-cap { margin: 0.8rem 0 0; font-size: 0.84rem; }
 </style>
 <meta name="theme-color" content="#0b1525">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/manifest.webmanifest">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Forensic Testing of a Custom Oman VAT Report — SAP FI-Tax + JVA","headline":"Forensic Testing of a Custom Oman VAT Report — SAP FI-Tax + JVA","description":"A case study: taking over a stalled custom Oman VAT report (a clone of SAP RFUMSV00 extended for Joint Venture Accounting cash-calls), reading the ABAP to find its two-data-path architecture, and using hypothesis-matrix testing to find the real defects.","url":"https://chatreekengpipat.github.io/oman-vat-report-case-study.html","image":"https://chatreekengpipat.github.io/photos/og-card.png?v=3","author":{"@type":"Person","name":"Chatree Kengpipat","alternateName":"Cee","url":"https://chatreekengpipat.github.io/","jobTitle":"SAP Functional Consultant (FI/CO)"},"inLanguage":"en"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Forensic Testing of a Custom Oman VAT Report — SAP FI-Tax + JVA","headline":"Forensic Testing of a Custom Oman VAT Report — SAP FI-Tax + JVA","description":"A case study: taking over a stalled custom Oman VAT report (a clone of SAP RFUMSV00 extended for Joint Venture Accounting cash-calls), reading the ABAP to find its two-data-path architecture, and using hypothesis-matrix testing to find the real defects.","url":"https://chatreekengpipat.github.io/oman-vat-report-case-study.html","image":"https://chatreekengpipat.github.io/photos/og-card.png?v=3","author":{"@type":"Person","name":"Chatree Kengpipat","alternateName":"Cee","url":"https://chatreekengpipat.github.io/","jobTitle":"SAP FI-Tax Consultant"},"inLanguage":"en"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chatreekengpipat.github.io/"},{"@type":"ListItem","position":2,"name":"Forensic Testing of a Custom Oman VAT Report — SAP FI-Tax + JVA","item":"https://chatreekengpipat.github.io/oman-vat-report-case-study.html"}]}</script>
 <style id="ck-vt">
 /* ---- Smooth page changes -------------------------------------------------
@@ -988,6 +1050,8 @@
         </div>
         <div class="dd-group">
           <div class="dd-head">SAP FI · General Ledger &amp; Tax · Accenture</div>
+          <a href="sap-tax-machine.html">The Tax Machine — FI-Tax, end to end</a>
+          <a href="sap-expert-track.html">SAP Expert Track — lessons &amp; labs</a>
           <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a>
           <a href="fi-document-simulator.html">FI Document Simulator — tables &amp; columns</a>
           <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a>
@@ -1022,20 +1086,22 @@
 <!-- LEFT NAV RAIL -->
 <nav class="rail" aria-label="Section navigation">
   <a class="rail__brand" href="index.html">← Chatree · Portfolio</a>
-  <div class="rail__title">Custom Oman VAT Report<br><b>Forensic FUT Case Study</b></div>
+  <div class="rail__title">Custom Oman VAT Report<br><b>Forensic Case Study</b></div>
   <ol>
     <li><a class="rail__link" href="#hero" data-spy><span class="num">00</span><span class="name">The case</span></a></li>
     <li><a class="rail__link" href="#situation" data-spy><span class="num">01</span><span class="name">Situation</span></a></li>
     <li><a class="rail__link" href="#evidence" data-spy><span class="num">02</span><span class="name">Knowledge base</span></a></li>
     <li><a class="rail__link" href="#paths" data-spy><span class="num">03</span><span class="name">Two data paths</span></a></li>
     <li><a class="rail__link" href="#splitting" data-spy><span class="num">04</span><span class="name">JVA splitting</span></a></li>
-    <li><a class="rail__link" href="#findings" data-spy><span class="num">05</span><span class="name">Findings register</span></a></li>
+    <li><a class="rail__link" href="#findings" data-spy><span class="num">05</span><span class="name">Unit-test findings</span></a></li>
     <li><a class="rail__link" href="#engineering" data-spy><span class="num">06</span><span class="name">Defect engineering</span></a></li>
     <li><a class="rail__link" href="#human" data-spy><span class="num">07</span><span class="name">The human layer</span></a></li>
-    <li><a class="rail__link" href="#principles" data-spy><span class="num">08</span><span class="name">Principles</span></a></li>
-    <li><a class="rail__link" href="#skills" data-spy><span class="num">09</span><span class="name">Skills &amp; tools</span></a></li>
+    <li><a class="rail__link" href="#filter" data-spy><span class="num">08</span><span class="name">After the pass</span></a></li>
+    <li><a class="rail__link" href="#sit" data-spy><span class="num">09</span><span class="name">Integration test</span></a></li>
+    <li><a class="rail__link" href="#principles" data-spy><span class="num">10</span><span class="name">Principles</span></a></li>
+    <li><a class="rail__link" href="#skills" data-spy><span class="num">11</span><span class="name">Skills &amp; tools</span></a></li>
   </ol>
-  <a class="rail__companion" href="fi-tax-consultant-scope.html">Companion →<br><b>FI Tax · Scope of Work</b></a>
+  <a class="rail__companion" href="sap-tax-machine.html">The whole role →<br><b>The Tax Machine</b></a>
   <a class="rail__back" href="index.html">Back to portfolio →</a>
 </nav>
 
@@ -1051,8 +1117,21 @@
     <h2>I inherited a stalled <span style="color:var(--gas)">custom VAT report</span> and found its real defects by testing it like a forensic experiment.</h2>
 
     <div class="rolestate">
-      <b>Role — SAP FI-Tax Consultant, WRICEF object owner</b> during the Functional Unit Test (FUT) phase of a large S/4HANA implementation for an upstream oil &amp; gas company. <b>The object:</b> the statutory VAT report for the Omani company code — a custom clone of SAP standard report <b>RFUMSV00</b> (Advance Return for Tax on Sales/Purchases), extended to display <b>Joint Venture Accounting (JVA)</b> cash-call transactions that the standard report structurally cannot see. Environment: 3-decimal local currency (<b>OMR</b>), documents posted in <b>USD</b>, a parallel group-currency (LC2) ledger, and quarterly VAT filing where the report's final balance page is the filing basis.
+      <b>Role: SAP FI-Tax Consultant, WRICEF object owner</b>, from the Functional Unit Test (FUT) phase into integration test, on a large S/4HANA implementation for an upstream oil &amp; gas company. <b>The object:</b> the statutory VAT report for the Omani company code — a custom clone of SAP standard report <b>RFUMSV00</b> (Advance Return for Tax on Sales/Purchases), extended to display <b>Joint Venture Accounting (JVA)</b> cash-call transactions that the standard report structurally cannot see. Environment: 3-decimal local currency (<b>OMR</b>), documents posted in <b>USD</b>, a parallel group-currency (LC2) ledger, and quarterly VAT filing where the report's final balance page is the filing basis.
     </div>
+
+    <p>My part is display and test: I design and run the tests, read the ABAP and the configuration to locate a cause, and write the defect with its evidence. The code changes are the developer's.</p>
+
+    <div class="workflow path">
+      <h4>The object so far</h4>
+      <div class="wf-steps">
+        <a class="wf-step" href="#situation"><span class="s">Unit test</span><span class="tc">Inherited, stalled</span><span class="d">The blocker on record was wrong. I rebuilt the facts from the design, the code and the posted documents.</span></a>
+        <a class="wf-step" href="#findings"><span class="s">Unit test</span><span class="tc">Seven findings</span><span class="d">One root cause per ticket, each with expected values computed from posted data.</span></a>
+        <a class="wf-step" href="#filter"><span class="s">End of unit test</span><span class="tc">A total with its own filter</span><span class="d">My lead spotted it. I reproduced it on one document with two rows and checked three fix rounds. Four retests passed.</span></a>
+        <a class="wf-step is-now" href="#sit"><span class="s">Integration · now</span><span class="tc">The pilot scenario</span><span class="d">The first scenario the tax team scripted for itself, and a section of key-user training.</span></a>
+      </div>
+    </div>
+    <p class="note">This page is the close-up of one object. The whole role, from set-up to filing, is told on <a href="sap-tax-machine.html">The Tax Machine</a>.</p>
 
     <div class="grid grid-2" style="margin-top:1.4rem">
       <div class="card"><b class="mono" style="color:var(--gas);font-size:0.72rem;letter-spacing:.1em">01 · READ THE CODE</b><p style="margin:.4rem 0 0">Read the ABAP to uncover a <b>two-data-path architecture</b> — and turned defect hunting into prediction: check every column on both paths before anyone reports it broken.</p></div>
@@ -1066,7 +1145,7 @@
   <section class="chapter" id="situation">
     <div class="eyebrow"><span class="dot"></span>01 · Situation</div>
     <h2>A stalled sign-off, behind the wrong blocker.</h2>
-    <p class="lede">I inherited the object mid-phase from a consultant rolling off the project, with reviewer sign-off stalled behind a vaguely recorded blocker — a "JVA splitting function" — and go-live approaching.</p>
+    <p class="lede">I inherited the object mid-phase from a consultant rolling off the project. Reviewer sign-off was stalled behind a vaguely recorded blocker: a "JVA splitting function".</p>
     <p>The recorded blocker turned out to be wrong. The real defects were elsewhere entirely — invisible until the report was tested systematically. The first job wasn't to fix anything; it was to find out what was actually true.</p>
   </section>
 
@@ -1103,6 +1182,7 @@
       </div>
     </div>
     <p class="note">Recognizing the pattern converted defect hunting from guesswork into <b>prediction</b> — each new column or behaviour could be checked on <b>both paths</b> before anyone reported it broken.</p>
+    <p class="note">The tables named here, and the keys that join them, are mapped in the lesson <a href="lesson-essential-tables.html">The tables behind a document</a>.</p>
   </section>
 
   <!-- 04 JVA SPLITTING -->
@@ -1122,9 +1202,9 @@
 
   <!-- 05 FINDINGS -->
   <section class="chapter" id="findings">
-    <div class="eyebrow"><span class="dot"></span>05 · Findings register</div>
+    <div class="eyebrow"><span class="dot"></span>05 · Unit-test findings</div>
     <h2>What systematic testing surfaced.</h2>
-    <p class="lede">Condensed. Nearly every root cause traces back to the same pattern — a feature built on the standard path and never carried to the custom one.</p>
+    <p class="lede">Seven findings from unit test, condensed. Nearly every root cause traces back to the same pattern: a feature built on the standard path and never carried to the custom one.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Area</th><th>Defect found</th><th>Root cause</th></tr></thead>
@@ -1140,6 +1220,7 @@
       </table>
     </div>
     <p class="note">One earlier suspicion was formally <b>withdrawn</b> after negative testing disproved it — kept visible in the record deliberately: showing what was ruled out is part of the evidence.</p>
+    <p class="note">The register did not end with these seven. One more came at the end of unit test, after the standard cases had passed. It is told in <a href="#filter">After the pass</a>.</p>
   </section>
 
   <!-- 06 DEFECT ENGINEERING -->
@@ -1153,7 +1234,7 @@
       <div class="card"><b>Expected results pre-computed from posted data.</b> Every ticket ships with verification documents and exact expected values, so retest completes in a single run the day the fix lands.</div>
       <div class="card"><b>Guards against predictable wrong fixes</b> written into the ticket itself — e.g. "amounts are already correct OMR; assign the currency key, do <b>not</b> convert again", preventing a double conversion that would corrupt correct values.</div>
       <div class="card"><b>Read from the document, never recalculate.</b> Report values must equal what posting wrote to the ledger; runtime conversion breaks reconciliation with the GL the moment a rate table moves.</div>
-      <div class="card"><b>Evidence discipline.</b> Selection screen captured before every execute; ground truth via <span class="tcode">SE16N</span> / <span class="tcode">FB03</span> before any conclusion; the strongest evidence built as an <b>A/B contrast inside a single artifact</b> — a correct standard line beside the defective custom line, or the same amount present on one balance page and absent on the next.</div>
+      <div class="card"><b>Evidence discipline.</b> Selection screen captured before every execute; ground truth via <span class="tcode">SE16N</span> / <span class="tcode">FB03</span> before any conclusion; the strongest evidence built as an <b>A/B contrast inside a single artifact</b> — a correct standard line beside the defective custom line, or the same amount present on one balance page and absent on the next. The document check itself is written up as a lesson: <a href="lesson-validate-tax-posting.html">Validate Tax Posting, field by field</a>.</div>
       <div class="card"><b>Environment traps codified.</b> <span class="tcode">SE16N</span> shows 3-decimal-currency fields as raw values (a ×10 reading trap, caught by cross-checking arithmetic against <span class="tcode">FB03</span>); update-run mode is never ticked during testing because it permanently stamps the documents.</div>
     </div>
   </section>
@@ -1168,24 +1249,117 @@
       <div class="card"><b>Reframed an invalid comparison.</b> When the developer asked to "compare the behaviour in the standard TCODE", the trap was that cash calls <b>cannot appear in the standard report at all</b> — a naive comparison would show an empty screen and end the discussion. I reframed the valid comparison (the currency-key behaviour the standard applies to every line it outputs), ran the standard baseline, and delivered retest criteria with it.</div>
       <div class="card"><b>Held the line on a statutory defect.</b> A fix initially described as "display beautification" was kept on record as a statutory-currency defect — without confrontation, by anchoring to what the reporting currency means on a VAT filing.</div>
       <div class="card"><b>Scope governance.</b> When two on-hold columns could ride the same code change for free, I requested written reviewer approval before instructing the developer, and delivered them hidden-by-default pending the end user's decision — build-to-spec efficiency without silent scope creep.</div>
-      <div class="card"><b>Took formal ownership</b> of the object at the outgoing consultant's roll-off, including redirecting the development team's future defect and configuration questions to me directly.</div>
+      <div class="card"><b>Took formal ownership</b> of the object when the outgoing consultant left the project, including redirecting the development team's future defect and configuration questions to me directly.</div>
     </div>
   </section>
 
-  <!-- 08 PRINCIPLES -->
+  <!-- 08 AFTER THE PASS -->
+  <section class="chapter" id="filter">
+    <div class="eyebrow"><span class="dot"></span>08 · After the pass</div>
+    <h2>The cases passed. One total still did not add up.</h2>
+    <p class="lede">The report takes a profit-centre filter. With no filter, the list and the totals agree to the third decimal, which is why the standard cases passed. With a filter set, a run printed a total larger than the rows above it.</p>
+    <p>My functional lead spotted this one, at the end of unit test. My part was the one-document reproduction, the exact wording and checking each round of the fix.</p>
+    <p>Before anything went to the developer, the job was to say exactly what was wrong. "The total ignores the filter" was the obvious reading, and it was not true: the total did change with the filter. It <i>was</i> filtered, by a different rule. The list kept a tax line only when that line's own profit centre matched. The total kept the whole document as soon as any one of its lines matched.</p>
+    <p>It rhymes with the two-path pattern: one feature, applied in two places, by two rules.</p>
+
+    <h3 class="sub">One document is enough</h3>
+    <p>A single invoice whose tax is split across two profit centres reproduces it. Two rows, in a currency with three decimals. Set the rule the list follows and the rule the total follows, then read the four runs.</p>
+
+    <div class="card hx" id="hx">
+      <b class="hx-k">Hypothesis matrix · which rule explains the total?</b>
+      <p class="hx-intro">The document has two tax lines: profit centre A with base 1,000.000 and tax 50.000, and profit centre B with base 1,200.000 and tax 60.000. Centre C stands for any profit centre this document does not carry.</p>
+      <div class="hx-ctl">
+        <div role="group" aria-labelledby="hxRowsLab">
+          <span class="hx-lab" id="hxRowsLab">Rule the line items follow</span>
+          <div class="seg" data-k="rows">
+            <button type="button" data-v="line" aria-pressed="true">per split line</button>
+            <button type="button" data-v="doc" aria-pressed="false">whole document</button>
+          </div>
+        </div>
+        <div role="group" aria-labelledby="hxTotLab">
+          <span class="hx-lab" id="hxTotLab">Rule the total follows</span>
+          <div class="seg" data-k="tot">
+            <button type="button" data-v="line" aria-pressed="false">per split line</button>
+            <button type="button" data-v="doc" aria-pressed="true">whole document</button>
+            <button type="button" data-v="none" aria-pressed="false">no filter at all</button>
+          </div>
+        </div>
+      </div>
+      <span class="hx-lab hx-lab--runs" id="hxRunLab">Profit-centre filter · four runs · select one to read it</span>
+      <div class="hx-runs" role="group" aria-labelledby="hxRunLab" data-k="f">
+        <button type="button" class="hx-run is-ok" data-v="none" aria-pressed="false"><span class="n">no filter</span> <span class="r">agrees</span></button>
+        <button type="button" class="hx-run is-bad" data-v="A" aria-pressed="true"><span class="n">centre A</span> <span class="r">total over by 1,200.000</span></button>
+        <button type="button" class="hx-run is-bad" data-v="B" aria-pressed="false"><span class="n">centre B</span> <span class="r">total over by 1,000.000</span></button>
+        <button type="button" class="hx-run is-ok" data-v="C" aria-pressed="false"><span class="n">centre C</span> <span class="r">agrees</span></button>
+      </div>
+      <p class="hx-sum" id="hxSum">2 of 4 runs reconcile under this pair of rules.</p>
+      <div class="hx-out">
+        <div class="table-wrap">
+          <table class="hx-table">
+            <thead><tr><th id="hxCap">Report output · filter centre A</th><th class="num">Tax base</th><th class="num">Tax</th></tr></thead>
+            <tbody id="hxBody">
+              <tr><td>Line item · profit centre A</td><td class="num">1,000.000</td><td class="num">50.000</td></tr>
+              <tr class="is-sum"><td>Rows shown, summed</td><td class="num">1,000.000</td><td class="num">50.000</td></tr>
+              <tr class="is-tot"><td>Total printed</td><td class="num">2,200.000</td><td class="num">110.000</td></tr>
+              <tr class="is-gap bad"><td>Total minus rows</td><td class="num">1,200.000</td><td class="num">60.000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="hcp-verdict bad hx-verdict" id="hxVerdict" role="status"><span class="vlabel">Does not reconcile</span><span id="hxVerdictText">The total carries 1,200.000 of tax base and 60.000 of tax that no row on the list explains.</span></div>
+      </div>
+      <p class="hx-read" id="hxRead"><span class="tcode">observed on screen</span> This pair is the report as it stood. It agrees with no filter and with a centre the document does not carry. It is out by exactly the hidden line on the two runs where the filter cuts through the document.</p>
+      <p class="caption hx-cap">A model of the rule, not the report itself. The amounts are sample values that keep the arithmetic of the one-document reproduction: OMR, three decimals. Document, account and object identifiers are left out.</p>
+    </div>
+
+    <ul class="claims" aria-label="How each claim is known">
+      <li><span class="tcode">observed on screen</span><span>With the filter on one of the two profit centres, the list shows one line and the total still carries both.</span></li>
+      <li><span class="tcode">arithmetic</span><span>In the sample values, 1,000.000 + 1,200.000 = 2,200.000 of tax base and 50.000 + 60.000 = 110.000 of tax. The gap between total and list equals the hidden line on both columns, to the third decimal.</span></li>
+      <li><span class="tcode">inference</span><span>The total keeps a whole document when any one of its lines matches. Of the candidate rules in the matrix, it is the only one that fits every run.</span></li>
+      <li><span class="tcode">observed on screen</span><span>After the last fix round, all four final profit-centre retests passed.</span></li>
+    </ul>
+
+    <h3 class="sub">Why it was worth three rounds</h3>
+    <p>A sister report uses the same total to post the net-VAT clearing, so a wrong total there becomes a wrong posting. The fix had to be identical in both. I checked each round against the standard program and against a baseline from the legacy system, and mapped 44 evidence captures to the runs that produced them.</p>
+
+    <div class="grid grid-2" style="margin-top:1.2rem">
+      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">THE FIX</b><p style="margin:.4rem 0 0">One criterion for both: the developer changed the total to follow the list, split line by split line. It took three rounds, and I checked each one. All four final profit-centre retests passed.</p></div>
+      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">AGREED ALONGSIDE IT</b><p style="margin:.4rem 0 0">For the group-currency columns of a split line: the tax amount is read from the journal per split line, the tax base is shared out by each line's ratio, and the last line takes the rounding.</p></div>
+    </div>
+    <div class="saythis"><b>The move</b>Before raising it, find the smallest document that shows it and the one sentence about it that is exactly true.</div>
+    <p class="note">The same case sits beside four others in the <a href="sap-tax-machine.html#cases">case files on The Tax Machine</a>.</p>
+  </section>
+
+  <!-- 09 INTEGRATION TEST -->
+  <section class="chapter" id="sit">
+    <div class="eyebrow"><span class="dot"></span>09 · Integration test</div>
+    <h2>Unit test proves the object. Integration test proves the process around it.</h2>
+    <p class="lede">The programme is now in integration test, with user acceptance test next. This report is one of five custom tax objects I own through both phases, and it was the first one the tax team wrote its own scenario for.</p>
+    <p class="caption">Current role · public-safe summary. No dates, document numbers or object names. Elsewhere on this site the report carries the neutral code <span class="tcode">TAX-RPT-2</span>.</p>
+
+    <div class="grid grid-2" style="margin-top:1.2rem">
+      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">THE PILOT SCENARIO</b><p style="margin:.4rem 0 0">Part-way through integration test I was asked to work out how the tax team should write its own integration scripts. The result was a script guideline, with this report's scenario as its pilot. Four steps: a cash call is posted, the bank payment follows, the report is run, and the profit-centre extract is taken.</p></div>
+      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">WHAT CHANGES IN THIS PHASE</b><p style="margin:.4rem 0 0">In unit test the question was whether the report reads documents correctly. Here the question is whether the process produces the documents the report expects. The run is step three of four, and it only means something once the cash call and the payment before it have posted the way the business will post them.</p></div>
+      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">KEY-USER TRAINING</b><p style="margin:.4rem 0 0">The report has a section in the indirect-tax course for key users. I built the deck and the quiz for that course and presented this section live: what the output is for first, the screens after, and never a report walked column by column.</p></div>
+      <div class="card"><b class="mono" style="color:var(--gold);font-size:.72rem;letter-spacing:.1em">WHAT THE REPORT IS, AND IS NOT</b><p style="margin:.4rem 0 0">It reads; it posts nothing. The return is prepared from its balance pages, which is why a wrong total matters. Filing itself is outside my scope.</p></div>
+    </div>
+    <p class="note">Integration test is still running, so this chapter has no ending yet. The rest of the phase, with 20+ tax scenarios scripted across four countries and 16 findings logged with their arithmetic, is on <a href="sap-tax-machine.html">The Tax Machine</a>.</p>
+  </section>
+
+  <!-- 10 PRINCIPLES -->
   <section class="chapter" id="principles">
-    <div class="eyebrow"><span class="dot"></span>08 · Principles this burned in</div>
-    <h2>Five rules I now test everything against.</h2>
+    <div class="eyebrow"><span class="dot"></span>10 · Principles this burned in</div>
+    <h2>Six rules I now test everything against.</h2>
     <div class="saythis"><b>Design for difference</b>A positive result that every hypothesis predicts proves nothing — design the run that would come out <i>different</i>.</div>
     <div class="saythis"><b>Null tests</b>A test with nothing to act on is a null test, no matter how clean it looks.</div>
     <div class="saythis"><b>Reports read; they don't fix</b>Wrong posted values are corrected at the source, never masked in the display.</div>
     <div class="saythis"><b>Label every claim</b>Every claim gets a label — observed, arithmetic, code-confirmed, or inference — and the label travels with it.</div>
     <div class="saythis"><b>Retest should cost one run</b>Expected values are ready before the fix is.</div>
+    <div class="saythis"><b>Say exactly what is wrong</b>"Ignores the filter" and "uses a different filter" are two defects with two fixes. The precise sentence is part of the evidence.</div>
   </section>
 
-  <!-- 09 SKILLS -->
+  <!-- 11 SKILLS -->
   <section class="chapter" id="skills">
-    <div class="eyebrow"><span class="dot"></span>09 · Skills &amp; tools demonstrated</div>
+    <div class="eyebrow"><span class="dot"></span>11 · Skills &amp; tools demonstrated</div>
     <h2>What this engagement exercised.</h2>
     <p class="lede">Deep FI-Tax on the SAP data model, JVA, multi-currency, code reading for root cause, and test design that refuses to be fooled by a clean-looking null.</p>
 
@@ -1200,9 +1374,17 @@
         <div class="tcodes"><span class="tcode">3-decimal currencies</span><span class="tcode">document / local / group / report layers</span></div></div>
       <div><div class="mono" style="font-size:.68rem;letter-spacing:.1em;color:var(--haze);margin-bottom:.35rem">TEST DESIGN &amp; DELIVERY</div>
         <div class="tcodes"><span class="tcode">hypothesis matrices</span><span class="tcode">negative testing</span><span class="tcode">null-test detection</span><span class="tcode">single-variable discipline</span><span class="tcode">defect lifecycle · JIRA</span><span class="tcode">evidence-first documentation</span><span class="tcode">bilingual TH/EN stakeholder comms</span></div></div>
+      <div><div class="mono" style="font-size:.68rem;letter-spacing:.1em;color:var(--haze);margin-bottom:.35rem">INTEGRATION TEST &amp; TRAINING</div>
+        <div class="tcodes"><span class="tcode">scenario scripting</span><span class="tcode">minimal reproduction</span><span class="tcode">fix-round checks against a baseline</span><span class="tcode">key-user training</span></div></div>
     </div>
 
-    <p class="note" style="margin-top:1.5rem">Companion reading: <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a> · <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a></p>
+    <h3 class="sub">Where this continues</h3>
+    <div class="grid grid-2">
+      <a class="card nx nx--wide" href="sap-tax-machine.html"><span class="k">Current role · public-safe summary</span><h3>The Tax Machine: FI-Tax, end to end</h3><p>The whole role in order: the seat, the line from set-up to filing, one document in layers, and five case files with their arithmetic. Two of them come from this report.</p></a>
+      <a class="card nx" href="lesson-validate-tax-posting.html"><span class="k">Lesson · illustrative, standard SAP model</span><h3>Validate Tax Posting, field by field</h3><p>The verification method behind every document check on this page, and the evidence format that goes with it.</p></a>
+      <a class="card nx" href="lesson-essential-tables.html"><span class="k">Lesson · illustrative, standard SAP model</span><h3>The tables behind a document</h3><p>The tables this report reads, the ones I query to check it, and the keys that join them.</p></a>
+    </div>
+    <p class="note" style="margin-top:1.5rem">Also: <a href="fi-tax-lab/rpt2-oman-vat.html">this report as a reference page in the FI-Tax Knowledge Lab (Thai)</a> · <a href="sap-expert-track.html">SAP Expert Track: lessons and labs</a> · <a href="fi-tax-consultant-scope.html">FI Tax Consultant — Scope of Work</a> · <a href="finance-functional-module.html">Functional Module of Finance — SAP FI</a></p>
   </section>
 
 </main>
@@ -1210,7 +1392,7 @@
 <footer>
   <div class="foot-inner">
     A personal methodology &amp; positioning page defining the scope of an SAP FI consultant specializing in
-    tax, written for a national-energy-company S/4HANA programme. Independent study material — not affiliated with, endorsed by, or containing confidential material from Accenture, SAP,
+    tax, written for a energy-sector S/4HANA programme. Independent study material — not affiliated with, endorsed by, or containing confidential material from Accenture, SAP,
     or any client. Lifecycle uses the SAP Activate phase model; figures and T-codes are for reference only.
     <div class="sources">Companion: <a href="finance-functional-module.html">SAP FI · GL · Tax essentials</a>.
       Sources: SAP Activate methodology · Thai Revenue Department (rd.go.th) · PwC Thailand Tax Summaries.</div>
@@ -1240,7 +1422,116 @@
 /* scroll progress bar */
 (function(){var bar=document.createElement('div');bar.className='scrollprog';bar.setAttribute('aria-hidden','true');document.body.appendChild(bar);var tick=false;function up(){var hh=document.documentElement.scrollHeight-window.innerHeight,p=hh>0?window.pageYOffset/hh:0;bar.style.transform='scaleX('+Math.min(1,Math.max(0,p))+')';tick=false;}window.addEventListener('scroll',function(){if(!tick){requestAnimationFrame(up);tick=true;}},{passive:true});window.addEventListener('resize',up);up();})();
 </script>
-<script src="search.js?v=13" defer></script>
+<script>
+/* Hypothesis matrix: which rule explains the total?
+   A model of one document with two split tax lines. The amounts are sample
+   values, held as integer thousandths (three-decimal currency) so the sums
+   stay exact. */
+(function () {
+  'use strict';
+  var box = document.getElementById('hx');
+  if (!box) return;
+  var ROWS = [['A', 1000000, 50000], ['B', 1200000, 60000]];
+  var RUNS = [['none', 'no filter'], ['A', 'centre A'], ['B', 'centre B'], ['C', 'centre C']];
+  var st = { rows: 'line', tot: 'doc', f: 'A' };
+  var READ = {
+    'line|doc': ['observed on screen', 'This pair is the report as it stood. It agrees with no filter and with a centre the document does not carry. It is out by exactly the hidden line on the two runs where the filter cuts through the document.'],
+    'line|line': ['observed on screen', 'This pair is the report after the fix: one criterion for list and total, and every run reconciles.'],
+    'line|none': ['inference', 'Ruled out. This is the obvious reading, and the wrong one. If the total ignored the filter, the centre C run would print this document’s total above an empty list. The report dropped such documents from its total, so the total was being filtered.'],
+    'doc|doc': ['arithmetic', 'List and total agree on every run, yet a centre A filter now lists the centre B line as well. Agreement is necessary, not sufficient: both have to answer the question the filter asked.'],
+    'doc|line': ['arithmetic', 'The mirror image. The list shows more than the total carries, and the total is short by the line the filter should have hidden.'],
+    'doc|none': ['arithmetic', 'The list keeps whole documents and the total ignores the filter. They agree whenever the document is selected at all, and part company on centre C.']
+  };
+  function fmt(n) {
+    n = Math.abs(n);
+    var i = String(Math.floor(n / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return i + '.' + ('00' + (n % 1000)).slice(-3);
+  }
+  function pick(f, rule) {
+    if (f === 'none' || rule === 'none') return ROWS.slice();
+    if (rule === 'line') return ROWS.filter(function (r) { return r[0] === f; });
+    return ROWS.some(function (r) { return r[0] === f; }) ? ROWS.slice() : [];
+  }
+  function sum(a, k) { return a.reduce(function (s, r) { return s + r[k]; }, 0); }
+  function run(f) {
+    var shown = pick(f, st.rows), tot = pick(f, st.tot);
+    return { shown: shown, sb: sum(shown, 1), sx: sum(shown, 2), tb: sum(tot, 1), tx: sum(tot, 2) };
+  }
+  function label(f) { for (var i = 0; i < RUNS.length; i++) if (RUNS[i][0] === f) return RUNS[i][1]; return f; }
+  function cell(v) { return '<td class="num">' + v + '</td>'; }
+  function gapCell(g) { return cell(g === 0 ? '0.000' : (g < 0 ? '−' : '') + fmt(g)); }
+  /* the verdict is a live region: only touch its text when it changes */
+  function put(el, t) { if (el.textContent !== t) el.textContent = t; }
+
+  var body = document.getElementById('hxBody'), cap = document.getElementById('hxCap'),
+      verdict = document.getElementById('hxVerdict'), vtext = document.getElementById('hxVerdictText'),
+      sumEl = document.getElementById('hxSum'), read = document.getElementById('hxRead');
+
+  function draw() {
+    var ok = 0;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (grp) {
+      var k = grp.getAttribute('data-k');
+      Array.prototype.forEach.call(grp.querySelectorAll('button'), function (b) {
+        var v = b.getAttribute('data-v');
+        b.setAttribute('aria-pressed', st[k] === v ? 'true' : 'false');
+        if (k !== 'f') return;
+        var r = run(v), g = r.tb - r.sb;
+        if (g === 0) ok++;
+        b.classList.toggle('is-ok', g === 0);
+        b.classList.toggle('is-bad', g !== 0);
+        b.querySelector('.r').textContent = g === 0 ? 'agrees' : (g > 0 ? 'total over by ' : 'total short by ') + fmt(g);
+      });
+    });
+    sumEl.textContent = ok + ' of 4 runs reconcile under this pair of rules.';
+
+    var r = run(st.f), gb = r.tb - r.sb, gx = r.tx - r.sx, good = gb === 0 && gx === 0;
+    cap.textContent = 'Report output · ' + (st.f === 'none' ? 'no filter' : 'filter ' + label(st.f));
+    body.innerHTML =
+      (r.shown.length ? r.shown.map(function (x) {
+        return '<tr><td>Line item · profit centre ' + x[0] + '</td>' + cell(fmt(x[1])) + cell(fmt(x[2])) + '</tr>';
+      }).join('') : '<tr><td>No line items</td>' + cell('–') + cell('–') + '</tr>') +
+      '<tr class="is-sum"><td>Rows shown, summed</td>' + cell(fmt(r.sb)) + cell(fmt(r.sx)) + '</tr>' +
+      '<tr class="is-tot"><td>Total printed</td>' + cell(fmt(r.tb)) + cell(fmt(r.tx)) + '</tr>' +
+      '<tr class="is-gap ' + (good ? 'ok' : 'bad') + '"><td>Total minus rows</td>' + gapCell(gb) + gapCell(gx) + '</tr>';
+
+    verdict.className = 'hcp-verdict hx-verdict ' + (good ? 'ok' : 'bad');
+    put(verdict.querySelector('.vlabel'), good ? 'Reconciles' : 'Does not reconcile');
+    put(vtext, good
+      ? (r.shown.length ? 'The total equals the rows shown, on both columns.' : 'Nothing is selected, so nothing is listed and nothing is totalled.')
+      : (gb > 0 ? 'The total carries ' + fmt(gb) + ' of tax base and ' + fmt(gx) + ' of tax that no row on the list explains.'
+                : 'The list shows ' + fmt(gb) + ' of tax base and ' + fmt(gx) + ' of tax that the total leaves out.'));
+
+    var t = READ[st.rows + '|' + st.tot];
+    read.innerHTML = '<span class="tcode">' + t[0] + '</span> ' + t[1];
+  }
+
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-v]') : null;
+    if (!b || !box.contains(b)) return;
+    st[b.parentNode.getAttribute('data-k')] = b.getAttribute('data-v');
+    draw();
+  });
+  draw();
+})();
+
+/* Keep the active chapter in view inside the rail: the rail is a horizontal
+   strip on small screens and can scroll vertically on short desktop windows.
+   Instant scroll, so there is nothing to switch off for reduced motion. */
+(function () {
+  'use strict';
+  var rail = document.querySelector('.rail'), ol = rail && rail.querySelector('ol');
+  if (!ol || !('MutationObserver' in window)) return;
+  function show(a) {
+    var ar = a.getBoundingClientRect(), or = ol.getBoundingClientRect(), rr = rail.getBoundingClientRect();
+    if (ol.scrollWidth > ol.clientWidth) ol.scrollLeft += (ar.left + ar.width / 2) - (or.left + or.width / 2);
+    else if (rail.scrollHeight > rail.clientHeight && (ar.top < rr.top || ar.bottom > rr.bottom)) rail.scrollTop += (ar.top + ar.height / 2) - (rr.top + rr.height / 2);
+  }
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) { if (m.target.classList && m.target.classList.contains('is-active')) show(m.target); });
+  }).observe(ol, { attributes: true, attributeFilter: ['class'], subtree: true });
+})();
+</script>
+<script src="search.js?v=14" defer></script>
 <script src="fx-flow.js?v=7" defer></script>
 <script src="fx-depth.js?v=1" defer></script>
 </body>

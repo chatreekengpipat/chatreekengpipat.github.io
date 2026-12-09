@@ -7,6 +7,8 @@
    what breaks if it fails.
    Object codes are the neutral codes of the FI-Tax Knowledge Lab
    (anonymized); SAP standard objects keep their real names.
+   Client-configured values (document types, output groups, rate
+   types, batch times) are described by what they do, not by code.
    No data leaves the browser. Without JS a static outline shows.
    ============================================================ */
 (function () {
@@ -18,10 +20,17 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   var LAB = 'fi-tax-lab/';
+  /* lessons of the SAP Expert Track that explain a node in standard-SAP terms: [href, label] */
+  var LESSON = {
+    codes: ['lesson-tax-foundations.html', 'Tax codes, withholding codes, business places'],
+    lc: ['lesson-three-currencies.html', 'LC1, LC2, LC3 and the WHT FX adjustment'],
+    seg: ['lesson-segment-derivation.html', 'How a line gets its segment'],
+    check: ['lesson-validate-tax-posting.html', 'Validate Tax Posting, field by field']
+  };
   var LANES = [
     { n: '01', t: 'Set up', s: 'once, before go-live' },
     { n: '02', t: 'Post', s: 'every day' },
-    { n: '03', t: 'Adjust', s: '10:00 batch · month-end' },
+    { n: '03', t: 'Adjust', s: 'daily batches · after payment' },
     { n: '04', t: 'Report', s: 'month-end' },
     { n: '05', t: 'Output', s: 'forms · files · controls' },
     { n: '06', t: 'File & hand over', s: 'by the 7th · 15th · 23rd' }
@@ -34,23 +43,23 @@
       rw: 'BP · LFBW · DFKKBPTAXNUM · BSEC', risk: 'No WHT code on the vendor → no WHT at payment. Payee read from the wrong place → the certificate and the filed return name different people.', href: LAB + 'frm1-wht-attachment.html' },
     { id: 'cfg-wht', lane: 0, kind: 'cfg', code: 'CONFIG', t: 'Extended WHT types & codes', when: 'Set up once',
       does: 'The WHT type decides when tax is taken (invoice or payment) and on what base; the WHT code carries the rate, the recipient type (PND3 / 53 / 54) and the income type.',
-      rw: 'T059P (types) · T059Z (codes)', risk: 'A missing recipient type or a wrong rate flows into every WHT report, attachment, text file and certificate.', href: LAB + 'wht.html#codes' },
+      rw: 'T059P (types) · T059Z (codes)', risk: 'A missing recipient type or a wrong rate flows into every WHT report, attachment, text file and certificate.', href: LAB + 'wht.html#codes', lesson: LESSON.codes },
     { id: 'cfg-lc', lane: 0, kind: 'wricef', code: 'GL-ENH-1', t: 'Three local currencies LC1 · LC2 · LC3', when: 'Set up once · runs on every posting',
-      does: 'Every Thai document is valued in THB, USD and a third currency whose rate depends on the segment. The line type decides the rate and the date (input VAT: rate B of the day before).',
-      rw: 'ACDOCA · HSL / KSL / OSL', risk: 'Rate rule wrong → the three currencies do not balance and realized-FX lines appear where they should not.', href: LAB + 'doc-verification.html#lc' },
+      does: 'Every Thai document is valued in THB, USD and a third currency whose rate depends on the segment. The line type decides the rate type and the date (input VAT takes its own rate type, dated the day before).',
+      rw: 'ACDOCA · HSL / KSL / OSL', risk: 'Rate rule wrong → the three currencies do not balance and realized-FX lines appear where they should not.', href: LAB + 'doc-verification.html#lc', lesson: LESSON.lc },
     { id: 'cfg-seg', lane: 0, kind: 'wricef', code: 'TAX-ENH-4', t: 'Segment derivation (= tax regime)', when: 'Set up once · runs on every posting',
       does: 'A substitution derives the segment on every line from G/L, cost center and profit center. The segment is the tax regime and decides the LC3 rate.',
-      rw: 'Substitution rules → ACDOCA-SEGMENT', risk: 'Wrong segment → wrong LC3 amount, and the line lands in the wrong regime’s tax report.', href: LAB + 'doc-verification.html#segment' },
+      rw: 'Substitution rules → ACDOCA-SEGMENT', risk: 'Wrong segment → wrong LC3 amount, and the line lands in the wrong regime’s tax report.', href: LAB + 'doc-verification.html#segment', lesson: LESSON.seg },
     { id: 'cfg-proc', lane: 0, kind: 'cfg', code: 'CONFIG', t: 'Tax procedure, tax codes & accounts', when: 'Set up once',
       does: 'The country tax procedure holds the tax codes; each code has a rate and an account key, and the key points at a G/L account. A Thai purchase code can park VAT in a deferred (not yet claimable) account.',
-      rw: 'FTXP · OB40 · T007A', risk: 'Wrong rate or account → every invoice posts the wrong VAT and the VAT report inherits it.', href: LAB + 'indirect-tax.html#codes' },
+      rw: 'FTXP · OB40 · T007A', risk: 'Wrong rate or account → every invoice posts the wrong VAT and the VAT report inherits it.', href: LAB + 'indirect-tax.html#codes', lesson: LESSON.codes },
     /* 02 post */
     { id: 'tx-pay', lane: 1, kind: 'std', code: 'F110 · F-53', t: 'Payment with WHT', when: 'Payment day',
       does: 'The payment clears the invoice and withholds tax: the bank pays the net, WHT payable is created and WITH_ITEM stores base, tax and recipient type.',
-      rw: 'writes ACDOCA (WIT line) · WITH_ITEM · BSAK', risk: 'WITH_ITEM not updated with the G/L amount → every WHT output reads the wrong figure.', href: 'fi-document-simulator.html' },
+      rw: 'writes ACDOCA (WIT line) · WITH_ITEM · BSAK', risk: 'WITH_ITEM not updated with the G/L amount → every WHT output reads the wrong figure.', href: 'fi-document-simulator.html', lesson: LESSON.check },
     { id: 'tx-inv', lane: 1, kind: 'std', code: 'FB60 · MIRO', t: 'Vendor invoice', when: 'Invoice day',
       does: 'Expense, VAT and the vendor line post as one document; business place, tax code and segment sit on every line.',
-      rw: 'writes BKPF · ACDOCA · BSET', risk: 'Missing business place or tax code → the line never reaches the VAT report or PP36.', href: 'fi-document-simulator.html' },
+      rw: 'writes BKPF · ACDOCA · BSET', risk: 'Missing business place or tax code → the line never reaches the VAT report or PP36.', href: 'fi-document-simulator.html', lesson: LESSON.check },
     { id: 'tx-ar', lane: 1, kind: 'std', code: 'VF01 · F-28', t: 'Customer billing & receipt', when: 'Billing / receipt day',
       does: 'Billing posts revenue and output VAT. For services VAT is due when the customer pays, so it waits in a deferred output-VAT account.',
       rw: 'writes ACDOCA · BSET', risk: 'Receipt split wrong → deferred VAT released in the wrong month.', href: 'fi-document-simulator.html' },
@@ -58,18 +67,18 @@
       does: 'Partners are billed by an uploaded cash call. The document has partner lines but no tax line, so a substitution adds the tax code the Oman VAT report needs.',
       rw: 'writes BSEG · ACDOCA (no BSET)', risk: 'Tax code not substituted → the cash call is missing from the Oman return; the clearing document must NOT get it.', href: LAB + 'rpt2-oman-vat.html#jva' },
     /* 03 adjust */
-    { id: 'en-whtfx', lane: 2, kind: 'wricef', code: 'TAX-ENH-2', t: 'WHT FX adjustment', when: 'Next day · 10:00 batch',
-      does: 'G/L books WHT at the posting-date rate; the Revenue Department wants the Bank of Thailand rate of the previous business day (T-1 paper, T-2 e-WHT). The batch re-rates WHT on foreign-currency payments.',
-      rw: 'reads WITH_ITEM · posts doc type SW', risk: 'Not run yet → the reconciliation’s FX-adjustment column is empty. Run order, not a bug.', href: LAB + 'wht.html#fx' },
+    { id: 'en-whtfx', lane: 2, kind: 'wricef', code: 'TAX-ENH-2', t: 'WHT FX adjustment', when: 'Next day · batch',
+      does: 'G/L books WHT at the posting-date rate; the return needs a Bank of Thailand rate tied to the payment: the previous business day for a paper certificate, while e-WHT follows its own rate date. The batch re-rates WHT on foreign-currency payments.',
+      rw: 'reads WITH_ITEM · posts an adjustment document of its own', risk: 'Not run yet → the reconciliation’s FX-adjustment column is empty. Run order, not a bug.', href: LAB + 'wht.html#fx', lesson: LESSON.lc },
     { id: 'en-defin', lane: 2, kind: 'wricef', code: 'TAX-ENH-8', t: 'Deferred input VAT → input VAT', when: 'Daily',
       does: 'Once the vendor is paid and the tax invoice is in, the deferred input VAT moves to claimable input VAT.',
-      rw: 'posts doc type ST', risk: 'ST in the wrong period → input VAT claimed in the wrong PP30 month.', href: LAB + 'indirect-tax.html#deferred' },
-    { id: 'en-v36', lane: 2, kind: 'wricef', code: 'TAX-ENH-3', t: 'VAT36 liability (self-assessment)', when: 'After month-end',
-      does: 'Self-assesses 7% VAT on services bought from abroad for PP36, and records the same amount as input VAT to claim in a later PP30.',
-      rw: 'reads paid foreign invoices · posts doc type SA', risk: 'Not run yet → the VAT36 document number in the reconciliation is empty and PP36 has nothing to file.', href: LAB + 'indirect-tax.html#vat36' },
+      rw: 'posts a deferred-tax transfer document', risk: 'Transfer posted in the wrong period → input VAT claimed in the wrong PP30 month.', href: LAB + 'indirect-tax.html#deferred' },
+    { id: 'en-v36', lane: 2, kind: 'wricef', code: 'TAX-ENH-3', t: 'VAT36 liability (self-assessment)', when: 'After payment',
+      does: 'Once a foreign service invoice is paid, self-assesses 7% VAT on it for PP36 and records the same amount as input VAT to claim in a later PP30.',
+      rw: 'reads paid foreign invoices · posts its own liability document', risk: 'Not run yet → the VAT36 document number in the reconciliation is empty and PP36 has nothing to file.', href: LAB + 'indirect-tax.html#vat36' },
     { id: 'en-defout', lane: 2, kind: 'wricef', code: 'AR-ENH-1', t: 'Deferred output VAT → output VAT', when: 'Batch, on receipt',
       does: 'When the customer pays, deferred output VAT becomes due.',
-      rw: 'posts doc type D2', risk: 'Not run → output VAT is short in the month’s VAT report.', href: LAB + 'indirect-tax.html#deferred' },
+      rw: 'posts a deferred-tax transfer document', risk: 'Not run → output VAT is short in the month’s VAT report.', href: LAB + 'indirect-tax.html#deferred' },
     /* 04 report */
     { id: 'rp-wht', lane: 3, kind: 'wricef', code: 'WHT ENGINE', t: 'One WHT reporting engine', when: 'Month-end',
       does: 'An enhanced copy of the standard generic WHT report (RFIDYYWT). One selection screen serves every WHT output; the output group decides whether you get a certificate, an attachment, a text file or the reconciliation.',
@@ -78,20 +87,20 @@
       does: 'The country WHT report the Myanmar certificate reads from (document, LC1 and LC2 amounts).',
       rw: 'reads WITH_ITEM', risk: 'A change here ripples straight into the certificate.', href: LAB + 'frm2-mm-wht-certificate.html' },
     { id: 'rp-vat', lane: 3, kind: 'wricef', code: 'TAX-RPT-6', t: 'VAT report + net VAT clearing', when: 'Month-end',
-      does: 'Lists output and input VAT for PP30 (including the ST and D2 documents) and clears them against each other into net VAT payable.',
-      rw: 'reads BSET · posts doc type SO', risk: 'Run before ST / D2 are complete → PP30 is short.', href: LAB + 'indirect-tax.html#objects' },
+      does: 'Lists output and input VAT for PP30 (including the deferred-VAT transfer documents) and clears them against each other into net VAT payable.',
+      rw: 'reads BSET · posts the clearing document', risk: 'Run before the deferred-VAT transfers are complete → PP30 is short.', href: LAB + 'indirect-tax.html#objects' },
     { id: 'rp-oman', lane: 3, kind: 'wricef', own: 1, code: 'TAX-RPT-2', t: 'Oman VAT report incl. cash calls', when: 'Monthly',
       does: 'A custom copy of the standard VAT report (RFUMSV00) with two data paths: standard documents through BSET, JV cash calls through BSEG + ACDOCA. Profit-center and recovery-indicator filters on top.',
       rw: 'reads BKPF ⋈ BSET · BSEG ⋈ ACDOCA', risk: 'A fix on one data path misses the other; with a profit-center filter, the total must still equal the lines shown.', href: 'oman-vat-report-case-study.html' },
     /* 05 output */
     { id: 'out-50', lane: 4, kind: 'wricef', code: 'TAX-FRM-3', t: '50 Tawi certificate + PND54 form', when: 'With payment / month-end',
-      does: 'Output group AP1 of the engine: the certificate the payee receives, and the PND54 form.',
+      does: 'Its own output group of the engine: the certificate the payee receives, and the PND54 form.',
       rw: 'reads WITH_ITEM', risk: 'Base or payee different from the attachment → the payee’s certificate does not match the filed return.', href: LAB + 'wht.html#outputs' },
     { id: 'out-att', lane: 4, kind: 'wricef', own: 1, code: 'TAX-FRM-1', t: 'PND3 / 53 / 54 attachment (PDF)', when: 'Month-end',
-      does: 'Output group R03: one line per payee; one attachment per profit center when none is selected; payee tax ID from the business partner.',
+      does: 'Its own output group: one line per payee; one attachment per profit center when none is selected; payee tax ID from the business partner.',
       rw: 'reads ACDOCA (WIT) → WITH_ITEM', risk: 'Alternative payee printed from the BP instead of the document → name differs from the 50 Tawi.', href: LAB + 'frm1-wht-attachment.html' },
     { id: 'out-txt', lane: 4, kind: 'wricef', own: 1, code: 'TAX-ENH-1', t: 'RD e-filing text files', when: 'Month-end',
-      does: 'Output groups E01–E04: DMEE format trees build the Revenue Department upload files for PND1 / 2 / 3 / 53, split by business place.',
+      does: 'One output group per file: DMEE format trees build the Revenue Department upload files for PND1 / 2 / 3 / 53, split by business place.',
       rw: 'reads WITH_ITEM · ADRC (address)', risk: 'Missing sub-district in the address → the RD rejects the file.', href: LAB + 'enh1-rd-text-files.html' },
     { id: 'out-recon', lane: 4, kind: 'wricef', own: 1, code: 'TAX-RPT-1', t: 'PND54 ↔ VAT36 reconciliation', when: 'Month-end',
       does: 'One row per WHT line: the PND54 side next to the matching VAT36 side in THB, with profit center and recovery indicator, so Tax can reconcile both returns before filing.',
@@ -137,27 +146,27 @@
     { id: 'A', label: 'A · Thai vendor · WHT 3%', steps: [
       { when: 'Set up once', n: ['cfg-bp', 'cfg-wht', 'cfg-seg', 'cfg-proc'], say: 'Before the first invoice: the vendor’s business partner carries WHT type + code (PND53, 3%, deducted at payment) and its tax ID; the purchase tax code parks VAT in a deferred input-VAT account; the segment substitution is active.' },
       { when: 'Day 1 · invoice', n: ['tx-inv'], say: 'Invoice 100,000 + VAT 7,000 → Dr expense 100,000 · Dr deferred input VAT 7,000 / Cr vendor 107,000. Business place, tax code and segment land on every line.' },
-      { when: 'Day 15 · payment run', n: ['tx-pay'], say: 'Dr vendor 107,000 / Cr bank 104,000 · Cr WHT payable 3,000. WITH_ITEM stores base 100,000, tax 3,000 and recipient type 53.' },
-      { when: 'Day 15', n: ['en-defin'], say: 'Paid, tax invoice in hand → the VAT becomes claimable: Dr input VAT 7,000 / Cr deferred input VAT 7,000 (doc ST).' },
+      { when: 'Day 15 · payment run', n: ['tx-pay'], say: 'Dr vendor 107,000 / Cr bank 104,000 · Cr WHT payable 3,000. WITH_ITEM stores base 100,000, tax 3,000 and the PND53 recipient type.' },
+      { when: 'Day 15', n: ['en-defin'], say: 'Paid, tax invoice in hand → the VAT becomes claimable: Dr input VAT 7,000 / Cr deferred input VAT 7,000, on a transfer document of its own.' },
       { when: 'Month-end', n: ['rp-wht', 'out-att', 'out-txt', 'out-50'], say: 'One engine, three outputs from the same rows: the PND53 attachment, the RD text file and the 50 Tawi. They agree by construction — and a selection bug breaks all three together.' },
-      { when: 'Month-end', n: ['rp-vat', 'out-drc'], say: 'The VAT report picks up the ST document as input VAT and clears output against input into net VAT payable (doc SO); DRC builds the PP30 file.' },
+      { when: 'Month-end', n: ['rp-vat', 'out-drc'], say: 'The VAT report picks up the transfer document as input VAT and clears output against input into net VAT payable; DRC builds the PP30 file.' },
       { when: 'By the 7th · 15th', n: ['fl-payee', 'fl-pnd', 'fl-pp30'], say: 'PND53 by the 7th (e-filing 15th), PP30 by the 15th (e-filing 23rd), 50 Tawi to the vendor. Control: PND53 total = G/L = Σ 50 Tawi.' }
     ] },
     { id: 'B', label: 'B · Foreign service · PND54 + VAT36', steps: [
       { when: 'Set up once', n: ['cfg-bp', 'cfg-wht', 'cfg-lc'], say: 'Overseas vendor: WHT code for PND54 (15%; a tax treaty may lower it), paid in USD. Every line is valued in THB, USD and LC3.' },
       { when: 'Day 1 · invoice', n: ['tx-inv'], say: 'USD invoice with no Thai VAT on it: Dr service expense / Cr vendor, in three currencies.' },
       { when: 'Day 20 · payment', n: ['tx-pay'], say: 'WHT 15% withheld; G/L books it at the posting-date rate.' },
-      { when: 'Day 21 · 10:00', n: ['en-whtfx'], say: 'The Revenue Department wants the Bank of Thailand rate of the previous business day (T-1; T-2 for e-WHT). The batch re-rates the WHT in THB and posts doc SW.' },
-      { when: 'After month-end', n: ['en-v36'], say: 'Self-assess 7% VAT on the service for PP36 (doc SA) — the same amount becomes input VAT for a later PP30.' },
+      { when: 'Day 21 · batch', n: ['en-whtfx'], say: 'For a paper certificate the return needs the Bank of Thailand rate of the previous business day; e-WHT follows its own rate date. The batch re-rates the WHT in THB and posts an adjustment document of its own.' },
+      { when: 'After payment', n: ['en-v36'], say: 'The invoice is paid, so the program self-assesses 7% VAT on the service for PP36 and posts the liability. The same amount becomes input VAT for a later PP30.' },
       { when: 'Month-end', n: ['rp-wht', 'out-50', 'out-recon', 'out-pp36'], say: 'Engine → PND54 form and 50 Tawi. The reconciliation puts PND54 and VAT36 side by side in THB; its FX and VAT36 columns are filled only because ENH-2 and ENH-3 ran first.' },
       { when: 'By the 7th · 15th', n: ['fl-payee', 'fl-pnd', 'fl-pp36'], say: 'PND54 and PP36 filed by the 7th (e-filing 15th); the certificate goes to the overseas vendor.' }
     ] },
     { id: 'C', label: 'C · Sales & purchases · PP30', steps: [
       { when: 'Set up once', n: ['cfg-seg', 'cfg-proc'], say: 'Output tax codes; service VAT is due on receipt, so billing posts it to deferred output VAT first.' },
       { when: 'Day 1 · billing', n: ['tx-ar'], say: 'Billing: Dr customer / Cr revenue · Cr deferred output VAT.' },
-      { when: 'On receipt', n: ['en-defout'], say: 'The customer pays → deferred output VAT becomes due (doc D2).' },
-      { when: 'During the month', n: ['tx-inv', 'en-defin'], say: 'Purchases: input VAT becomes claimable through ST once paid (thread A), or posts directly.' },
-      { when: 'Month-end', n: ['rp-vat'], say: 'VAT report: output VAT (incl. D2) against input VAT (incl. ST), cleared into net VAT payable (doc SO). It must run after ST and D2 are complete.' },
+      { when: 'On receipt', n: ['en-defout'], say: 'The customer pays → deferred output VAT becomes due, on a deferred-tax document of its own.' },
+      { when: 'During the month', n: ['tx-inv', 'en-defin'], say: 'Purchases: input VAT becomes claimable through the deferred-VAT transfer once paid (thread A), or posts directly.' },
+      { when: 'Month-end', n: ['rp-vat'], say: 'VAT report: output VAT against input VAT, both including the deferred-VAT transfers, cleared into net VAT payable. It must run after those transfers are complete.' },
       { when: 'Month-end', n: ['out-drc'], say: 'DRC builds the PP30 e-filing text file.' },
       { when: 'By the 15th · 23rd', n: ['fl-pp30'], say: 'PP30 filed and net VAT paid by the 15th (e-filing 23rd).' }
     ] },
@@ -212,7 +221,7 @@
       '<svg class="tf-pulses" aria-hidden="true"></svg>' +
     '</div></div>' +
     '<div class="tf-panel" aria-live="polite"></div>' +
-    '<div class="tf-legend"><span><i class="lg-cfg"></i>Set-up</span><span><i class="lg-std"></i>Standard SAP</span><span><i class="lg-wricef"></i>Custom WRICEF</span><span><i class="lg-file"></i>Deadline</span><span><b>★</b> objects I owned</span><span class="tf-legend-hint">Click any box · its inputs light amber, its consumers blue</span></div>';
+    '<div class="tf-legend"><span><i class="lg-cfg"></i>Set-up</span><span><i class="lg-std"></i>Standard SAP</span><span><i class="lg-wricef"></i>Custom WRICEF</span><span><i class="lg-file"></i>Deadline</span><span><b>★</b> objects I own</span><span class="tf-legend-hint">Click any box · its inputs light amber, its consumers blue</span></div>';
   root.appendChild(app);
   var $ = function (s) { return app.querySelector(s); };
   var map = $('.tf-map'), svgE = $('.tf-edges'), svgP = $('.tf-pulses'), panel = $('.tf-panel'), clock = $('.tf-clock'), dots = $('.tf-dots'), playBtn = $('[data-a="play"]');
@@ -350,13 +359,14 @@
     var chips = function (list, cls) { return list.length ? list.map(function (x) { return '<button type="button" class="tf-chip ' + cls + '" data-pick="' + x + '">' + esc(byId[x].code) + ' · ' + esc(byId[x].t) + '</button>'; }).join('') : '<span class="tf-none">— nothing; this is where the chain ' + (cls === 'u' ? 'starts' : 'ends') + '</span>'; };
     var dnList = Object.keys(dn);
     panel.innerHTML =
-      '<div class="tf-k">' + esc(KIND[n.kind]) + (n.own ? ' · <span class="tf-ownk">★ object I owned' + (n.own === 2 ? ' (scope to be confirmed)' : '') + '</span>' : '') + ' · ' + esc(n.when) + '</div>' +
+      '<div class="tf-k">' + esc(KIND[n.kind]) + (n.own ? ' · <span class="tf-ownk">★ object I own' + (n.own === 2 ? ' (scope to be confirmed)' : '') + '</span>' : '') + ' · ' + esc(n.when) + '</div>' +
       '<h3><span class="tf-code2">' + esc(n.code) + '</span> ' + esc(n.t) + '</h3>' +
       '<div class="tf-cols"><div><b>What it does</b><p>' + esc(n.does) + '</p></div><div><b>Reads / writes</b><p class="pg-mono">' + esc(n.rw) + '</p></div><div><b>If it is missing or wrong</b><p>' + esc(n.risk) + '</p></div></div>' +
       '<div class="tf-rel"><div><b class="u">⬅ Fed by (upstream)</b><div class="tf-chips">' + chips(n.up, 'u') + '</div></div><div><b class="dd">Feeds (downstream) ➡</b><div class="tf-chips">' + chips(n.dn, 'dd') + '</div></div></div>' +
       (S.fail ? '<p class="tf-failnote">⚡ If <b>' + esc(n.code) + '</b> fails, <b>' + dnList.length + '</b> downstream object' + (dnList.length === 1 ? '' : 's') + ' inherit the error' + (dnList.length ? ': ' + dnList.map(function (x) { return esc(byId[x].kind === 'file' ? byId[x].t : byId[x].code); }).join(' · ') : '') + '.</p>' : '') +
       '<div class="tf-act"><button type="button" class="pg-btn' + (S.fail ? '' : ' ghost') + '" data-a="fail" aria-pressed="' + S.fail + '">⚡ What breaks if this fails?</button>' +
       (n.href ? '<a class="pg-btn ghost" href="' + esc(n.href) + '">Open the detail →</a>' : '') +
+      (n.lesson ? '<a class="pg-btn ghost" href="' + esc(n.lesson[0]) + '">Lesson: ' + esc(n.lesson[1]) + ' →</a>' : '') +
       '<button type="button" class="pg-btn ghost" data-a="back">↩ Back to thread ' + S.th + '</button></div>';
   }
 
