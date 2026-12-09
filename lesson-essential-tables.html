@@ -133,7 +133,7 @@
       <span class="xt-chip is-gold">~30 min · 3 labs</span>
     </div>
     <h1 class="xt-h1">Trace any number on a tax report back to the row that produced it, <em>with display access and nothing else.</em></h1>
-    <p class="xt-lede">When a tax report disagrees with the ledger, I do not start with the program. I ask which table the report reads, work out what that table should hold, then read it myself in <code class="tk">SE16N</code>. This lesson is the data model I work from: my own field guide to the tables behind an FI document, rebuilt as labs. Everything in it is display only, which is all a functional tester is allowed and all the method needs.</p>
+    <p class="xt-lede">When a tax report disagrees with the ledger, I do not start with the program. I ask which table the report reads, work out what that table should hold, then read it myself in <code class="tk">SE16N</code>. This is my own field guide to the tables behind an FI document, rebuilt as labs. All of it is display only: what a functional tester is allowed, and all the method needs.</p>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · Tax · data model</dd></div>
       <div><dt>Transactions</dt><dd>SE16N · FB03 · F1 Technical Information</dd></div>
@@ -233,7 +233,7 @@
 <article class="xt-sec" id="names" aria-labelledby="names-h">
   <span class="xt-tag">Reading the names</span>
   <h2 class="xt-h2" id="names-h">Table names look like noise until you see the pattern. <em>Then BSAK reads like a sentence.</em></h2>
-  <p class="xt-p">SAP ships far more tables than anyone can learn. I need roughly 150 of them, and more than their names I need to know how they join. Every table answers one of three questions, and a report is a join across the three layers.</p>
+  <p class="xt-p">I need roughly 150 tables, and more than their names I need to know how they join. Every table answers one of three questions, and a report is a join across the three layers.</p>
   <div class="xt-grid">
     <div class="xt-card"><span class="k">Who or what</span><h3>Master data</h3><p><code class="tk is-t">LFA1</code> <code class="tk is-t">LFBW</code> <code class="tk is-t">BUT000</code> <code class="tk is-t">CSKS</code>. The vendor, the partner, the cost centre. A wrong value here repeats on every document.</p></div>
     <div class="xt-card"><span class="k">What happened</span><h3>Transaction data</h3><p><code class="tk is-t">BKPF</code> <code class="tk is-t">BSEG</code> <code class="tk is-t">BSET</code> <code class="tk is-t">WITH_ITEM</code> <code class="tk is-t">ACDOCA</code>. Written by a posting, one document at a time.</p></div>
@@ -282,7 +282,7 @@
     <li><code>DMBTR</code><i>Betrag Hauswährung</i><span>amount, local currency</span></li>
   </ul>
   <div class="et-two">
-    <div class="xt-box"><b>S/4HANA</b><code>BSIK</code>, <code>BSAK</code>, <code>BSID</code>, <code>BSAD</code>, <code>BSIS</code> and <code>BSAS</code> are now compatibility views over the universal journal. SE16N on <code>BSAK</code> works, but there is no BSAK table any more. Reading works; writing does not.</div>
+    <div class="xt-box"><b>S/4HANA</b><code>BSIK</code>, <code>BSAK</code>, <code>BSID</code>, <code>BSAD</code>, <code>BSIS</code> and <code>BSAS</code> are compatibility views over the universal journal. SE16N on <code>BSAK</code> reads as before; nothing can write to it.</div>
     <div class="xt-box is-tip"><b>From practice</b>When a specification says "no change from the legacy program", the legacy program's data sources are part of the specification. I ask which tables it read before the migration and map each one. A silent difference between the two is where retrofit defects come from.</div>
   </div>
 </article>
@@ -290,12 +290,12 @@
 <!-- ================= 3 · THE MAP ================= -->
 <article class="xt-sec" id="map" aria-labelledby="map-h">
   <span class="xt-tag">The model</span>
-  <h2 class="xt-h2" id="map-h">Twenty-four tables, six neighbourhoods. <em>Every tax report is a walk across this map.</em></h2>
-  <p class="xt-p"><code class="tk is-t">BKPF</code> is the envelope, <code class="tk is-t">BSEG</code> the letter inside, <code class="tk is-t">ACDOCA</code> the certified ledger copy kept once per ledger. Tax and withholding never sit on the line itself: they hang off it in satellite tables that share the document key. Configuration decides the rate and the account; master data says who. Pick a table to see its key and what I read there, or run a trace and follow the join fields hop by hop.</p>
+  <h2 class="xt-h2" id="map-h">Twenty-four tables, seven neighbourhoods. <em>Every tax report is a walk across this map.</em></h2>
+  <p class="xt-p"><code class="tk is-t">BKPF</code> is the envelope, <code class="tk is-t">BSEG</code> the letter inside, <code class="tk is-t">ACDOCA</code> the certified ledger copy kept once per ledger. Tax and withholding never sit on the line itself: they hang off it in satellite tables that share the document key. Configuration decides the rate and the account; master data says who.</p>
 
   <div class="xf" data-fig="graph"><script type="application/json">
   {"label":"The tables behind an FI document and the keys that join them",
-   "fallback":"Six groups of tables. Document: BKPF, BSEG, BSAK, BSEC. Tax: BSET, WITH_ITEM. Ledger: ACDOCA, CSKS, CEPC. Master data: BUT000, CVI_VEND_LINK, DFKKBPTAXNUM, LFA1, LFBW. Configuration: T007A, A003, KONP, T030K, T030, T059P, T059Z. Organisation and currency: T001, TCURR, TCURX. The buttons beside this figure show each table and the six traces.",
+   "fallback":"Seven groups of tables. Document: BKPF, BSEG, BSAK, BSEC. Tax: BSET, WITH_ITEM. Ledger: ACDOCA, CSKS, CEPC. Master data: LFA1, LFBW, CVI_VEND_LINK, BUT000, DFKKBPTAXNUM. VAT setup: T007A, A003, KONP, T030K. Withholding setup: T059P, T059Z, T030. Company and currency: T001, TCURR, TCURX. The buttons beside this figure show each table and the six traces.",
    "itemsLabel":"Choose a table",
    "groups":[
      {"id":"doc","label":"Document","center":true,"color":"navy"},
@@ -385,14 +385,14 @@
      "TCURX":{"h":"TCURX · decimal places","sub":"Key: CURRKEY","f":[["CURRDEC","decimals; no entry means two"]],"p":"Only currencies that do not have two decimals are listed. Amount fields are stored as if every currency had two, so a raw extract in a three-decimal currency is ten times too large."}},
    "home":{"h":"Pick a table","p":"Each one shows its key, the fields I actually use and what I read there. Or run one of the six traces: the panel then lists the join fields hop by hop."}}
   </script></div>
-  <p class="et-fine">Drag to orbit. The map is a reading aid, not a complete data model: it holds the tables one vendor invoice and its payment touch on the way to a tax report.</p>
+  <p class="et-fine">A reading aid, not a complete data model: the tables one invoice and its payment touch on the way to a tax report.</p>
 </article>
 
 <!-- ================= 4 · LABS ================= -->
 <article class="xt-sec" id="labs" aria-labelledby="labs-h">
   <span class="xt-tag">Labs · display only</span>
   <h2 class="xt-h2" id="labs-h">SE16N answers what is in the table. F1 answers which table. <em>Neither can change a thing.</em></h2>
-  <p class="xt-p">Two routines carry most of my table work. The first hunts a specimen document in a table instead of asking someone for one. The second goes from any screen field to the table behind it. Both labs follow the invoice from the first chapter.</p>
+  <p class="xt-p">Two routines carry most of my table work: hunting a specimen document in a table instead of asking someone for one, and going from any screen field to the table behind it. Both follow the invoice from the first chapter.</p>
 
   <h3 class="xt-h3" id="lab-se16n">Lab 1 · Hunt the withholding rows, then find the tax</h3>
   <div class="sp" data-label="SE16N steps" data-next="Next screen" data-all="Show all screens">
@@ -498,9 +498,9 @@
                  ["Document Number","1900000412","1900000412","BELNR"],
                  ["Fiscal Year","2026","2026","GJAHR"],
                  ["Item","001","001","BUZEI"],
-                 ["Withholding Tax Type","W2","W2","WITHT"],
+                 ["Withholding Tax Type",{"v":"W2","co":"3"},"W2","WITHT"],
                  ["Withholding Tax Code","S3","S3","WT_WITHCD"],
-                 ["W/Tax Base Amnt in LC",{"v":"100,000.00-","r":1,"co":"3"},"100000.00-","WT_QSSHH"],
+                 ["W/Tax Base Amnt in LC",{"v":"100,000.00-","r":1},"100000.00-","WT_QSSHH"],
                  ["W/Tax Base Amt in DC",{"v":"100,000.00-","r":1},"100000.00-","WT_QSSHB"]]}}],
              "btns":[{"t":"Continue","emph":1}]}}],
          "status":false,
@@ -508,7 +508,7 @@
          "callouts":[
            {"n":"1","t":"Technical Field Name","d":"Label and technical name in one list. The first five rows after the client are the key: document key, vendor line, withholding type."},
            {"n":"2","t":"Value Unconverted","d":"What the database holds before the screen formats it. Here only the separator differs. For dates and some currencies the difference is the whole story: see Raw storage."},
-           {"n":"3","t":"The base, once more","d":"The withheld amounts and the certificate number are further down the same list. On this invoice they are zero and blank, and that is correct."}]}
+           {"n":"3","t":"WITHT, the last key field","d":"One row per liable type, so a vendor with two types has two rows for the same line. The base follows; the withheld amounts and the certificate number are further down. On this invoice they are zero and blank, and that is correct."}]}
         </script></figure>
       </div>
 
@@ -630,7 +630,7 @@
 
       <div class="sp-step" id="f1-4" data-k="4" data-t="DD02L">
         <h3 class="sp-title">Ask the dictionary what kind of object it is</h3>
-        <p class="sp-note">Tables that describe tables are tables too. <code class="tk is-t">DD02L</code> tells me, in one read, why <code>BSEG</code> opens, why <code>BSAK</code> opens and why <code>INVFO</code> never will.</p>
+        <p class="sp-note">Tables that describe tables are tables too. <code class="tk is-t">DD02L</code> tells me, in one read, why <code>BSEG</code> opens and why <code>INVFO</code> and <code>RF05A</code> never will.</p>
         <figure class="sg-fig"><script type="application/json">
         {"tcode":"SE16N","title":"DD02L: Display of Entries Found",
          "menu":["Table Entry","Edit","Goto","System","Help"],
@@ -638,15 +638,15 @@
            {"form":[{"l":"Search in Table","v":"DD02L","ro":1},{"l":"Number of Hits","v":"3","ro":1},{"l":"Runtime","v":"0","ro":1},{"l":"Maximum No. of Hits","v":"500","ro":1}],"cols":2,"lw":150},
            {"grid":{"dense":1,"bar":["Details"],"cols":["TABNAME","AS4LOCAL",{"t":"TABCLASS","c":1}],
              "rows":[
-               ["BSAK","A",{"v":"VIEW","co":"1"}],
-               ["BSEG","A",{"v":"TRANSP","co":"2"}],
-               ["INVFO","A",{"v":"INTTAB","co":"3"}]]}}],
+               ["BSEG","A",{"v":"TRANSP","co":"1"}],
+               ["INVFO","A",{"v":"INTTAB","co":"2"}],
+               [{"v":"RF05A","co":"3"},"A","INTTAB"]]}}],
          "status":false,
-         "cap":"DD02L for three names from this lesson.",
+         "cap":"DD02L for three names met in this lesson's screens.",
          "callouts":[
-           {"n":"1","t":"VIEW","d":"BSAK answers like a table but stores nothing itself: the compatibility view from the names chapter, seen from the dictionary."},
-           {"n":"2","t":"TRANSP","d":"A transparent table. Rows exist and SE16N reads them."},
-           {"n":"3","t":"INTTAB","d":"A structure: no rows, ever. When F1 lands on one, I search the field name in DD03L, or an SQL trace of one run lists every table actually read."}]}
+           {"n":"1","t":"TRANSP","d":"A transparent table. Rows exist and SE16N reads them."},
+           {"n":"2","t":"INTTAB","d":"A structure: no rows, ever. When F1 lands on one, I search the field name in DD03L, or an SQL trace of one run lists every table actually read."},
+           {"n":"3","t":"RF05A","d":"The work area behind the classic posting and clearing screens, a structure as well. How the dictionary classifies a compatibility name such as BSAK depends on the release, so I read it in SE11 rather than assume."}]}
         </script></figure>
         <div class="xt-box is-tip"><b>From practice</b><code>DD03L</code> holds every field of every table. <code>TABNAME</code> = WITH_ITEM with <code>KEYFLAG</code> = X returns the primary key without opening the dictionary. <code>FIELDNAME</code> = PRCTR lists every table that carries a profit centre.</div>
       </div>
@@ -750,7 +750,7 @@
        {"n":"1","t":"SHKZG carries the sign","d":"HWBAS and HWSTE are stored unsigned. S adds, H subtracts. A sum that ignores this column is wrong the first time a credit memo appears."},
        {"n":"2","t":"H on the credit memo","d":"Same code, same key, same account as the invoice above. Only the H tells me it reduces input VAT."},
        {"n":"3","t":"One code, two rows","d":"A self-assessed code posts an input row (S) and an output row (H) under different keys, here VST and MWS; the keys depend on the procedure. Summed by tax code alone, S7 is zero."},
-       {"n":"4","t":"Two totals","d":"Unsigned, the tax column adds up to 13,510.00. With the sign applied it is 5,600.00, the claimable input VAT: 7,000.00 less 1,400.00, while the two S7 rows cancel."}]}
+       {"n":"4","t":"Two totals","d":"Unsigned, the tax column adds up to 13,510.00. With the sign applied it is 5,600.00: 7,000.00 less 1,400.00, while the two S7 rows cancel each other."}]}
     </script>
   </figure>
   <div class="et-two">
@@ -852,7 +852,7 @@
 <article class="xt-sec" id="taxno" aria-labelledby="taxno-h">
   <span class="xt-tag">Master data</span>
   <h2 class="xt-h2" id="taxno-h">A tax number can live in three places. <em>Before I call a form wrong, I find out which one it reads.</em></h2>
-  <p class="xt-p">In S/4HANA the business partner is the person or organisation; supplier and customer are roles it plays. Maintenance happens in <code class="tk">BP</code> and is synchronised into <code class="tk is-t">LFA1</code>, which FI still reads. Synchronisation is a copy with rules, so the two sides can legitimately disagree, and one document can override both.</p>
+  <p class="xt-p">In S/4HANA the business partner is the person or organisation; supplier and customer are roles it plays. Maintenance happens in <code class="tk">BP</code> and is synchronised into <code class="tk is-t">LFA1</code>, which FI still reads. The two sides can legitimately disagree, and one document can override both.</p>
   <div class="xt-grid">
     <div class="xt-card et-drawer"><span class="k">Drawer 1 · partner</span><h3>Where it is maintained</h3><p><code>DFKKBPTAXNUM-TAXNUM</code><br>One row per partner and tax category. A number here can fail to reach the supplier record.</p></div>
     <div class="xt-card et-drawer"><span class="k">Drawer 2 · supplier</span><h3>The synchronised copy</h3><p><code>LFA1-STCD1</code> to <code>STCD5</code><br>What FI and most reports read. Right only if the copy arrived.</p></div>
@@ -884,7 +884,7 @@
 <article class="xt-sec" id="storage" aria-labelledby="storage-h">
   <span class="xt-tag">Raw storage</span>
   <h2 class="xt-h2" id="storage-h">The screen translates what the database stores. <em>Dates are inverted, decimals are shifted, and one line can be three.</em></h2>
-  <p class="xt-p">SE16N and FB03 quietly convert what they show. A raw extract, a spreadsheet or a program that skips the conversion does not. Three conversions sit behind most "the numbers do not match" conversations.</p>
+  <p class="xt-p">SE16N and FB03 quietly convert what they show; a raw extract or a program that skips the conversion does not. Three conversions sit behind most "the numbers do not match" conversations.</p>
 
   <h3 class="xt-h3">The valid-from date of a rate is stored inverted</h3>
   <p class="xt-p"><code class="tk is-t">TCURR-GDATU</code> = 99999999 − YYYYMMDD. So 21.09.2026 is stored as 79739078 and 01.01.2026 as 79739898: the newer date gives the smaller number, and the newest rate sorts first. SE16N converts the date on its selection screen. An export does not.</p>
@@ -912,18 +912,18 @@
          {"grid":{"dense":1,"cols":["Fld Name",{"t":"Value","w":"128px","co":"1"},{"t":"Value Unconverted","co":"2"},"Technical Field Name"],
            "rows":[
              ["Client","100","100","MANDT"],
-             ["Exchange Rate Type","M","M","KURST"],
+             ["Exchange Rate Type",{"v":"M","co":"3"},"M","KURST"],
              ["From currency","USD","USD","FCURR"],
              ["To-currency","THB","THB","TCURR"],
              {"sel":1,"c":["Valid from","21.09.2026","79739078","GDATU"]},
-             ["Exchange Rate",{"v":"36.50000","r":1,"co":"3"},"36.50000","UKURS"]]}}],
+             ["Exchange Rate",{"v":"36.50000","r":1},"36.50000","UKURS"]]}}],
          "btns":[{"t":"Continue","emph":1}]}}],
      "status":false,
      "cap":"One TCURR row in Detailed Display: the sample rate of 36.50 THB per USD, valid from 21.09.2026.",
      "callouts":[
        {"n":"1","t":"Value: 21.09.2026","d":"On the highlighted row the screen shows a date, because the field has a conversion. I can select by date and never notice the trick."},
        {"n":"2","t":"Value Unconverted: 79739078","d":"What the row holds, and what lands in a spreadsheet. Sorted ascending on this column, the newest rate comes first."},
-       {"n":"3","t":"UKURS","d":"The rate maintained. A negative value would mean an indirect quotation. Whether a document used this rate is a separate fact, stored in BKPF."}]}
+       {"n":"3","t":"KURST = M","d":"The rate type is part of the key. M is the standard average rate; a custom rate type for the tax currency sits in the same table under its own KURST. UKURS at the bottom is the rate maintained; a negative value would mean an indirect quotation."}]}
     </script>
   </figure>
   <div class="xt-box is-tip"><b>From practice · three rates, three facts</b>The rate maintained is in <code>TCURR</code>. The rate the document used is <code>BKPF-KURSF</code> with its translation date <code>WWERT</code>, fixed at posting. The rate a report looks up again is a third thing. To prove which rate a document used, I read the header first and the rate table second. If they differ, the rate was typed in, came from the preceding logistics document, or was changed after posting.</div>
@@ -984,20 +984,20 @@
 <article class="xt-sec" id="evidence" aria-labelledby="evidence-h">
   <span class="xt-tag">The discipline</span>
   <h2 class="xt-h2" id="evidence-h">A screenshot of the report proves nothing. <em>A number is wrong only when an independent table read says so.</em></h2>
-  <p class="xt-p">Knowing the tables is half of the work. The other half is using them in an order that lets a developer or a tax manager check my conclusion without having to trust me. I do not write the programs and I do not change the configuration: I test, verify, document and train. So my evidence is always a read, and these eight habits are how I write one up.</p>
+  <p class="xt-p">Knowing the tables is half of the work. The other half is an order of reads that lets a developer or a tax manager check my conclusion without trusting me. I test, verify, document and train; I do not write the programs or change the configuration. So my evidence is always a read, written up with these eight habits.</p>
   <div class="xt-grid">
     <div class="xt-card"><span class="k">Before the report</span><h3>Compute the expected value first</h3><p>From the tables, before opening the report. If I read the report first, I end up explaining its number instead of testing it.</p></div>
     <div class="xt-card"><span class="k">Every claim</span><h3>Capture a triple</h3><p>The selection screen, the report output, and an independent table read with its selection criteria visible.</p></div>
-    <div class="xt-card"><span class="k">Every defect</span><h3>Anchor it to one document</h3><p>Other documents may illustrate other branches of a rule, but one document key should reproduce the problem end to end.</p></div>
+    <div class="xt-card"><span class="k">Every defect</span><h3>Anchor it to one document</h3><p>One document key should reproduce the problem end to end.</p></div>
     <div class="xt-card"><span class="k">Every test</span><h3>Change one variable at a time</h3><p>Two documents that differ in exactly one attribute isolate a cause better than ten random examples.</p></div>
     <div class="xt-card"><span class="k">Every finding</span><h3>Separate the layers</h3><p>Wrong in FB03 is a posting or configuration problem. Right in the document but wrong in the report is a report problem. A read-only program cannot corrupt a posting.</p></div>
-    <div class="xt-card"><span class="k">Before the label</span><h3>Check the specification</h3><p>If the program does what the specification says, the finding is a specification gap: as important to fix, but routed differently from a coding defect.</p></div>
-    <div class="xt-card"><span class="k">Test data</span><h3>Never test on shared evidence</h3><p>Read-only checks can use any document. Anything that writes, such as numbering, clearing or an adjustment run, needs its own documents.</p></div>
-    <div class="xt-card"><span class="k">When I was wrong</span><h3>Retract early</h3><p>When a new table read contradicts an earlier inference, I say so at once and restate the conclusion that still stands.</p></div>
+    <div class="xt-card"><span class="k">Before the label</span><h3>Check the specification</h3><p>If the program does what the specification says, it is a specification gap, routed differently from a coding defect.</p></div>
+    <div class="xt-card"><span class="k">Test data</span><h3>Never test on shared evidence</h3><p>Reads can use any document. Anything that writes, such as clearing or an adjustment run, needs its own.</p></div>
+    <div class="xt-card"><span class="k">When I was wrong</span><h3>Retract early</h3><p>When a new read contradicts an earlier inference, I say so at once and restate what still stands.</p></div>
   </div>
 
   <h3 class="xt-h3" id="recipes">Twelve questions, twelve join paths</h3>
-  <p class="xt-p">The same questions come back every week. Each has a fixed first read and a known way to go wrong.</p>
+  <p class="xt-p">The same questions come back every week, each with a fixed first read and a known trap.</p>
   <div class="xc"><script type="application/json">
   {"title":"Trace recipes: pick the question",
    "inputs":[
@@ -1025,7 +1025,7 @@
 <article class="xt-sec" id="check" aria-labelledby="check-h">
   <span class="xt-tag">Self-check</span>
   <h2 class="xt-h2" id="check-h">Eight reports that look wrong. <em>Which table do you open first?</em></h2>
-  <p class="xt-p">Six right answers pass. Every explanation names the read that settles the question.</p>
+  <p class="xt-p">Six right answers pass. Each explanation names the read that settles it.</p>
   <div class="kq" data-pass="6"><script type="application/json">
   [{"q":"A withholding report lists invoice 1900000425 with a base of 25,000.00 and a tax of 0.00. What do you check first?",
     "a":["The rate of the withholding code in T059Z","The posting time of the type in T059P, then whether the invoice is cleared","The source code of the report"],"ok":1,
@@ -1055,10 +1055,10 @@
 
   <h3 class="xt-h3">Where to go next</h3>
   <div class="xt-grid">
-    <a class="xt-card" href="lesson-tax-foundations.html"><span class="k">Next lesson</span><h3>Tax codes, withholding codes, business places</h3><p>The configuration behind the tables you just read: a tax code and a withholding type, opened field by field.</p></a>
+    <a class="xt-card" href="lesson-tax-foundations.html"><span class="k">Next lesson</span><h3>Tax codes, withholding codes, business places</h3><p>The configuration behind these tables, field by field.</p></a>
     <a class="xt-card" href="lesson-vat-engine.html"><span class="k">Lesson 6</span><h3>The standard VAT engine</h3><p>What the standard return does with the BSET rows from this lesson.</p></a>
-    <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Lesson 9</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>The currency columns of ACDOCA and WITH_ITEM, and what happens when the rate moves between invoice and payment.</p></a>
-    <a class="xt-card" href="lesson-segment-derivation.html"><span class="k">Lesson 10</span><h3>How a line gets its segment</h3><p>The profit-centre split from this lesson, followed all the way to the segment.</p></a>
+    <a class="xt-card" href="lesson-three-currencies.html"><span class="k">Lesson 9</span><h3>LC1, LC2, LC3 and the WHT FX adjustment</h3><p>The currency columns of ACDOCA and WITH_ITEM when the rate moves.</p></a>
+    <a class="xt-card" href="lesson-segment-derivation.html"><span class="k">Lesson 10</span><h3>How a line gets its segment</h3><p>The profit-centre split, followed to the segment.</p></a>
   </div>
 </article>
 

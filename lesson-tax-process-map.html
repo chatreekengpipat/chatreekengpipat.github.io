@@ -363,7 +363,7 @@
           {"l":"Certificate box","f":"mode==0 ? 'Withheld at source' : mode==1 ? 'Paid by the payer, one time' : 'Paid by the payer, every time'","text":true}],
    "note":"Default: 40,000.00 at 3% with full gross-up, code G3. The vendor is debited 40,000.00, the expense 1,237.11, the bank is credited 40,000.00 and WHT payable 1,237.11: 41,237.11 on each side."}
   </script></div>
-  <div class="xt-box is-tip"><b>From practice</b>The expense line of an automatic gross-up is generated without a cost object, so the simulation stops and asks for the segment. Open the marked line, add the cost centre, go back. It is a missing assignment, not a defect.</div>
+  <div class="xt-box is-tip"><b>From practice</b>The expense line of an automatic gross-up is generated without a cost object, so the simulation stops with a message asking me to verify the segment. Double-click the marked line, press Back, and the document posts. It is an assignment completed on a generated line, not a defect.</div>
 
   <h3 class="xt-h3">A sale is the same route with the sign turned</h3>
   <p class="xt-p">Billing posts the customer, the revenue and an output tax line with <code class="tk">O7</code>. A service sale can defer its output tax too, with <code class="tk">DO</code>, until the customer pays.</p>
@@ -432,16 +432,16 @@
            {"tabs":["Basic data","Payment","Details","Tax","Withholding tax"],"on":4},
            {"grid":{"cols":[{"t":"Name of WTax Type","co":"1"},"W/tax code",{"t":"W/Tax Base FC","r":1},{"t":"WTax Amt in FC","r":1},{"t":"W/Tax Base LC","r":1},{"t":"WTax Amt in LC","r":1}],
              "rows":[
-               ["At invoice (W1)",{"v":"","in":1,"co":"3"},{"v":"","r":1},{"v":"","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}],
-               ["At payment (W2)",{"v":"\u00a0\u00a0\u00a0S3","in":1,"co":"2"},{"v":"","r":1},{"v":"","r":1},{"v":"0.00","r":1,"co":"4"},{"v":"0.00","r":1}]
+               ["At invoice (W1)",{"v":"","in":1,"co":"2"},{"v":"","r":1},{"v":"","r":1},{"v":"0.00","r":1},{"v":"0.00","r":1}],
+               ["At payment (W2)",{"v":"\u00a0\u00a0\u00a0S3","in":1,"co":"3"},{"v":"","r":1},{"v":"","r":1},{"v":"0.00","r":1,"co":"4"},{"v":"0.00","r":1}]
              ]}}
          ],
          "status":false,
          "cap":"FB60, Withholding tax tab. Two types come from the vendor master; one gets a code.",
          "callouts":[
            {"n":"1","t":"Rows from the vendor master","d":"I do not add these rows; the vendor's withholding assignment does (table LFBW). An empty tab means nothing will ever be withheld from this vendor, whatever the contract says."},
-           {"n":"2","t":"Code S3 on the at-payment row","d":"Service, 3%. The type says when and for which form; the code says how much."},
-           {"n":"3","t":"No code on the at-invoice row","d":"No code, no withholding. A code on both rows withholds twice: once now and once at payment. It is the first thing I look for on a vendor with several types."},
+           {"n":"2","t":"No code on the at-invoice row","d":"No code, no withholding. A code on both rows withholds twice: once now and once at payment. It is the first thing I look for on a vendor with several types."},
+           {"n":"3","t":"Code S3 on the at-payment row","d":"Service, 3%. The type says when and for which form; the code says how much."},
            {"n":"4","t":"Base and amount still 0.00","d":"They are calculated at simulation, and for an at-payment type nothing is deducted on the invoice at all. The base can be typed here when it differs from the net of VAT."}
          ],
          "tip":"From practice: a withholding popup that nobody expected is not a system fault. The vendor carries a withholding type in its master data. I check the vendor before I question the posting."}
@@ -554,10 +554,10 @@
            {"h":"Line Item 2 / Outgoing payment / 25"},
            {"form":[{"l":"Amount","v":"107,000.00","ro":1,"num":1,"v2":"THB"},{"l":"Bus.place/sectn","v":"0001","ro":1}],"cols":2,"lw":110},
            {"pop":{"title":"Display Withholding Tax Information","w":680,
-             "body":[{"grid":{"dense":1,"cols":["Name of WTax Type","W/tax code",{"t":"W/Tax Base","r":1},{"t":"W/Tax Amt","r":1},{"t":"W/Tax Base LC","r":1,"co":"4"},{"t":"W/Tax Amnt LC","r":1}],
+             "body":[{"grid":{"dense":1,"cols":["Name of WTax Type","W/tax code",{"t":"W/Tax Base","r":1},{"t":"W/Tax Amt","r":1},{"t":"W/Tax Base LC","r":1,"co":"2"},{"t":"W/Tax Amnt LC","r":1}],
                "rows":[
                  ["At invoice (W1)","",{"v":"0.00","r":1},{"v":"0.00","r":1,"co":"3"},{"v":"0.00","r":1},{"v":"0.00","r":1}],
-                 {"sel":1,"c":["At payment (W2)","S3",{"v":"100,000.00","r":1},{"v":"3,000.00","r":1,"co":"2"},{"v":"100,000.00","r":1},{"v":"3,000.00","r":1}]}
+                 {"sel":1,"c":["At payment (W2)","S3",{"v":"100,000.00","r":1},{"v":"3,000.00","r":1,"co":"4"},{"v":"100,000.00","r":1},{"v":"3,000.00","r":1}]}
                ]}}],
              "btns":[{"t":"Continue","emph":1}]}}
          ],
@@ -565,9 +565,9 @@
          "cap":"The vendor line of payment 1500000224 and its withholding information.",
          "callouts":[
            {"n":"1","t":"Withholding Tax Data","d":"The button on the vendor line. It is the only place in the document display that shows the base next to the amount."},
-           {"n":"2","t":"The at-payment row","d":"Code S3, base 100,000.00, amount 3,000.00. The base is the net of VAT: 107,000.00 less 7,000.00."},
+           {"n":"2","t":"Local currency columns","d":"Equal to the document currency because this payment is in THB. On a USD payment these are the numbers the Thai forms read."},
            {"n":"3","t":"The at-invoice row","d":"No code, all zeros. The vendor master pre-assigns several types; a row without a code withholds nothing."},
-           {"n":"4","t":"Local currency columns","d":"Equal to the document currency because this payment is in THB. On a USD payment these are the numbers the Thai forms read."}
+           {"n":"4","t":"The at-payment row","d":"Code S3, base 100,000.00, amount 3,000.00. The base is the net of VAT: 107,000.00 less 7,000.00."}
          ]}
         </script></figure>
       </div>
@@ -687,7 +687,7 @@
    "note":"Sample rates. With full gross-up at 15% the tax is 10,000.00 × 15 ÷ 85 = 1,764.71 and the cost 11,764.71. The base gap uses the invoice amount at the two rates; which base each form shows under gross-up is a question I take to the tax team, not one I answer from a formula."}
   </script></div>
 
-  <div class="xt-box is-trap"><b>Trap · paying in foreign currency</b>In <code class="tk">F-53</code> the Translatn Date must equal the posting date. Otherwise the header converts the bank line at one rate and the withholding line is converted at another, and the payment stops with "Balance in local currency too large". The message points at the balance; the cause is a date.</div>
+  <div class="xt-box is-trap"><b>Trap · paying in foreign currency</b>In <code class="tk">F-53</code> I keep the translation date equal to the posting date. When they differ, the header converts the bank line at one rate while the withholding line is converted at another, and the payment stops on a balance difference in local currency. The message points at the balance; the cause is a date.</div>
   <div class="xt-box"><b>By design</b>Two exchange rate columns for one payment, and a VAT base that differs from the withholding base on foreign-currency rows, belong on a "by design" list that every tester reads before raising a finding. I wrote that list for our test cycle.</div>
 </article>
 
@@ -755,19 +755,19 @@
          "tools":["Taxes","Display Currency","General Ledger View"],
          "body":[
            {"form":[{"l":"Document Number","v":"1000000712","ro":1},{"l":"Company Code","v":"TH01","ro":1},{"l":"Fiscal Year","v":"2026","ro":1},
-                    {"l":"Posting Date","v":"17.11.2026","ro":1,"co":"3"},{"l":"Doc. type","v":"SA","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":3,"lw":118},
+                    {"l":"Posting Date","v":"17.11.2026","ro":1,"co":"1"},{"l":"Doc. type","v":"SA","ro":1},{"l":"Currency","v":"THB","ro":1}],"cols":3,"lw":118},
            {"grid":{"dense":1,"cols":["Itm","PK","Account","Description",{"t":"Amount","r":1},"Curr.","Tx","Text"],
              "rows":[
-               ["1","40","1540100","Input VAT",{"v":"7,000.00","r":1,"co":"1"},"THB","V7","Transfer posting, deferred tax"],
-               ["2","50","1540200","Deferred input VAT",{"v":"7,000.00-","r":1,"co":"2"},"THB","","Transfer posting, deferred tax"]
+               ["1","40","1540100","Input VAT",{"v":"7,000.00","r":1,"co":"2"},"THB","V7","Transfer posting, deferred tax"],
+               ["2","50","1540200","Deferred input VAT",{"v":"7,000.00-","r":1,"co":"3"},"THB","","Transfer posting, deferred tax"]
              ]}}
          ],
          "status":false,
          "cap":"The transfer document for invoice 1900000418.",
          "callouts":[
-           {"n":"1","t":"Dr input VAT with V7","d":"The claimable code. This line, not the invoice, is what the VAT report will pick up."},
-           {"n":"2","t":"Cr deferred input VAT","d":"7,000.00 out of the deferred account. For this invoice its balance is now zero: 7,000.00 in on 03.11, 7,000.00 out here."},
-           {"n":"3","t":"Posting date in November","d":"The VAT lands on the November return because the payment was in November. An October invoice paid on the same day would land here too."}
+           {"n":"1","t":"Posting date in November","d":"The VAT lands on the November return because the payment was in November. An October invoice paid on the same day would land here too."},
+           {"n":"2","t":"Dr input VAT with V7","d":"The claimable code. This line, not the invoice, is what the VAT report will pick up."},
+           {"n":"3","t":"Cr deferred input VAT","d":"7,000.00 out of the deferred account. For this invoice its balance is now zero: 7,000.00 in on 03.11, 7,000.00 out here."}
          ],
          "tip":"From practice: on a foreign-currency invoice the transfer document can carry a third line, 0.00 in local currency and a few cents in the second and third currencies. It is the currency translation option at work, not a defect. Lesson 6 has the arithmetic."}
         </script></figure>
