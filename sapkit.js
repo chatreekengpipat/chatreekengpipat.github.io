@@ -179,13 +179,23 @@
       scr.querySelectorAll('.is-right,.is-wrong').forEach(function (e) { e.classList.remove('is-right', 'is-wrong'); });
       if (at >= order.length) {
         ask.innerHTML = 'Done — <b>' + right + ' of ' + order.length + '</b> found on the first click.';
+        if (scr.contains(d.activeElement)) try { btn.focus({ preventScroll: true }); } catch (e) {}
         return;
       }
       ask.innerHTML = 'Click: <b>' + rich(order[at].t) + '</b>';
       score.textContent = (at + 1) + ' / ' + order.length;
     }
+    /* during the quiz every target is a tab stop and answers to Enter / Space */
+    function keys(add) {
+      scr.querySelectorAll('[data-co]').forEach(function (x) {
+        if (add) { x.tabIndex = 0; if (!/^(TD|TH|TR)$/.test(x.tagName)) x.setAttribute('role', 'button'); }
+        else { x.removeAttribute('tabindex'); if (x.getAttribute('role') === 'button') x.removeAttribute('role'); }
+      });
+      if (add) { scr.setAttribute('role', 'group'); } else scr.setAttribute('role', 'img');
+    }
     function stop() {
       clearTimeout(wait); wait = 0;
+      if (on) keys(false);
       on = false; scr.classList.remove('is-quiz'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Quiz me on this screen';
       ask.textContent = ''; score.textContent = ''; if (legend) legend.hidden = false;
       scr.querySelectorAll('.is-right,.is-wrong').forEach(function (e) { e.classList.remove('is-right', 'is-wrong'); });
@@ -196,7 +206,14 @@
       order = s.callouts.slice().sort(function (a, b) { return (String(a.t).length * 7 + (+a.n || 0) * 13) % 5 - (String(b.t).length * 7 + (+b.n || 0) * 13) % 5; });
       scr.classList.add('is-quiz'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Show the answers';
       if (legend) legend.hidden = true;
+      keys(true);
       next();
+      var f = scr.querySelector('[data-co]'); if (f) try { f.focus({ preventScroll: scr.getBoundingClientRect().top >= 0 }); } catch (e) { f.focus(); }
+    });
+    scr.addEventListener('keydown', function (e) {
+      if (!on || (e.key !== 'Enter' && e.key !== ' ')) return;
+      var k = e.target.closest && e.target.closest('[data-co]');
+      if (k && scr.contains(k)) { e.preventDefault(); k.click(); }
     });
     scr.addEventListener('click', function (e) {
       if (!on || wait || at >= order.length) return;     /* a second click before the next prompt is not an answer */
@@ -232,22 +249,23 @@
     var nextL = sp.getAttribute('data-next') || 'Next step', allL = sp.getAttribute('data-all') || 'Show all steps';
     var nav = d.createElement('div');
     nav.className = 'sp-nav';
-    nav.innerHTML = '<button type="button" class="sp-btn" data-go="-1">← Back</button><span class="sp-count"></span><button type="button" class="sp-btn is-primary" data-go="1">' + esc(nextL) + ' →</button><button type="button" class="sp-btn sp-all" aria-pressed="false">' + esc(allL) + '</button>';
+    nav.innerHTML = '<button type="button" class="sp-btn" data-go="-1">← Back</button><span class="sp-count"></span><button type="button" class="sp-btn is-primary" data-go="1">' + esc(nextL) + ' →</button><button type="button" class="sp-btn sp-all" aria-pressed="false">' + esc(allL) + '</button><span class="sp-live" aria-live="polite"></span>';
     var bar = d.createElement('div'); bar.className = 'sp-bar'; bar.innerHTML = '<i></i>';
     stage.insertBefore(bar, stage.firstChild);
     stage.appendChild(nav);
-    var cur = 0, all = false;
+    var cur = 0, all = false, live = nav.querySelector('.sp-live');
     function show(i, focus) {
       cur = Math.max(0, Math.min(steps.length - 1, i));
       steps.forEach(function (st, k) { st.classList.toggle('is-cur', k === cur); });
       rail.querySelectorAll('.sp-go').forEach(function (b, k) {
-        if (k === cur) { b.setAttribute('aria-current', 'step'); b.classList.add('is-seen'); if (b.scrollIntoView && rail.scrollWidth > rail.clientWidth) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+        if (k === cur) { b.setAttribute('aria-current', 'step'); b.classList.add('is-seen'); if (rail.scrollWidth > rail.clientWidth) rail.scrollLeft += b.getBoundingClientRect().left - rail.getBoundingClientRect().left - (rail.clientWidth - b.offsetWidth) / 2; }
         else b.removeAttribute('aria-current');
       });
-      var pb = nav.querySelector('[data-go="-1"]'), nb = nav.querySelector('[data-go="1"]'), act = d.activeElement;
-      pb.disabled = cur === 0; nb.disabled = cur === steps.length - 1;
-      try { if (act === nb && nb.disabled) pb.focus({ preventScroll: true }); else if (act === pb && pb.disabled) nb.focus({ preventScroll: true }); } catch (e) {}
+      /* aria-disabled, not disabled: the button keeps keyboard focus at the first and last step */
+      nav.querySelector('[data-go="-1"]').setAttribute('aria-disabled', String(cur === 0));
+      nav.querySelector('[data-go="1"]').setAttribute('aria-disabled', String(cur === steps.length - 1));
       nav.querySelector('.sp-count').textContent = (cur + 1) + ' / ' + steps.length;
+      if (focus) live.textContent = 'Step ' + (cur + 1) + ' of ' + steps.length + ': ' + (rail.querySelectorAll('.sp-go .t')[cur] || {}).textContent;
       bar.firstChild.style.width = ((cur + 1) / steps.length * 100) + '%';
       steps[cur].querySelectorAll('.sg-fig').forEach(mountFig);
       if (focus) {
@@ -260,7 +278,7 @@
     rail.addEventListener('click', function (e) { var b = e.target.closest('.sp-go'); if (b) { if (all) { steps[+b.getAttribute('data-i')].scrollIntoView({ block: 'start' }); } else show(+b.getAttribute('data-i'), true); } });
     nav.addEventListener('click', function (e) {
       var b = e.target.closest('[data-go]');
-      if (b) { if (!all) show(cur + (+b.getAttribute('data-go')), true); return; }
+      if (b) { if (!all && b.getAttribute('aria-disabled') !== 'true') show(cur + (+b.getAttribute('data-go')), true); return; }
       if (e.target.closest('.sp-all')) {
         all = !all; sp.classList.toggle('is-on', !all);
         e.target.closest('.sp-all').setAttribute('aria-pressed', String(all));
@@ -271,9 +289,13 @@
       }
     });
     sp.addEventListener('keydown', function (e) {
-      if (all || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,select')) return;
-      if (e.key === 'ArrowRight') { show(cur + 1, true); e.preventDefault(); }
-      if (e.key === 'ArrowLeft') { show(cur - 1, true); e.preventDefault(); }
+      if (all || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,select,.sg')) return;   /* .sg: review cells and quiz targets */
+      var t = e.target;      /* a focused grid or table that scrolls sideways keeps its arrow keys */
+      if (t !== sp && t.scrollWidth > t.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(t).overflowX)) return;
+      var to = e.key === 'ArrowRight' ? cur + 1 : e.key === 'ArrowLeft' ? cur - 1 : -1;
+      if (to < 0 && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      if (to >= 0 && to < steps.length) show(to, true);
     });
     /* the step that holds the #id in the URL: the step itself or anything inside it */
     function hit(st) { var t = null; try { t = location.hash.length > 1 && d.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {} return t && st.contains(t) ? t : null; }
@@ -293,16 +315,22 @@
     var done = 0, right = 0;
     var h = qs.map(function (q, i) {
       return '<div class="kq-q" data-i="' + i + '"><h4>' + rich(q.q) + '</h4><div class="kq-opts">' + q.a.map(function (a, k) { return '<button type="button" class="kq-opt" data-k="' + k + '">' + rich(a) + '</button>'; }).join('') + '</div><div class="kq-why" hidden>' + rich(q.why || '') + '</div></div>';
-    }).join('') + '<div class="kq-score" aria-live="polite">Answer the ' + qs.length + ' questions — the score appears here.</div>';
+    }).join('') + '<div class="kq-live" aria-live="polite"></div><div class="kq-score" aria-live="polite">Answer the ' + qs.length + ' questions — the score appears here.</div>';
     kq.insertAdjacentHTML('beforeend', h);
-    var score = kq.querySelector('.kq-score');
+    var score = kq.querySelector('.kq-score'), live = kq.querySelector('.kq-live');
     kq.addEventListener('click', function (e) {
-      var b = e.target.closest('.kq-opt'); if (!b || b.disabled) return;
+      var b = e.target.closest('.kq-opt'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
       var box = b.closest('.kq-q'), q = qs[+box.getAttribute('data-i')], k = +b.getAttribute('data-k');
-      box.querySelectorAll('.kq-opt').forEach(function (o, n) { o.disabled = true; if (n === q.ok) o.classList.add('is-right'); });
+      /* aria-disabled keeps focus on the chosen answer; the marks say in words what the colours say */
+      box.querySelectorAll('.kq-opt').forEach(function (o, n) {
+        o.setAttribute('aria-disabled', 'true');
+        if (n === q.ok) { o.classList.add('is-right'); o.insertAdjacentHTML('beforeend', '<span class="kq-mark">\u2713 ' + (n === k ? 'Your answer · correct' : 'Correct answer') + '</span>'); }
+        else if (n === k) o.insertAdjacentHTML('beforeend', '<span class="kq-mark">\u2717 Your answer</span>');
+      });
       if (k !== q.ok) b.classList.add('is-wrong'); else right++;
       done++;
       var why = box.querySelector('.kq-why'); if (why.textContent) why.hidden = false;
+      live.textContent = (k === q.ok ? 'Correct. ' : 'Not this one. The answer is: ' + box.querySelectorAll('.kq-opt')[q.ok].firstChild.textContent + '. ') + why.textContent;
       var pass = +kq.getAttribute('data-pass') || 0;
       score.textContent = done < qs.length ? right + ' right so far · ' + (qs.length - done) + ' to go' : 'Score: ' + right + ' / ' + qs.length + (pass ? (right >= pass ? ' — pass (bar: ' + pass + ')' : ' — below the bar of ' + pass + ', read the lesson again') : '');
     });
@@ -322,16 +350,36 @@
     var go = box.querySelector('.sg-rev-go'), again = box.querySelector('.sg-rev-reset'), done = false;
     var cells = [].slice.call(scr.querySelectorAll('.sg-grid tbody td, .sg-vd, .sg-chk'));
     scr.classList.add('is-review');
-    cells.forEach(function (c) {
-      c.classList.add('sg-flaggable'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false');
+    scr.setAttribute('role', 'group');   /* not img: its cells are buttons */
+    scr.setAttribute('aria-label', scr.getAttribute('aria-label') + '. Review: arrow keys move between values, Enter or Space flags one.');
+    /* one tab stop per screen; the arrow keys move between the values */
+    cells.forEach(function (c, i) {
+      c.classList.add('sg-flaggable'); c.tabIndex = i ? -1 : 0; c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false');
     });
+    function rove(c, foc) { cells.forEach(function (x) { x.tabIndex = x === c ? 0 : -1; }); if (foc) c.focus(); }
     function count() { var n = scr.querySelectorAll('.is-flag').length; nEl.textContent = n ? n + ' flagged' : ''; }
     function toggle(c) {
       if (done || !c.classList.contains('sg-flaggable')) return;
       var on = c.classList.toggle('is-flag'); c.setAttribute('aria-pressed', on ? 'true' : 'false'); count();
     }
-    scr.addEventListener('click', function (e) { var c = e.target.closest('.sg-flaggable'); if (c) toggle(c); });
-    scr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var c = e.target.closest('.sg-flaggable'); if (c) { e.preventDefault(); toggle(c); } } });
+    scr.addEventListener('click', function (e) { var c = e.target.closest('.sg-flaggable'); if (c) { rove(c); toggle(c); } });
+    scr.addEventListener('keydown', function (e) {
+      var c = e.target.closest('.sg-flaggable'); if (!c) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(c); return; }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var i = cells.indexOf(c), t = null;
+      if (e.key === 'ArrowRight') t = cells[i + 1];
+      else if (e.key === 'ArrowLeft') t = cells[i - 1];
+      else if (e.key === 'Home') t = cells[0];
+      else if (e.key === 'End') t = cells[cells.length - 1];
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        var dn = e.key === 'ArrowDown';
+        if (c.tagName === 'TD') { var r = c.parentNode[dn ? 'nextElementSibling' : 'previousElementSibling']; t = r && r.cells[c.cellIndex]; }
+        if (!t || cells.indexOf(t) < 0) t = cells[i + (dn ? 1 : -1)];
+      } else return;
+      e.preventDefault(); e.stopPropagation();
+      if (t && cells.indexOf(t) >= 0) rove(t, true);
+    });
     go.addEventListener('click', function () {
       if (done) return;
       done = true; scr.classList.add('is-reviewed');
@@ -348,13 +396,13 @@
       if (!total) h = '<p class="sg-rev-verdict ' + (fa ? 'is-warn' : 'is-ok') + '">' + (fa ? 'This document was clean. ' + fa + ' value' + (fa > 1 ? 's were' : ' was') + ' flagged that would have passed.' : 'Correct: nothing to flag. This document passes.') + '</p>' + (s.review.clean ? '<p class="sg-rev-note">' + rich(s.review.clean) + '</p>' : '');
       else h = '<p class="sg-rev-verdict ' + (miss || fa ? 'is-warn' : 'is-ok') + '">' + hits + ' of ' + total + ' ' + esc(total > 1 ? (s.review.nouns || (s.review.noun ? s.review.noun + 's' : 'defects')) : (s.review.noun || 'defect')) + ' found' + (fa ? ' · ' + fa + ' false alarm' + (fa > 1 ? 's' : '') : '') + '</p><ul class="sg-rev-list">' + lines.join('') + '</ul>' + (scr.querySelector('.is-dep') ? '<p class="sg-rev-dep">Values with a dashed outline only repeat or follow from a defect above (the same amount in another currency column, a total built from it). Flagging them is not scored either way.</p>' : '') + (s.review.note ? '<p class="sg-rev-note">' + rich(s.review.note) + '</p>' : '');
       out.innerHTML = h;
-      go.hidden = true; again.hidden = false; nEl.textContent = '';
+      again.hidden = false; if (box.contains(d.activeElement) || d.activeElement === d.body) again.focus(); go.hidden = true; nEl.textContent = '';
       try { fig.dispatchEvent(new CustomEvent('sg:review', { bubbles: true, detail: { hits: hits, miss: miss, falses: fa, deps: deps, total: total } })); } catch (e) {}
     });
     again.addEventListener('click', function () {
       done = false; scr.classList.remove('is-reviewed');
       cells.forEach(function (c) { c.classList.remove('is-flag', 'is-hit', 'is-miss', 'is-false', 'is-dep'); c.setAttribute('aria-pressed', 'false'); });
-      out.innerHTML = ''; go.hidden = false; again.hidden = true; count();
+      out.innerHTML = ''; go.hidden = false; if (box.contains(d.activeElement) || d.activeElement === d.body) go.focus(); again.hidden = true; count();
     });
   }
 
@@ -443,7 +491,7 @@
     /* page scripts that listen for sx:step may load after this one: announce the step again once they have */
     function again() { var c = cur; if (c >= 0) { cur = -1; set(c); } }
     if (d.readyState === 'complete') setTimeout(again, 0); else d.addEventListener('DOMContentLoaded', again);
-    sx._go = function (i) { var st = steps[i]; if (st) st.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    sx._go = function (i) { var st = steps[i], rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (st) st.scrollIntoView({ block: 'center', behavior: rm ? 'auto' : 'smooth' }); };
   }
 
   /* ---------------- one-shot reveal ---------------- */
@@ -573,6 +621,7 @@
       }).join('');
     }
     xc.addEventListener('input', calc); xc.addEventListener('change', calc);
+    xc.addEventListener('keydown', function (e) { if (e.target.tagName === 'SELECT' && e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) e.stopPropagation(); });
     calc();
   }
   function shuffleIdx(n) {
@@ -602,7 +651,7 @@
     function draw(focus) {
       list.innerHTML = order.map(function (id, pos) {
         var st = checked ? (id === pos ? ' is-right' : ' is-wrong') : '';
-        return '<li class="xo-item' + st + '"><span class="xo-t">' + rich(C.items[id]) + '</span><span class="xo-mv"><button type="button" data-mv="-1" data-pos="' + pos + '" aria-label="Move up"' + (pos === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-mv="1" data-pos="' + pos + '" aria-label="Move down"' + (pos === n - 1 ? ' disabled' : '') + '>↓</button></span></li>';
+        return '<li class="xo-item' + st + '"><span class="xo-t">' + rich(C.items[id]) + '</span>' + (checked ? '<span class="xo-mark">' + (id === pos ? '\u2713 right' : '\u2717 wrong') + '<span class="kq-live"> place</span></span>' : '') + '<span class="xo-mv"><button type="button" data-mv="-1" data-pos="' + pos + '" aria-label="Move up"' + (pos === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-mv="1" data-pos="' + pos + '" aria-label="Move down"' + (pos === n - 1 ? ' disabled' : '') + '>↓</button></span></li>';
       }).join('');
       if (focus) { var b = list.querySelector('[data-pos="' + focus[0] + '"][data-mv="' + focus[1] + '"]'); if (b && !b.disabled) b.focus(); else { var alt = list.querySelector('[data-pos="' + focus[0] + '"]:not([disabled])'); if (alt) alt.focus(); } }
     }
