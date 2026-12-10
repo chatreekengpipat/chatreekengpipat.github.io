@@ -7,16 +7,16 @@ colors:
   navy-blue-soft: "#345d87"
   accent-light: "#d5e1ed"
   accent-bg: "#eaf0f6"
-  bg: "#f7f6f1"
-  surface: "#fffefa"
-  surface-2: "#eceff1"
-  surface-3: "#dfe6ec"
+  bg: "#ffffff"
+  surface: "#ffffff"
+  surface-2: "#f4f5f7"
+  surface-3: "#e9ecf0"
   ink: "#17263a"
   ink-strong: "#0b1525"
   ink-muted: "#506071"
   ink-subtle: "#607084"
-  border: "#d5dce2"
-  border-strong: "#aebdca"
+  border: "#dde1e7"
+  border-strong: "#b3bcc8"
   success: "#247464"
   danger: "#b42318"
   warning: "#80621f"
@@ -107,7 +107,7 @@ live dashboards), and the visual system mirrors that: it shows precision rather
 than asserting it.
 
 Depth is conveyed through tonal layering and interaction, not heavy chrome.
-Surfaces sit flat against soft ivory (or midnight navy in dark mode) and come alive
+Surfaces sit flat against pure white (or pure black in dark mode) and come alive
 on hover and focus with a soft accent glow. Two type voices carry everything:
 Inter for all prose and headings, JetBrains Mono reserved strictly for labels,
 tags, and metric readouts. The result should feel engineered, not decorated.
@@ -118,7 +118,7 @@ failed. No interchangeable creative-dev scaffolding, no marketing gloss standing
 in for evidence.
 
 **Key Characteristics:**
-- Ivory and navy foundation with light-gold details
+- White / black foundation, a navy signal and light-gold details
 - Two-voice typography: Inter (prose) + JetBrains Mono (labels only)
 - Flat-by-default surfaces; accent glow appears on interaction
 - Full light/dark theme parity via a toggle
@@ -147,11 +147,13 @@ earns attention.
   WCAG AA on ivory; do not push lighter for body copy.
 - **Ink Subtle** (#607084): Tertiary metadata and de-emphasized timestamps only;
   never body copy.
-- **Background** (#f7f6f1): The soft ivory canvas in light mode.
-- **Surface / Surface-2 / Surface-3** (#fffefa / #eceff1 / #dfe6ec): Tonal
+- **Background** (#ffffff / dark #000000): Pure white in light mode, pure black
+  in dark mode, on every page.
+- **Surface / Surface-2 / Surface-3** (#ffffff / #f4f5f7 / #e9ecf0; dark
+  #0c0e12 / #12151b / #1a1e26, neutral graphite): Tonal
   layering for cards and raised regions. Depth comes from these steps, not from
   shadow.
-- **Border / Border Strong** (#d5dce2 / #aebdca): Hairline dividers and the
+- **Border / Border Strong** (#dde1e7 / #b3bcc8): Hairline dividers and the
   outline-button stroke.
 
 ### Tertiary (status, used sparingly)
@@ -265,28 +267,29 @@ The hero stacks CHATREE / KENGPIPAT in Inter 900 at display scale, the first lin
 in ink, the second in Navy Blue. It is the single loudest element and
 the brand's anchor — one per page, never repeated.
 
-### Signature: The Engraved Ground (`fx-flow.js`)
-One ambient layer sits behind every page: a guilloche, the rose-engine line-work of
-banknotes, bonds and tax stamps, drawn live by a WebGL shader. It is the ledger
-made visible: fine, exact, machine-cut.
-- **Composition:** on the home page an oval medallion frames the portrait card.
-  Everywhere else circular seals sit mostly off the page edge, in the margin, and
-  fade to a quarter strength where they reach the reading column. Each page takes
-  its own plate from a hash of its path, like one engraving per denomination.
-- **Colour:** the page accent carries the lines; gold is only the rings and the
-  light that catches lines facing it. No third hue.
-- **The Legibility Rule:** ink strength is not a constant. The script solves it
-  from the page tokens so secondary text keeps more than 4.5:1 over the darkest
-  line, in both themes. Never raise it by hand; change the tokens instead.
-- **Motion:** cut in once per visit, band by band. After that a slow drift, a
-  turn of the bands with the scroll, and a loupe under a fine pointer that fades
-  when the pointer rests. Reduced motion gets one still plate at the top of the
-  page; forced-colors and high-contrast modes get none.
-- **Equation flight:** short formula labels change with the page family (motion,
-  neural networks, or finance flows) and travel from the side margins offscreen.
-  A few low-energy electric arcs wake along the engraved edge. Their opacity
-  stays below the theme's contrast-safe ceiling; on narrow screens the labels
-  use the lower edge and fade quickly.
+### Signature: The Cosmos (`fx-cosmos.js`, home page only)
+Every page stands on a flat white or black ground. The home page alone adds one
+WebGL layer behind the content: deep space, read in chapters.
+- **Sky:** a plate rendered once per size: the Milky Way band (star clouds, dust
+  lanes, a warm core rising behind the portrait), two nebulae, distant galaxies,
+  and a planet that rises at the very end of the page. Resolved stars carry real
+  colour temperatures in three parallax depths; only the brightest have spikes.
+- **Meteors:** one radiant, so every streak points back to the same spot. One or
+  two at a time in the hero, rarely further down; each is born and burns out
+  inside the frame (hot head, sodium tail, short oxygen-green train), with no
+  particle spray. They dim behind the hero text and the reading column.
+- **Craft:** six chapters, six machines, each built while its chapter is read:
+  blueprint lines, then parts that print in and slide home from an exploded view,
+  then power (lights, arrays, engines). Launch vehicle (its stages are the career),
+  orbital station (its modules are the tax chain), rover, space telescope,
+  interstellar vessel and a deep-space relay probe for Contact. The Method section
+  is a rest: nothing moves behind its defect board.
+- **The Legibility Rule:** craft dim to about half strength inside the reading
+  column, and home-page panels become smoked glass, never clear glass.
+- **Light theme:** the sky becomes an astronomical negative (ink on white) and
+  the craft become studio renders with drafted edges.
+- **Motion:** reduced motion gets a still sky, no meteors and the craft already
+  built; forced-colors and high-contrast modes get no layer at all.
 - **Page changes:** a 150 ms fade out and a 240 ms fade in between pages
   (cross-document view transition), off under reduced motion.
 
@@ -301,7 +304,7 @@ made visible: fine, exact, machine-cut.
   focus, or scroll (The Flat-By-Default Rule).
 - **Do** define every new color for both light and dark themes and verify body
   text ≥4.5:1, large text ≥3:1 in each.
-- **Do** honor `prefers-reduced-motion`: the engraved background and any reveal
+- **Do** honor `prefers-reduced-motion`: the home-page cosmos and any reveal
   must have a reduced/instant alternative.
 - **Do** lead with specific ERP evidence (module names, phases, live dashboards),
   matching PRODUCT.md's "show the work, don't claim it."

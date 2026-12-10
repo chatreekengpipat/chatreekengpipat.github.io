@@ -82,7 +82,8 @@ strip under the page hero.
 - **Fonts:** Inter for prose and headings, JetBrains Mono for labels and readouts. The lab
   adds IBM Plex Sans Thai; four dense SAP workbench pages use Space Grotesk and IBM Plex.
 - **Shared files:** `styles.css` (tokens and components), `theme.js` (light and dark),
-  `animation.js` (reveals and counters), `fx-flow.js` (the engraved WebGL background),
+  `animation.js` (reveals and counters), `fx-cosmos.js` (the home page's WebGL sky, meteors and
+  spacecraft; every other page stands on flat white or black),
   `search.js` (command palette, Ctrl/Cmd-K) and `experience.js` (evidence strip, focus mode,
   bookmarks).
 - **SAP kit:** `sapkit.js` and `sapkit.css` draw the recreated SAP screens from data, with
@@ -116,7 +117,7 @@ To view it locally, serve the folder with any static server, for example
 │                              Reference
 ├── business-architecture.html and seven related pages
 ├── project1.html … project5.html, muvmi.html, senior-project.html
-├── styles.css, theme.js, animation.js, fx-flow.js, search.js, experience.js
+├── styles.css, theme.js, animation.js, fx-cosmos.js, search.js, experience.js
 │                              Shared files
 ├── sapkit.js, sapkit.css, sap3d.js, sap3d-figures.js, sap-tax-machine.js
 │                              SAP screen kit and 3D figures

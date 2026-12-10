@@ -496,7 +496,7 @@
     initSmoothScroll();
     initHeroParallax();
     initCounters();
-    /* fx-flow.js owns the single ambient background layer. Keeping one canvas
+    /* fx-cosmos.js (home page only) owns the single ambient background layer. Keeping one canvas
        avoids double animation, competing palettes and unnecessary GPU work. */
   }
 

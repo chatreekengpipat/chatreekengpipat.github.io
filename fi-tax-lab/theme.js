@@ -94,7 +94,7 @@
     try {
       var m = d.querySelector('meta[name="theme-color"]');
       if (!m) { m = d.createElement("meta"); m.name = "theme-color"; d.head.appendChild(m); }
-      m.content = (t === "dark") ? "#0b1525" : "#F7F6F1";
+      m.content = (t === "dark") ? "#000000" : "#FFFFFF";
     } catch (e) {}
   }
   syncThemeColor(initialTheme);
@@ -128,12 +128,7 @@
     d.head.appendChild(sh);
     setTimeout(shellFail, 6000);
   } catch (e) { shellFail(); }
-  /* Live guilloche, formula trails, and electric accents (fx-flow.js, async, optional). */
-  try {
-    var fx = d.createElement("script");
-    fx.src = BASE + "fx-flow.js?v=7"; fx.async = true;
-    d.head.appendChild(fx);
-  } catch (e) {}
+  /* The lab stands on a flat white / black page: no animated background layer. */
 
   function currentTheme() { return root.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
   function setTheme(t) {

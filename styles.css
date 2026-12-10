@@ -6,10 +6,10 @@
 :root {
   /* Midnight blue, parchment and light gold provide the portfolio's signal.
      Green and red retain their success and danger meanings. */
-  --bg: #f7f6f1;
-  --surface: #fffefa;
-  --surface-2: #eceff1;
-  --surface-3: #dfe6ec;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f4f5f7;
+  --surface-3: #e9ecf0;
   --text: #17263a;
   --text-strong: #0b1525;
   --text-muted: #506071;
@@ -26,8 +26,8 @@
   --gold: #c5aa70;
   --gold-text: #80621f;
   --gold-soft: #eae0c8;
-  --border: #d5dce2;
-  --border-strong: #aebdca;
+  --border: #dde1e7;
+  --border-strong: #b3bcc8;
   --success: #247464;
   --success-light: #d7ebe5;
   --danger: #b42318;
@@ -44,28 +44,28 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0b1525;
-  --surface: #111f33;
-  --surface-2: #192b43;
-  --surface-3: #223750;
-  --text: #f2f1e8;
-  --text-strong: #fffdf6;
-  --text-muted: #b7c2d0;
-  --text-subtle: #9baac0;
+  --bg: #000000;
+  --surface: #0c0e12;
+  --surface-2: #12151b;
+  --surface-3: #1a1e26;
+  --text: #eef0f3;
+  --text-strong: #ffffff;
+  --text-muted: #b4bcc7;
+  --text-subtle: #99a2af;
   --accent: #a7c5e8;
   --accent-hover: #c5d9ef;
   --accent-soft: #7da6d1;
-  --accent-light: #304d6c;
-  --accent-bg: #182d47;
+  --accent-light: #2a3b52;
+  --accent-bg: #0f1826;
   --accent-fill: #244e7d;
   --accent-fill-hover: #315f91;
   --accent-rgb: 167, 197, 232;
   --on-accent: #ffffff;
   --gold: #e2ca8d;
   --gold-text: #e2ca8d;
-  --gold-soft: #554a31;
-  --border: #2b405b;
-  --border-strong: #617894;
+  --gold-soft: #4a412c;
+  --border: #262b35;
+  --border-strong: #5b6576;
   --success: #67b7a2;
   --success-light: #173b34;
   --danger: #ff8a80;
@@ -5441,9 +5441,8 @@ nav.scrolled {
   width: 100%;   /* 100vw includes the scrollbar → sideways scroll */
   height: 100%;
   z-index: -999;
-  /* Inert layer. fx-flow.js draws the engraving on its own canvas just above
-     this one; the old corner vignette is gone so the line-work keeps its full
-     contrast budget against a flat --bg. */
+  /* Home page only: fx-cosmos.js draws the sky, the meteors and the
+     spacecraft here. Everywhere else the page stands on a flat --bg. */
   background: none;
 }
 
@@ -6827,6 +6826,31 @@ section:hover .section-num {
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 /* ---- Home hero ------------------------------------------------------------
-   The portrait is framed by the engraved medallion that fx-flow.js draws
-   behind it, so the older floating shapes around the card are retired. */
+   The portrait stands on its own against the sky that fx-cosmos.js draws,
+   so the older floating shapes around the card stay retired. */
 .hero-v7 .hero-deco { display: none; }
+
+/* ---- Home cosmos ------------------------------------------------------------
+   fx-cosmos.js adds html.cosmos-on once the sky is drawing. The tinted band
+   sections then let the sky through (a faint glass wash keeps the rhythm);
+   without WebGL the page keeps its flat white / black bands. */
+html.cosmos-on body > section[style*="surface-2"] {
+  background: color-mix(in srgb, var(--surface-2) 34%, transparent) !important;
+}
+#techCanvas { background: var(--bg); }
+/* Panels inside the home sections turn to smoked glass over the sky, so the
+   craft being built behind them reads through. Scoped to the sections: the
+   nav, menus and the search dialog stay solid. */
+html.cosmos-on body > section {
+  --surface: rgba(255, 255, 255, 0.80);
+  --surface-2: rgba(244, 245, 247, 0.78);
+  --bg: rgba(255, 255, 255, 0.74);
+}
+html[data-theme="dark"].cosmos-on body > section {
+  --surface: rgba(12, 14, 18, 0.74);
+  --surface-2: rgba(18, 21, 27, 0.70);
+  --bg: rgba(0, 0, 0, 0.58);
+}
+/* the one place --bg is used as a text colour keeps a solid value */
+html.cosmos-on .jp-badge { color: #ffffff; }
+html[data-theme="dark"].cosmos-on .jp-badge { color: #000000; }
