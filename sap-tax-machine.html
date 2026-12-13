@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-fx-off>
+<html data-shell="portfolio" lang="en" data-fx-off>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,11 +23,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-<link rel="stylesheet" href="styles.css?v=22">
-<link rel="stylesheet" href="sapkit.css?v=1">
-<link rel="stylesheet" href="fx-depth.css?v=1">
-<script src="theme.js?v=20"></script>
-<script src="animation.js?v=8" defer></script>
+<link rel="stylesheet" href="styles.css?v=23">
+<link rel="stylesheet" href="sapkit.css?v=2">
+<link rel="stylesheet" href="fx-depth.css?v=2">
+<script src="theme.js?v=21"></script>
+<script src="animation.js?v=11" defer></script>
 <style>
   /* THE TAX MACHINE — page-scoped. Built only from existing tokens. */
   .xt-main { font-family: 'Inter', 'IBM Plex Sans Thai', system-ui, sans-serif; }
@@ -242,11 +242,14 @@
   }
   @media print { .tm-strip { display: none; } }
 </style>
+<link rel="stylesheet" href="system.css?v=2" media="screen">
+<link rel="stylesheet" href="graph.css?v=1">
+<script src="graph.js?v=1" defer></script>
 </head>
 <body data-page="sap-tax-machine">
 <a class="skip" href="#main-content">Skip to main content</a>
 <nav>
-  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span><span>CK<span class="brand-scope"> · SAP FI/CO</span></span></a>
   <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
   <ul class="nav-links" id="primary-nav">
     <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
@@ -317,7 +320,7 @@
     <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
   </ul>
 </nav>
-<canvas id="techCanvas"></canvas>
+<div id="techCanvas" hidden aria-hidden="true"></div>
 <main id="main-content" tabindex="-1" class="xt-main">
 <header class="xt-hero tm-hero">
   <div class="xt-wrap">
@@ -342,7 +345,7 @@
       <a class="tm-num" href="#cases"><b data-count="16">16</b><span>findings logged in integration test, each with its arithmetic</span></a>
       <a class="tm-num" href="#teaching"><b data-count="6">6</b><span>key-user training decks built, three sessions delivered</span></a>
     </div>
-    <div class="s3d-host tm-hero-fig" id="tmHero" role="img" aria-label="A six-station machine on one bed: program drum, posting press, gear train, report gearbox, print rollers and a filing dial. A gold block, the document, rides a rail past each station.">
+    <div class="s3d-host tm-hero-fig" id="tmHero" role="group" aria-label="A six-station machine on one bed: program drum, posting press, gear train, report gearbox, print rollers and a filing dial. A gold block, the document, rides a rail past each station.">
       <div class="s3d-fallback">Six stations on one line: Set up → Post → Adjust → Report → Output → File. The line is walked once below; later chapters show the work at each station.</div>
     </div>
   </div>
@@ -404,7 +407,7 @@
 
   <div class="sx tm-sx" id="tmLine">
     <div class="sx-stage">
-      <div class="s3d-host" id="tmMachine" role="img" aria-label="The tax machine. The station in focus follows the step you are reading.">
+      <div class="s3d-host" id="tmMachine" role="group" aria-label="The tax machine. The station in focus follows the step you are reading.">
         <div class="s3d-fallback">Set up → Post → Adjust → Report → Output → File</div>
       </div>
       <div class="tm-hud" id="tmHud" aria-live="polite"></div>
@@ -485,7 +488,7 @@
   <h2 class="xt-h2" id="doc-h">What looks like one posting <em>is five tables and three currencies.</em></h2>
   <p class="xt-p tm-lead">Every check I make is a question to one of these layers. Pull the document apart, then pick a layer to see what it holds and what I read there.</p>
   <div class="tm-doc">
-    <div class="s3d-host tm-doc-fig" id="tmDoc" role="img" aria-label="An FI document drawn as five stacked plates: header, line items, tax data, withholding tax, and the universal journal with three currency layers.">
+    <div class="s3d-host tm-doc-fig" id="tmDoc" role="group" aria-label="An FI document drawn as five stacked plates: header, line items, tax data, withholding tax, and the universal journal with three currency layers.">
       <div class="s3d-fallback">BKPF header → BSEG line items → BSET tax data → WITH_ITEM withholding tax → ACDOCA universal journal (LC1 · LC2 · LC3)</div>
     </div>
     <div class="tm-doc-side">
@@ -652,7 +655,7 @@
   <h2 class="xt-h2" id="eng-h">Seven outputs from one program. <em>Three of the gears are mine to test.</em></h2>
   <p class="xt-p tm-lead">Station four, opened up. The withholding-tax side runs on an enhanced copy of the standard reporting program: it reads the posted withholding lines once, and a selection field called the output group picks the gear. A run that “works but prints nothing” is nearly always the wrong output group. Click a gear to engage it.</p>
   <div class="tm-eng">
-    <div class="s3d-host tm-eng-fig" id="tmEngine" role="img" aria-label="One driving gear with several output gears around it. Only the selected output gear is in mesh and turning.">
+    <div class="s3d-host tm-eng-fig" id="tmEngine" role="group" aria-label="One driving gear with several output gears around it. Only the selected output gear is in mesh and turning.">
       <div class="s3d-fallback">One program, selected by output group: reconciliation report, withholding report, certificate and form, annual forms, attachments and text files, Myanmar report, Myanmar certificate.</div>
     </div>
     <div class="tm-eng-panel">
@@ -832,11 +835,13 @@
   <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
 </footer>
 
-<script src="sap3d.js?v=1" defer></script>
-<script src="sap3d-figures.js?v=1" defer></script>
-<script src="sapkit.js?v=1" defer></script>
-<script src="sap-tax-machine.js?v=1" defer></script>
-<script src="search.js?v=14" defer></script>
-<script src="fx-depth.js?v=2" defer></script>
+<script src="sap-geometry.js?v=1" defer></script>
+<script src="sap3d.js?v=3" defer></script>
+<script src="sap3d-figures.js?v=3" defer></script>
+<script src="sapkit.js?v=2" defer></script>
+<script src="sap-tax-machine.js?v=2" defer></script>
+<script src="navigation.js?v=1" defer></script>
+<script src="search.js?v=15" defer></script>
+<script src="fx-depth.js?v=3" defer></script>
 </body>
 </html>

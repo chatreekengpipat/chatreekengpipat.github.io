@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-shell="workbench" lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,17 +16,8 @@
 <meta name="twitter:description" content="Interactive SAP FI reference: tax-code config, month-end close, and the petroleum tax layer.">
 <meta name="twitter:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
 <meta name="description" content="An interactive, public-safe methodology reference for SAP FI Tax on an energy-sector S/4HANA programme: ledger fundamentals, tax determination, close controls, and the upstream petroleum tax layer.">
-<script>
-  /* Set theme before paint to avoid a flash. Shared 'theme' key with the rest of the site. */
-  (function () {
-    try {
-      var t = localStorage.getItem('theme');
-      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
-    } catch (e) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
-  })();
-</script>
+<script src="theme.js?v=21"></script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -246,7 +237,7 @@
     gap: 0.6rem;
   }
   .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gas); box-shadow: 0 0 12px var(--gas); }
-  .chapter h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: 0.6rem; }
+  .chapter :is(h1, h2) { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: 0.6rem; }
   .lede { font-size: 1.12rem; color: var(--mist); max-width: 62ch; }
   .caption { color: var(--haze); font-size: 0.92rem; }
 
@@ -1004,7 +995,10 @@
 @keyframes ck-vt-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 </style>
-<link rel="stylesheet" href="fx-depth.css?v=1">
+<link rel="stylesheet" href="fx-depth.css?v=2">
+<link rel="stylesheet" href="system.css?v=2" media="screen">
+<link rel="stylesheet" href="graph.css?v=1">
+<script src="graph.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1107,12 +1101,12 @@
   <a class="rail__back" href="index.html">Back to portfolio →</a>
 </nav>
 
-<main id="main">
+<main id="main" tabindex="-1">
 
   <!-- 00 HERO -->
   <section class="chapter" id="hero">
     <div class="eyebrow"><span class="dot"></span>00 · Where I stand</div>
-    <h2>Every module posts to <span style="color:var(--gas)">FI</span>.</h2>
+    <h1>Every module posts to <span style="color:var(--gas)">FI</span>.</h1>
     <p class="lede">Materials, sales, production, payroll — whatever happens in SAP, the financial truth lands in <b>FI (Financial Accounting)</b>: the external, statutory, tax-facing ledger. CO is the internal mirror. I work in the <b>Tax &amp; Special Products</b> area of FI.</p>
     <p class="caption">Click (or focus + press Enter on) the <span class="tcode">FI</span> card to see where I sit.</p>
 
@@ -1795,37 +1789,6 @@
     'use strict';
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* ---------- Site nav bar (mobile drawer) ---------- */
-    var burger = document.getElementById('siteBurger');
-    var siteMenu = document.getElementById('siteMenu');
-    if (burger && siteMenu) {
-      var closeSiteMenu = function () {
-        siteMenu.classList.remove('is-open');
-        burger.setAttribute('aria-expanded', 'false');
-      };
-      burger.addEventListener('click', function () {
-        var open = siteMenu.classList.toggle('is-open');
-        burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-      siteMenu.addEventListener('click', function (e) {
-        if (e.target.closest('a')) { closeSiteMenu(); }
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { closeSiteMenu(); }
-      });
-    }
-
-    /* ---------- Day / Night theme toggle ---------- */
-    var themeBtn = document.getElementById('themeBtn');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', function () {
-        var cur = document.documentElement.getAttribute('data-theme');
-        var next = cur === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('theme', next); } catch (e) {}
-      });
-    }
-
     /* ---------- Scroll-spy rail ---------- */
     var spyLinks = Array.prototype.slice.call(document.querySelectorAll('.rail__link[data-spy]'));
     var sections = spyLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
@@ -2101,42 +2064,43 @@
   }
 
   /* ---- Signature: wire every module into the FI hub ---- */
-  var SVGNS = 'http://www.w3.org/2000/svg';
-  function buildWires() {
-    var modmap = document.getElementById('modmap');
-    var fi = document.getElementById('fiCard');
-    if (!modmap || !fi) return;
-    var old = modmap.querySelector('.modwires');
-    if (old) old.parentNode.removeChild(old);
-
-    var mapR = modmap.getBoundingClientRect();
-    var fiR = fi.getBoundingClientRect();
-    var fx = fiR.left + fiR.width / 2 - mapR.left;
-    var fy = fiR.top + fiR.height / 2 - mapR.top;
-
-    var svg = document.createElementNS(SVGNS, 'svg');
-    svg.setAttribute('class', 'modwires');
-    svg.setAttribute('aria-hidden', 'true');
-
-    modmap.querySelectorAll('.mod:not(.mod--fi)').forEach(function (m) {
-      var r = m.getBoundingClientRect();
-      var cx = r.left + r.width / 2 - mapR.left;
-      var cy = r.top + r.height / 2 - mapR.top;
-      ['modwire--glow', 'modwire'].forEach(function (cls) {
-        var ln = document.createElementNS(SVGNS, 'line');
-        ln.setAttribute('x1', cx.toFixed(1)); ln.setAttribute('y1', cy.toFixed(1));
-        ln.setAttribute('x2', fx.toFixed(1)); ln.setAttribute('y2', fy.toFixed(1));
-        ln.setAttribute('class', cls);
-        svg.appendChild(ln);
-      });
+  function connectModules() {
+    const G = window.GraphUI, map = document.getElementById('modmap'), fi = document.getElementById('fiCard');
+    if (!G || !map || !fi) return;
+    const modules = Array.from(map.querySelectorAll('.mod:not(.mod--fi)'));
+    const edges = modules.map(node => [node, fi]);
+    const svg = G.svg('svg', 'modwires');
+    const wires = modules.map(() => G.svg('path', 'modwire'));
+    svg.append(...wires);
+    map.prepend(svg);
+    const list = G.element('details', 'gr-branch mod-list');
+    const items = G.element('ol');
+    modules.forEach(node => {
+      items.append(G.element('li', '', node.querySelector('.code').textContent + ' · ' +
+        node.querySelector('.name').textContent + ' → FI'));
     });
-    modmap.insertBefore(svg, modmap.firstChild);
+    list.append(G.element('summary', '', 'Connections to Financial Accounting (' + modules.length + ')'), items);
+    map.after(list);
+    function draw(width) {
+      map.classList.toggle('mod-column', width < 540);
+      const rects = G.boxes(map, [...modules,fi]);
+      const center = rects.get(fi);
+      if (!center) return;
+      const routes = G.route(rects, edges, width);
+      modules.forEach((node,i) => {
+        const a = rects.get(node);
+        // The two modules beside FI have an unobstructed shared row.
+        if (a && Math.abs(a.y-center.y) < 1) {
+          const ends = a.x < center.x ? [a.r,center.l] : [a.l,center.r];
+          routes[i] = 'M' + ends[0] + ' ' + a.y + 'H' + ends[1];
+        }
+        wires[i].setAttribute('d', routes[i]);
+      });
+    }
+    G.observe(map, draw, [fi, ...modules]);
   }
-  requestAnimationFrame(buildWires);
-  var rt;
-  window.addEventListener('resize', function () {
-    clearTimeout(rt); rt = setTimeout(buildWires, 150);
-  }, { passive: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', connectModules);
+  else connectModules();
 
   /* ---- Invite the visitor to run the waterfall ---- */
   var drain = document.getElementById('drainBtn');
@@ -2408,7 +2372,8 @@
   upd();
 })();
 </script>
-<script src="search.js?v=14" defer></script>
-<script src="fx-depth.js?v=2" defer></script>
+<script src="navigation.js?v=1" defer></script>
+<script src="search.js?v=15" defer></script>
+<script src="fx-depth.js?v=3" defer></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
      distribute()  finds prose blocks and marks them .tdist (Thai Distributed)
      stage()       tags blocks for the 3D scroll entrance ([data-d3])
      tilt          pointer / touch lean with a shared light (.d3-on)
-     frames()      portraits: registration marks, float or sway, orbit
+     frames()      portraits: registration marks, float or sway
      deck()        the stacked portraits on the home page
 
    Contract: decorative, no layout shift, passive listeners, nothing hidden by
@@ -33,7 +33,7 @@
   var mqReduce = media('(prefers-reduced-motion: reduce)');
   var mqFine = media('(hover: hover) and (pointer: fine)');
   var mqPlain = media('(forced-colors: active), (prefers-contrast: more)');
-  function reduced() { return !!mqReduce.matches; }
+  function reduced() { return !!mqReduce.matches || !!mqPlain.matches; }
   /* where an element sits across the page, whatever transform it is wearing */
   function pageX(el) { var x = 0; while (el) { x += el.offsetLeft; el = el.offsetParent; if (el) x += el.clientLeft; } return x; }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
@@ -76,6 +76,9 @@
     }
     var tw = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, null), node;
     while ((node = tw.nextNode())) {
+      // Skip structured data, script sources and large preformatted examples
+      // before reading any styles or counting characters.
+      if (/^(?:SCRIPT|STYLE|NOSCRIPT|TEXTAREA|PRE|OPTION)$/.test(node.parentNode.tagName)) continue;
       var t = node.nodeValue;
       if (t.length < 3) continue;
       var len = t.replace(/\s+/g, ' ').trim().length;
@@ -182,7 +185,7 @@
      drawn foreshortened and stay that way. */
   /* (its own name: an earlier `var KEEP` above lists what Thai Distributed leaves alone,
      and reusing the name replaced that list for the whole page) */
-  var KEEP3D = '#taxflow, [data-d3-off], .sg-fig, .sp, .xf, .jx, .xc, .xo, .kq, .sx, .s3d-host';
+  var KEEP3D = '#arm-study, .lab-assembly, .kit-dfd, .kit-swim, .lab-tools, .lab-table, .lab-route, .hub-search, .practice, .gr-stage, .tm-sx, #taxflow, [data-d3-off], .sg-fig, .sp, .xf, .jx, .xc, .xo, .kq, .sx, .s3d-host';
 
   function stage() {
     if (reduced() || !hasView || !hasIO || mqPlain.matches) return;
@@ -263,7 +266,7 @@
      settles instead of snapping.
      ========================================================================== */
   var CARD = /^(?:[\w-]*card|[\w-]*cell|[\w-]+-stat|stat|callout|kpi|imgleaf|saythis|keybox|qbox|doc|award-shot|d3-frame|d3-hd)$/;
-  var NOT_IN = '#sap-tax, #playground, .pg-band, .tool, .cks-ov, nav, table, form, [role="dialog"], ' +
+  var NOT_IN = '#arm-study, .kit-dfd, .kit-swim, .lab-tools, .lab-table, .lab-route, .hub-search, .gr-stage, .tm-sx, .s3d-host, #sap-tax, #playground, .pg-band, .tool, .cks-ov, nav, table, form, [role="dialog"], ' +
     '[data-d3-off], [class*="sim-"], [class*="kanban"], .portrait-deck .deck-card, .sg-fig, .sp, .xf, .jx, .xc, .xo, .kq, .sx';
   var verdict = new WeakMap();
   var live = [];                 /* elements currently driven */
@@ -320,7 +323,7 @@
     var ny = Math.max(-1, Math.min(1, ((y - r.top) / r.height - .5) * 2));
     /* large surfaces lean less: the edge of a wide card should not travel far */
     var size = Math.max(r.width, r.height);
-    var max = (s.frame ? 8 : s.head ? 7 : size > 620 ? 2.6 : size > 380 ? 4 : 5.5) * (gain || 1);
+    var max = (s.frame ? 8 : s.head ? 3 : size > 620 ? 2.6 : size > 380 ? 4 : 5.5) * (gain || 1);
     s.tx = -ny * max; s.ty = nx * max * 1.15; s.tk = 1; s.tpx = nx; s.tpy = ny;
     if (s.head && s.ox === null) {
       var b = s.el.getBoundingClientRect();
@@ -405,8 +408,23 @@
     d.body.appendChild(glare);
 
     var over = null, lastEv = null, moveRaf = 0;
+    function halt() {
+      over = lastEv = null;
+      dim();
+      if (moveRaf) w.cancelAnimationFrame(moveRaf);
+      if (raf) w.cancelAnimationFrame(raf);
+      raf = moveRaf = 0;
+      live.forEach(s => {
+        s.el.classList.remove('d3-on');
+        for (const key of ['rx','ry','k','px','py']) s.el.style.removeProperty('--d3-'+key);
+      });
+      live.length = 0;
+    }
+    d.addEventListener('visibilitychange',function () { if (d.hidden) halt(); });
+    mqReduce.addEventListener?.('change',halt);
+    mqPlain.addEventListener?.('change',halt);
     d.addEventListener('pointerover', function (e) {
-      if (e.pointerType === 'touch') return;
+      if (reduced() || e.pointerType === 'touch') return;
       var el = target(e.target);
       if (el && arriving(el)) el = null;
       if (el === over) return;
@@ -438,6 +456,7 @@
     /* touch: a short lean where the finger lands, then it settles by itself.
        Swaying portraits are left alone (they already move). */
     d.addEventListener('touchstart', function (e) {
+      if (reduced()) return;
       var p = e.touches && e.touches[0]; if (!p) return;
       var el = target(e.target);
       if (!el || arriving(el) || (el.classList.contains('d3-frame') && !mqFine.matches)) return;
@@ -499,46 +518,166 @@
     if (!reduced()) each(d.querySelectorAll('.btn.btn-primary'), watch);
   }
 
-  /* The orbit sits around the hero portrait: one half behind the frame, one in
-     front, so the bead passes behind the photo and comes round again. */
-  function orbit() {
-    if (reduced() || mqPlain.matches) return;
-    var f = d.querySelector('.hero-photo-frame'), p = f && f.parentElement;
-    if (!f || !p) return;
-    if (getComputedStyle(p).position === 'static') p.style.position = 'relative';
-    var halves = ['back', 'front'].map(function (side) {
-      var wrap = d.createElement('span');
-      wrap.className = 'd3-orbit-wrap';
-      wrap.setAttribute('aria-hidden', 'true');
-      wrap.style.cssText = 'position:absolute;pointer-events:none;z-index:' + (side === 'front' ? 4 : 0);
-      wrap.innerHTML = '<span class="d3-orbit d3-orbit--' + side + '"><i></i></span>';
-      if (side === 'front') p.appendChild(wrap); else p.insertBefore(wrap, f);
-      return wrap;
-    });
-    var rings = halves.map(function (h) { return h.firstChild; });
-    var fits = true, showing = false;
+/* A compact exploded bearing in the available title margin. No GPU context,
+     no event interception, no per-frame queries and no idle animation loop. */
+  function instrument() {
+    const h = d.querySelector('h1');
+    if (!h || mqPlain.matches) return;
+    const ledger = d.querySelector('.lab-assembly');
+    const home = !!d.querySelector('#arm-study');
+    let shell, dial = ledger, face, axle, playing = [];
+    if (!home && !ledger) {
+      shell = d.createElement('div');
+      shell.className = 'ck-bearing';
+      shell.setAttribute('aria-hidden','true');
+      const circle = (parent, name, n = 1) => {
+        let el;
+        for (let i = 0; i < n; i++) {
+          el = d.createElement('div');
+          el.className = 'ck-'+name;
+          if (n > 1) el.style.setProperty('--phase',i*360/n+'deg');
+          parent.append(el);
+        }
+        return el;
+      };
+      dial = circle(shell,'dial');
+      circle(dial,'scale');
+      circle(dial,'race');
+      face = circle(dial,'face');
+      circle(face,'bolt',8);
+      circle(face,'ball',14);
+      axle = circle(dial,'axis');
+      d.body.append(shell);
+    }
     function place() {
-      /* a little wider than the portrait, and never past either edge of the
-         window (26px spare for the bead and the hero's pointer parallax); when
-         there is no room to clear the frame the orbit is simply not shown */
-      var fw = f.offsetWidth, cx = pageX(f) + fw / 2;
-      var dia = Math.round(Math.min(fw * 1.18, 2 * (Math.min(cx, root.clientWidth - cx) - 26)));
-      fits = fw > 0 && dia >= fw * 1.05;
-      halves.forEach(function (h, i) {
-        h.style.left = f.offsetLeft + 'px'; h.style.top = f.offsetTop + 'px';
-        h.style.width = f.offsetWidth + 'px'; h.style.height = f.offsetHeight + 'px';
-        rings[i].style.setProperty('--orbit-d', Math.max(0, dia) + 'px');
-        rings[i].classList.toggle('on', fits);
-        rings[i].classList.toggle('run', fits && showing);
-      });
+      if (!shell) return;
+      const lesson = h.closest('.xt-hero');
+      const r = h.getBoundingClientRect(), width = root.clientWidth;
+      const last = h.nextElementSibling;
+      const wide = lesson && width>=980;
+      const outer = h.parentElement.getBoundingClientRect();
+      const text = textRect(h) || r;
+      const bottom = wide && last?.matches('.xt-lede') ? last.getBoundingClientRect().bottom : r.bottom;
+      let right = wide ? outer.right-24 : r.right;
+      let gap = wide ? right-r.right : right-text.right;
+      let y = (r.top+bottom)/2;
+      let size = Math.min(wide ? 380 : 210, gap-6, bottom-r.top+(wide?8:16));
+      if (h.closest('.chapter') && width-r.right>180) {
+        size = Math.min(280,width-r.right-44);
+        right = width-22;
+        y = r.top+size/2;
+      }
+      // Tall badges on compact lessons leave room next to the metadata.
+      if (lesson && !wide && h.previousElementSibling) {
+        const meta = h.previousElementSibling;
+        const m = meta.getBoundingClientRect();
+        const edge = Math.max(...Array.from(meta.children,el=>el.getBoundingClientRect().right));
+        const diameter = Math.min(m.height+10,right-edge-6,150);
+        if (diameter>size) { size=diameter; y=m.top+m.height/2; }
+      }
+      const faint = size < 76;
+      if (faint) {
+        size = Math.min(275,width*.53,Math.max(148,r.height+60));
+        right = Math.min(width,r.right+20);
+        y = r.top+r.height/2;
+      }
+      shell.classList.toggle('ck-watermark',faint);
+      const s=shell.style;
+      s.width=s.height=Math.round(size)+'px';
+      s.left=Math.max(0,Math.floor(right-size))+'px';
+      s.top=Math.max(0,Math.round(scrollY+y-size/2))+'px';
+      s.setProperty('--z', Math.round(size*.032)+'px');
     }
     place();
-    if ('ResizeObserver' in w) new ResizeObserver(place).observe(p);
-    w.addEventListener('resize', place, { passive: true });
-    function run(on) { showing = on; rings.forEach(function (r) { r.classList.toggle('run', on && fits); }); }
-    if (hasIO) new IntersectionObserver(function (es) { run(es[0].isIntersecting && !d.hidden); }, { rootMargin: '60px' }).observe(f);
-    else run(true);
-    d.addEventListener('visibilitychange', function () { if (d.hidden) run(false); else if (f.getBoundingClientRect().bottom > 0) run(true); });
+    if (shell && w.ResizeObserver) {
+      const measure = new ResizeObserver(place);
+      measure.observe(h);
+      measure.observe(h.parentElement);
+      measure.observe(d.body);
+    }
+    if (shell) {
+      w.addEventListener('resize',place,{passive:true});
+      // Evidence notices and heading links can arrive after the first layout.
+      d.fonts?.ready.then(place);
+      d.fonts?.addEventListener?.('loadingdone',place);
+      w.addEventListener('load',place,{once:true});
+      if (w.MutationObserver) new MutationObserver(place).observe(h,{childList:true,subtree:true});
+    }
+    let requested = 0, shown = true, until = 0, last = 0;
+    let x = 0, y = 0, gx = 0, gy = 0;
+    const allow = () => !reduced() && !mqPlain.matches && !d.hidden && shown;
+    function orient() {
+      if (!dial) return;
+      dial.style.transform = ledger ?
+        'perspective(920px) rotateX('+(-y*13)+'deg) rotateY('+(x*22)+'deg)' :
+        'rotateX('+(25-y*23)+'deg) rotateY('+(-30+x*32)+'deg) rotateZ('+(-18+38*x-18*y)+'deg)';
+      if (axle) axle.style.transform = 'translateZ(var(--z)) rotateZ('+(x*122-y*75)+'deg)';
+    }
+    function clear() {
+      if (requested) cancelAnimationFrame(requested);
+      requested = last = gx = gy = x = y = 0;
+      clearTimeout(until);
+      for (const a of playing) a.cancel();
+      playing = [];
+      if (dial) dial.style.removeProperty('transform');
+      if (axle) axle.style.removeProperty('transform');
+    }
+    function step(now) {
+      requested = 0;
+      if (!allow()) return clear();
+      const f = last ? 1-Math.exp(-Math.min(80,now-last)/115) : .15;
+      last = now;
+      x += (gx-x)*f;
+      y += (gy-y)*f;
+      if (Math.abs(gx-x)+Math.abs(gy-y)>.008) requested = requestAnimationFrame(step);
+      else { last = 0; x = gx; y = gy; }
+      orient();
+    }
+    function center() {
+      gx = gy = 0;
+      if (allow() && !requested && (x || y)) requested = requestAnimationFrame(step);
+    }
+    function follow(e) {
+      if (!allow() || !e.isPrimary) return;
+      gx = e.clientX/root.clientWidth*2-1;
+      gy = e.clientY/w.innerHeight*2-1;
+      if (!requested) requested = requestAnimationFrame(step);
+      if (e.pointerType !== 'mouse') {
+        clearTimeout(until);
+        until = setTimeout(center,950);
+      }
+    }
+    if (dial) {
+      if (hasIO) new IntersectionObserver(([entry])=>{
+        shown = entry.isIntersecting;
+        if (!shown) clear();
+      }).observe(shell || ledger);
+      for (const type of ['pointerdown','pointermove']) d.addEventListener(type,follow,{passive:true});
+      // Touch releases dispatch pointerleave immediately. Keep that pose for
+      // the short dwell above, then settle without capturing the gesture.
+      d.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse') center();},{passive:true});
+      w.addEventListener('blur',center);
+    }
+    d.addEventListener('visibilitychange',()=>{ if (d.hidden) clear(); });
+    mqReduce.addEventListener?.('change',clear);
+    mqPlain.addEventListener?.('change',clear);
+    if (!allow() || !h.animate || location.hash || scrollY>16) return;
+    const line = d.createElement('div');
+    line.className='ck-index-line';
+    line.setAttribute('aria-hidden','true');
+    d.body.append(line);
+    line.addEventListener('animationend',()=>line.remove(),{once:true});
+    const enter = (el,start,duration) => {
+      if (el) playing.push(el.animate([start,{}],{duration,easing:'cubic-bezier(.2,.73,.16,1)'}));
+    };
+    // Use independent rotation so existing reveal transforms and anchors survive.
+    enter(h,{rotate:'1 0 0 24deg',translate:'0 10px',opacity:.62},735);
+    if (shell) playing[0].addEventListener('finish',place,{once:true});
+    if (shell) {
+      enter(dial,{transform:'rotateX(58deg) rotateY(-68deg) rotateZ(-156deg)'},1520);
+      enter(face,{transform:'translateZ(20px) rotateZ(148deg)'},1440);
+      enter(axle,{transform:'translateZ(64px) rotateZ(-186deg)'},1680);
+    }
   }
 
   /* Stacked portraits. Markup and the no-script state (first portrait only)
@@ -623,6 +762,8 @@
     if (hasIO) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; plan(); }, { threshold: .35 }).observe(el);
     else { onScreen = true; plan(); }
     d.addEventListener('visibilitychange', plan);
+    mqReduce.addEventListener?.('change',function(){if (reduced()) stop();});
+    mqPlain.addEventListener?.('change',function(){if (reduced()) stop();});
   }
 
   /* ==========================================================================
@@ -640,10 +781,16 @@
     /* the lab arms its reveal on DOMContentLoaded, just after this script runs */
     if (d.readyState !== 'complete') d.addEventListener('DOMContentLoaded', function () { try { poses(); } catch (e) {} }, { once: true });
     try { tiltStart(); } catch (e) {}
-    try { orbit(); } catch (e) {}
+    instrument();
     /* pages that build content after load (glossaries, the lab shell): one more pass */
-    var again = function () { w.setTimeout(function () { try { distribute(); } catch (e) {} }, 1400); };
-    if (d.readyState === 'complete') again(); else w.addEventListener('load', again, { once: true });
+    var again = function () {
+      const callback = () => { if (!d.hidden) distribute(); };
+      if (w.requestIdleCallback) w.requestIdleCallback(callback,{timeout:1500});
+      else w.setTimeout(callback,1400);
+    };
+    if (d.querySelector('.kb, .glossary, [id*="glossary"]') || d.fonts?.status==='loading') {
+      if (d.readyState === 'complete') again(); else w.addEventListener('load', again, { once: true });
+    }
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();

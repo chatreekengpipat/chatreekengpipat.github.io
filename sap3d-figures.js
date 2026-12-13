@@ -33,21 +33,41 @@
   /* camera distance that fits a half-width (world units) into the host */
   function fitDist(view, halfW, halfH) {
     var asp = (view._cssW || 800) / Math.max(1, view._cssH || 500);
-    var t = Math.tan((view.cam.fov || 0.6) / 2);
+    var t = Math.tan(view.cam.fov * (asp < 1 ? Math.min(1.9, 0.92/asp) : 1) / 2);
     return Math.max(halfW / (t * asp), (halfH || 0) / t) * 1.08;
   }
-  function tools(host, items) {
+  // A discrete turn is available without dragging. Arrow keys rotate by
+  // smaller increments, including on touch devices with external keyboards.
+  function inspection(view, name, reset, elevation) {
     var bar = document.createElement('div');
     bar.className = 's3d-tools';
-    items.forEach(function (it) {
+    bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Camera controls');
+    function button(label, icon, action, text) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 's3d-tool'; b.textContent = it[0];
-      b.setAttribute('aria-label', it[1]); b.title = it[1];
-      b.addEventListener('click', it[2]);
+      b.type = 'button'; b.className = 's3d-tool';
+      b.setAttribute('aria-label', label); b.title = label;
+      b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="' + icon + '"/></svg>' + (text || '');
+      b.addEventListener('click', action);
       bar.appendChild(b);
+      return b;
+    }
+    button(name, 'M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7', function () { view.stopOrbit(); reset(); });
+    var turn = button('Rotate 30 degrees or use the arrow keys to orbit', 'M9 3h6v6H9z M5 10C0 13 2 17 12 17s12-4 7-7 M9 14l3 3-3 3', function () {
+      view.orbit(PI/6,0);
+    }, 'Rotate');
+    turn.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown');
+    turn.addEventListener('keydown', function (e) {
+      if (e.altKey || e.metaKey || e.ctrlKey) return;
+      var yaw = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+      var pitch = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
+      if (!yaw && !pitch) return;
+      e.preventDefault(); e.stopPropagation();
+      view.orbit(yaw*PI/18,pitch*PI/24);
     });
-    host.appendChild(bar);
-    return bar;
+    button('Switch between overhead and angled views', 'M12 2l10 5-10 5L2 7z M2 12l10 5 10-5 M2 17l10 5 10-5', function () {
+      view.orbit(0,(view.goal.pitch > 0.95 ? elevation : 1.26)-view.goal.pitch);
+    });
+    view.host.appendChild(bar);
   }
   function hint(host, text) {
     var h = document.createElement('div');
@@ -87,8 +107,9 @@
     [-10.8, -7.2, -3.6, 0, 3.6, 7.2, 10.8].forEach(function (x) {
       view.add(g.box(0.26, 0.74, 0.42), { pos: [x, TOP + 0.37, -2.05], color: 'steelDark' });
     });
+    var pinionGeo = g.gear({ teeth: 10, r: 0.27, w: 0.2, bore: 0.085 });
     var pinions = X.map(function (x) {
-      return view.add(g.gear({ teeth: 10, r: 0.27, w: 0.2, bore: 0.085 }), { pos: [x, TOP + 0.62, -2.05], rot: [0, PI / 2, 0], color: 'brass' });
+      return view.add(pinionGeo, { pos: [x, TOP + 0.62, -2.05], rot: [0, PI / 2, 0], color: 'brass' });
     });
 
     X.forEach(function (x, i) {
@@ -225,6 +246,12 @@
 
     view.onFrame(function (dt, t) {
       var moving = false;
+      if (view.reduce) {
+        state.run = state.runTo = 0;
+        ramS.x = 2; handS.x = dayAngle(state.day);
+        tokS.x = state.stage < 0 ? X[0] - 1.6 : X[state.stage];
+        ramS.v = handS.v = tokS.v = 0;
+      }
       if (t > state.until) state.runTo = 0;
       state.run += (state.runTo - state.run) * (1 - Math.pow(0.02, dt));
       if (state.run > 0.004) moving = true;
@@ -265,7 +292,9 @@
     });
 
     function run(sec) { state.runTo = 1; state.until = view.t + (sec || 5); view.kick(sec || 5); }
+    var closeUp = false;
     function overview(instant) {
+      closeUp = false;
       state.stage = -1; paint();
       view.setCamera({ target: [0, 1.25, 0], dist: fitDist(view, 12.2, 3.2), yaw: 0.38, pitch: 0.34 }, instant);
       run(4);
@@ -274,6 +303,7 @@
       o = o || {};
       i = clamp(i, 0, X.length - 1);
       state.stage = i; paint();
+      closeUp = o.camera !== false;
       if (o.camera !== false) view.setCamera({ target: [X[i], 1.5, 0], dist: fitDist(view, 3.1, 2.5), yaw: 0.46 + (i - 2.5) * 0.035, pitch: 0.3 });
       run(o.run || 6);
       ev.emit('stage', i);
@@ -291,7 +321,10 @@
       X.forEach(function (x, i) { if (i !== state.stage) parts[i].forEach(function (m) { m.glowTo = (n && n.data && n.data.i === i) ? 0.28 : 0; }); });
       planets.forEach(function (p, k) { if (k === state.out && (state.stage === 3 || state.stage < 0)) p.node.glowTo = 0.9; });
     });
-    if (opt.tools !== false) tools(host, [['⤢', 'Show the whole line', function () { overview(); }]]);
+    view.onResize = function () {
+      view.setCamera({dist: closeUp ? fitDist(view,3.1,2.5) : fitDist(view,12.2,3.2)},true);
+    };
+    if (opt.tools !== false) inspection(view,'Show the whole line',function () { overview(); },0.34);
     if (opt.hint !== false) hint(host, opt.hint || 'drag to orbit · click a station');
     overview(true);
 
@@ -362,7 +395,16 @@
       leader.alpha = clamp((e - 0.2) * 1.6, 0, 0.9);
     }
     view.onFrame(function (dt) {
+      if (view.reduce) { es.x = eTo; es.v = 0; }
       var mv = S.spring(es, eTo, dt, 34, 8.5);
+      // Pull the chosen table forward like a drawer. Its anchored labels,
+      // row geometry and currency bands share the same transform.
+      items.forEach(function (it) {
+        var target = it.L.id === sel ? 0.88 : 0;
+        var z = it.grp.pos[2] += (target-it.grp.pos[2]) * (view.reduce ? 1 : 1-Math.exp(-10*dt));
+        if (Math.abs(target-z) > 0.001) mv = true;
+        else it.grp.pos[2] = target;
+      });
       layout();
       return mv;
     });
@@ -384,7 +426,11 @@
     if (view.reduce) { es.x = eTo; }
     layout();
     function fit() { var e = Math.max(eTo, 0.25), h = 0.42 + e * 0.9 + (n - 1) * (0.26 + e * 0.9) + 0.6; view.setCamera({ target: [0, h / 2 + 0.1, 0], dist: fitDist(view, 4.4, h / 2 + 0.9) }); }
-    setTimeout(fit, 60);
+    view.onResize = fit;
+    fit();
+    inspection(view,'Reset the document view', function () {
+      view.setCamera({yaw:0.62,pitch:0.4}); fit();
+    },0.4);
     if (opt.hint !== false) hint(host, opt.hint || 'drag to orbit · click a layer');
     return { view: view, on: ev.on, explode: explode, select: select, layers: layers };
   }
@@ -414,12 +460,14 @@
     var fly = view.add(g.gear({ teeth: 30, r: 1.0, w: 0.22, bore: 0.11 }), { pos: [-half - 1.25, C[0], C[1]], rot: [0, PI / 2, 0], color: 'brass', shadow: 1.2 });
     var inLab = view.label(N > 5 ? [-half - 1.25, C[0] - 1.0, C[1]] : [half + 1.0, C[0], C[1]], '<b>' + (opt.input || 'Posted tax lines') + '</b><small>' + (opt.inputSub || 'one selection, one read') + '</small>', { offset: N > 5 ? [0, 30] : [0, 58] });
     var pn = 20, pr = 0.714, d = sunR + pr, slide = 0.3;
+    var gearGeo = g.gear({ teeth: pn, r: pr, w: 0.3, bore: 0.08 }), stubGeo = g.cyl(0.08, 1.2, 10);
+    var activeFoot = view.add(g.box(0.54,0.05,3.58),{pos:[0,0.265,0],color:'signal',edge:false});
     var outsN = outs.map(function (o, k) {
       var phi = (N === 1 ? 90 : wide ? 122 - k * (64 / (N - 1)) : 172 - k * (164 / (N - 1))) * PI / 180;
       var x = -half + 0.55 + k * ((len - 1.1) / Math.max(1, N - 1));
       var grp = view.group({ pos: [x, C[0], C[1]], pick: true, data: { k: k }, name: o.k });
-      var gear = view.add(g.gear({ teeth: pn, r: pr, w: 0.3, bore: 0.08 }), { parent: grp, rot: [0, PI / 2, 0], color: 'brass' });
-      var stub = view.add(g.cyl(0.08, 1.2, 10), { parent: grp, rot: [0, 0, PI / 2], color: 'steel' });
+      var gear = view.add(gearGeo, { parent: grp, rot: [0, PI / 2, 0], color: 'brass' });
+      var stub = view.add(stubGeo, { parent: grp, rot: [0, 0, PI / 2], color: 'steel' });
       var lab = view.label(grp, '<b>' + o.k + '</b>' + (o.s ? '<small>' + o.s + '</small>' : ''), { at: wide ? [0, pr + 0.3 + (k % 3) * 0.64, 0] : [0, Math.sin(phi) * (pr + 0.28), Math.cos(phi) * (pr + 0.28)] });
       return { o: o, grp: grp, gear: gear, stub: stub, lab: lab, phi: phi, x: x, s: { x: 1, v: 0 }, dir: PI - phi, hold: 0 };
     });
@@ -431,7 +479,7 @@
     outsN.forEach(function (o2, k) { o2.s.x = k === cur ? 0 : 1; place(o2); });
     view.onFrame(function (dt, t) {
       var mv = false;
-      if (t > until) runTo = 0.12;
+      if (t > until || view.reduce) runTo = 0;
       run += (runTo - run) * (1 - Math.pow(0.03, dt));
       if (!view.reduce) th += dt * 1.25 * run;   /* reduced motion: the gears do not turn */
       if (run > 0.01 && !view.reduce) mv = true;
@@ -445,6 +493,7 @@
       return mv;
     });
     function paint() {
+      activeFoot.pos[0] = outsN[cur].x;
       outsN.forEach(function (o2, k) {
         var on = k === cur;
         o2.gear.glowTo = on ? 0.75 : 0; o2.gear.dimTo = on ? 0 : 0.42; o2.stub.dimTo = on ? 0 : 0.42;
@@ -458,7 +507,14 @@
     view.on('pick', function (nd) { if (nd && nd.data) select(nd.data.k); });
     view.on('hover', function (nd) { outsN.forEach(function (o2, k) { if (k !== cur) o2.gear.glowTo = nd && nd.data && nd.data.k === k ? 0.3 : 0; }); });
     paint(); until = 6;
-    if (wide) setTimeout(function () { view.setCamera({ dist: fitDist(view, half + 1.5, 3.3) }, true); }, 60);
+    function fit(instant) {
+      view.setCamera({ target:[-0.4,2.05,0], dist:fitDist(view,half+1.45,3.1) }, instant);
+    }
+    view.onResize = function () { fit(true); };
+    fit(true);
+    inspection(view,'Reset the reporting engine view',function () {
+      view.setCamera({yaw:wide?0.2:0.98,pitch:wide?0.2:0.26}); fit(false);
+    },wide?0.2:0.26);
     if (opt.hint !== false) hint(host, opt.hint || 'click an output gear to engage it');
     void inLab;
     return { view: view, on: ev.on, select: select, outputs: outs };
@@ -471,8 +527,8 @@
     opt = opt || {};
     var nodes = opt.nodes || [], links = opt.links || [], groups = opt.groups || [];
     var view = S.create(host, {
-      camera: { target: [0, 0.9, 0], dist: opt.dist || 19, yaw: 0.5, pitch: 0.56, fov: 0.52, minDist: 7, maxDist: 44 },
-      grid: { size: 34, step: 1, y: 0 }, fog: [22, 58], autoRotate: 0.03
+      camera: { target: [0, 0.9, 0], dist: opt.dist || 19, yaw: 0.5, pitch: 0.56, fov: 0.52, minDist: 7, maxDist: 90 },
+      grid: { size: 34, step: 1, y: 0 }, fog: [35, 98], autoRotate: 0
     });
     if (!view) return null;
     var ev = emitter(), byId = {}, gi = {}, R = opt.radius || (groups.length > 4 ? 6.6 : 5.6);
@@ -481,13 +537,16 @@
       gi[G.id] = { G: G, c: [Math.cos(a) * R, 0, Math.sin(a) * R], a: a, count: 0, k: k };
       if (G.center) gi[G.id].c = [0, 0, 0];
     });
+    var backdrop = [], feet = [];
+    var rim = g.ring(0.47,0.38,0.028,24);
     var drumG = g.cyl(0.46, 0.5, 22), drumS = g.cyl(0.36, 0.42, 18), glabs = [];
     nodes.forEach(function (nd) { if (gi[nd.group]) gi[nd.group].total = (gi[nd.group].total || 0) + 1; });
     groups.forEach(function (G) {
       var c = gi[G.id].c, pr2 = (gi[G.id].total || 1) > 7 ? 3.3 : 2.1;
-      view.add(g.ring(pr2, pr2 - 0.06, 0.04, 56), { pos: [c[0], 0.02, c[2]], color: 'steel', edge: 'border' });
+      backdrop.push(view.add(g.ring(pr2, pr2 - 0.06, 0.04, 56), { pos: [c[0], 0.02, c[2]], color: 'steel', edge: 'border' }));
       /* the group name sits under the front of its ring (the side facing the camera), not in the middle where the drums stand */
       var GL = view.label([c[0], 0.1, c[2]], G.label, { cls: 'is-plain s3d-glabel', offset: [0, 22] });
+      GL.priority = -1;
       glabs.push({ L: GL, c: c, r: pr2 });
     });
     nodes.forEach(function (nd) {
@@ -497,10 +556,17 @@
       var a = G.a + PI + idx / inRing * TAU + ring * 0.4, r = tot === 1 ? 0 : 1.3 + ring * 1.25;
       var p = nd.pos || [G.c[0] + Math.cos(a) * r, 0.4 + (nd.y != null ? nd.y : (k % 2) * 0.85 + ring * 0.5), G.c[2] + Math.sin(a) * r];
       var node = view.add(nd.small ? drumS : drumG, { pos: p, color: nd.color || G.G.color || 'navy', pick: true, data: { id: nd.id }, shadow: 0.55 });
+      // Raised collars make the top and bottom faces distinct as the
+      // camera crosses a steep angle. Picking resolves to the drum.
+      var trim = view.add(rim, {parent:node, pos:[0,nd.small?0.21:0.25,0],
+        scale:nd.small?0.79:1, color:'steel',edge:false});
+      var band = view.add(rim, {parent:node, pos:[0,nd.small?-0.13:-0.16,0],
+        scale:nd.small?0.79:1, color:'steelDark',edge:false});
       var lab = view.label(node, '<b>' + nd.id + '</b>' + (nd.s ? '<small>' + nd.s + '</small>' : ''), { at: [0, 0.42, 0] });
-      byId[nd.id] = { d: nd, node: node, lab: lab, p: p, links: [] };
+      lab.el.dataset.node = nd.id;
+      byId[nd.id] = { d:nd, node:node, trim:trim, band:band, lab: lab, p: p, links: [] };
       // a leg down to the floor so height reads as depth, not floating
-      view.lines([p[0], 0.05, p[2], p[0], p[1] - 0.25, p[2]], { color: 'border', width: 1, alpha: 0.7 });
+      feet.push(p[0], 0.05, p[2], p[0], p[1] - 0.25, p[2]);
     });
     view.onFrame(function () {
       var cy = view.cam ? view.cam.yaw : 0.5, sx = Math.sin(cy), sz = Math.cos(cy);
@@ -513,28 +579,125 @@
       seg.push(a.p[0], a.p[1], a.p[2], b.p[0], b.p[1], b.p[2]);
       a.links.push(l); b.links.push(l);
     });
-    view.lines(seg.length ? seg : [0, 0, 0, 0, 0, 0], { color: 'edge', width: 1, alpha: 0.5 });
-    var hot = view.lines([0, 0, 0, 0, 0, 0], { color: 'gold', width: 2.2, alpha: 0 });
+    backdrop.push(view.lines(feet,{color:'border',width:1,alpha:0.7}));
+    backdrop.push(view.lines(seg.length ? seg : [0, 0, 0, 0, 0, 0], { color: 'edge', width: 1, alpha: 0.45 }));
+    var hot = view.lines([0, 0, 0, 0, 0, 0], { color:'signal', width:2.6, alpha:0 });
     var pulse = view.add(g.sphere(0.16, 12), { pos: [0, -5, 0], color: 'gold', edge: false, visible: false });
+    var indicator = view.add(g.ring(0.65,0.56,0.045,40), { color:'signal', edge:false, visible:false });
     var sel = null, path = null, pt = 0;
-    function home() { view.setCamera({ target: [0, 0.9, 0], dist: opt.dist || fitDist(view, R + 3.4, R * 0.62 + 2.2) }); }
-    setTimeout(home, 60);
+    // Keep only the explicit neighborhood or trace during inspection.
+    // Dimmed cylinders behind the active joins may otherwise occlude them.
+    function isolate() {
+      var full = !sel && !path;
+      backdrop.forEach(function (part) { part.visible = full; });
+      glabs.forEach(function (o) { o.L.visible = full; });
+      Object.keys(byId).forEach(function (key) {
+        var item = byId[key];
+        item.node.visible = item.lab.visible;
+        item.node.pos = item.p.slice();
+        item.lab.dx = item.lab.dy = 0;
+        item.lab.at = [0,0.42,0];
+        item.trim.color = full ? 'steel' : 'signal';
+        item.band.color = full ? 'steelDark' : 'paper';
+        if (path && item.node.visible) {
+          var visits = [];
+          path.forEach(function (id,i) { if (id === key) visits.push(i+1); });
+          item.lab.el.dataset.step = visits.join('·');
+        }
+        else delete item.lab.el.dataset.step;
+      });
+      view.invalidateLabels();
+      indicator.visible = !!sel;
+      if (sel) indicator.pos = byId[sel].p.slice();
+    }
+    // The same parabola feeds both the drawn route and its moving signal.
+    function arc(a,b,t) {
+      var p = S.V.lerp(a,b,t);
+      p[1] += 4*t*(1-t)*Math.min(0.92,0.14*S.V.len(S.V.sub(a,b)));
+      return p;
+    }
+    function route(segments,a,b) {
+      var prev = a;
+      for (var n = 1; n <= 16; n++) {
+        var next = arc(a,b,n/16);
+        segments.push(prev[0],prev[1],prev[2],next[0],next[1],next[2]);
+        prev = next;
+      }
+    }
+    // Unfold a selected route in reading order. Small screens get a vertical
+    // track. Longer paths wrap back along the next column or row. A return
+    // visit shares its drum and carries both step numbers.
+    function unfold() {
+      var steps = Array.from(new Set(path)), narrow = view._cssW < 540;
+      var limit = narrow ? 6 : 4, per = Math.ceil(steps.length/Math.ceil(steps.length/limit));
+      steps.forEach(function (key,i) {
+        var lane = Math.floor(i/per), index = lane%2 ? per-1-i%per : i%per;
+        var it = byId[key];
+        it.node.pos = narrow ? [lane*3.8,0.65,index*2.35] : [index*3.05,0.65,lane*3.7];
+        if (narrow) {
+          var side = steps.length <= limit ? (i%2 ? -1 : 1) : (lane ? 1 : -1);
+          it.lab.at = [side*0.55,0.1,0];
+          it.lab.dx = side * Math.min(60, view._cssW/5);
+          it.lab.dy = 13;
+        }
+      });
+      var segments = [];
+      for (var i = 1; i < path.length; i++) route(segments,byId[path[i-1]].node.pos,byId[path[i]].node.pos);
+      hot.update(segments);
+    }
+
+    // Fit the supplied model positions in the camera basis. Keep the user's
+    // orientation through rotations and resize, including a selected subset.
+    function fit(instant, reset) {
+      var yaw = reset ? 0.5 : view.goal.yaw, pitch = reset ? 0.56 : view.goal.pitch;
+      if (reset && path) { yaw = 0; pitch = 1.02; }
+      var sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+      var keys = Object.keys(byId).filter(function (k) {
+        return path ? path.indexOf(k) >= 0 : !sel || byId[k].lab.priority > 0;
+      });
+      var lo = [Infinity,Infinity,Infinity], hi = [-Infinity,-Infinity,-Infinity];
+      keys.forEach(function (k) {
+        byId[k].node.pos.forEach(function (v,i) { lo[i] = Math.min(lo[i],v); hi[i] = Math.max(hi[i],v); });
+      });
+      var target = lo.map(function (v,i) { return (v + hi[i])/2; });
+      var aspect = view._cssW/Math.max(1,view._cssH);
+      var tan = Math.tan(view.cam.fov/2*(path && aspect < 1 ? Math.min(1.9,0.92/aspect) : 1)), dist = path ? 10 : 12;
+      var ax = tan * Math.max(0.18, (view._cssW - 38)/Math.max(1,view._cssH));
+      var ay = tan * Math.max(0.3, 1 - (path ? 150 : 94)/Math.max(1,view._cssH));
+      keys.forEach(function (k) {
+        var p = byId[k].node.pos, x = p[0]-target[0], y = p[1]-target[1], z = p[2]-target[2];
+        var along = sy*x + cy*z, depth = cp*along + sp*y;
+        dist = Math.max(dist, depth + (Math.abs(cy*x - sy*z)+0.62)/ax,
+          depth + (Math.abs(cp*y - sp*along)+0.85)/ay);
+      });
+      if (!instant) view.stopOrbit();
+      view.setCamera({ target:target, yaw:yaw, pitch:pitch, dist:Math.min(view.cam.maxDist,dist) }, instant);
+    }
+    view.onResize = function () {
+      if (path) { isolate(); unfold(); }
+      fit(true);
+    };
+    function home() { fit(false,true); }
+    fit(true,true);
 
     function focus(id, silent) {
       sel = byId[id] ? id : null; path = null; pulse.visible = false;
       var near = {}, hs = [];
       if (sel) {
         near[sel] = 1;
-        byId[sel].links.forEach(function (l) { near[l[0]] = 1; near[l[1]] = 1; var a = byId[l[0]].p, b = byId[l[1]].p; hs.push(a[0], a[1], a[2], b[0], b[1], b[2]); });
+        byId[sel].links.forEach(function (l) { near[l[0]] = 1; near[l[1]] = 1; var a = byId[l[0]].p, b = byId[l[1]].p; route(hs,a,b); });
       }
       Object.keys(byId).forEach(function (k) {
         var it = byId[k], on = k === sel;
+        it.lab.priority = near[k] ? 10 : 0;
+        it.lab.visible = !sel || !!near[k];
         it.node.glowTo = on ? 0.9 : (sel && near[k] ? 0.35 : 0);
         it.node.dimTo = sel && !near[k] ? 0.62 : 0;
         it.lab.el.classList.toggle('is-on', on);
       });
+      isolate();
       hot.update(hs.length ? hs : [0, 0, 0, 0, 0, 0]); hot.alpha = hs.length ? 0.95 : 0;
-      if (sel) view.setCamera({ target: [byId[sel].p[0] * 0.5, 1.0, byId[sel].p[2] * 0.5] });
+      fit(false);
       view.kick(1.5);
       if (!silent) ev.emit('select', sel);
     }
@@ -542,21 +705,22 @@
       var ok = ids.filter(function (i) { return byId[i]; });
       if (ok.length < 2) return;
       sel = null; path = ok; pt = 0;
-      var hs = [], on = {};
-      for (var i = 0; i < ok.length - 1; i++) { var a = byId[ok[i]].p, b = byId[ok[i + 1]].p; hs.push(a[0], a[1], a[2], b[0], b[1], b[2]); }
+      var on = {};
       ok.forEach(function (i2) { on[i2] = 1; });
-      Object.keys(byId).forEach(function (k) { var it = byId[k]; it.node.glowTo = on[k] ? 0.6 : 0; it.node.dimTo = on[k] ? 0 : 0.62; it.lab.el.classList.toggle('is-on', !!on[k]); });
-      hot.update(hs); hot.alpha = 0.95;
+      Object.keys(byId).forEach(function (k) { var it = byId[k]; it.lab.visible = !!on[k]; it.lab.priority = on[k] ? 20 : 0; it.node.glowTo = on[k] ? 0.6 : 0; it.node.dimTo = on[k] ? 0 : 0.62; it.lab.el.classList.toggle('is-on', !!on[k]); });
+      isolate();
+      unfold(); hot.alpha = 0.95;
       pulse.visible = !view.reduce;
       home();
       view.kick(ok.length * 1.4 + 1);
     }
     view.onFrame(function (dt) {
-      if (!path || view.reduce) return false;
+      if (!path || !pulse.visible) return false;
+      if (view.reduce || pt >= path.length-1) { pulse.visible = false; return false; }
       pt += dt * 0.9;
       var n = path.length - 1, u = pt % (n + 0.6), i = Math.min(n - 1, Math.floor(u)), f = clamp(u - i, 0, 1);
-      var a = byId[path[i]].p, b = byId[path[i + 1]].p, e = f * f * (3 - 2 * f);
-      pulse.pos = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + 0.02, a[2] + (b[2] - a[2]) * e];
+      var a = byId[path[i]].node.pos, b = byId[path[i + 1]].node.pos, e = f * f * (3 - 2 * f);
+      pulse.pos = arc(a,b,e);
       return true;
     });
     view.on('pick', function (nd) { if (nd && nd.data) focus(sel === nd.data.id ? null : nd.data.id); else if (!path) focus(null); });
@@ -564,9 +728,10 @@
       if (sel || path) return;
       Object.keys(byId).forEach(function (k) { byId[k].node.glowTo = nd && nd.data && nd.data.id === k ? 0.5 : 0; });
     });
-    if (opt.hint !== false) hint(host, opt.hint || 'drag to orbit · click a table');
-    tools(host, [['⤢', 'Reset the view', function () { path = null; pulse.visible = false; focus(null); home(); view.setCamera({ yaw: 0.5, pitch: 0.56 }); }]]);
-    return { view: view, on: ev.on, focus: focus, trace: trace, nodes: byId };
+    if (opt.hint !== false) hint(host, opt.hint || 'Drag to orbit · select a node');
+    function reset() { focus(null); home(); }
+    inspection(view,'Reset the view',reset,0.56);
+    return { view: view, on: ev.on, focus: focus, trace: trace, nodes: byId, reset: reset, fit: function () { fit(false); } };
   }
 
   window.SAPFig = { machine: machine, document: documentFig, engine: engine, graph: graph };

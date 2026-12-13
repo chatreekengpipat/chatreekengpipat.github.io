@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html data-shell="lab" lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,7 +27,7 @@
   a.doc{display:block;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--card);transition:.18s;position:relative;}
   a.doc:hover{border-color:var(--petrol);transform:translateY(-2px);box-shadow:0 6px 18px rgba(var(--petrol-rgb),.10);}
   a.doc .tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:600;}
-  a.doc h2{font-size:16.5px;font-weight:700;margin:6px 0 4px;line-height:1.3;}
+  a.doc h4{font-size:16.5px;font-weight:700;margin:6px 0 4px;line-height:1.3;}
   a.doc p{font-size:12.8px;color:var(--ink-soft);}
   a.doc .when{display:inline-block;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--petrol-deep);background:rgba(var(--petrol-rgb),.08);padding:2px 8px;border-radius:5px;}
   a.doc.wide{grid-column:1/-1;border-color:var(--petrol);background:rgba(var(--petrol-rgb),.04);}
@@ -60,16 +60,6 @@
   .jstop.is-now{color:var(--ink);font-weight:600;}
   .jstop.is-now b{color:var(--brass);}
   .jstop.goal b{color:var(--brass);}
-
-  /* ===== Hero (T44) · ledger-line backdrop + gradient accent ===== */
-  .wrap{position:relative;isolation:isolate;}
-  .hero-bg{position:absolute;z-index:-1;left:-20px;right:-20px;top:-56px;height:440px;pointer-events:none;
-    background:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(var(--petrol-rgb),.08) 31px 32px);
-    -webkit-mask-image:radial-gradient(70% 75% at 30% 38%,#000 20%,transparent 75%);mask-image:radial-gradient(70% 75% at 30% 38%,#000 20%,transparent 75%);}
-  @media(min-width:1200px){.hero-bg{left:-120px;right:-120px;}}
-  @supports ((-webkit-background-clip:text) or (background-clip:text)){
-    h1 .accent{background:linear-gradient(95deg,var(--petrol) 10%,var(--petrol-deep) 55%,var(--brass) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
-  }
 
   /* ===== At a glance (T44) · live KPI tiles ===== */
   .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px;}
@@ -123,9 +113,6 @@
   .doc-prog.done .lbl b{color:var(--brass);}
   .doc-ref{margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);}
 
-  /* ===== Edition banner (T11) ===== */
-  .confbar{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.05em;color:var(--warn);background:rgba(185,28,28,.08);border:1px solid rgba(185,28,28,.34);border-radius:8px;padding:8px 14px;margin-bottom:20px;text-align:center;}
-
   /* ===== Snapshot + roles (T37) ===== */
   .snap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);}
   .snap-t{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);font-weight:700;margin-bottom:8px;}
@@ -169,36 +156,92 @@
 
   @media(prefers-reduced-motion:reduce){.doc-prog .bar>span{transition:none!important;}.jdot{transition:none!important;}}
   @media(prefers-reduced-motion:reduce){.kpi .kt>i{transition:none!important;}}
-  @media print{.kit-searchbox,.journey-today,.hub-search,.resume,.hero-bg{display:none!important;}.journey{break-inside:avoid;}h1 .accent{color:var(--petrol)!important;background:none!important;}}
+  @media print{.kit-searchbox,.journey-today,.hub-search,.resume,.lab-print,.lab-route,.lab-groups{display:none!important;}.lab-project>summary{display:none;}.journey{break-inside:avoid;}h1 .accent{color:var(--petrol)!important;background:none!important;}}
 </style>
-<link rel="stylesheet" href="theme.css?v=6">
-<script src="theme.js?v=7"></script>
-<link rel="stylesheet" href="../fx-depth.css?v=1">
-<script src="../fx-depth.js?v=2" defer></script>
+<link rel="stylesheet" href="theme.css?v=7">
+<script src="../theme.js?v=21"></script>
+<script src="theme.js?v=9"></script>
+<link rel="stylesheet" href="../fx-depth.css?v=2">
+<script src="../fx-depth.js?v=3" defer></script>
 <script src="data/glossary.js" defer></script>
 <script src="data/quiz-bank.js" defer></script>
+<link rel="stylesheet" href="../system.css?v=2" media="screen">
+<link rel="stylesheet" href="lab.css?v=1" media="screen">
 </head>
 <body data-page="hub">
 <div class="wrap">
-  <div class="hero-bg" aria-hidden="true"></div>
-  <div class="confbar">🛡️ ANONYMIZED PUBLIC EDITION · ชื่อลูกค้า · รหัส object · เลขเอกสาร · บัญชี GL ถูกแทนที่ทั้งหมด — logic ของงานเหมือนเดิม</div>
-  <div class="kicker">Knowledge Lab · S/4HANA FI-Tax · anonymized</div>
-  <h1>SAP FI <span class="accent">Tax Knowledge</span> Lab</h1>
+  <header class="lab-lead">
+    <p class="lab-byline"><span></span>S/4HANA · Chatree Kengpipat</p>
+    <h1 lang="en">SAP FI-Tax<br>Knowledge Lab<span>.</span></h1>
+    <p class="lab-intro">เรียนรู้จากงานจริง ตั้งแต่การออกแบบระบบภาษีใน SAP<br> ไปจนถึงการตรวจเอกสารและทดสอบผลลัพธ์</p>
+    <button type="button" class="hub-search" id="hubSearch" aria-haspopup="dialog" aria-label="ค้นหาทุกหน้าใน FI-Tax Lab">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <span class="hs-t">ค้นหาใน Lab <span>เช่น WHT, BKPF, ภ.ง.ด.54</span></span>
+      <span class="hs-k"><kbd class="kk" id="hubMod">Ctrl</kbd><kbd class="kk">K</kbd></span>
+    </button>
+    <div class="lab-print" aria-hidden="true">
+      <div class="lab-assembly">
+        <div class="lab-stack">
+          <svg class="lab-plate lab-base" viewBox="0 0 260 210" fill="none">
+            <path d="M15 15H245V195H15Z M26 26H234V184H26Z" stroke="#6887b4" stroke-width="1"/>
+            <path d="M33 43H133L165 75H227M33 53H125L159 87H227M33 63H115L151 99H227M33 73H108L146 111H227M33 83H98L138 123H227M33 93H91L133 135H227M33 103H84L128 147H227" stroke="#7cacdf" stroke-width="2"/>
+            <path d="M33 163H82M33 172H56M204 170H228" stroke="#38D9FF" stroke-width="6"/>
+          </svg>
+          <svg class="lab-plate lab-register" viewBox="0 0 260 210" fill="none">
+            <path d="M22 27H238V183H22ZM22 49H238M22 71H238M22 93H238M22 115H238M22 137H238M22 159H238M78 27V183M174 27V183" stroke="#b8eaff" stroke-width="1.5"/>
+            <path d="M30 38H66M86 38H152M183 38H229M30 60H48M86 60H128M190 60H229M86 82H145M183 82H212" stroke="#fff" stroke-width="4"/>
+            <path d="M30 171H61M192 171H230" stroke="#38d9ff" stroke-width="6"/>
+          </svg>
+          <svg class="lab-plate lab-entry" viewBox="0 0 260 210" fill="none">
+            <path d="M19 25H43V48H19Z" fill="#205ceb"/>
+            <path d="M53 31H127M53 42H96" stroke="#1b3963" stroke-width="6"/>
+            <path d="M19 65H241M19 127H241M19 152H241" stroke="#a4bbd8" stroke-width="2"/>
+            <path d="M19 82H62M75 82H115M19 96H48M75 96H140M19 110H58M75 110H103M19 139H67M80 139H126M182 139H240M19 179H97" stroke="#758dab" stroke-width="5"/>
+            <path d="M167 113V100M183 113V91M199 113V98M215 113V83M231 113V75" stroke="#2161eb" stroke-width="10"/>
+            <path d="M186 26H241V46H186Z" fill="#dfecff" stroke="#6496df" stroke-width="2"/>
+            <path d="M195 36H232" stroke="#1d54c9" stroke-width="5"/>
+            <path d="M166 178L188 178L194 167L200 186L214 170L220 178L238 178" stroke="#1b54c5" stroke-width="3"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="lab-route" aria-label="เส้นทางการเรียน">
+    <a href="overview.html">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5V19C5 18 9 18 12 20C15 18 19 18 22 19V5C19 4 15 4 12 6V20M6 9L9 10M15 10L18 9"/></svg>
+      <span><b>เริ่มจากภาพรวม</b><small>FI-Tax design</small></span>
+    </a>
+    <a href="model-lab.html">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M7.5 4.5L16.5 9.5"/></svg>
+      <span><b>ทดลองคำนวณ</b><small>SAP Model Lab</small></span>
+    </a>
+    <a href="quiz.html">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4H5V22H19V4H16M8 2H16V6H8ZM8 14L11 17L16 11"/></svg>
+      <span><b>ทดสอบความรู้</b><small id="labBest">FI-Tax Quiz</small></span>
+    </a>
+  </nav>
+
+  <div class="lab-notice">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2L21 6V11Q21 17 12 22Q3 17 3 11V6ZM8 11L11 14L16 9"/></svg>
+    <span><strong>Public edition</strong> · แทนที่ชื่อลูกค้า รหัส object เลขเอกสาร และบัญชี GL ทั้งหมด โดยคง logic ของงานเดิม <a href="#edition">ดูรายละเอียด</a></span>
+  </div>
+
+  <!-- ===== Continue reading (T44) · from this browser's visit history ===== -->
+  <div class="resume reveal-block" id="resume" hidden>
+    <div class="resume-h"><span>อ่านต่อจากที่ค้างไว้</span><button type="button" id="resumeClear" title="ล้างประวัติการอ่านในเบราว์เซอร์นี้">ล้างประวัติ</button></div>
+    <div class="resume-row" id="resumeRow"></div>
+  </div>
+
+  <details id="labProject" class="lab-project">
+    <summary>บริบทโครงการ <span>Timeline · WRICEF · My focus</span></summary>
   <p class="intro">ความรู้งานจริงของ <b>Chatree K.</b> ในโปรเจกต์ S/4 Program (Client S/4HANA) — ทุกหน้าอิง <b>FD / Blueprint / สิ่งที่เห็นในระบบ</b> และ knowledge base ที่ consolidate ล่าสุด <b>16-Oct-2026</b> · เปิด <b>index.html</b> เป็นหน้าแรกเสมอ (ทุกเล่มพิมพ์ได้ / Ctrl+F ได้)</p>
-
-  <!-- ===== Search → command palette (T44) ===== -->
-  <button type="button" class="hub-search reveal-block" id="hubSearch" aria-haspopup="dialog" aria-label="ค้นหาทุกเล่ม — เปิด command palette">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-    <span class="hs-t">ค้นหาทุกเล่ม — <b>หน้า · หัวข้อ · ศัพท์ · ข้อความเต็ม</b> (เช่น ZTAXB_R01, split lines, ภ.ง.ด.54, Tambon)</span>
-    <span class="hs-k"><kbd class="kk" id="hubMod">Ctrl</kbd><kbd class="kk">K</kbd></span>
-  </button>
-
   <!-- ===== At a glance (T44) · every number is computed, not typed ===== -->
   <div class="kpis reveal-block" aria-label="Lab at a glance">
     <div class="kpi"><div class="kv"><span data-count id="kpiObj">–</span></div><span class="kl">WRICEFs ที่ดูแล (Role 1)</span><span class="ks mono" id="kpiObjList">–</span></div>
     <div class="kpi b"><div class="kv"><span data-count id="kpiDays">–</span><small>วัน</small></div><span class="kl" id="kpiDaysL">ถึง milestone ถัดไป</span><span class="ks" id="kpiDaysS">–</span><div class="kt" aria-hidden="true"><i id="kpiDaysBar"></i></div></div>
-    <div class="kpi d"><div class="kv"><span data-count id="kpiGloss">–</span><small>คำ</small></div><span class="kl">ศัพท์ใน glossary</span><span class="ks">ชี้ chip ตาราง / T-code ในทุกหน้าเพื่อดูความหมาย</span></div>
-    <div class="kpi s"><div class="kv"><span data-count id="kpiQuiz">–</span><small>ข้อ</small></div><span class="kl">ข้อใน quiz bank</span><span class="ks" id="kpiQuizS">ผ่าน 80% · ยังไม่ได้ทำ</span></div>
+    <div class="kpi d"><div class="kv"><span data-count id="kpiGloss">–</span><small>คำ</small></div><span class="kl">ศัพท์ใน glossary</span><span class="ks">แตะหรือชี้ chip ตาราง / T-code ในทุกหน้าเพื่อดูความหมาย</span></div>
+    <div class="kpi s"><div class="kv"><span data-count id="kpiQuiz">–</span><small>ข้อ</small></div><span class="kl">ข้อใน quiz bank</span><span class="ks" id="kpiQuizS">เกณฑ์ 80% · ยังไม่ได้ทำ</span></div>
   </div>
 
   <!-- ===== Journey Map ===== -->
@@ -215,13 +258,6 @@
       <li class="jstop goal" data-start="2027-07-01" data-short="Go-live (TBC)"><span class="jdot"></span><b>TBC</b>Go-live</li>
     </ol>
   </div>
-
-  <!-- ===== Continue reading (T44) · from this browser's visit history ===== -->
-  <div class="resume reveal-block" id="resume" hidden>
-    <div class="resume-h"><span>อ่านต่อจากที่ค้างไว้</span><button type="button" id="resumeClear" title="ล้างประวัติการอ่านในเบราว์เซอร์นี้">ล้างประวัติ</button></div>
-    <div class="resume-row" id="resumeRow"></div>
-  </div>
-
   <div class="taxsplit reveal-block">
     <div class="snap">
       <div class="snap-t">Project snapshot · 16-Oct-2026</div>
@@ -262,206 +298,216 @@
     <a href="delivery-fut.html#frame">Plan on a page SG1–SG12</a>
     <a href="sit.html#block">SIT step lifecycle</a>
   </div>
+  </details>
 
-  <div class="sethead reveal-block">
-    <span class="setlabel">เริ่มที่นี่ · Foundation</span>
+  <div class="lab-library">
+    <h2>คลังความรู้</h2>
+    <span class="lab-progress" id="labProgress"></span>
+  </div>
+  <nav class="lab-groups" aria-label="เลือกหมวด">
+    <a href="#foundation">Foundation</a><a href="#objects">WRICEF</a><a href="#roles">Roles 2–5</a>
+    <a href="#decisions">Decisions</a><a href="#practice">Reference &amp; practice</a><a href="#related">Current Tax</a>
+  </nav>
+
+  <div class="sethead reveal-block" id="foundation">
+    <h3 class="setlabel">เริ่มที่นี่ · Foundation</h3>
     <span class="setnote">SAP FI ทำงานยังไง + Client ตั้งค่าแบบไหน — อ่านก่อนลงหน้า object</span>
   </div>
   <div class="grid">
     <a class="doc wide" href="overview.html" data-page="tax-overview">
       <span class="tag">Foundation · Client design · TAX-101</span>
-      <h2>🧭 Client FI-Tax Design — ภาพใหญ่</h2>
+      <h4>Client FI-Tax Design — ภาพใหญ่</h4>
       <p>FI ใน S/4 · 3 เสาภาษี → แบบ → ระบบ · ledgers 0L/S1/S2/T1/G1 · LC1/LC2/LC3 · segment = regime · JVA/RI/cash call · AP/AR/FA · run order + month-end Gantt · <b>integration matrix</b> · <b>5 golden threads</b> · memory hooks</p>
       <span class="when">เริ่มที่นี่ · ต่อจิ๊กซอว์ทั้งระบบ</span>
     </a>
     <a class="doc" href="blueprint.html" data-page="tax-bpe">
       <span class="tag">Blueprint · D2.1</span>
-      <h2>🧩 Tax Blueprint + Systems</h2>
+      <h4>Tax Blueprint + Systems</h4>
       <p>System landscape (S/4 · VIM · DRC · SAC · portals · banks · xECM) · process backbone · 6 L4 · KDS map · WRICEF 52 ตัว (★ ของซี 5)</p>
       <span class="when">ระบบรอบตัวต่อกันยังไง</span>
     </a>
     <a class="doc" href="wht.html" data-page="tax-wht">
       <span class="tag">Foundation · TAX-301</span>
-      <h2>✂️ Withholding Tax</h2>
+      <h4>Withholding Tax</h4>
       <p>Extended WHT engine · types &amp; codes · <b>type × code builder</b> · gross-up · TH flow · output groups (AP1/E0x/R03) · e-WHT · ENH-2 FX adjustment</p>
       <span class="when">หัวใจของ RPT-1 / FRM-1 / ENH-1 / FRM-2</span>
     </a>
     <a class="doc" href="indirect-tax.html" data-page="tax-indirect">
       <span class="tag">Foundation · Indirect</span>
-      <h2>🧾 VAT / VAT36</h2>
+      <h4>VAT / VAT36</h4>
       <p>Tax code chain (TAXTH → FTXP → OB40) · tax code decoder · TH code letters · VAT36 V1/V2 · reverse charge · deferred VAT → RPT-6 → P.P.30</p>
       <span class="when">คู่กับ RPT-2 และ RPT-1</span>
     </a>
     <a class="doc" href="statutory.html" data-page="tax-statutory">
       <span class="tag">Statutory filing</span>
-      <h2>🗂️ ยื่นภาษี — แบบไหน · อัตรา · กำหนดยื่น</h2>
+      <h4>ยื่นภาษี — แบบไหน · อัตรา · กำหนดยื่น</h4>
       <p>Payee × income → PND1/2/3/53/54 · WHT type/recipient/code → แบบ · <b>DRC vs WRICEF map</b> · WHT rates (BPE) · PP30/36 · 50 ทวิ · CIT/PITA · MY/MM/Oman · ปฏิทิน</p>
       <span class="when">เปิดเวลาสงสัยว่าตัวไหนยื่นอะไร</span>
     </a>
   </div>
 
-  <div class="sethead reveal-block">
-    <span class="setlabel">Role 1 · My 5 WRICEFs</span>
+  <div class="sethead reveal-block" id="objects">
+    <h3 class="setlabel">Role 1 · My 5 WRICEFs</h3>
     <span class="setnote">RPT-1 · RPT-2 · FRM-1 · ENH-1 · FRM-2 — หนึ่ง hub + หนึ่งหน้าต่อ object</span>
   </div>
   <div class="grid">
     <a class="doc wide mine" href="wricef-portfolio.html" data-page="tax-wricef">
       <span class="tag">Role 1 · WRICEF owner</span>
-      <h2>🛠️ My 5 WRICEFs — portfolio</h2>
+      <h4>My 5 WRICEFs — portfolio</h4>
       <p>สถานะ mid-Oct · ตำแหน่งใน Blueprint · shared engine ZTAXB_R01 (ทำไม bug เดียวพังสามตัว) · dependencies &amp; blockers · objects ข้างเคียง</p>
       <span class="when">เริ่มที่นี่ก่อนเปิดหน้า object</span>
     </a>
     <a class="doc wide" href="wht-engine-xray.html" data-page="tax-engine">
       <span class="tag">X-ray · โค้ดจริง</span>
-      <h2>🩻 ZTAXA_R01 X-ray — โปรแกรมเดียว 11 WRICEFs</h2>
+      <h4>ZTAXA_R01 X-ray — โปรแกรมเดียว 11 WRICEFs</h4>
       <p>Event flow ของโปรแกรมจริง (standard · BAdI · custom insert) · output-group routing ตามโค้ด (AP1/AP2/AP3/E05–E10/R03) · change history · <b>กดเลือก WRICEF ดู blast radius</b> ว่าต้อง regression อะไร</p>
       <span class="when">ก่อนแก้ / เทสอะไรบน ZTAXB_R01</span>
     </a>
     <a class="doc wide" href="model-lab.html" data-page="tax-models">
       <span class="tag">Model Lab · interactive</span>
-      <h2>🎛️ SAP Model Lab — 5 กลไกที่ต้องอธิบายได้</h2>
+      <h4>SAP Model Lab — 5 กลไกที่ต้องอธิบายได้</h4>
       <p><b>Split lines</b> หลาย PC (TKT-01) · <b>Alternative payee</b> 50 ทวิ vs ใบแนบ · <b>1 payment หลาย invoice</b> (D3 A vs B) · <b>Realized FX</b> ข้ามสกุล LC1/LC2/LC3 + VAT FX + ENH-2 · <b>รายงาน PC × RI</b> พร้อม control Σ(buckets) = total — ปรับตัวเลขแล้วดูเอกสาร SAP, แถวรายงาน และ checks</p>
       <span class="when">ก่อน FUT / SIT / KUT · ใช้คุย D2 · D3 · D4</span>
     </a>
     <a class="doc mine" href="rpt1-wht-vat-recon.html" data-page="tax-rpt1">
       <span class="tag">★ TAX-RPT-1 · design</span>
-      <h2>📄 RPT-1 — PND54 ↔ VAT36</h2>
+      <h4>RPT-1 — PND54 ↔ VAT36</h4>
       <p>FD v0.1 + design ที่ตกลงหลังจากนั้น: 2 FX columns · step 28 final · split lines · multi-invoice · filter layers · 34 columns · Section 9</p>
       <span class="when">อ่านก่อนเทส / ตอบ design</span>
     </a>
     <a class="doc mine" href="rpt1-fut-evidence.html" data-page="tax-rpt1-fut">
       <span class="tag">★ TAX-RPT-1 · testing</span>
-      <h2>🧪 RPT-1 — FUT evidence</h2>
+      <h4>RPT-1 — FUT evidence</h4>
       <p>TKT-02 controlled experiment · TC-003 · GETWA dump · 9-TC doc sets · FB60/F-53/FB03 skills · open issues mid-Oct · specimen registry</p>
       <span class="when">หลักฐานและสถานะล่าสุด</span>
     </a>
     <a class="doc mine" href="rpt2-oman-vat.html" data-page="tax-rpt2">
       <span class="tag">★ TAX-RPT-2 · Oman</span>
-      <h2>🛢️ RPT-2 — Oman VAT + cash call</h2>
+      <h4>RPT-2 — Oman VAT + cash call</h4>
       <p>ZTAXA_R04 · สอง data path (BSET vs BSEG) · JVA lookup 3 ชั้น · Bug 1/2 · multi-PC Total (เหมือน RPT-6) · ZVAR_CC / ZVAR_FULL</p>
       <span class="when">FUT exit → SIT</span>
     </a>
     <a class="doc mine" href="frm1-wht-attachment.html" data-page="tax-frm1">
       <span class="tag">★ TAX-FRM-1 · form</span>
-      <h2>🧾 FRM-1 — ใบแนบ ภ.ง.ด.3/53/54</h2>
+      <h4>FRM-1 — ใบแนบ ภ.ง.ด.3/53/54</h4>
       <p>R03 · 6 เส้นทาง logic (PC/RI) · Tax ID ผู้ขาย (DFKKBPTAXNUM) · 18 fields · FUT defects: vendor copy, alternative payee</p>
       <span class="when">พึ่ง RPT-1 wrapper</span>
     </a>
     <a class="doc mine" href="enh1-rd-text-files.html" data-page="tax-enh1">
       <span class="tag">★ TAX-ENH-1 · enhancement</span>
-      <h2>📄 ENH-1 — text files ภ.ง.ด.1/1ก/2/2ก/3/53</h2>
+      <h4>ENH-1 — text files ภ.ง.ด.1/1ก/2/2ก/3/53</h4>
       <p>DMEEX 6 trees + exits + ZTAXA_E01 · output groups E01–E04/E1K/E2K · layouts · gap Tambon (ADRC) · DMEEX workbook</p>
       <span class="when">regression หลัง split lines</span>
     </a>
     <a class="doc mine" href="frm2-mm-wht-certificate.html" data-page="tax-frm2">
       <span class="tag">★ TAX-FRM-2 · form (scope TBC)</span>
-      <h2>📜 FRM-2 — WHT certificate Myanmar</h2>
+      <h4>FRM-2 — WHT certificate Myanmar</h4>
       <p>ZTAXA_F01_MM3 · IRD(IT)-05-01 · สกุล MMK/USD/doc · DTA remark D1..H4 · 24 fields · พึ่ง RPT-8 · scope D6</p>
       <span class="when">ยืนยัน scope ก่อนลงแรง</span>
     </a>
   </div>
 
-  <div class="sethead reveal-block">
-    <span class="setlabel">Roles 2–5</span>
+  <div class="sethead reveal-block" id="roles">
+    <h3 class="setlabel">Roles 2–5</h3>
     <span class="setnote">ตรวจเอกสาร · สอน key user · เทสทีละ object · เทสข้ามโมดูล</span>
   </div>
   <div class="grid">
     <a class="doc" href="doc-verification.html" data-page="tax-docverify">
       <span class="tag">Role 2 · FI document verification</span>
-      <h2>🔎 LC1/LC2/LC3 · Segment · Tax fields</h2>
+      <h4>LC1/LC2/LC3 · Segment · Tax fields</h4>
       <p>11 ช่องที่ต้องถูกในทุก Tax step · กฎ LC 3 ข้อ · 5 quick checks · TAX-ENH-4 · FB03 tips · TH / MY / MM</p>
       <span class="when">ใช้ทุก Tax step ใน SIT</span>
     </a>
     <a class="doc" href="kut.html" data-page="tax-kut">
       <span class="tag">Role 3 · KUT</span>
-      <h2>🎓 KUT Preparation &amp; Planning</h2>
+      <h4>KUT Preparation &amp; Planning</h4>
       <p>Tax course programme (re-plan Oct) · tracker formulas · deck template · TAX-405 slide map + capture · TAX-402 · TAX-401-1</p>
       <span class="when">KUT 24-Nov – 18-Dec</span>
     </a>
     <a class="doc" href="delivery-fut.html" data-page="tax-delivery">
       <span class="tag">Role 4 · Delivery &amp; FUT</span>
-      <h2>🧭 Delivery &amp; FUT</h2>
+      <h4>Delivery &amp; FUT</h4>
       <p><b>Plan on a page SG1–SG12</b> · WRICEF lifecycle · test phases · FUT loop · diagnostics (document trace · three-layer · row ladder) · JIRA format · FUT backlog</p>
       <span class="when">ทุกครั้งที่เทส / เปิด defect</span>
     </a>
     <a class="doc" href="sit.html" data-page="tax-sit">
       <span class="tag">Role 5 · SIT</span>
-      <h2>🧪 SIT Execution</h2>
+      <h4>SIT Execution</h4>
       <p>QAS · script columns · check block · 2 document patterns · evidence standard · scenario status · WRICEF test gates</p>
       <span class="when">SIT ตั้งแต่ 1-Oct-2026</span>
     </a>
   </div>
 
-  <div class="sethead reveal-block">
-    <span class="setlabel">Decisions</span>
+  <div class="sethead reveal-block" id="decisions">
+    <h3 class="setlabel">Decisions</h3>
     <span class="setnote">อ่านก่อนเรียกอะไรว่า defect</span>
   </div>
   <div class="grid">
     <a class="doc wide" href="decisions.html" data-page="tax-decisions">
       <span class="tag">Locked · Open · Gaps · Lessons</span>
-      <h2>⚖️ Decisions &amp; Open Points</h2>
+      <h4>Decisions &amp; Open Points</h4>
       <p>Locked decisions (RPT-1 FX 2 คอลัมน์ · step 28 final · split lines · RPT-2 by design · SIT expected) · D1–D7 · gaps G1–G17 · conflict register · technical TBC · lessons learned 14 ข้อ</p>
       <span class="when">เปิดทุกครั้งก่อนกด Create ใน JIRA</span>
     </a>
   </div>
 
-  <div class="sethead reveal-block">
-    <span class="setlabel">Reference &amp; practice</span>
+  <div class="sethead reveal-block" id="practice">
+    <h3 class="setlabel">Reference &amp; practice</h3>
     <span class="setnote">ตาราง · ดึงข้อมูล · ศัพท์ · วัดผล</span>
   </div>
   <div class="grid">
     <a class="doc" href="tables-qa.html" data-page="tax-mastery">
       <span class="tag">Reference</span>
-      <h2>🎓 Tables &amp; Q&amp;A</h2>
+      <h4>Tables &amp; Q&amp;A</h4>
       <p>Table dictionary (FI + Z-tables) · ACDOCA vs BSEG · Q&amp;A drill 15 ข้อครอบ 5 objects</p>
       <span class="when">ก่อน KT / review</span>
     </a>
     <a class="doc" href="se16n.html" data-page="tax-se16n">
       <span class="tag">Skill · ใช้ทุกวัน</span>
-      <h2>🔍 SE16N — ดึงข้อมูลให้ครบ</h2>
+      <h4>SE16N — ดึงข้อมูลให้ครบ</h4>
       <p>หน้าจอทีละส่วน · เงื่อนไขทุกแบบ · เลือก field · subtotal · export · 12 recipes ผูกกับ WRICEF จริง · performance · ข้อห้าม · 10 กับดัก</p>
       <span class="when">เปิดคู่ทุกครั้งที่ต้องพิสูจน์ข้อมูล</span>
     </a>
     <a class="doc" href="glossary.html" data-page="tax-glossary">
       <span class="tag">Smart Vocabulary</span>
-      <h2>📚 FI-TAX Glossary</h2>
+      <h4>FI-TAX Glossary</h4>
       <p>ศัพท์ consultant (ตาราง · T-code · แบบยื่น · delivery · LC/segment · Z-objects) · ค้น instant · flashcard active recall</p>
       <span class="when">ทวนศัพท์ · เปิดคู่ทุกเล่ม</span>
     </a>
     <a class="doc" href="quiz.html" data-page="tax-quiz">
       <span class="tag">Quiz · active recall</span>
-      <h2>🎯 FI-TAX Quiz</h2>
+      <h4>FI-TAX Quiz</h4>
       <p>20 ข้อทางการ (TAX-101 / TAX-301) + ข้อจาก FUT ของ 5 objects · เฉลยทันที · ทำเฉพาะข้อผิด · กรองตาม topic · เกณฑ์ผ่าน 80%</p>
       <span class="when">วัดผลตัวเอง</span>
     </a>
   </div>
 
-  <div class="sethead reveal-block">
-    <span class="setlabel">Related (not mine) · Current Tax suite</span>
+  <div class="sethead reveal-block" id="related">
+    <h3 class="setlabel">Related (not mine) · Current Tax suite</h3>
     <span class="setnote">อ่านจาก FD จริง — คอร์ส TAX-408 · object ของเพื่อนร่วมทีม</span>
   </div>
   <div class="grid">
     <a class="doc related" href="rel-current-tax-th.html" data-page="tax-rpt3">
       <span class="tag">Related · Report (TH)</span>
-      <h2>📊 TAX-RPT-3 — Current Tax ไทย</h2>
+      <h4>TAX-RPT-3 — Current Tax ไทย</h4>
       <p>ZTAXA_R05 · 3 node (GL/UP/CL) · segment rename · ตาราง 13 ตัว · LC1/2/3 · manual adj · IBC-S · IBC-T · BOI</p>
       <span class="when">คอร์ส TAX-408</span>
     </a>
     <a class="doc related" href="rel-current-tax-intl.html" data-page="tax-rpt4">
       <span class="tag">Related · Report (overseas)</span>
-      <h2>🌏 TAX-RPT-4 — Current Tax ต่างประเทศ</h2>
+      <h4>TAX-RPT-4 — Current Tax ต่างประเทศ</h4>
       <p>ZTAXB_R02 · standard 3 ต้น + overlay 14 ประเทศ · ZTAXB_T02 · TAX_INFO · node chain · มาเลเซีย ACL7–16</p>
       <span class="when">คอร์ส TAX-408</span>
     </a>
     <a class="doc related wide" href="rel-loss-carryforward.html" data-page="tax-rpt5">
       <span class="tag">Related · Report (all)</span>
-      <h2>📉 TAX-RPT-5 — Loss Carried Forward</h2>
+      <h4>TAX-RPT-5 — Loss Carried Forward</h4>
       <p>ZTAXB_R03_LCF · ปุ่ม “Update table for LCF” · ZTAXB_T03 / ZTAXB_T01 · LC2 conv = LC1 ÷ FX rate · IBC-T เก็บตามอัตราภาษี · มาเลเซีย 2 ประเภท (ย้ายจาก TAX-401-1 ไป TAX-408 เมื่อ 12-Oct)</p>
       <span class="when">ตัวเชื่อม RPT-3 ↔ RPT-4 ↔ SAC</span>
     </a>
   </div>
 
-  <div class="note">
+  <div class="note" id="edition">
     <b>About this edition:</b> ฉบับสาธารณะของ knowledge base ส่วนตัว — <b>ชื่อลูกค้า ชื่อโปรเจกต์ บริษัทในกลุ่ม รหัส WRICEF / Z-object เลขเอกสาร เลข ticket บัญชี GL profit center และ company code ทั้งหมดถูกแทนที่ด้วยรหัสกลาง</b> แบบสม่ำเสมอ (ค่าเดิมค่าเดียวกลายเป็นค่าใหม่ค่าเดียวทุกหน้า) จึงอ่าน logic ข้ามหน้าได้เหมือนเดิม · ชื่อบุคคลเป็น role · ตัวเลขใน model เป็น sample · ไม่มีเอกสารลับของลูกค้าหรือ SI · มาตรฐาน SAP (ตาราง · T-code มาตรฐาน · กฎหมายภาษีไทย) คงไว้ตามจริง
   </div>
 
@@ -504,13 +550,21 @@
   }
 
   /* ---- cards: quiz best score bar · "last read" for every other page ---- */
+  function bestQuiz(){
+    var saved=readJSON(NS+"tax-quiz:best")||readJSON(NS+"tax-quiz:summary");
+    return saved && Number.isFinite(saved.c) && Number.isFinite(saved.t) && saved.t>0 && saved.c>=0 && saved.c<=saved.t ? saved : null;
+  }
   function renderCards(){
     var seen={}; hist().forEach(function(x){ seen[x.k]=x; });
+    var visited=PAGES.filter(function(p){return p.k!=="hub" && seen[p.k];}).length;
+    if(PAGES.length) $("labProgress").textContent="เปิดแล้ว "+visited+" / "+(PAGES.length-1)+" หน้าในเบราว์เซอร์นี้";
+    var best=bestQuiz();
+    $("labBest").textContent=best?"Quiz · สูงสุด "+Math.round(best.c/best.t*100)+"%":"FI-Tax Quiz";
     each(document.querySelectorAll(".doc[data-page]"), function(card){
       var key=card.getAttribute("data-page");
       if(!byKey[key] || card.querySelector(".doc-prog,.doc-seen")) return;
       if(key==="tax-quiz"){
-        var qs=readJSON(NS+key+":summary"), qw=document.createElement("div"); qw.className="doc-prog";
+        var qs=bestQuiz(), qw=document.createElement("div"); qw.className="doc-prog";
         var ok=qs&&typeof qs.t==="number"&&qs.t>0, qp=ok?Math.round(qs.c/qs.t*100):0;
         if(ok&&qp>=80) qw.className="doc-prog done";
         qw.innerHTML='<div class="bar"><span></span></div><div class="lbl"><span>best score</span><b>'+(ok?qs.c+"/"+qs.t+" · "+qp+"%":"ยังไม่ได้ทำ")+"</b></div>";
@@ -542,6 +596,7 @@
     b.addEventListener("click",function(){
       try{ localStorage.removeItem(NS+"hist"); }catch(e){}
       $("resume").hidden=true;
+      $("hubSearch").focus();
       each(document.querySelectorAll(".doc-seen"),function(n){ n.parentNode.removeChild(n); });
       renderCards();
       if(window.KitShell&&KitShell.toast) KitShell.toast("ล้างประวัติการอ่านแล้ว");
@@ -582,8 +637,8 @@
     if($("kpiObjList")) $("kpiObjList").textContent=objs.join(" · ");
     countTo($("kpiGloss"),(window.KIT_GLOSSARY||[]).length);
     countTo($("kpiQuiz"),(window.QUIZ_BANK||[]).length);
-    var qs=readJSON(NS+"tax-quiz:summary");
-    if(qs&&qs.t>0&&$("kpiQuizS")) $("kpiQuizS").textContent="ผ่าน 80% · best "+Math.round(qs.c/qs.t*100)+"%";
+    var qs=bestQuiz();
+    if(qs&&qs.t>0&&$("kpiQuizS")) $("kpiQuizS").textContent="เกณฑ์ 80% · สูงสุด "+Math.round(qs.c/qs.t*100)+"%";
     /* countdown to the next milestone + progress through the current phase */
     var a=journey.active, st=journey.starts||[], now=new Date();
     var nx=a+1<st.length?a+1:-1;
@@ -608,15 +663,20 @@
   function wireSearch(){
     var b=$("hubSearch"); if(!b) return;
     if(/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||"") && $("hubMod")) $("hubMod").textContent="⌘";
-    b.addEventListener("click",function(){ openPalette(""); });
+    b.addEventListener("click",function(){ if(!openPalette("")) location.hash="foundation"; });
     /* start typing on the focused trigger → palette opens with that text */
     b.addEventListener("keydown",function(e){
       if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1||e.key===" ") return;
       if(openPalette(e.key)) e.preventDefault();
     });
     var wn=$("wnPalette");
-    if(wn) wn.addEventListener("click",function(e){ e.preventDefault(); openPalette(""); });
+    if(wn) wn.addEventListener("click",function(e){ e.preventDefault(); if(!openPalette("")) location.hash="foundation"; });
   }
+
+  // Print the project context even when its disclosure was closed.
+  var project=$("labProject"), projectWasOpen;
+  window.addEventListener("beforeprint",function(){ projectWasOpen=project.open; project.open=true; });
+  window.addEventListener("afterprint",function(){ project.open=projectWasOpen; });
 
   function boot(){
     try{renderJourney();}catch(e){}
@@ -628,7 +688,7 @@
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   /* back/forward cache: refresh "last read" when the hub is shown again */
-  window.addEventListener("pageshow",function(e){ if(e.persisted){ each(document.querySelectorAll(".doc-seen"),function(n){ n.parentNode.removeChild(n); }); try{renderCards();renderResume();}catch(err){} } });
+  window.addEventListener("pageshow",function(e){ if(e.persisted){ each(document.querySelectorAll(".doc-seen"),function(n){ n.parentNode.removeChild(n); }); try{renderCards();renderResume();renderKPIs();}catch(err){} } });
 })();
 </script>
 </body>

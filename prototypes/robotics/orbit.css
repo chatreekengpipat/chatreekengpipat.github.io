@@ -1,0 +1,29 @@
+@media screen {
+  #arm-study .art[role=slider] {
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #arm-study .art[role=slider]:focus-visible {
+    outline: 2px solid var(--ui-link, #397bff);
+    outline-offset: 2px;
+  }
+  #arm-study .art[role=slider]:active { cursor: grabbing; }
+  #arm-study .art[role=slider] > * { pointer-events: none; }
+  #arm-study .art[role=slider]::after {
+    content: "↔  " attr(data-orbit);
+    font: 500 clamp(11px, .74rem, 14px)/1.35 var(--ui-mono, monospace);
+    color: var(--ui-link, #397bff);
+    position: absolute;
+    left: 5%;
+    top: 5%;
+    border-radius: 4px;
+    padding: 2px 4px;
+    background: var(--ui-canvas, #f3f6fa);
+  }
+  [data-theme="dark"] #arm-study .art[role=slider]::after { background: #101e32; color: #90caff; }
+  #arm-study .art:has(#annotations:not([hidden]))::after { display: none; }
+}

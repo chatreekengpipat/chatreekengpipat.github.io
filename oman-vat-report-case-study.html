@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-shell="workbench" lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,17 +16,8 @@
 <meta name="twitter:description" content="How I found the real defects in a custom Oman VAT report (RFUMSV00 + JVA) with forensic, hypothesis-driven functional testing.">
 <meta name="twitter:image" content="https://chatreekengpipat.github.io/photos/og-card.png?v=3">
 <meta name="description" content="A forensic functional-testing case study: inheriting a stalled custom Oman VAT report — a clone of SAP RFUMSV00 extended for Joint Venture Accounting cash calls — reading the ABAP to uncover its two-data-path architecture, then using single-variable hypothesis matrices to find the real defects and engineer them one root cause per ticket.">
-<script>
-  /* Set theme before paint to avoid a flash. Shared 'theme' key with the rest of the site. */
-  (function () {
-    try {
-      var t = localStorage.getItem('theme');
-      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
-    } catch (e) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
-  })();
-</script>
+<script src="theme.js?v=21"></script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -253,7 +244,7 @@
     gap: 0.6rem;
   }
   .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gas); box-shadow: 0 0 12px var(--gas); }
-  .chapter h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: 0.6rem; }
+  .chapter :is(h1, h2) { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: 0.6rem; }
   .lede { font-size: 1.12rem; color: var(--mist); max-width: 64ch; }
   .caption { color: var(--haze); font-size: 0.92rem; }
 
@@ -989,7 +980,8 @@
 @keyframes ck-vt-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 </style>
-<link rel="stylesheet" href="fx-depth.css?v=1">
+<link rel="stylesheet" href="fx-depth.css?v=2">
+<link rel="stylesheet" href="system.css?v=2" media="screen">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1096,7 +1088,7 @@
   <a class="rail__back" href="index.html">Back to portfolio →</a>
 </nav>
 
-<main id="main">
+<main id="main" tabindex="-1">
 
   <!-- 00 THE CASE -->
   <section class="chapter" id="hero">
@@ -1105,7 +1097,7 @@
       <div class="cap"><b>Current role · public-safe summary</b> · energy-sector SAP S/4HANA programme — forensic functional testing of an anonymized Oman VAT reporting scenario (FI-Tax + JVA)</div>
     </div>
     <div class="eyebrow"><span class="dot"></span>00 · The case</div>
-    <h2>I inherited a stalled <span style="color:var(--gas)">custom VAT report</span> and found its real defects by testing it like a forensic experiment.</h2>
+    <h1>I inherited a stalled <span style="color:var(--gas)">custom VAT report</span> and found its real defects by testing it like a forensic experiment.</h1>
 
     <div class="rolestate">
       <b>Role: SAP FI-Tax Consultant, WRICEF object owner</b>, from the Functional Unit Test (FUT) phase into integration test, on a large S/4HANA implementation for an upstream oil &amp; gas company. <b>The object:</b> the statutory VAT report for the Omani company code — a custom clone of SAP standard report <b>RFUMSV00</b> (Advance Return for Tax on Sales/Purchases), extended to display <b>Joint Venture Accounting (JVA)</b> cash-call transactions that the standard report structurally cannot see. Environment: 3-decimal local currency (<b>OMR</b>), documents posted in <b>USD</b>, a parallel group-currency (LC2) ledger, and quarterly VAT filing where the report's final balance page is the filing basis.
@@ -1393,9 +1385,6 @@
 
 <script>
 (function(){'use strict';
-  var burger=document.getElementById('siteBurger'),siteMenu=document.getElementById('siteMenu');
-  if(burger&&siteMenu){var close=function(){siteMenu.classList.remove('is-open');burger.setAttribute('aria-expanded','false');};burger.addEventListener('click',function(){var o=siteMenu.classList.toggle('is-open');burger.setAttribute('aria-expanded',o?'true':'false');});siteMenu.addEventListener('click',function(e){if(e.target.closest('a'))close();});document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});}
-  var t=document.getElementById('themeBtn');if(t){t.addEventListener('click',function(){var c=document.documentElement.getAttribute('data-theme'),n=c==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('theme',n);}catch(e){}});}
   var L=Array.prototype.slice.call(document.querySelectorAll('.rail__link[data-spy]')),S=L.map(function(a){return document.querySelector(a.getAttribute('href'));});
   if('IntersectionObserver' in window){var sp=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var id='#'+e.target.id;L.forEach(function(a){a.classList.toggle('is-active',a.getAttribute('href')===id);});}});},{rootMargin:'-45% 0px -50% 0px',threshold:0});S.forEach(function(s){if(s)sp.observe(s);});}
 })();
@@ -1522,7 +1511,8 @@
   }).observe(ol, { attributes: true, attributeFilter: ['class'], subtree: true });
 })();
 </script>
-<script src="search.js?v=14" defer></script>
-<script src="fx-depth.js?v=2" defer></script>
+<script src="navigation.js?v=1" defer></script>
+<script src="search.js?v=15" defer></script>
+<script src="fx-depth.js?v=3" defer></script>
 </body>
 </html>

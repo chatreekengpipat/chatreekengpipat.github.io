@@ -174,10 +174,13 @@
 
   // ===== 4. Smooth anchor scrolling =====
   function initSmoothScroll() {
+    // Home chapters can be nested in a positioned band. Native fragments use
+    // the document's scroll padding, keep history and honor keyboard focus.
+    if (document.body.classList.contains('portfolio-home')) return;
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (e) {
         const href = this.getAttribute('href');
-        if (href === '#' || href.length < 2) return;
+        if (this.classList.contains('skip') || href === '#' || href.length < 2) return;
 
         const target = document.querySelector(href);
         if (!target) return;
@@ -186,7 +189,7 @@
         const top = target.offsetTop - 80;
         window.scrollTo({
           top: top,
-          behavior: 'smooth'
+          behavior: prefersReducedMotion() ? 'instant' : 'smooth'
         });
       });
     });
@@ -282,184 +285,6 @@
     counters.forEach(el => counterObserver.observe(el));
   }
 
-  // ===== 7. WORLD-CLASS NEURAL NETWORK BACKGROUND (UPGRADED) =====
-  function initNeuralBg() {
-    // Ambient, decorative motion — skip entirely for reduced-motion users.
-    if (prefersReducedMotion()) return;
-    // รองรับทั้ง id="neuralBg" (เดิม) และ "techCanvas" (ใหม่)
-    const canvas = document.getElementById('neuralBg') || document.getElementById('techCanvas');
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1; // ทำให้เส้นคมกริบบนจอ Retina/4K
-    let width, height;
-    
-    // ตั้งค่าเมาส์
-    let mouse = { x: -1000, y: -1000, radius: 180 };
-
-    function resize() {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      canvas.style.width = width + 'px';
-      canvas.style.height = height + 'px';
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(dpr, dpr);
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    // ตรวจจับเมาส์แบบ Smooth
-    window.addEventListener('mousemove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    });
-    window.addEventListener('mouseleave', () => {
-      mouse.x = -1000; 
-      mouse.y = -1000;
-    });
-    window.addEventListener('scroll', () => {
-       // อัปเดตตำแหน่งเมาส์ตอน Scroll เพื่อไม่ให้จุดค้าง
-       mouse.y = mouse.y; 
-    }, { passive: true });
-
-    // คำนวณจุดตามขนาดจอ ไม่ให้รกเกินไปและไม่กินสเปค
-    const particleCount = window.innerWidth < 768 ? 40 : 80;
-    const particles = [];
-    const connectionDistance = window.innerWidth < 768 ? 100 : 160;
-
-    class Particle {
-      constructor() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-        this.vx = (Math.random() - 0.5) * 0.6; // ความเร็วเริ่มต้น (สมูทขึ้น)
-        this.vy = (Math.random() - 0.5) * 0.6;
-        this.baseX = this.x;
-        this.baseY = this.y;
-        this.r = Math.random() * 1.5 + 1; // ขนาดจุด
-      }
-
-      update() {
-        // คำนวณฟิสิกส์หลบเมาส์ (Interactive Repel)
-        let dx = mouse.x - this.x;
-        let dy = mouse.y - this.y;
-        let distance = Math.sqrt(dx * dx + dy * dy);
-        
-        if (distance < mouse.radius) {
-          const forceDirectionX = dx / distance;
-          const forceDirectionY = dy / distance;
-          const force = (mouse.radius - distance) / mouse.radius;
-          const directionX = forceDirectionX * force * 2.5; // ความแรงในการผลัก
-          const directionY = forceDirectionY * force * 2.5;
-          
-          this.vx -= directionX * 0.05;
-          this.vy -= directionY * 0.05;
-        }
-
-        // เพิ่มแรงเสียดทาน (Friction) ให้การเคลื่อนไหวดูเป็นธรรมชาติ
-        this.vx *= 0.98;
-        this.vy *= 0.98;
-
-        // บวกความเร็วปกติเข้าไปเลี้ยงไว้ไม่ให้หยุดนิ่ง
-        this.x += this.vx + ((Math.random() - 0.5) * 0.2);
-        this.y += this.vy + ((Math.random() - 0.5) * 0.2);
-
-        // ชนขอบเด้งกลับแบบเนียนๆ
-        if (this.x < 0 || this.x > width) this.vx *= -1;
-        if (this.y < 0 || this.y > height) this.vy *= -1;
-
-        // กันจุดวิ่งหายออกนอกจอ
-        this.x = Math.max(0, Math.min(width, this.x));
-        this.y = Math.max(0, Math.min(height, this.y));
-      }
-    }
-
-    // สร้าง Particles
-    for (let i = 0; i < particleCount; i++) {
-      particles.push(new Particle());
-    }
-
-    let themeRgb = '';
-    function syncThemeRgb() {
-      themeRgb = getComputedStyle(document.documentElement)
-        .getPropertyValue('--accent-rgb').trim() || '23, 61, 105';
-    }
-    syncThemeRgb();
-    document.addEventListener('ck:themechange', syncThemeRgb);
-
-    function animate() {
-      ctx.clearRect(0, 0, width, height);
-
-      // ดึงสีตาม Theme ปัจจุบัน (เชื่อมกับไฟล์ theme.js ของคุณ)
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const rgb = themeRgb;
-      const lineAlphaBase = isDark ? 0.3 : 0.2;
-      const dotAlpha = isDark ? 0.8 : 0.6;
-
-      // วนลูปวาดการเชื่อมต่อ
-      for (let i = 0; i < particles.length; i++) {
-        particles[i].update();
-
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          
-          // ตีเส้นถ้าอยู่ใกล้กัน
-          if (dist < connectionDistance) {
-            const opacity = (1 - dist / connectionDistance) * lineAlphaBase;
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(${rgb}, ${opacity})`;
-            ctx.lineWidth = 1;
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // วาดจุด (Particles)
-      particles.forEach(p => {
-        // สร้างรัศมีแสงเรืองรอง (Outer Glow)
-        const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
-        gradient.addColorStop(0, `rgba(${rgb}, ${dotAlpha * 0.5})`);
-        gradient.addColorStop(1, `rgba(${rgb}, 0)`);
-        
-        ctx.beginPath();
-        ctx.fillStyle = gradient;
-        ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
-        ctx.fill();
-
-        // จุดแกนกลาง (Inner Dot)
-        ctx.beginPath();
-        ctx.fillStyle = `rgba(${rgb}, ${dotAlpha})`;
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Interactive Mouse Connection (ลากเส้นจากเมาส์ไปยังจุดที่อยู่ใกล้)
-      particles.forEach(p => {
-        let dx = mouse.x - p.x;
-        let dy = mouse.y - p.y;
-        let dist = Math.sqrt(dx * dx + dy * dy);
-        
-        if (dist < mouse.radius) {
-            ctx.beginPath();
-            const opacity = (1 - dist / mouse.radius) * lineAlphaBase * 1.5;
-            ctx.strokeStyle = `rgba(${rgb}, ${opacity})`;
-            ctx.lineWidth = 1.5;
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(mouse.x, mouse.y);
-            ctx.stroke();
-        }
-      });
-
-      requestAnimationFrame(animate);
-    }
-    animate();
-  }
-
   // ===== 3c. Back-to-top pill =====
   // Appears after a meaningful scroll on every page that loads this engine.
   // Motion-aware: reduced-motion users get an instant jump.
@@ -470,19 +295,31 @@
     btn.type = 'button';
     btn.setAttribute('aria-label', 'Back to top');
     btn.innerHTML = '<span aria-hidden="true">↑</span>';
-    document.body.appendChild(btn);
-    var reduce = prefersReducedMotion();
+    var menu = document.getElementById('primary-nav');
+    var compact = window.matchMedia('(max-width: 768px)');
+    function mount() {
+      if (compact.matches && menu) menu.before(btn);
+      else document.body.appendChild(btn);
+    }
+    mount();
+    compact.addEventListener('change', mount);
     var ticking = false;
     function update() {
       var y = window.scrollY || document.documentElement.scrollTop;
       btn.classList.toggle('show', y > 620);
+      btn.inert = y <= 620;
       ticking = false;
     }
     window.addEventListener('scroll', function () {
       if (!ticking) { window.requestAnimationFrame(update); ticking = true; }
     }, { passive: true });
     btn.addEventListener('click', function () {
-      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      var start = document.getElementById('main-content') || document.querySelector('main, h1');
+      if (start) {
+        if (!start.hasAttribute('tabindex')) start.tabIndex = -1;
+        start.focus({ preventScroll: true });
+      }
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
     });
     update();
   }
@@ -496,8 +333,7 @@
     initSmoothScroll();
     initHeroParallax();
     initCounters();
-    /* fx-cosmos.js (home page only) owns the single ambient background layer. Keeping one canvas
-       avoids double animation, competing palettes and unnecessary GPU work. */
+    // Home defers the inspection arm to the page controller.
   }
 
   if (document.readyState === 'loading') {
@@ -505,67 +341,4 @@
   } else {
     init();
   }
-})();
-/* The hero signature is intentionally static and typographic. Interactive
-   motion stays on the surrounding interface so the name remains legible. */
-
-/* ===== Mobile nav — left off-canvas drawer ===== */
-(function () {
-  var toggle = document.getElementById('nav-toggle');
-  var drawer = document.getElementById('primary-nav');
-  // Only wire up the JS drawer; bail cleanly on pages without the button markup.
-  if (!toggle || !drawer || toggle.tagName !== 'BUTTON') return;
-
-  var closeBtn = drawer.querySelector('.nav-drawer-close');
-  var overlay = document.createElement('div');
-  overlay.className = 'nav-overlay';
-  document.body.appendChild(overlay);
-
-  var mq = window.matchMedia('(max-width: 768px)');
-  var lastFocus = null;
-
-  function focusable() {
-    return Array.prototype.slice.call(drawer.querySelectorAll('a[href], button'));
-  }
-  function isOpen() { return drawer.classList.contains('open'); }
-
-  function open() {
-    if (isOpen()) return;
-    lastFocus = document.activeElement;
-    drawer.classList.add('open');
-    overlay.classList.add('open');
-    toggle.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';          // lock body scroll
-    document.addEventListener('keydown', onKey, true);
-    (closeBtn || drawer).focus();
-  }
-  function close(restoreFocus) {
-    if (!isOpen()) return;
-    drawer.classList.remove('open');
-    overlay.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-    document.removeEventListener('keydown', onKey, true);
-    if (restoreFocus !== false && lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-  function onKey(e) {
-    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(); return; }
-    if (e.key !== 'Tab') return;
-    var f = focusable(); if (!f.length) return;       // focus trap
-    var first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
-
-  toggle.addEventListener('click', function () { isOpen() ? close() : open(); });
-  if (closeBtn) closeBtn.addEventListener('click', function () { close(); });
-  overlay.addEventListener('click', function () { close(); });
-
-  // Tapping a real link navigates → close the panel (theme toggle is a <button>, so it stays open).
-  drawer.addEventListener('click', function (e) {
-    if (e.target.closest('a[href]')) close(false);
-  });
-
-  // If the viewport grows back to the desktop bar while open, reset everything.
-  mq.addEventListener('change', function (e) { if (!e.matches) close(false); });
 })();

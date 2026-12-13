@@ -1,0 +1,343 @@
+/* Shared diagram controls and reading views */
+.gr-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+.gr-btn, .gr-branch > summary {
+  min-width: var(--ui-hit);
+  min-height: var(--ui-hit);
+  max-width: 100%;
+  padding: 8px 12px;
+  font: 600 .875rem/1.4 var(--ui-sans);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border-radius: var(--ui-radius);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.gr-btn:disabled { opacity: .5; }
+.gr-btn:enabled:hover, .gr-branch > summary:hover {
+  color: var(--ui-link);
+  border-color: var(--ui-link);
+}
+.gr-btn[aria-pressed="true"], .gr-btn[aria-pressed="true"]:hover {
+  background: var(--ui-action);
+  color: var(--ui-on-action);
+  border-color: var(--ui-action);
+}
+.gr-status {
+  display: block;
+  color: var(--ui-muted);
+  font: 500 .8125rem/1.5 var(--ui-sans);
+  overflow-wrap: anywhere;
+}
+.gr-branch { margin: 8px 0; }
+.gr-branch > summary { text-align: left; align-content: center; }
+.gr-branch > ol { margin: 0; padding: 0; list-style: none; }
+.gr-branch li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 5px;
+  margin: 0;
+  border-bottom: 1px solid var(--ui-line);
+  color: var(--ui-muted);
+  font: 500 .875rem/1.5 var(--ui-sans);
+  overflow-wrap: anywhere;
+}
+.gr-branch li > .gr-btn { text-align: left; }
+.gr-branch li > .gr-btn:not([aria-pressed="true"]) { background: transparent; border-color: transparent; color: var(--ui-link); }
+.gr-branch li > .gr-btn:not([aria-pressed="true"]):hover { text-decoration: underline; }
+.gr-branch .gr-related { background: var(--ui-tint); }
+.gr-search {
+  margin: 8px 0;
+  padding: 8px 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ui-hit);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-radius);
+  font: 400 1rem/1.4 var(--ui-sans);
+  color: var(--ui-ink);
+}
+html:has(.gr-dialog[open]) { overflow: hidden; }
+dialog.gr-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  margin: 0;
+  border: none;
+  color: var(--ui-ink);
+  background: var(--ui-page);
+  overscroll-behavior: contain;
+  overflow: auto;
+  scroll-padding-top: 72px;
+}
+.gr-dialog .gr-heading {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  justify-content: space-between;
+  background: var(--ui-page);
+  border-bottom: 1px solid var(--ui-line);
+  margin-bottom: 12px;
+  padding: max(6px,env(safe-area-inset-top)) 0 6px;
+}
+.gr-heading strong {
+  flex: 1;
+  color: var(--ui-ink);
+  font: 600 1rem/1.5 var(--ui-sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gr-bar [hidden], .gr-branch [hidden], .gr-stage [hidden], .gr-stage[hidden] { display: none !important; }
+@media screen {
+  /* Use the actual host width even when the lesson rail occupies half the page. */
+  .s3d-host { container-type: inline-size; }
+  .s3d-labels { isolation: isolate; }
+  .s3d-labels .s3d-label {
+    font-size: .875rem;
+    letter-spacing: 0;
+    line-height: 1.25;
+    max-width: min(90%, 24ch);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    width: max-content;
+    padding: 3px 6px;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border-radius: 6px;
+    transition: none;
+    backdrop-filter: none;
+  }
+  .s3d-labels .s3d-label::after { display: none; }
+  .s3d-labels :is(.s3d-label small, .s3d-mini, .s3d-glabel) { font-size: .75rem; }
+  .s3d-labels .s3d-glabel { color: var(--ui-muted); }
+  .s3d-labels .s3d-label.is-on {
+    color: var(--ui-on-action);
+    background: var(--ui-action);
+    box-shadow: 0 0 0 2px var(--ui-panel);
+  }
+  .s3d-labels .s3d-label.is-on small { color: inherit; }
+  .s3d-labels .s3d-pinned { outline: 1px dashed var(--ui-link); outline-offset: 2px; }
+  .s3d-leaders { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--ui-edge); fill: none; }
+  .s3d-host .s3d-tool { width: 44px; height: 44px; font-size: 1.1rem; }
+  .s3d-host .s3d-hint {
+    font: 500 .75rem/1.4 var(--ui-sans);
+    max-width: calc(100% - 80px);
+    background: var(--ui-panel);
+    color: var(--ui-muted);
+    white-space: normal;
+    padding: 3px 6px;
+    border-radius: 4px;
+  }
+  .s3d-host .s3d-tools { bottom: 10px; right: 10px; }
+  @container (max-width: 520px) { .s3d-label small { display: none; } }
+  .xf .xf-chip, .xf .xf-range input { min-height: var(--ui-hit); min-width: var(--ui-hit); }
+  .xf .xf-chip { font-size: .8125rem; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+  .xf .xf-k, .xf .xf-range { font-size: .75rem; }
+  .xf .xf-fields { table-layout: fixed; width: 100%; }
+  .xf .xf-fields td:first-child { width: 38%; white-space: normal; }
+  .xf .xf-panel, .xf .xf-panel :is(td, code, .sub) { white-space: normal; overflow-wrap: anywhere; }
+  .xf[data-fig="graph"] { align-items: start; gap: 12px 20px; }
+  .gr-stage { min-width: 0; }
+  .gr-stage .xf-host { height: clamp(360px, 55vh, 590px); min-height: 0; }
+  .gr-stage .gr-list {
+    background: var(--ui-panel);
+    border-radius: 12px;
+    border: 1px solid var(--ui-line);
+    padding: 12px;
+    max-height: min(65dvh,650px);
+    overflow-y: auto;
+    scroll-padding: 8px;
+  }
+  .gr-stage .gr-zoom { margin-top: 8px; }
+  .gr-stage:has(.s3d-nogl) .gr-zoom, .gr-zoom .gr-btn:last-child { display: none; }
+  .gr-dialog .gr-zoom .gr-btn:last-child { display: block; }
+  .gr-dialog .xf[data-fig="graph"] { margin: 0; }
+  .gr-dialog .gr-stage .xf-host { height: max(180px, calc(100dvh - 206px - var(--ui-top))); }
+  .gr-dialog .gr-stage canvas.s3d-canvas { touch-action: none !important; }
+  .gr-dialog .gr-stage .xf-host .s3d-hint { pointer-events: none; }
+  .gr-dialog .xf-side { max-height: calc(100dvh - 150px); overflow-y: auto; padding: 6px; }
+  @media (min-width: 901px) {
+    .xf[data-fig="graph"] .gr-stage { position: sticky; top: calc(var(--ui-header) + 16px); }
+    .gr-dialog .xf[data-fig="graph"] .gr-stage { position: static; }
+  }
+  @media (max-width: 900px) {
+    .xf[data-fig="graph"] .xf-panel { padding: 14px; }
+    .gr-dialog .xf-side { max-height: none; overflow: visible; }
+    .xf .gr-bar .gr-btn { padding-inline: 8px; }
+  }
+}
+@media print {
+  .gr-bar, .gr-list, .gr-branch, .gr-search, .gr-dialog { display: none !important; }
+  .xf .gr-stage .s3d-host[hidden] { display: block !important; }
+}
+
+@media screen {
+  .xf[data-fig="graph"] .gr-stage .xf-host { aspect-ratio: auto; width: 100%; }
+  .fl-wide .xf[data-fig="graph"] .gr-stage { position: static; }
+  .gr-current { margin-top: 8px; }
+  .gr-stage:has(.gr-list:not([hidden])) .gr-current { display: none; }
+
+  /* The flow owns its reading order. The compact path runs down a single rail. */
+  .tf-story a.pg-btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  #taxflow .tf-app { overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  #taxflow .tf-app > * { min-width: 0; margin: 0; order: 0; }
+  #taxflow .tf-app [hidden] { display: none !important; }
+  #taxflow .tf-app .tf-panel { position: static; max-height: none; overflow: visible; scroll-margin-top: 72px; }
+  #taxflow .tf-app .tf-legend { order: 5; }
+  #taxflow .tf-compact :is(.tf-scroll, .tf-list) { order: 3; }
+  #taxflow .tf-bar { gap: 8px; }
+  #taxflow .tf-bar > *, #taxflow .tf-legend > * { min-width: 0; max-width: 100%; white-space: normal; }
+  #taxflow .tf-app .tf-rel b { display: block; overflow-wrap: anywhere; }
+  #taxflow .tf-th { flex-wrap: wrap; overflow: visible; }
+  #taxflow .tf-app :is(button,.pg-btn) {
+    min-height: 44px;
+    min-width: 44px;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #taxflow .tf-app :is(.tf-code, .tf-ln, .tf-lh span, .tf-k, .tf-dots button, .tf-clock) { font-size: .75rem; }
+  #taxflow .tf-app :is(.tf-t,.tf-chip) { font-size: .875rem; }
+  #taxflow :is(.tf-ctrl,.tf-dots,.tf-views) { flex-wrap: wrap; gap: 4px; }
+  #taxflow .tf-ctrl .pg-btn { padding: 8px 10px; }
+  #taxflow .tf-dots button { border-radius: 8px; }
+  #taxflow .tf-scroll { overflow: visible; padding: 0; }
+  #taxflow .tf-map { min-width: 0; padding: 8px 0 24px; }
+  #taxflow .tf-lanes { grid-template-columns: repeat(var(--tf-count,6),minmax(0,1fr)); gap: 28px; }
+  #taxflow .tf-node { transform: none; }
+  #taxflow .tf-node.dim { opacity: .7; }
+  #taxflow .tf-edge.dim { opacity: .13; }
+  #taxflow .tf-edge { stroke-linejoin: round; }
+  #taxflow .tf-compact .tf-edge:not(.dim,.on,.cur,.up,.dn,.fx) { opacity: .55; }
+  #taxflow .tf-compact .tf-lanes { grid-template-columns: minmax(0,1fr); padding-inline: 18px; gap: 24px; }
+  #taxflow .tf-compact .tf-nodes { display: flex; gap: 20px; }
+  #taxflow .tf-compact .tf-lane { gap: 16px; }
+  #taxflow .tf-compact .tf-lh { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+  #taxflow .tf-compact .tf-lh b { font-size: 1rem; }
+  #taxflow .tf-compact .tf-lh span:last-child { flex-basis: 100%; }
+  #taxflow .tf-compact .tf-code { min-width: 0; }
+  #taxflow .tf-compact .tf-th button { flex: 1 1 200px; text-align: left; }
+  #taxflow .tf-compact .tf-views button { flex: auto; padding-inline: 7px; }
+  #taxflow .tf-compact :is(.tf-cols,.tf-rel) { grid-template-columns: minmax(0,1fr); }
+  #taxflow .tf-app .tf-panel :is(p, h3, .tf-code2) { overflow-wrap: anywhere; white-space: normal; }
+  #taxflow .tf-entry { align-items: stretch; flex-direction: column; }
+  #taxflow .tf-entry [data-origin] { border-color: var(--ui-line); }
+  #taxflow .tf-destination { display: flex; align-items: center; padding-inline-start: 12px; gap: 6px; }
+  #taxflow .tf-destination span { flex: none; font-size: .75rem; }
+  #taxflow .tf-destination button { border-color: transparent; font-weight: 500; text-align: left; }
+  @media (max-width: 420px) {
+    #taxflow .tf-app { padding: 10px; }
+    #taxflow .tf-panel { padding: 12px; }
+    #taxflow .tf-app .tf-th button { padding: 7px 9px; }
+    #taxflow .tf-destination { padding: 0; }
+  }
+
+  /* Place FI in the center of a three-row grid, then collapse to one column. */
+  #modmap { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 26px; padding: 20px; }
+  #modmap .mod { transform: none; min-width: 0; overflow-wrap: anywhere; }
+  #modmap .mod .name { font-size: .875rem; }
+  #modmap .mod--fi::after { font-size: .75rem; }
+  #modmap .modwire { animation: none; stroke-dasharray: none; stroke-linejoin: round; }
+  #modmap.mod-column { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  #modmap.mod-column .mod { padding: 10px 12px; text-align: left; }
+  #modmap.mod-column .code { display: inline-block; width: 58px; font-size: 1rem; }
+  #modmap.mod-column .mod .name { display: inline; }
+  #modmap.mod-column .mod--fi { order: -1; }
+  #modmap.mod-column .mod--fi::after { margin: 0; }
+  #modmap.is-fi-focus .mod:not(.mod--fi) { opacity: .75; }
+}
+
+/* Project diagrams retain the original vector drawing as a separate view. */
+.diagram-container:has(.gr-project) { padding: clamp(12px, 3vw, 28px); overflow: visible; }
+.diagram-container:has(.gr-project) .diagram-title { font-size: .875rem; overflow-wrap: anywhere; }
+.gr-project { color: var(--ui-ink); font: 400 1rem/1.5 var(--ui-sans); }
+.gr-project [hidden] { display: none !important; }
+.gr-project > .gr-status { margin: 10px 0; }
+.gr-map {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 28px;
+  padding: 18px 20px;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--ui-radius);
+  background: radial-gradient(var(--ui-line) 1px,transparent 1px) center / 18px 18px var(--ui-page);
+}
+.gr-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gr-wire { fill: none; stroke: var(--ui-muted); stroke-width: 1.6; }
+.gr-wire.is-current { stroke: var(--ui-link); stroke-width: 2.2; }
+.gr-wire.gr-dashed { stroke-dasharray: 4 4; }
+.gr-level {
+  display: grid;
+  grid-template-columns: repeat(var(--gr-peers), minmax(0, 1fr));
+  justify-items: center;
+  gap: 28px 14px;
+  position: relative;
+  z-index: 1;
+}
+.gr-level.is-stacked { grid-template-columns: minmax(0, 1fr); }
+.gr-level .gr-node {
+  width: 100%;
+  min-width: 0;
+  max-width: 380px;
+  min-height: var(--ui-hit);
+  text-align: left;
+  padding: 10px 14px;
+  border-color: var(--ui-edge);
+  color: var(--ui-ink);
+}
+.gr-node span, .gr-node strong, .gr-reading span { display: block; }
+.gr-node span, .gr-reading span { font-weight: 400; color: var(--ui-muted); }
+.gr-project .gr-badge {
+  display: block;
+  font: 600 .8125rem/1.45 var(--ui-mono);
+  color: var(--ui-link);
+  margin-bottom: 3px;
+}
+.gr-node.is-near { border-color: var(--ui-link); }
+.gr-node[aria-expanded="true"] {
+  background: linear-gradient(var(--ui-tint),var(--ui-tint)) var(--ui-panel);
+  border-color: var(--ui-link);
+  box-shadow: inset 3px 0 var(--ui-link);
+}
+.gr-node .gr-destinations { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--ui-line); }
+.gr-destinations span, .gr-reading .gr-reading-edge { color: var(--ui-link); font-weight: 500; }
+.gr-reading, .gr-project .gr-note {
+  margin: 12px 0 0;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.gr-reading { padding-left: 28px; }
+.gr-reading li { padding: 10px; border-bottom: 1px solid var(--ui-line); }
+.gr-reading li.is-near { background: var(--ui-tint); }
+.gr-original {
+  max-height: 65vh;
+  max-height: 65dvh;
+  overflow: auto;
+  margin-top: 12px;
+  background: var(--ui-panel);
+}
+.gr-original .diagram-svg { display: block; max-width: none; height: auto; margin: auto; transition: none !important; }
+.gr-dialog .gr-original { touch-action: none; cursor: grab; user-select: none; }
+.gr-dialog .gr-original:active { cursor: grabbing; }
+@media print {
+  .gr-project > :not(.gr-original) { display: none !important; }
+  .gr-project .gr-original[hidden] { display: block !important; }
+  .gr-original { max-height: none; overflow: visible; }
+  .gr-original .diagram-svg { width: 100% !important; }
+}

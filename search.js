@@ -150,14 +150,14 @@
   var style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
 
   /* ---- Overlay DOM ---- */
-  var ov = document.createElement('div');
+  var ov = document.createElement('dialog');
   ov.className = 'cks-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Search the site');
   ov.innerHTML =
     '<div class="cks-modal">' +
       '<div class="cks-inwrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>' +
-      '<input class="cks-in" type="text" placeholder="Search pages, T-codes, capabilities…" aria-label="Search" autocomplete="off" spellcheck="false">' +
-      '<span class="cks-esc">esc</span></div>' +
-      '<div class="cks-list" id="cksList"></div>' +
+      '<input class="cks-in" type="text" placeholder="Search pages…" aria-label="Search" autocomplete="off" spellcheck="false">' +
+      '<button type="button" class="cks-esc" aria-label="Close search">×</button></div>' +
+      '<div class="cks-list" id="cksList"></div><span class="cks-status" role="status"></span>' +
       '<div class="cks-foot"><span><b>↑↓</b> navigate</span><span><b>↵</b> open</span><span><b>esc</b> close</span></div>' +
     '</div>';
   document.body.appendChild(ov);
@@ -177,7 +177,8 @@
     if (!q) return IDX.slice(0, 8);
     var scored = [];
     IDX.forEach(function (it) {
-      var hay = (it.t + ' ' + it.k + ' ' + it.c).toLowerCase();
+      var route = it.u.split(/[?#]/)[0].replace(/\.html$/, '').replace(/[-_/]+/g, ' ');
+      var hay = (it.t + ' ' + it.k + ' ' + it.c + ' ' + route).toLowerCase();
       var i = hay.indexOf(q);
       if (i < 0) return;
       // rank: title match beats keyword; earlier position beats later
@@ -191,6 +192,8 @@
     var q = input.value;
     results = search(q);
     sel = 0;
+    list.scrollTop = 0;
+    ov.querySelector('.cks-status').textContent = results.length + ' search results';
     if (!results.length) { list.innerHTML = '<div class="cks-empty">No match for “' + esc(q.trim()) + '”.</div>'; return; }
     var html = '', lastCat = null;
     results.forEach(function (it, i) {
@@ -208,28 +211,43 @@
     if (!items.length) return;
     sel = (i + items.length) % items.length;
     items.forEach(function (el, k) { el.classList.toggle('sel', k === sel); });
-    var cur = items[sel]; if (cur) cur.scrollIntoView({ block: 'nearest' });
+    var cur = items[sel];
+    if (cur) {
+      cur.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      ov.querySelector('.cks-status').textContent = cur.querySelector('.nm').textContent;
+    }
   }
   function go() {
     var items = list.querySelectorAll('.cks-item');
     if (items[sel]) window.location.href = items[sel].getAttribute('href');
   }
   function open() {
+    if (ov.open || document.querySelector('dialog[open]')) return;
+    document.dispatchEvent(new Event('ck:searchopen'));
     lastFocus = document.activeElement;
-    ov.classList.add('on'); input.value = ''; render();
-    setTimeout(function () { input.focus(); }, 0);
+    input.value = '';
+    render();
+    ov.classList.add('on');
+    ov.showModal();
+    input.focus();
   }
   function close() {
     ov.classList.remove('on');
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (ov.open) ov.close();
+    if (lastFocus && lastFocus.isConnected) lastFocus.focus();
   }
+  ov.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+  ov.querySelector('.cks-esc').addEventListener('click', close);
+  list.addEventListener('click', function (e) {
+    if (e.target.closest('a')) close();
+  });
 
   input.addEventListener('input', render);
   ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
   input.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown') { e.preventDefault(); setSel(sel + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(sel - 1); }
-    else if (e.key === 'Enter') { e.preventDefault(); go(); }
+    else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); }
     else if (e.key === 'Escape') { e.preventDefault(); close(); }
   });
 
@@ -239,7 +257,7 @@
     if (mod && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); ov.classList.contains('on') ? close() : open(); return; }
     if (e.key === '/' && !ov.classList.contains('on')) {
       var t = e.target, tag = t && t.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
       e.preventDefault(); open();
     }
   });
@@ -247,7 +265,7 @@
   // Discoverable trigger: insert a search button before the theme toggle
   function makeBtn() {
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'cks-btn'; b.setAttribute('aria-label', 'Search (Ctrl-K)'); b.title = 'Search — Ctrl/⌘ K';
+    b.type = 'button'; b.className = 'cks-btn'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', 'Search the portfolio'); b.title = 'Search — Ctrl/⌘ K';
     var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg><span class="kbd">' + (isMac ? '⌘K' : 'Ctrl K') + '</span>';
     b.addEventListener('click', open);
@@ -326,7 +344,7 @@
   if (window.CKExperienceRequested) return;
   window.CKExperienceRequested = true;
   var script = document.createElement('script');
-    script.src = 'experience.js?v=4';
+    script.src = 'experience.js?v=5';
   script.async = false;
   document.head.appendChild(script);
 })();

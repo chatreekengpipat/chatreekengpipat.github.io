@@ -194,7 +194,7 @@
 
   /* ---------- build (lazily — see the trigger at the end) ---------- */
   function init() {
-  if (root.classList.contains('tf-on')) return;
+  if (!window.GraphUI || root.classList.contains('tf-on')) return;
   root.classList.add('tf-on');
   var S = { th: 'A', i: -1, playing: false, t: 0, sp: 1, sel: null, fail: false, seen: false };
   var app = d.createElement('div');
@@ -234,25 +234,104 @@
   });
   function edge(f, t) { for (var i = 0; i < edgeEl.length; i++) if (edgeEl[i].f === f && edgeEl[i].t === t) return edgeEl[i]; return null; }
 
-  /* ---------- geometry ---------- */
-  function layout() {
-    /* read everything first … */
-    var m = map.getBoundingClientRect(), w = map.offsetWidth, h = map.offsetHeight, R = {};
-    NODES.forEach(function (n) { var r = nodeEl[n.id].getBoundingClientRect(), l = r.left - m.left, t = r.top - m.top; R[n.id] = { l: l, t: t, r: l + r.width, b: t + r.height, cx: l + r.width / 2, cy: t + r.height / 2 }; });
-    var rect = function (id) { return R[id]; };
-    /* … then write */
-    [svgE, svgP].forEach(function (s) { s.setAttribute('width', w); s.setAttribute('height', h); s.setAttribute('viewBox', '0 0 ' + w + ' ' + h); });
-    edgeEl.forEach(function (e) {
-      var a = rect(e.f), b = rect(e.t), p;
-      if (b.l >= a.r - 2) {
-        var dx = Math.max(18, (b.l - a.r) * 0.55);
-        p = 'M' + a.r + ' ' + a.cy + ' C' + (a.r + dx) + ' ' + a.cy + ' ' + (b.l - dx) + ' ' + b.cy + ' ' + b.l + ' ' + b.cy;
-      } else {
-        var dy = Math.max(16, (b.t - a.b) * 0.5);
-        p = 'M' + a.cx + ' ' + a.b + ' C' + a.cx + ' ' + (a.b + dy) + ' ' + b.cx + ' ' + (b.t - dy) + ' ' + b.cx + ' ' + b.t;
+  /* Derive both views from the same object IDs. Layout never changes the
+     selected document, thread, failure simulation, or playback index. */
+  const G = window.GraphUI;
+  const lanes = [...map.querySelectorAll('.tf-lane')];
+  const options = G.element('div', 'gr-bar tf-views');
+  const list = G.element('div', 'tf-list');
+  const scroll = $('.tf-scroll');
+  let mode = null;
+  const views = ['Thread', 'All', 'List'];
+  const toggles = views.map((name, i) => G.button(name, () => {
+    mode = i;
+    layout();
+  }));
+  toggles[1].textContent = 'All ' + NODES.length;
+  options.append(...toggles, G.expand(app, 'SAP FI tax flow', () => schedule()));
+  scroll.before(options, list);
+  panel.tabIndex = -1;
+  LANES.forEach((lane, index) => {
+    const part = G.element('details', 'gr-branch');
+    const members = NODES.filter(n => n.lane === index);
+    const entries = G.element('ol');
+    part.open = true;
+    part.append(G.element('summary', '', lane.n + ' · ' + lane.t + ' (' + members.length + ')'), entries);
+    members.forEach(n => {
+      const row = G.element('li', 'tf-entry');
+      const choose = id => {
+        const item = byId[id];
+        const b = G.button(item.code + ' · ' + item.t);
+        b.dataset.pick = id;
+        return b;
+      };
+      const start = choose(n.id);
+      start.dataset.origin = n.id;
+      row.append(start);
+      if (!n.dn.length) row.append(G.element('span', '', 'End of this path'));
+      for (const id of n.dn) {
+        const link = G.element('div', 'tf-destination');
+        link.append(G.element('span', '', 'Feeds →'), choose(id));
+        row.append(link);
       }
-      e.el.setAttribute('d', p);
+      entries.append(row);
     });
+    list.append(part);
+  });
+  const arrow = G.svg('marker');
+  arrow.id = 'tf-direction';
+  arrow.setAttribute('viewBox', '0 0 8 8');
+  arrow.setAttribute('refX', 8);
+  arrow.setAttribute('refY', 4);
+  arrow.setAttribute('markerWidth', 7);
+  arrow.setAttribute('markerHeight', 7);
+  arrow.setAttribute('orient', 'auto');
+  const tip = G.svg('path');
+  tip.setAttribute('d', 'M0 0L8 4L0 8Z');
+  tip.setAttribute('fill', 'context-stroke');
+  arrow.append(tip);
+  svgE.prepend(arrow);
+
+  function layout() {
+    if (!options.clientWidth) return;
+    const narrow = options.clientWidth < 6 * 143 + 5 * 28;
+    const current = mode == null ? (narrow ? 0 : 1) : mode;
+    app.classList.toggle('tf-compact', narrow);
+    scroll.hidden = current === 2;
+    list.hidden = current !== 2;
+    toggles.forEach((b,i) => b.setAttribute('aria-pressed', String(current === i)));
+    if (current === 2) {
+      list.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === S.sel)));
+      return;
+    }
+    const related = S.sel ? new Set([S.sel, ...byId[S.sel].up, ...byId[S.sel].dn]) : null;
+    NODES.forEach(n => {
+      const el = nodeEl[n.id];
+      el.hidden = current === 0 && (related ? !related.has(n.id) : !el.classList.contains('pick'));
+    });
+    lanes.forEach(lane => { lane.hidden = !lane.querySelector('.tf-node:not([hidden])'); });
+    const columns = lanes.filter(lane => !lane.hidden).length;
+    map.style.setProperty('--tf-count', String(columns));
+    const rects = G.boxes(map, map.querySelectorAll('.tf-node,.tf-lh'));
+    const width = map.clientWidth, height = map.clientHeight;
+    const paths = G.route(rects, edgeEl.map(e => [nodeEl[e.f],nodeEl[e.t]]), narrow ? width : height, !narrow);
+    [svgE, svgP].forEach(s => {
+      s.setAttribute('width', width);
+      s.setAttribute('height', height);
+      s.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    });
+    edgeEl.forEach((e,i) => {
+      e.el.setAttribute('d', paths[i]);
+      e.el.style.display = paths[i] ? '' : 'none';
+      e.el.setAttribute('marker-end', 'url(#tf-direction)');
+    });
+  }
+
+  function readPanel() {
+    if (app.classList.contains('tf-compact') || mode === 2) {
+      panel.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
   }
 
   /* ---------- pulses (a glowing dot travels the active edges) ---------- */
@@ -261,9 +340,11 @@
     var c = d.createElementNS(NS, 'circle');
     c.setAttribute('r', '4.5'); c.setAttribute('class', 'tf-dot'); c.style.opacity = '0';
     svgP.appendChild(c);
-    var len = e.el.getTotalLength(), t0 = null;
+    var t0 = null;
     setTimeout(function () {
       function f(ts) {
+        if (!c.isConnected || !e.el.getAttribute('d') || scroll.hidden) { c.remove(); return; }
+        var len = e.el.getTotalLength();
         if (t0 === null) t0 = ts;
         var k = Math.min(1, (ts - t0) / dur), ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         var pt = e.el.getPointAtLength(len * ease);
@@ -284,7 +365,9 @@
   }
   function drawDots() {
     var T = thread();
+    const focusedStep = dots.contains(d.activeElement) ? d.activeElement.dataset.k : null;
     dots.innerHTML = T.steps.map(function (s, k) { return '<button type="button" data-k="' + k + '" aria-label="Step ' + (k + 1) + ': ' + esc(s.when) + '"' + (k === S.i ? ' aria-current="step"' : '') + ' class="' + (k < S.i ? 'done' : k === S.i ? 'cur' : '') + '">' + (k + 1) + '</button>'; }).join('');
+    if (focusedStep != null) dots.children[focusedStep]?.focus({preventScroll:true});
   }
   function renderStep(animate) {
     S.sel = null; S.fail = false;
@@ -322,7 +405,7 @@
     $('[data-a="prev"]').disabled = S.i < 0;
     $('[data-a="next"]').disabled = S.i >= T.steps.length - 1;
   }
-  function go(i, animate) { var T = thread(); S.i = Math.max(-1, Math.min(T.steps.length - 1, i)); renderStep(animate); }
+  function go(i, animate) { var T = thread(); S.i = Math.max(-1, Math.min(T.steps.length - 1, i)); renderStep(animate); layout(); }
   function stop() { S.playing = false; clearTimeout(S.t); playBtn.textContent = '▶ Play'; }
   function tick() {
     var T = thread();
@@ -368,6 +451,7 @@
       (n.href ? '<a class="pg-btn ghost" href="' + esc(n.href) + '">Open the detail →</a>' : '') +
       (n.lesson ? '<a class="pg-btn ghost" href="' + esc(n.lesson[0]) + '">Lesson: ' + esc(n.lesson[1]) + ' →</a>' : '') +
       '<button type="button" class="pg-btn ghost" data-a="back">↩ Back to thread ' + S.th + '</button></div>';
+    layout();
   }
 
   /* ---------- events ---------- */
@@ -377,9 +461,9 @@
     var sp = e.target.closest('[data-sp]');
     if (sp) { S.sp = parseFloat(sp.getAttribute('data-sp')); Array.prototype.forEach.call(app.querySelectorAll('[data-sp]'), function (b) { b.setAttribute('aria-pressed', b === sp ? 'true' : 'false'); }); return; }
     var node = e.target.closest('.tf-node');
-    if (node) { var id = node.getAttribute('data-id'); if (S.sel === id) { S.fail = false; go(S.i, false); } else { S.fail = false; select(id); } return; }
+    if (node) { var id = node.getAttribute('data-id'); if (S.sel === id) { S.fail = false; go(S.i, false); } else { S.fail = false; select(id); readPanel(); } return; }
     var pick = e.target.closest('[data-pick]');
-    if (pick) { S.fail = false; select(pick.getAttribute('data-pick')); nodeEl[S.sel].focus({ preventScroll: true }); return; }
+    if (pick) { S.fail = false; select(pick.getAttribute('data-pick')); if (mode === 2 || app.classList.contains('tf-compact')) readPanel(); else nodeEl[S.sel].focus({ preventScroll: true }); return; }
     var dot = e.target.closest('.tf-dots [data-k]');
     if (dot) { stop(); go(+dot.getAttribute('data-k'), true); return; }
     var a = e.target.closest('[data-a]'); if (!a) return;
@@ -388,17 +472,18 @@
     else if (act === 'prev') { stop(); go(S.i - 1, true); }
     else if (act === 'next') { stop(); go(S.i + 1, true); }
     else if (act === 'reset') { stop(); go(-1, false); }
-    else if (act === 'fail') { S.fail = !S.fail; select(S.sel); }
-    else if (act === 'back') { S.fail = false; go(S.i, false); }
+    else if (act === 'fail') {
+      S.fail = !S.fail;
+      select(S.sel);
+      panel.querySelector('[data-a="fail"]').focus();
+    }
+    else if (act === 'back') { S.fail = false; go(S.i, false); panel.focus(); }
   });
-  app.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sel) { S.fail = false; go(S.i, false); } });
+  app.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sel && !app.closest('dialog')) { S.fail = false; go(S.i, false); } });
 
   /* ---------- boot ---------- */
-  layout();
+  const schedule = G.observe(options, layout, [map, ...Object.values(nodeEl)]);
   go(-1, false);
-  if (window.ResizeObserver) new ResizeObserver(function () { layout(); }).observe(map);
-  else window.addEventListener('resize', layout, { passive: true });
-  if (d.fonts && d.fonts.ready) d.fonts.ready.then(layout);
   /* auto-play thread A once, the first time the map scrolls into view */
   if ('IntersectionObserver' in window && !reduce()) {
     var io = new IntersectionObserver(function (ents) {

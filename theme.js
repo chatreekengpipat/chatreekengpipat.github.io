@@ -1,47 +1,67 @@
-// Theme toggle with persistence
-(function() {
+// Shared pre-paint theme policy for the portfolio, workbenches and Lab.
+(function () {
+  'use strict';
   const root = document.documentElement;
+  const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const valid = value => value === 'light' || value === 'dark';
+  let choice, button, animationTimer;
+  try { choice = localStorage.getItem('theme'); } catch (_) {}
 
-  function syncThemeColor(theme) {
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#000000');
-  }
-
-  function applyTheme(theme, persist) {
-    root.classList.add('theme-switching');
-    root.setAttribute('data-theme', theme);
-    syncThemeColor(theme);
-    if (persist) {
-      try { localStorage.setItem('theme', theme); } catch (e) {}
+  function syncChrome(theme) {
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta && document.readyState !== 'loading') {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.appendChild(meta);
     }
-    try { document.dispatchEvent(new CustomEvent('ck:themechange', { detail: { theme: theme } })); } catch (e) {}
-    window.setTimeout(function () { root.classList.remove('theme-switching'); }, 760);
+    if (meta) meta.content = theme === 'dark' ? '#080d14' : '#f3f6fa';
+    if (button) {
+      const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
   }
 
-  // Initialize theme
-  function getInitialTheme() {
-    try {
-      const saved = localStorage.getItem('theme');
-      if (saved) return saved;
-    } catch (e) {}
-    // Default to dark mode for the premium tech / physics vibe
-    return 'dark';
+  function render(animate) {
+    const theme = valid(choice) ? choice : scheme.matches ? 'dark' : 'light';
+    const changed = root.dataset.theme !== theme;
+    if (changed && animate && !reduced.matches) {
+      root.classList.add('theme-switching');
+      clearTimeout(animationTimer);
+      animationTimer = setTimeout(() => root.classList.remove('theme-switching'), 760);
+    }
+    root.dataset.theme = theme;
+    syncChrome(theme);
+    if (changed) document.dispatchEvent(new CustomEvent('ck:themechange', { detail: { theme } }));
   }
 
-  const initialTheme = getInitialTheme();
-  root.setAttribute('data-theme', initialTheme);
-  syncThemeColor(initialTheme);
+  function set(theme) {
+    if (!valid(theme)) return;
+    choice = theme;
+    try { localStorage.setItem('theme', theme); } catch (_) {}
+    render(true);
+  }
 
-  // Wait for DOM
-  document.addEventListener('DOMContentLoaded', function() {
-    syncThemeColor(root.getAttribute('data-theme'));
-    const toggle = document.getElementById('theme-toggle');
-    if (!toggle) return;
-
-    toggle.addEventListener('click', function() {
-      const current = root.getAttribute('data-theme');
-      const next = current === 'dark' ? 'light' : 'dark';
-      applyTheme(next, true);
-    });
+  render(false);
+  window.CKTheme = { set };
+  const followSystem = () => { if (!valid(choice)) render(false); };
+  if (scheme.addEventListener) scheme.addEventListener('change', followSystem);
+  else scheme.addListener(followSystem);
+  window.addEventListener('storage', event => {
+    if (event.key !== 'theme' && event.key !== null) return;
+    choice = event.newValue;
+    render(false);
+  });
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    try { choice = localStorage.getItem('theme'); } catch (_) {}
+    render(false);
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    button = document.getElementById('theme-toggle') || document.getElementById('themeBtn');
+    syncChrome(root.dataset.theme);
+    if (button) button.addEventListener('click', () => set(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+    // The Lab keeps its own transition, button and keyboard shortcut.
   });
 })();

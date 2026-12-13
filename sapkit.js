@@ -519,6 +519,118 @@
       (o.f && o.f.length ? '<table class="xf-fields"><tbody>' + o.f.map(function (r) { return '<tr><td>' + rich(r[0]) + '</td><td>' + rich(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
       (o.p ? '<p>' + rich(o.p) + '</p>' : '') + (o.more ? '<p><a class="xf-more" href="' + esc(o.more.href) + '">' + rich(o.more.t) + ' →</a></p>' : '');
   }
+// The chip panel, spatial view and text view all share the lesson's JSON.
+  function graphControls(xf, host, side, C, getFigure, pick) {
+    const { element, button, expand } = window.GraphUI;
+    const bar = element('div', 'gr-bar');
+    const stage = element('div', 'gr-stage');
+    const list = element('div', 'gr-list');
+    const current = element('div', 'gr-status gr-current');
+    current.textContent = C.nodes.length + ' nodes · ' + C.links.length + ' connections';
+    const search = element('input', 'gr-search');
+    const status = element('span', 'gr-status');
+    const index = new Map(C.nodes.map(n => [n.id, n]));
+    const label = id => {
+      const item = index.get(id);
+      return item.chip && item.chip !== id ? item.chip + ' · ' + id : id;
+    };
+    const title = C.label || 'Graph';
+    xf.setAttribute('role', 'group');
+    xf.setAttribute('aria-label', title);
+    search.type = 'search';
+    search.placeholder = 'Find a node or connection';
+    search.setAttribute('aria-label', search.placeholder);
+    status.setAttribute('role', 'status');
+    const mapButton = button('Map', () => choose(false));
+    const listButton = button('List', () => choose(true));
+    const reset = button('Reset', () => {
+      search.value = '';
+      filter();
+      if (getFigure()) getFigure().reset();
+      else pick(null);
+      setPan(false);
+    });
+    bar.append(mapButton, listButton, reset, expand(xf, title));
+    stage.append(host, list, current);
+    xf.prepend(bar, stage);
+    const zoom = element('div', 'gr-bar gr-zoom');
+    const pan = button('Pan', () => setPan(pan.getAttribute('aria-pressed') !== 'true'));
+    function setPan(on) {
+      if (getFigure()) getFigure().view.panning = on;
+      pan.setAttribute('aria-pressed', String(on));
+    }
+    setPan(false);
+    zoom.append(button('−', () => getFigure()?.view.zoom(1.25), 'Zoom out'),
+      button('Fit', () => getFigure()?.fit(), 'Fit current selection'),
+      button('+', () => getFigure()?.view.zoom(0.8), 'Zoom in'), pan);
+    stage.append(zoom);
+    list.append(search);
+    const rows = [];
+    function section(name) {
+      const part = element('details', 'gr-branch');
+      const head = element('summary', '', name);
+      const ol = element('ol');
+      part.open = true;
+      part.append(head, ol);
+      list.append(part);
+      return ol;
+    }
+    const nodeList = section('Nodes · ' + C.nodes.length);
+    const relations = section('Connections · ' + C.links.length);
+    const groups = new Map(C.groups.map(g => [g.id, g.label]));
+    function control(id) {
+      const b = button(label(id), () => pick(id));
+      b.dataset.node = id;
+      b.setAttribute('aria-pressed', 'false');
+      return b;
+    }
+    C.nodes.forEach(n => {
+      const row = element('li');
+      row.append(control(n.id), element('span', '', [groups.get(n.group), n.s].filter(Boolean).join(' · ')));
+      nodeList.append(row);
+      rows.push(row);
+    });
+    C.links.forEach(([from, to]) => {
+      const row = element('li', 'gr-link');
+      row.append(control(from), element('span', '', '→'), control(to));
+      relations.append(row);
+      rows.push(row);
+    });
+    function filter() {
+      const term = search.value.trim().toLowerCase();
+      let count = 0;
+      for (const row of rows) {
+        row.hidden = !!term && !row.textContent.toLowerCase().includes(term);
+        if (!row.hidden) count++;
+      }
+      if (term) list.querySelectorAll('details').forEach(part => { part.open = true; });
+      status.textContent = term ? count + ' matches' : C.nodes.length + ' nodes · ' + C.links.length + ' connections';
+    }
+    function choose(inList) {
+      host.hidden = inList;
+      list.hidden = !inList;
+      zoom.hidden = inList;
+      mapButton.setAttribute('aria-pressed', String(!inList));
+      listButton.setAttribute('aria-pressed', String(inList));
+    }
+    search.addEventListener('input', filter);
+    list.prepend(status);
+    const detail = side.querySelector('.xf-panel');
+    side.prepend(detail);
+    choose(false);
+    filter();
+    return function (ids) {
+      list.querySelectorAll('[data-node]').forEach(b => {
+        b.setAttribute('aria-pressed', String(ids.includes(b.dataset.node)));
+      });
+      list.querySelectorAll('.gr-link').forEach(row => {
+        row.classList.toggle('gr-related', !!row.querySelector('[aria-pressed="true"]'));
+      });
+      current.textContent = ids.length ? ids.map(label).join(' → ') : C.nodes.length + ' nodes · ' + C.links.length + ' connections';
+      detail.scrollTop = 0;
+    };
+  }
+
   function mountXFig(xf) {
     if (xf._xf) return;
     var src = xf.querySelector('script[type="application/json"]'); if (!src) return;
@@ -526,7 +638,7 @@
     xf._xf = C;
     var kind = xf.getAttribute('data-fig'), F = window.SAPFig || {}, info = C.info || {};
     var host = d.createElement('div');
-    host.className = 's3d-host xf-host'; host.setAttribute('role', 'img'); host.setAttribute('aria-label', C.label || 'Interactive figure');
+    host.className = 's3d-host xf-host'; host.setAttribute('role', 'group'); host.setAttribute('aria-label', C.label || 'Interactive figure');
     host.innerHTML = '<div class="s3d-fallback">' + rich(C.fallback || C.label || '') + '</div>';
     var side = d.createElement('div'); side.className = 'xf-side';
     var items = kind === 'document' ? (C.layers || [{ id: 'BKPF' }, { id: 'BSEG' }, { id: 'BSET' }, { id: 'WITH_ITEM' }, { id: 'ACDOCA' }]).map(function (L) { return { id: L.id, t: L.id }; })
@@ -541,7 +653,9 @@
     xf.appendChild(host); xf.appendChild(side);
     var panel = side.querySelector('.xf-panel'), chips = [].slice.call(side.querySelectorAll('.xf-items .xf-chip')), pchips = [].slice.call(side.querySelectorAll('.xf-paths .xf-chip'));
     var homeHTML = infoHTML(C.home || { h: 'Pick one', p: 'Use the buttons, or click the figure.' });
+    var sync = kind === 'graph' && window.GraphUI ? graphControls(xf, host, side, C, function () { return fig; }, pick) : null;
     function show(id) {
+      if (sync) sync(id == null ? [] : [id]);
       var idx = -1; items.forEach(function (it, i) { if (it.id === id) idx = i; });
       chips.forEach(function (c, i) { c.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
       pchips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
@@ -570,6 +684,7 @@
       var p2 = C.paths[+c.getAttribute('data-path')];
       chips.forEach(function (x) { x.setAttribute('aria-pressed', p2.ids.indexOf(items[+x.getAttribute('data-i')].id) >= 0 ? 'true' : 'false'); });
       pchips.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+      if (sync) sync(p2.ids);
       if (fig && fig.trace) fig.trace(p2.ids);
       panel.innerHTML = infoHTML({ h: p2.t, sub: p2.ids.join(' → '), p: p2.d, f: p2.f });
     }); });

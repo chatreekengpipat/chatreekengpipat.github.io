@@ -37,10 +37,6 @@
     '.ck-evidence-type{font:700 .63rem/1.2 "JetBrains Mono","IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--xe-accent);white-space:nowrap}',
     '.ck-evidence-copy{color:var(--xe-muted);font-size:.8rem;line-height:1.35}',
     '.ck-evidence-more{color:var(--xe-metal);font:600 .66rem/1 "JetBrains Mono","IBM Plex Mono",monospace}',
-    '.ck-tools{position:fixed;z-index:890;right:1rem;top:50%;transform:translateY(-50%);display:grid;gap:.45rem;padding:.42rem;border:1px solid var(--xe-border);border-radius:14px;background:color-mix(in srgb,var(--xe-bg) 90%,transparent);backdrop-filter:blur(16px) saturate(1.3);box-shadow:var(--xe-shadow)}',
-    '.ck-tool{width:40px;height:40px;display:grid;place-items:center;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--xe-muted);font:600 .72rem/1 "JetBrains Mono","IBM Plex Mono",monospace;cursor:pointer;transition:background .16s,color .16s,border-color .16s,transform .16s}',
-    '.ck-tool:hover,.ck-tool[aria-pressed="true"]{background:color-mix(in srgb,var(--xe-accent) 12%,var(--xe-bg));color:var(--xe-accent);border-color:color-mix(in srgb,var(--xe-accent) 35%,transparent);transform:translateY(-1px)}',
-    '.ck-tool svg{width:17px;height:17px}',
     '.ck-link-btn{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:.55rem;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--xe-muted);cursor:pointer;opacity:.18;vertical-align:middle;transition:opacity .16s,background .16s,color .16s}',
     'section:hover .ck-link-btn,.ck-link-btn:focus-visible{opacity:1}.ck-link-btn:hover{background:var(--xe-bg2);color:var(--xe-accent)}',
     '.ck-exp-toast{position:fixed;z-index:1200;left:50%;bottom:1.2rem;transform:translate(-50%,12px);padding:.65rem .9rem;border:1px solid var(--xe-border);border-radius:10px;background:var(--xe-bg);color:var(--xe-text);box-shadow:var(--xe-shadow);font-size:.8rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.ck-exp-toast.on{opacity:1;transform:translate(-50%,0)}',
@@ -55,9 +51,9 @@
     '.ck-proof-list{display:grid;gap:.65rem}.ck-proof-row{display:grid;grid-template-columns:9.5rem 1fr;gap:1rem;padding-top:.65rem;border-top:1px solid var(--xe-border)}.ck-proof-row b{font:650 .68rem/1.35 "JetBrains Mono","IBM Plex Mono",monospace;color:var(--xe-text)}.ck-proof-row span{font-size:.82rem;color:var(--xe-muted)}',
     '.ck-continue{display:grid;grid-template-columns:auto 1fr auto;gap:.75rem;align-items:center;margin-top:1.3rem;padding:.8rem .9rem;border:1px solid var(--xe-border);border-radius:12px;background:var(--xe-bg);color:var(--xe-text);text-decoration:none}.ck-continue:hover{border-color:var(--xe-accent)}.ck-continue-k{color:var(--xe-metal);font:700 .61rem/1.2 "JetBrains Mono","IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}.ck-continue b{font-size:.84rem}.ck-continue i{font-style:normal;color:var(--xe-accent)}',
     'body.ck-focus-mode nav,body.ck-focus-mode .sitebar,body.ck-focus-mode footer,body.ck-focus-mode .rail,body.ck-focus-mode .toc,body.ck-focus-mode #ck-progress{display:none!important}',
-    'body.ck-focus-mode{--bar-h:0px}.ck-focus-mode section,.ck-focus-mode .chapter,.ck-focus-mode main{max-width:980px!important;margin-inline:auto!important}.ck-focus-mode .ck-tools{top:auto;bottom:1rem;transform:none}',
-    '@media(max-width:760px){.ck-tools{right:.65rem;top:auto;bottom:.65rem;transform:none;grid-auto-flow:column}.ck-evidence-strip{padding:0 .85rem}.ck-evidence-btn{grid-template-columns:1fr auto}.ck-evidence-copy{grid-column:1/-1}.ck-proof-row{grid-template-columns:1fr}.ck-link-btn{opacity:.65}}',
-    '@media print{.ck-tools,.ck-evidence-strip,.ck-link-btn,.ck-exp-toast,.ck-evidence-dialog{display:none!important}}',
+    'body.ck-focus-mode{--bar-h:0px}.ck-focus-mode section,.ck-focus-mode .chapter,.ck-focus-mode main{max-width:980px!important;margin-inline:auto!important}',
+    '@media(max-width:760px){.ck-evidence-strip{padding:0 .85rem}.ck-evidence-btn{grid-template-columns:1fr auto}.ck-evidence-copy{grid-column:1/-1}.ck-proof-row{grid-template-columns:1fr}.ck-link-btn{opacity:.65}}',
+    '@media print{.ck-header,.nav-overlay,.ck-actions,.ck-exit-focus,.ck-tools,.ck-evidence-strip,.ck-link-btn,.ck-exp-toast,.ck-evidence-dialog{display:none!important}}',
     '@media(prefers-reduced-motion:reduce){.ck-evidence-btn,.ck-tool,.ck-exp-toast{transition:none!important}}'
   ].join('\n');
 
@@ -112,7 +108,7 @@
       if (copy) copy.textContent = current ? current.copy : 'This page uses the evidence taxonomy below.';
       return dialog;
     }
-    dialog = d.createElement('dialog'); dialog.className = 'ck-evidence-dialog';
+    dialog = d.createElement('dialog'); dialog.className = 'ck-evidence-dialog'; dialog.setAttribute('aria-label', 'Evidence lens');
     dialog.innerHTML = '<div class="ck-dialog-head"><div><small>Evidence lens</small><h2>What each claim represents</h2></div><button class="ck-dialog-close" type="button" aria-label="Close">×</button></div>' +
       '<div class="ck-dialog-body"><div class="ck-dialog-current"><b>' + (current ? current.label : 'Evidence labels') + '</b><p>' + (current ? current.copy : 'This page uses the evidence taxonomy below.') + '</p></div>' +
       '<div class="ck-proof-list">' +
@@ -164,7 +160,7 @@
 
   function mountSectionLinks() {
     d.querySelectorAll('section[id]').forEach(function (section) {
-      var heading = section.querySelector(':scope > .section-header h2, :scope > h2, :scope > .inner > h2, :scope > .chapter__in > h2');
+      var heading = section.querySelector(':scope.chapter > h1, :scope > .section-header h2, :scope > h2, :scope > .inner > h2, :scope > .chapter__in > h2');
       if (!heading) {
         var candidates = section.querySelectorAll('h2, h3');
         for (var i = 0; i < candidates.length; i++) {
@@ -237,16 +233,61 @@
       (current ? '<button class="ck-tool" type="button" data-x="evidence" title="Evidence lens" aria-label="Open evidence lens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></button>' : '') +
       '<button class="ck-tool" type="button" data-x="focus" title="Focus mode (F)" aria-label="Toggle focus mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>' +
       '<button class="ck-tool" type="button" data-x="save" title="Save page (B)" aria-label="Save this page" aria-pressed="' + (saved ? 'true' : 'false') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg></button>';
-    d.body.appendChild(tools);
+    var controls = d.querySelector('.ck-actions');
+    var trigger = d.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'ck-more';
+    trigger.title = 'Page tools';
+    trigger.setAttribute('aria-label', 'Page tools');
+    trigger.setAttribute('aria-controls', 'ck-page-tools');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>';
+    tools.id = 'ck-page-tools';
+    tools.hidden = true;
+    var labels = { evidence: 'Evidence lens', focus: 'Focus mode', save: 'Save page' };
+    tools.querySelectorAll('button').forEach(function (b) {
+      b.appendChild(d.createTextNode(labels[b.dataset.x]));
+      b.removeAttribute('aria-label');
+    });
+    (controls || d.body).append(trigger, tools);
+    function dismiss(restore) {
+      if (tools.hidden) return;
+      tools.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      if (restore) trigger.focus();
+    }
+    trigger.addEventListener('click', function () {
+      if (!tools.hidden) return dismiss(true);
+      tools.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      tools.querySelector('button').focus();
+    });
+    function outside(e) {
+      if (!trigger.contains(e.target) && !tools.contains(e.target)) dismiss(false);
+    }
+    d.addEventListener('pointerdown', outside);
+    d.addEventListener('focusin', outside);
+    d.addEventListener('ck:searchopen', function () { dismiss(true); });
+    var exit = d.createElement('button');
+    exit.type = 'button';
+    exit.className = 'ck-exit-focus';
+    exit.textContent = 'Exit focus mode';
+    exit.hidden = true;
+    exit.addEventListener('click', toggleFocus);
+    d.body.appendChild(exit);
 
     var focus = tools.querySelector('[data-x="focus"]');
     var save = tools.querySelector('[data-x="save"]');
     var evidence = tools.querySelector('[data-x="evidence"]');
     function toggleFocus() {
+      dismiss(false);
       var on = !d.body.classList.contains('ck-focus-mode'); d.body.classList.toggle('ck-focus-mode', on);
+      exit.hidden = !on;
+      (on ? exit : trigger).focus({ preventScroll: true });
       focus.setAttribute('aria-pressed', on ? 'true' : 'false'); toast(on ? 'Focus mode on' : 'Focus mode off');
     }
     function toggleSave() {
+      dismiss(true);
       var list = read('bookmarks', []), exists = list.some(function (item) { return item.file === file; });
       if (exists) list = list.filter(function (item) { return item.file !== file; });
       else list.unshift({ file: file, title: d.title, at: Date.now() });
@@ -254,9 +295,12 @@
       toast(exists ? 'Removed from saved pages' : 'Page saved in this browser');
     }
     focus.addEventListener('click', toggleFocus); save.addEventListener('click', toggleSave);
-    if (evidence) evidence.addEventListener('click', function () { openEvidence(current); });
+    if (evidence) evidence.addEventListener('click', function () { dismiss(true); openEvidence(current); });
     d.addEventListener('keydown', function (e) {
       var target = e.target, tag = target && target.tagName;
+      if (e.key === 'Escape') { dismiss(true); return; }
+      if (e.defaultPrevented || e.isComposing || e.repeat || tag === 'SELECT' ||
+          d.body.classList.contains('ck-menu-open') || d.querySelector('dialog[open]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || (target && target.isContentEditable)) return;
       if (e.key === 'f' || e.key === 'F') toggleFocus();
       if (e.key === 'b' || e.key === 'B') toggleSave();

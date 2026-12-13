@@ -69,9 +69,6 @@
   window.KIT_HERE = here;
 
   /* ---------- 0) ตั้งธีมทันที (ก่อน body paint) ---------- */
-  function systemPrefersDark() {
-    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  }
   function reducedMotion() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
@@ -81,23 +78,15 @@
   }
   function lsRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
 
-  var initialTheme;
-  try {
-    var saved = localStorage.getItem(THEME_KEY);
-    initialTheme = (saved === "dark" || saved === "light") ? saved : (systemPrefersDark() ? "dark" : "light");
-  } catch (e) { initialTheme = "light"; }
-  root.setAttribute("data-theme", initialTheme);
   root.classList.add("has-js");
-
-  /* browser chrome colour (mobile address bar, PWA title bar) follows the theme */
-  function syncThemeColor(t) {
-    try {
-      var m = d.querySelector('meta[name="theme-color"]');
-      if (!m) { m = d.createElement("meta"); m.name = "theme-color"; d.head.appendChild(m); }
-      m.content = (t === "dark") ? "#000000" : "#FFFFFF";
-    } catch (e) {}
+  // Preserve local controls even if the shared pre-paint script fails to load.
+  if (!window.CKTheme) {
+    var initial = ls(true, THEME_KEY);
+    if (initial !== "dark" && initial !== "light") {
+      initial = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    root.setAttribute("data-theme", initial);
   }
-  syncThemeColor(initialTheme);
 
   /* favicon · ledger mark (two lines + brass total) — no extra request */
   try {
@@ -124,37 +113,23 @@
   function shellFail() { if (!window.KitShell) { root.classList.remove("kit-shell", "kit-rail"); updateToggle(currentTheme()); } }
   try {
     var sh = d.createElement("script");
-    sh.src = BASE + "shell.js"; sh.async = true; sh.onerror = shellFail;
+    sh.src = BASE + "shell.js?v=3"; sh.async = true; sh.onerror = shellFail;
     d.head.appendChild(sh);
     setTimeout(shellFail, 6000);
   } catch (e) { shellFail(); }
-  /* The lab stands on a flat white / black page: no animated background layer. */
+  if (here && here.k === "hub" && !reducedMotion() &&
+      ls(true, "depth") !== "off" && ls(true, "fx") !== "off") root.classList.add("lab-motion");
 
   function currentTheme() { return root.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
   function setTheme(t) {
-    root.setAttribute("data-theme", t);
-    ls(false, THEME_KEY, t);
-    syncThemeColor(t);
-    updateToggle(t);
-  }
-
-  /* ตามระบบเมื่อ user ยังไม่เคยเลือกเอง */
-  try {
-    if (window.matchMedia) {
-      var mq = window.matchMedia("(prefers-color-scheme: dark)");
-      var onChange = function (e) {
-        var chosen = null;
-        try { chosen = localStorage.getItem(THEME_KEY); } catch (err) {}
-        if (chosen !== "dark" && chosen !== "light") {
-          root.setAttribute("data-theme", e.matches ? "dark" : "light");
-          syncThemeColor(currentTheme());
-          updateToggle(currentTheme());
-        }
-      };
-      if (mq.addEventListener) mq.addEventListener("change", onChange);
-      else if (mq.addListener) mq.addListener(onChange);
+    if (window.CKTheme) window.CKTheme.set(t);
+    else {
+      root.setAttribute("data-theme", t);
+      ls(false, THEME_KEY, t);
+      updateToggle(t);
     }
-  } catch (e) {}
+  }
+  d.addEventListener("ck:themechange", function () { updateToggle(currentTheme()); });
 
   /* ---------- helpers ---------- */
   function pageKey() {
@@ -226,7 +201,8 @@
   function initChecklists() {
     var boxes = toArray(d.querySelectorAll("input.box"));
     var pk = pageKey();
-    if (!boxes.length) { writeSummary(pk, 0, 0); return; }
+    // A quiz owns its own summary, even on a visit without a new attempt.
+    if (!boxes.length) return;
     boxes.forEach(function (box, i) {
       var key = NS + pk + ":chk:" + i;
       box.setAttribute("data-k", key);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-fx-off>
+<html data-shell="portfolio" lang="en" data-fx-off>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,11 +23,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-<link rel="stylesheet" href="styles.css?v=22">
-<link rel="stylesheet" href="sapkit.css?v=1">
-<link rel="stylesheet" href="fx-depth.css?v=1">
-<script src="theme.js?v=20"></script>
-<script src="animation.js?v=8" defer></script>
+<link rel="stylesheet" href="styles.css?v=23">
+<link rel="stylesheet" href="sapkit.css?v=2">
+<link rel="stylesheet" href="fx-depth.css?v=2">
+<script src="theme.js?v=21"></script>
+<script src="animation.js?v=11" defer></script>
 <style>
   /* The tables behind a document: page-scoped touches (prefix et-). Tokens only. */
   .et-lead { font-size: 1.06rem; }
@@ -54,11 +54,15 @@
     .et-wtable td:first-child:not(.m) { min-width: 7.5rem; }
   }
 </style>
+<link rel="stylesheet" href="system.css?v=2" media="screen">
+<link rel="stylesheet" href="graph.css?v=1">
+<script src="graph.js?v=1" defer></script>
+<link rel="stylesheet" href="practice.css?v=1">
 </head>
 <body data-page="lesson">
 <a class="skip" href="#main-content">Skip to main content</a>
 <nav>
-  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span><span>CK<span class="brand-scope"> · SAP FI/CO</span></span></a>
   <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
   <ul class="nav-links" id="primary-nav">
     <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
@@ -129,7 +133,7 @@
     <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
   </ul>
 </nav>
-<canvas id="techCanvas"></canvas>
+<div id="techCanvas" hidden aria-hidden="true"></div>
 <main id="main-content" tabindex="-1" class="xt-main">
 <header class="xt-hero">
   <div class="xt-wrap">
@@ -141,6 +145,7 @@
     </div>
     <h1 class="xt-h1">Trace any number on a tax report back to the row that produced it, <em>with display access and nothing else.</em></h1>
     <p class="xt-lede">When a tax report disagrees with the ledger, I do not start with the program. I ask which table the report reads, work out what that table should hold, then read it myself in <code class="tk">SE16N</code>. This is my own field guide to the tables behind an FI document, rebuilt as labs. All of it is display only: what a functional tester is allowed, and all the method needs.</p>
+    <a class="pr-jump" href="#practice-trace" hidden>Trace an invoice to its payment <span aria-hidden="true">↓</span></a>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · Tax · data model</dd></div>
       <div><dt>Transactions</dt><dd>SE16N · FB03, plus F1 on any field</dd></div>
@@ -301,6 +306,7 @@
   <h2 class="xt-h2" id="map-h">Twenty-four tables, seven neighbourhoods. <em>Every tax report is a walk across this map.</em></h2>
   <p class="xt-p"><code class="tk is-t">BKPF</code> is the envelope, <code class="tk is-t">BSEG</code> the letter inside, <code class="tk is-t">ACDOCA</code> the certified ledger copy kept once per ledger. The line carries a tax code, but the tax and withholding detail does not sit on it: it hangs off the line in satellite tables that share the document key. Configuration decides the rate and the account; master data says who.</p>
 
+  <div class="pr-work" id="practice-trace" data-practice="trace" tabindex="-1" hidden></div>
   <div class="xf" data-fig="graph"><script type="application/json">
   {"label":"The tables behind an FI document and the keys that join them",
    "fallback":"Seven groups of tables. Document: BKPF, BSEG, BSAK, BSEC. Tax: BSET, WITH_ITEM. Ledger: ACDOCA, CSKS, CEPC. Master data: LFA1, LFBW, CVI_VEND_LINK, BUT000, DFKKBPTAXNUM. VAT setup: T007A, A003, KONP, T030K. Withholding setup: T059P, T059Z, T030. Company and currency: T001, TCURR, TCURX. The buttons beside this figure show each table and the six traces.",
@@ -1085,10 +1091,13 @@
   <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
 </footer>
 
-<script src="sap3d.js?v=1" defer></script>
-<script src="sap3d-figures.js?v=1" defer></script>
-<script src="sapkit.js?v=1" defer></script>
-<script src="search.js?v=14" defer></script>
-<script src="fx-depth.js?v=2" defer></script>
+<script src="sap-geometry.js?v=1" defer></script>
+<script src="sap3d.js?v=3" defer></script>
+<script src="sap3d-figures.js?v=3" defer></script>
+<script src="sapkit.js?v=2" defer></script>
+<script src="practice.js?v=1" defer></script>
+<script src="navigation.js?v=1" defer></script>
+<script src="search.js?v=15" defer></script>
+<script src="fx-depth.js?v=3" defer></script>
 </body>
 </html>

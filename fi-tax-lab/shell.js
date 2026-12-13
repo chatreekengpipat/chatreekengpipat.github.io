@@ -154,7 +154,7 @@
     if (sec === undefined) { e.s = prev && prev.s; e.st = prev && prev.st; }
     else if (sec) { e.s = sec.id; e.st = (sec.n ? sec.n + " · " : "") + sec.t; }
     rest.unshift(e);
-    lsSet(HIST_KEY, JSON.stringify(rest.slice(0, 14)));
+    lsSet(HIST_KEY, JSON.stringify(rest.slice(0, PAGES.length)));
   }
   function relTime(ts) {
     var diff = (Date.now() - ts) / 1000, rtf = null;
@@ -260,7 +260,7 @@
     topBtn.setAttribute("aria-label", "กลับด้านบน");
     topBtn.title = "กลับด้านบน (g g)";
     topBtn.addEventListener("click", toTop);
-    d.body.appendChild(topBtn);
+    bar.insertBefore(topBtn, $(".kb-search", bar));
   }
   function toTop() { w.scrollTo({ top: 0, behavior: smooth() }); }
 
@@ -401,7 +401,7 @@
      T43 · DRAWER (all pages + on this page)
      ============================================================ */
   var drawer = null;
-  function anyDialog() { return !!$("dialog.kd[open], dialog.kp[open], dialog.kh[open]"); }
+  function anyDialog() { return !!$("dialog[open]"); }
   function lockScroll(on) { root.classList.toggle("kit-lock", !!on); }
   function wireDialog(dl) {
     dl.addEventListener("keydown", function (e) { e.stopPropagation(); }); /* page shortcuts (quiz 1–4/Enter) never see dialog keys */
@@ -601,7 +601,12 @@
     if (!isHttp || !w.fetch || !w.DOMParser) { IDX = { pages: [], offline: true }; flush(); return; }
     idxBusy = true;
     var list = PAGES.filter(function (p) { return p.k !== "hub"; }), out = [], left = list.length;
-    list.forEach(function (p, i) {
+    // Start indexing only for a query that uses the documents. Bound traffic on
+    // shared connections and retain page registry order regardless of timing.
+    var next = 0;
+    function take() {
+      if (next >= list.length) return;
+      var i = next++, p = list[i];
       fetch(href(p), { credentials: "same-origin" })
         .then(function (r) { return r.ok ? r.text() : ""; })
         .catch(function () { return ""; })
@@ -610,11 +615,15 @@
           if (--left === 0) {
             IDX = { pages: out.filter(Boolean) };
             idxBusy = false;
-            try { sessionStorage.setItem(IDX_KEY, JSON.stringify(IDX)); } catch (e) {}
+            if (IDX.pages.length === list.length) {
+              try { sessionStorage.setItem(IDX_KEY, JSON.stringify(IDX)); } catch (e) {}
+            }
             flush();
-          }
+          } else take();
         });
-    });
+    }
+    var workers = w.navigator.connection && w.navigator.connection.saveData ? 1 : 4;
+    for (var j = 0; j < workers; j++) take();
   }
   function idxPage(k) { if (!IDX) return null; for (var i = 0; i < IDX.pages.length; i++) if (IDX.pages[i].k === k) return IDX.pages[i]; return null; }
 
@@ -645,9 +654,19 @@
     if (nb.next) a.push({ title: "หน้าถัดไป: " + nb.next.s, sub: groupOf(nb.next), key: "]", ic: IC.right, href: href(nb.next) });
     return a.map(function (x) { x.type = "act"; return x; });
   }
+  // Search vocabulary only. Do not change source titles or create new routes.
+  var aliases = {
+    "tax-wht": "ภาษีหัก ณ ที่จ่าย หัก ณ ที่จ่าย withholding tax",
+    "tax-indirect": "ภาษีมูลค่าเพิ่ม ภาษีซื้อ ภาษีขาย value added tax",
+    "tax-mastery": "essential tables sap tables ตารางหลัก BKPF BSEG ACDOCA",
+    "tax-docverify": "ตรวจเอกสาร ตรวจสอบเอกสาร document verification",
+    "tax-models": "จำลอง ทดลอง คำนวณ สกุลเงิน อัตราแลกเปลี่ยน simulator calculator currency conversion",
+    "tax-glossary": "คำศัพท์ พจนานุกรม dictionary",
+    "tax-quiz": "ทดสอบ แบบทดสอบ แบบฝึกหัด ข้อสอบ assessment"
+  };
   function pageItems() {
     return PAGES.map(function (p) {
-      return { type: "page", p: p, title: p.t, sub: groupOf(p) + " · " + (p.d || ""), kw: p.s + " " + (p.o || "") + " " + p.f, ic: IC.page, href: href(p), cur: HERE && p.k === HERE.k };
+      return { type: "page", p: p, title: p.t, sub: groupOf(p) + " · " + (p.d || ""), kw: p.s + " " + (p.o || "") + " " + p.f + " " + (aliases[p.k] || ""), ic: IC.page, href: href(p), cur: HERE && p.k === HERE.k };
     });
   }
   function hereSecItems() {
@@ -766,7 +785,8 @@
   function compute(raw) {
     var Q = parseQuery(raw), groups = [], T = Q.terms;
     var wantIdx = isHttp && (!Q.scope || Q.scope === "#") && (T.length || Q.scope === "#");
-    if (wantIdx && !IDX) buildIndex(function () { if (P.dlg && P.dlg.open) render(); });
+    // One completion callback renders the latest query, even after rapid typing.
+    if (wantIdx && !IDX && !idxBusy) buildIndex(function () { if (P.dlg && P.dlg.open) render(); });
     var idxNote = null;
     if (wantIdx && !IDX) idxNote = '<span class="kp-spin" aria-hidden="true"></span>กำลังสร้างดัชนีทุกหน้า…';
     else if (!isHttp && T.length && (!Q.scope || Q.scope === "#")) idxNote = "ค้นหัวข้อ / ข้อความข้ามหน้าได้เมื่อเปิดผ่าน เว็บ (http) หรือ localhost — ตอนนี้ค้นได้: ชื่อหน้า · หัวข้อในหน้านี้ · ศัพท์ · คำสั่ง";
@@ -804,6 +824,9 @@
   function render() {
     if (!P.dlg) return;
     var raw = P.input.value, R = compute(raw), html = "", items = [], terms = R.Q.terms;
+    $$(".kp-filters button", P.dlg).forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.scope === (R.Q.scope || "")));
+    });
     P.scopeEl.hidden = !R.Q.scope;
     if (R.Q.scope) P.scopeEl.textContent = SCOPES[R.Q.scope];
     R.groups.forEach(function (g) {
@@ -825,12 +848,12 @@
     }
     P.list.innerHTML = html;
     P.items = items;
-    if (P.lastQ !== raw) P.sel = 0;
+    if (P.lastQ !== raw) { P.sel = 0; P.list.scrollTop = 0; }
     P.lastQ = raw;
     select(Math.min(P.sel, Math.max(0, items.length - 1)), true);
     var gl = (w.KIT_GLOSSARY || []).length, secCount = SECS.length;
     if (IDX && IDX.pages) { secCount = 0; IDX.pages.forEach(function (ip) { secCount += ip.secs.length; }); }
-    P.st.textContent = (raw.trim() ? items.length + " ผลลัพธ์ · " : "") + PAGES.length + " หน้า · " + secCount + " หัวข้อ" + (gl ? " · " + gl + " ศัพท์" : "") + (isHttp ? "" : " · offline");
+    P.st.textContent = (raw.trim() ? items.length + " ผลลัพธ์ · " : "") + PAGES.length + " หน้า" + (secCount ? " · " + secCount + " หัวข้อ" : "") + (gl ? " · " + gl + " ศัพท์" : "") + (isHttp ? "" : " · offline");
   }
   function select(i, noScroll) {
     var opts = $$(".kp-o", P.list);
@@ -937,7 +960,11 @@
     dlg.innerHTML =
       '<div class="kp-h">' + svg(IC.search, 18) + '<span class="kp-scope" hidden></span>' +
       '<input type="search" role="combobox" aria-expanded="true" aria-controls="kpList" aria-autocomplete="list" aria-label="ค้นหา" autocomplete="off" spellcheck="false" enterkeyhint="go" ' +
-      'placeholder="ค้นหน้า · หัวข้อ · ศัพท์ · ข้อความ…">' + k("Esc") + "</div>" +
+      'placeholder="ค้นหน้า · หัวข้อ · ศัพท์ · ข้อความ…">' +
+      '<button type="button" class="kb-btn kp-close" aria-label="ปิดการค้นหา" title="ปิดการค้นหา (Esc)">' + svg(IC.close, 20) + "</button></div>" +
+      '<div class="kp-filters" role="group" aria-label="ขอบเขตการค้นหา">' +
+      '<button type="button" data-scope="">ทั้งหมด</button><button type="button" data-scope="#">หัวข้อ</button>' +
+      '<button type="button" data-scope=":">ศัพท์</button><button type="button" data-scope="&gt;">คำสั่ง</button></div>' +
       '<div class="kp-b"><div class="kp-l" id="kpList" role="listbox" aria-label="ผลการค้นหา"></div><div class="kp-p"></div></div>' +
       '<div class="kp-f"><span>' + k("↑") + k("↓") + ' เลือก</span><span>' + k("↵") + ' เปิด</span><span class="hide-s">' + k(MOD + " ↵") + ' แท็บใหม่</span>' +
       '<span class="hide-s">' + k("&gt;") + " คำสั่ง " + k("#") + " หัวข้อ " + k(":") + ' ศัพท์</span><span class="kp-st" aria-live="polite"></span></div>';
@@ -949,15 +976,21 @@
     P.st = $(".kp-st", dlg);
     P.scopeEl = $(".kp-scope", dlg);
     wireDialog(dlg);
+    $(".kp-close", dlg).addEventListener("click", closePalette);
+    $(".kp-filters", dlg).addEventListener("click", function (e) {
+      var scope = e.target.closest("button");
+      if (scope) setQuery(scope.dataset.scope + P.input.value.replace(/^\s*[#:>]?\s*/, ""));
+    });
     var t = 0;
     P.input.addEventListener("input", function () { clearTimeout(t); t = setTimeout(render, 40); });
     dlg.addEventListener("keydown", function (e) {
       var key = e.key;
-      if (key === "ArrowDown" || (key === "Tab" && !e.shiftKey)) { e.preventDefault(); select(P.sel + 1); }
-      else if (key === "ArrowUp" || (key === "Tab" && e.shiftKey)) { e.preventDefault(); select(P.sel - 1); }
+      if (e.target !== P.input || e.isComposing) return;
+      if (key === "ArrowDown") { e.preventDefault(); select(P.sel + 1); }
+      else if (key === "ArrowUp") { e.preventDefault(); select(P.sel - 1); }
       else if (key === "PageDown") { e.preventDefault(); select(Math.min(P.items.length - 1, P.sel + 6)); }
       else if (key === "PageUp") { e.preventDefault(); select(Math.max(0, P.sel - 6)); }
-      else if (key === "Enter") { e.preventDefault(); exec(P.items[P.sel], e.ctrlKey || e.metaKey); }
+      else if (key === "Enter") { e.preventDefault(); if (P.input.value !== P.lastQ) { clearTimeout(t); render(); } exec(P.items[P.sel], e.ctrlKey || e.metaKey); }
       else if ((e.ctrlKey || e.metaKey) && (key === "k" || key === "K")) { e.preventDefault(); closePalette(); }
       else if (key === "Escape" && P.input.value) { e.preventDefault(); setQuery(""); }
     });
@@ -980,7 +1013,6 @@
     render();
     P.input.focus();
     try { P.input.setSelectionRange(P.input.value.length, P.input.value.length); } catch (e) {}
-    if (isHttp && !IDX) idle(function () { buildIndex(function () { if (P.dlg.open) render(); }); }, 400);
     if (!w.KIT_GLOSSARY) loadGlossary(function () { if (P.dlg.open) render(); });
   }
   function closePalette() { if (P.dlg && P.dlg.open) P.dlg.close(); }
@@ -1002,6 +1034,7 @@
     SECS[nx].el.scrollIntoView({ behavior: smooth(), block: "start" });
   }
   function onKey(e) {
+    if ($(".lab-modal[open]")) return;
     var key = e.key, mod = e.ctrlKey || e.metaKey;
     if (mod && !e.altKey && !e.shiftKey && (key === "k" || key === "K")) { e.preventDefault(); openPalette(""); return; }
     if (mod || e.altKey || e.defaultPrevented || anyDialog()) return;
@@ -1031,6 +1064,7 @@
      ============================================================ */
   function speculate() {
     try {
+      if (w.navigator.connection && w.navigator.connection.saveData) return;
       if (!isHttp || !w.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports("speculationrules")) return;
       var s = d.createElement("script");
       s.type = "speculationrules";
@@ -1066,6 +1100,145 @@
   /* ============================================================
      BOOT
      ============================================================ */
+  /* Reuse the source nodes for every presentation. Nodes in one band remain
+     peers, including the alternative payment branches in WHT. */
+  function enhanceFlow(host, index) {
+    var lanes = $$(".swim-lane", host), swim = lanes.length > 0;
+    var canvas = $(swim ? ".kit-swim__in" : ".kit-dfd__in", host);
+    var rows = $$(swim ? ".kit-swim__band" : ".dfd-stage", canvas);
+    var key = "lab-flow-" + index, title = host.getAttribute("aria-label");
+    if (!canvas || !rows.length) return;
+    var frame = el("div", "lab-flow");
+    host.before(frame);
+    var controls = el("div", "lab-tools",
+      '<label for="' + key + '-view">' + (swim ? "Swimlane" : "Data flow") + ' · ' + rows.length + ' ขั้น</label>' +
+      '<select id="' + key + '-view"><option value="auto">อัตโนมัติ</option><option value="list">เรียงแนวตั้ง</option><option value="map">แผนภาพ</option></select>' +
+      '<button type="button" aria-haspopup="dialog">ขยาย</button>');
+    frame.append(controls, host);
+    var mode = $("select", controls), expand = $("button", controls);
+    canvas.setAttribute("role", "list");
+    canvas.setAttribute("aria-label", title);
+    $$(".kit-swim__head, .dfd-arrow", canvas).forEach(function (e) { e.setAttribute("aria-hidden", "true"); });
+    var bands = rows.map(function (row, step) {
+      row.setAttribute("role", "listitem");
+      if (!swim) {
+        var label = $(".dfd-slabel", row);
+        if (label) label.dataset.step = String(step + 1).padStart(2, "0");
+        return;
+      }
+      var used = [];
+      $$(".swim-cell", row).forEach(function (cell, lane) {
+        var node = $(".swim-node", cell);
+        if (!node) { cell.classList.add("lab-empty"); return; }
+        var owner = el("span", "lab-owner");
+        owner.textContent = norm(lanes[lane].textContent);
+        $(".sn", node).after(owner);
+        used.push(lane);
+      });
+      row.classList.toggle("lab-peers", used.length > 1);
+      return used;
+    });
+
+    // Connect actual occupied lanes at their centers. Vertical segments stay
+    // inside the spacer, even on a fan-out or a join spanning several columns.
+    $$(".kit-swim__link", canvas).forEach(function (strip, i) {
+      var from = bands[i], to = bands[i + 1];
+      var shift = function (n) { return ((n + .5) / lanes.length) * 100; };
+      var all = from.concat(to).map(shift);
+      strip.setAttribute("aria-hidden", "true");
+      function line(kind, left, right) {
+        var segment = el("span", "lab-line " + kind);
+        segment.style.left = left + "%";
+        if (right != null) segment.style.right = (100 - right) + "%";
+        strip.appendChild(segment);
+      }
+      from.forEach(function (n) { line("lab-from", shift(n)); });
+      to.forEach(function (n) { line("lab-to", shift(n)); });
+      line("lab-bridge", Math.min.apply(null, all), Math.max.apply(null, all));
+    });
+
+    var count = swim ? lanes.length : rows.length;
+    canvas.style.setProperty("--map-width", (swim ? count * 11 : count * 10.5 + (count - 1) * 1.6) + "rem");
+    function fit() {
+      var width = host.clientWidth - 24;
+      var rem = parseFloat(getComputedStyle(root).fontSize) || 16;
+      var small = width < parseFloat(canvas.style.getPropertyValue("--map-width")) * rem;
+      var list = mode.value === "list" || (small && mode.value === "auto");
+      frame.classList.toggle("lab-list", list);
+      host.tabIndex = small && !list ? 0 : -1;
+      frame.classList.toggle("lab-pan", small && !list);
+    }
+    mode.addEventListener("change", function () { fit(); host.scrollLeft = 0; });
+    if (w.ResizeObserver) new ResizeObserver(fit).observe(frame);
+    else w.addEventListener("resize", fit);
+    fit();
+    if (d.fonts) d.fonts.ready.then(fit);
+
+    // Keep one copy of the actual markup. Native dialog handles focus containment.
+    var modal = el("dialog", "lab-modal");
+    modal.setAttribute("aria-label", title);
+    if (!modal.showModal) { expand.hidden = true; return; }
+    var parent = frame.parentNode, next = frame.nextSibling, savedMode, savedLeft;
+    expand.addEventListener("click", function () {
+      if (modal.open) { modal.close(); return; }
+      savedMode = mode.value;
+      savedLeft = host.scrollLeft;
+      var h = el("h2");
+      h.textContent = title;
+      modal.append(h, frame);
+      d.body.appendChild(modal);
+      expand.textContent = "ปิด";
+      expand.removeAttribute("aria-haspopup");
+      lockScroll(true);
+      modal.showModal();
+      fit();
+      expand.focus();
+    });
+    modal.addEventListener("close", function () {
+      parent.insertBefore(frame, next);
+      modal.replaceChildren();
+      modal.remove();
+      mode.value = savedMode;
+      expand.textContent = "ขยาย";
+      expand.setAttribute("aria-haspopup", "dialog");
+      lockScroll(anyDialog());
+      fit();
+      host.scrollLeft = savedLeft;
+      expand.focus({ preventScroll: true });
+    });
+  }
+
+  function readingTools() {
+    $$(".kit-swim, .kit-dfd").forEach(enhanceFlow);
+    // Non-interactive tables still need a focus target when columns scroll.
+    var observe = w.ResizeObserver && new ResizeObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var box = entry.target.closest(".lab-table");
+        if (box && box.isConnected) mark(box);
+      });
+    });
+    function mark(box) {
+      var wide = box.scrollWidth > box.clientWidth + 1;
+      if (wide) box.tabIndex = 0;
+      else box.removeAttribute("tabindex");
+      box.classList.toggle("lab-wide", wide);
+    }
+    $$(".wrap table").forEach(function (table) {
+      var box = table.parentElement;
+      if (!box.matches(".tblwrap,.tw")) {
+        box = el("div");
+        table.before(box);
+        box.appendChild(table);
+      }
+      box.classList.add("lab-table");
+      var heading = $("h2", box.closest("section") || d);
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", "ตาราง " + (heading ? headText(heading) : d.title));
+      mark(box);
+      if (observe) { observe.observe(table); observe.observe(box); }
+    });
+  }
+
   function boot() {
     var step = function (fn) { try { fn(); } catch (e) { if (w.console) console.warn("[Lab shell]", e); } };
     SECS = readSections(d);
@@ -1075,6 +1248,7 @@
     step(buildPager);
     step(buildRail);
     step(buildDrawer);
+    step(readingTools);
     step(initSpotlight);
     step(speculate);
     d.addEventListener("keydown", onKey);

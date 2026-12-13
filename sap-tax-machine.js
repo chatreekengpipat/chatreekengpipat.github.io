@@ -96,32 +96,33 @@
      HERO — the machine as a map
      ============================================================ */
   var line = $('#tmLine');
-  (function () {
-    var host = $('#tmHero'); if (!host || !Fig.machine) return;
-    var m = Fig.machine(host, { hint: 'drag to orbit · click a station to read about it' });
+  // Defer each figure separately. The chapter controls and their readable
+  // state remain available before a figure is mounted and after GL failure.
+  function mount(host, build) {
+    if (host) inView(host, build, '260px');
+  }
+  mount($('#tmHero'), function () {
+    var host = $('#tmHero'); if (!Fig.machine) return;
+    var m = Fig.machine(host, { hint: 'Drag to orbit · choose a station to read about it' });
     if (!m) return;
     m.on('pick', function (i) { if (line && line._go) line._go(i); });
-    if (reduce) return;
-    /* a slow tour until the visitor takes over */
-    var i = -1, timer = 0, stopped = false, seen = false;
-    function next() {
-      if (stopped) return;
-      i = (i + 1) % (m.count + 1);
-      if (i === m.count) m.overview(); else m.go(i, { camera: false, run: 4 });
-      timer = setTimeout(next, i === m.count ? 2600 : 2100);
-    }
-    function stop() { stopped = true; clearTimeout(timer); }
-    ['pointerdown', 'wheel', 'keydown'].forEach(function (ev) { host.addEventListener(ev, stop, { passive: true }); });
-    if (w.IntersectionObserver) {
-      new IntersectionObserver(function (es) {
-        es.forEach(function (en) {
-          if (stopped) return;
-          clearTimeout(timer);
-          if (en.isIntersecting) timer = setTimeout(next, seen ? 600 : 1400), seen = true;
-        });
-      }, { threshold: 0.35 }).observe(host);
-    }
-  })();
+    // One tour on the model's visible-time clock. User control takes over
+    // immediately. No interval or timer runs in another chapter or tab.
+    var station = -1, next = 1.4, stopped = m.view.reduce;
+    function stop() { stopped = true; }
+    ['pointerdown', 'wheel', 'keydown'].forEach(function (ev) { host.addEventListener(ev, stop, { passive:true, once:true }); });
+    m.view.on('motion',stop);
+    m.view.onFrame(function (_, t) {
+      if (stopped || m.view.reduce) return false;
+      if (t >= next) {
+        station++;
+        if (station === m.count) { stopped = true; m.overview(); }
+        else m.go(station, { camera:false, run:4 });
+        next = t + 2.1;
+      }
+      return !stopped;
+    });
+  });
 
   /* ============================================================
      1 · THE SEAT — stage by stage
@@ -220,7 +221,7 @@
   (function () {
     if (!line) return;
     var host = $('#tmMachine'), hud = $('#tmHud'), chips = $$('#tmThreads .tm-thread');
-    var m = host && Fig.machine ? Fig.machine(host, { hint: 'drag to orbit · scroll to move down the line' }) : null;
+    var m = null;
     var th = 'all', stage = 0, steps = $$('.sx-step', line);
     function paint() {
       var T = THREADS[th], on = T.live.indexOf(stage) >= 0;
@@ -245,7 +246,13 @@
     }
     chips.forEach(function (c) { c.addEventListener('click', function () { setThread(c.getAttribute('data-th')); }); });
     line.addEventListener('sx:step', function (e) { stage = e.detail.i; if (m) m.go(stage); paint(); });
-    if (m) m.on('pick', function (i) { if (line._go) line._go(i); });
+    mount(host, function () {
+      if (!Fig.machine) return;
+      m = Fig.machine(host, { hint: 'Drag to orbit · scroll along the line' });
+      if (!m) return;
+      m.on('pick', function (i) { if (line._go) line._go(i); });
+      setThread(th); m.go(stage);
+    });
     paint();
   })();
 
@@ -297,7 +304,7 @@
     var host = $('#tmDoc'), list = $('#tmLayers'), panel = $('#tmDocPanel'), range = $('#tmExplode');
     if (!list || !panel) return;
     var home = panel.innerHTML;
-    var doc = host && Fig.document ? Fig.document(host, { explode: 1 }) : null;
+    var doc = null, selected = null;
     var btns = LAYERS.map(function (L) {
       var b = d.createElement('button');
       b.type = 'button'; b.className = 'tm-layer'; b.textContent = L.id; b.setAttribute('aria-pressed', 'false');
@@ -306,6 +313,7 @@
       return b;
     });
     function show(id) {
+      selected = id;
       btns.forEach(function (b, i) { b.setAttribute('aria-pressed', LAYERS[i].id === id ? 'true' : 'false'); });
       var L = LAYERS.filter(function (x) { return x.id === id; })[0];
       if (!L) { panel.innerHTML = home; return; }
@@ -313,11 +321,13 @@
         L.f.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table><p style="margin-top:.8rem">' + esc(L.p) + '</p>';
     }
     function pick(id) { if (doc) doc.select(id); else show(id); }
-    if (doc) doc.on('select', show);
-    if (range) {
-      if (!doc) range.closest('.tm-range').hidden = true;
-      else range.addEventListener('input', function () { doc.explode(range.value / 100); });
-    }
+    if (range) range.addEventListener('input', function () { if (doc) doc.explode(range.value / 100); });
+    mount(host, function () {
+      doc = Fig.document && Fig.document(host, { explode:range ? range.value/100 : 1 });
+      if (!doc) { if (range) range.closest('.tm-range').hidden = true; return; }
+      doc.on('select', show);
+      if (selected) doc.select(selected);
+    });
   })();
 
   /* ============================================================
@@ -448,7 +458,7 @@
   ];
   (function () {
     var host = $('#tmEngine'), info = $('#tmEngInfo'), list = $('#tmEngList'); if (!list || !info) return;
-    var eng = host && Fig.engine ? Fig.engine(host, { outputs: OUTS.map(function (o) { return { k: o.k, s: o.s }; }), input: 'Posted lines', inputSub: 'read once', selected: 0 }) : null;
+    var eng = null, selected = 0;
     var btns = OUTS.map(function (o, i) {
       var b = d.createElement('button');
       b.type = 'button'; b.className = 'tm-eng-btn'; b.setAttribute('aria-pressed', 'false');
@@ -458,12 +468,16 @@
       return b;
     });
     function show(i) {
+      selected = i;
       var o = OUTS[i];
       btns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
       info.innerHTML = '<h3>' + esc(o.h) + (o.own ? ' <span class="tm-own">★ ' + o.own + '</span>' : '') + '</h3><p>' + esc(o.p) + '</p>';
     }
-    if (eng) eng.on('select', show);
     show(0);
+    mount(host, function () {
+      eng = Fig.engine && Fig.engine(host, { outputs:OUTS.map(function (o) { return { k:o.k, s:o.s }; }), input:'Posted lines', inputSub:'read once', selected:selected });
+      if (eng) eng.on('select', show);
+    });
   })();
 
   /* ============================================================

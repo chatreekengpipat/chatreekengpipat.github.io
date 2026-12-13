@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-shell="portfolio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6fa">
+  <meta name="robots" content="noindex">
+  <title>Inspection arm · Chatree Kengpipat</title>
+  <script src="../../theme.js?v=2"></script>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="../../system.css?v=1" media="screen">
+  <link rel="stylesheet" href="arm.css">
+  <link rel="stylesheet" href="orbit.css?v=1">
+  <script src="kinematics.js" defer></script>
+  <script src="study.js?v=3" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <a href="../../index.html" class="signature">
+      <svg viewBox="0 0 28 32" aria-hidden="true"><path fill="currentColor" d="M14 0 28 8v16l-14 8L0 24V8z"/>
+        <path fill="var(--ui-index)" d="M14 0 28 8l-14 8z"/>
+        <circle cx="14" cy="16" r="7" fill="var(--ui-page)"/><circle cx="14" cy="16" r="3" fill="currentColor"/>
+      </svg>
+      Chatree Kengpipat
+    </a>
+    <a class="return" href="../../index.html">Portfolio
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+    </a>
+    <button id="theme-toggle" type="button" aria-label="Switch theme" hidden>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7.5 7.5 0 0 0 10 10Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2M18 18l2 2M4 20l2-2M18 6l2-2"/></svg>
+    </button>
+  </header>
+  <main id="arm-study">
+    <section class="hero" aria-labelledby="study-title">
+      <div class="intro">
+        <p class="eyebrow">Robotics study <span>/</span> 01</p>
+        <h1 id="study-title">Inspection <br>arm<span>.</span></h1>
+        <p class="summary">A four-axis arm stops 8 mm above the target. The wrist rotates to keep the gripper level throughout the move.</p>
+      </div>
+      <div class="controls" hidden>
+        <div class="actions">
+          <button type="button" id="play">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path class="start" d="M5 2.7Q5 2 5.8 2.4L18 9.5q.8.5 0 1L5.8 17.6q-.8.4-.8-.3Z"/>
+              <path class="stop" d="M4 3h4v14H4zm8 0h4v14h-4z"/>
+            </svg>
+            <span>Run cycle</span>
+          </button>
+          <button type="button" id="reset">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg>
+            <span>Reset</span>
+          </button>
+          <button type="button" id="labels" title="Show joint labels" aria-label="Show joint labels" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/><circle cx="12" cy="12" r="4"/></svg>
+          </button>
+        </div>
+        <div class="timeline">
+          <label for="time" class="sr">Position in the eight-second cycle</label>
+          <input type="range" id="time" min="0" max="8" step="0.1" value="0" aria-valuetext="At rest, 0 seconds">
+          <div class="phase"><span id="phase">At rest</span><span id="clock">0.0 / 8.0 s</span></div>
+        </div>
+        <p id="feedback" role="status"></p>
+      </div>
+      <figure class="scene">
+        <div class="art" aria-hidden="true">
+          <img id="still" src="rest.webp" width="1152" height="960" alt="" fetchpriority="high">
+          <div id="annotations" hidden></div>
+        </div>
+        <figcaption class="sr">A ceramic and steel robotic arm turns on its base, extends and lowers its gripper to 8 mm above a circular mark. The jaws narrow from 52 to 24 mm, then open as the arm returns.</figcaption>
+      </figure>
+    </section>
+    <section class="instruments" aria-labelledby="readings-title">
+      <h2 class="sr" id="readings-title">Joint angles and jaw opening</h2>
+      <dl>
+        <div><dt><span>J1</span> Base yaw</dt><dd>−9.0°</dd></div>
+        <div><dt><span>J2</span> Shoulder</dt><dd>102.6°</dd></div>
+        <div><dt><span>J3</span> Elbow</dt><dd>−123.3°</dd></div>
+        <div><dt><span>J4</span> Wrist</dt><dd>20.6°</dd></div>
+        <div><dt><span>G</span> Jaw opening</dt><dd>52 mm</dd></div>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>

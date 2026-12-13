@@ -10,7 +10,7 @@
      3. 3D tilt + light           cards, figures and portraits lean toward the
                                   pointer (or a touch) and catch a soft light
      4. 3D headings               big headings lift with a gold/blue ghost
-     5. Portrait deck + frames    stacked portraits, registration marks, orbit
+     5. Portrait deck + frames    stacked portraits, registration marks
      6. Button sheen
 
    Contract: decoration only. Nothing here is needed to read the page. Every
@@ -197,13 +197,9 @@
    4. 3D HEADINGS
    --------------------------------------------------------------------------- */
 .d3-hd.d3-on {
-  --d3-p: 900px; --d3-lift: -2px; --d3-grow: .02;
+  --d3-p: 1200px; --d3-lift: -1px; --d3-grow: .005;
   transform-origin: var(--d3-ox, 50%) 55%;
-  /* gold ghost on one side, blue glow on the other. filter, not text-shadow:
-     it follows the tilt and never paints over the letters. */
-  filter:
-    drop-shadow(calc(var(--d3-px, 0) * -4px) calc(var(--d3-py, 0) * -3px) 0 color-mix(in srgb, var(--d3-gold) 46%, transparent))
-    drop-shadow(calc(var(--d3-px, 0) * 9px) calc(var(--d3-py, 0) * 7px) 16px color-mix(in srgb, var(--d3-ink) 30%, transparent));
+  text-shadow: 0 2px 7px color-mix(in srgb, var(--d3-ink) 10%, transparent);
 }
 
 /* ---------------------------------------------------------------------------
@@ -243,51 +239,6 @@
 .d3-frame.d3-on > .d3-lift {
   translate: calc(var(--d3-px, 0) * 9px) calc(var(--d3-py, 0) * 6px);
 }
-
-/* orbit: a fine gold ring tipped back in space, with one bead going round.
-   fx-depth.js sizes the ring in px (--orbit-d) so it always fits the window. */
-.d3-orbit {
-  position: absolute;
-  left: 50%; top: 56%;
-  width: var(--orbit-d, 118%);
-  aspect-ratio: 1 / 1;
-  pointer-events: none;
-  transform: translate(-50%, -50%) rotateZ(-14deg) rotateX(72deg);
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--d3-gold) 62%, transparent);
-  box-shadow: 0 0 20px color-mix(in srgb, var(--d3-gold) 18%, transparent),
-              inset 0 0 20px color-mix(in srgb, var(--d3-gold) 12%, transparent);
-  opacity: 0;
-  transition: opacity 1.2s ease .4s;
-}
-.d3-orbit.on { opacity: .9; }
-.d3-orbit--front { clip-path: inset(50% -20px -20px -20px); }
-.d3-orbit--back  { clip-path: inset(-20px -20px 50% -20px); opacity: 0; }
-.d3-orbit--back.on { opacity: .55; }
-.d3-orbit i {
-  position: absolute;
-  left: 50%; top: 50%;
-  width: 0; height: 0;
-  animation: d3-orbit 18s linear infinite;
-  animation-play-state: paused;
-}
-.d3-orbit.run i { animation-play-state: running; }
-/* The bead is drawn tall and turned against the rotor, so once the ring is
-   tipped back it still reads as a round bead all the way round. */
-.d3-orbit i::before {
-  content: "";
-  position: absolute;
-  left: -4.5px; top: calc(var(--orbit-d, 0px) / -2 - 15px);
-  width: 9px; height: 30px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--d3-gold) 88%, #fff);
-  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--d3-gold) 72%, transparent);
-  animation: d3-orbit-rev 18s linear infinite;
-  animation-play-state: paused;
-}
-.d3-orbit.run i::before { animation-play-state: running; }
-@keyframes d3-orbit     { to { transform: rotate(360deg); } }
-@keyframes d3-orbit-rev { to { transform: rotate(-360deg); } }
 
 /* Portraits breathe. With a mouse they float and wait for the pointer; on
    touch screens, where nothing hovers, they sway slowly in space instead
@@ -421,7 +372,7 @@
 }
 
 @media print, (forced-colors: active), (prefers-contrast: more) {
-  .d3-orbit, #d3-glare, .d3-hud { display: none !important; }
+  #d3-glare, .d3-hud { display: none !important; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -452,7 +403,7 @@
    --------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .d3-on { transform: none !important; }
-  #d3-glare, .d3-orbit { display: none !important; }
+  #d3-glare { display: none !important; }
   .portrait-deck.deck-ready .deck-card { transition: none; }
   .portrait-deck.deck-ready .deck-card.is-leaving { animation: none; }
 }
@@ -473,4 +424,136 @@
   .portrait-deck.deck-ready .deck-card:not(.is-front),
   .portrait-deck.deck-ready .deck-card::after,
   .deck-nav, .btn.btn-primary::after { display: none !important; }
+}
+
+/* The title and its illustration occupy separate columns on wider lessons.
+   Reserve space before JS so the illustration never reflows reading content. */
+@media screen and (min-width: 980px) {
+  html:not([data-depth-off]) .xt-hero .xt-wrap :is(h1.xt-h1, .xt-lede) { max-width: 68%; }
+}
+.ck-bearing {
+  --steel: conic-gradient(from 14deg,#566e91,#d4e6fa 9%,#607897 17%,#d1e0f1 23%,#fff 25%,#849bb7 34%,#263f5e 44%,#b1c9e1 51%,#fff 55%,#8ba9c8 61%,#354e72 76%,#9eb3d1 88%,#e6f2ff 93%,#566e91);
+  --notches: repeating-conic-gradient(#09172e 0deg 1.4deg,transparent 1.5deg 10deg);
+  --accent: #205eff;
+  --line: #3973ca;
+  --z: 0px;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  contain: strict;
+  overflow: clip;
+  perspective: 950px;
+  isolation: isolate;
+}
+[data-theme="dark"] .ck-bearing { --line:#6baeff; --accent:#377eff; }
+.ck-bearing *, .ck-bearing::after, .ck-bearing::before { position: absolute; border-radius: 50%; box-sizing: border-box; pointer-events:none; }
+.ck-bearing::before {
+  content:"";
+  inset: 0;
+  border-radius: 0;
+  background: linear-gradient(to right,var(--line) 1px,transparent 1px) center / 8.333% 100%,
+              linear-gradient(var(--line) 1px,transparent 1px) center / 100% 8.333%;
+  opacity:.19;
+  mask: radial-gradient(ellipse,#000 22%,transparent 72%);
+}
+.ck-bearing::after {
+  content:"";
+  inset: 77% 13% 3%;
+  background: radial-gradient(ellipse,#25456e4d, transparent 68%);
+}
+.ck-bearing .ck-dial {
+  inset: 12%;
+  transform-style:preserve-3d;
+  transform: rotateX(25deg) rotateY(-30deg) rotateZ(-18deg);
+}
+.ck-bearing .ck-scale {
+  inset: -11%;
+  border: 1px solid var(--line);
+  background: repeating-conic-gradient(var(--line) 0deg .65deg, transparent .7deg 5deg);
+  mask: radial-gradient(closest-side,transparent 91%,#000 92%);
+  opacity: .64;
+}
+.ck-bearing .ck-race {
+  inset: 4%;
+  background:radial-gradient(closest-side, transparent 0 78%, #071637 79% 80%,transparent 81% 83%,#3456a0 84% 89%,#081b36 90% 97%, #122c4a 98%),var(--steel);
+  transform: translateZ(calc(-1 * var(--z)));
+  box-shadow: 1px 2px 1px #162744, 3px 6px 3px #1739604a;
+}
+.ck-bearing .ck-race::before, .ck-bearing .ck-face::before, .ck-bearing .ck-axis::before {
+  content:"";
+  position: absolute;
+  inset: 2%;
+  border-radius: inherit;
+}
+.ck-bearing .ck-race::before {
+  background:var(--notches);
+  mask:radial-gradient(closest-side,transparent 91%,#000 92%);
+}
+.ck-bearing .ck-face {
+  inset: 5%;
+  background:
+    radial-gradient(closest-side, #071529 0 37%,transparent 38% 43%, #072559 44% 46%, #142c52 47% 58%, #050f22 59% 62%, transparent 63% 65%, #164be5 66% 70%, #12295d 71% 72%, transparent 73% 94%,#fff 95%,#758fab 96% 97%,#172d52 98%),
+    var(--steel);
+  box-shadow: 1px 2px 0 #263e5f, 3px 4px 2px #03162d94;
+}
+.ck-bearing .ck-face::before {
+  background: repeating-conic-gradient(transparent 0 13deg,#06204f 13deg 16deg,transparent 16deg 30deg);
+  mask:radial-gradient(closest-side, transparent 68%, #000 69% 73%, transparent 74%);
+}
+.ck-bearing .ck-bolt {
+  inset: 5.5% 46.5% 87.5%;
+  background:radial-gradient(closest-side,#0c1c34 36%,#304b70 42% 48%,#f5f9ff 52% 65%,#455774 70% 81%,#0e2240 90%);
+  transform-origin:50% 635.714%;
+  transform:rotate(var(--phase));
+  box-shadow: 0 1px 1px #fff;
+}
+.ck-bearing .ck-ball {
+  inset: 21% 45.5% 70%;
+  transform-origin:50% 322.222%;
+  transform:rotate(var(--phase));
+  background: radial-gradient(circle at 38% 28%,#fff 3%,#ddecfc 21%,#7087a4 43%,#102a4a 69%,#a2c4ef);
+  box-shadow: 0 1px 2px #051224;
+}
+.ck-bearing .ck-axis {
+  inset:32%;
+  background:radial-gradient(closest-side,#051225 25%,#3260a3 28%,#081839 30% 41%,transparent 42% 53%,#0c2c77 54% 59%,var(--accent) 60% 68%, #102b4f 70% 72%,transparent 74% 90%,#263d66 91% 95%,#85aaf0 98%),var(--steel);
+  transform: translateZ(var(--z));
+  box-shadow: 3px 4px 0 #1f3657,5px 6px 2px #02112399;
+}
+.ck-bearing .ck-axis::before {
+  background:repeating-conic-gradient(#0e2444 0 4deg,transparent 4deg 12deg);
+  mask: radial-gradient(closest-side,transparent 76%,#000 77% 91%,transparent 92%);
+}
+.ck-bearing .ck-axis::after {
+  content:"";
+  position:absolute;
+  inset:36%;
+  background:linear-gradient(120deg,#eefaff,#62ddff 45%,#187aff 48%,#104aa8);
+  clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%);
+}
+.ck-bearing.ck-watermark {
+  opacity: .09;
+  mask-image: linear-gradient(to left, #000, transparent 96%);
+}
+[data-theme="dark"] .ck-bearing.ck-watermark { opacity:.115; }
+.ck-bearing.ck-watermark::after { display:none }
+.ck-bearing.ck-watermark .ck-dial { inset:5% }
+@media print, (forced-colors: active), (prefers-contrast: more) {
+  .ck-bearing { display:none }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ck-index-line {
+    0% { transform:translateX(-100%); opacity:0; }
+    23%,58% { opacity:1; }
+    100% { transform:translateX(0); opacity:0; }
+  }
+  .ck-index-line {
+    position:fixed; z-index:21; top:0; left:0; width:100%; height:2px;
+    background:linear-gradient(90deg,transparent 15%,#165aff 72%,#55deff 97%,#fff 100%);
+    pointer-events:none;
+    animation:ck-index-line .98s cubic-bezier(.22,.64,.24,1) both;
+  }
 }

@@ -770,3 +770,65 @@ a.xt-card:hover { border-color: var(--accent); transform: translateY(-3px); box-
 .xt-over { display: none; margin: -.6rem 0 1rem; font: 600 .62rem/1 'JetBrains Mono', monospace; letter-spacing: .06em; color: var(--text-muted); text-align: right; }
 .xt-tablewrap.is-over + .xt-over { display: block; }
 @media print { .xt-over { display: none !important; } }
+
+/* Scoped to the SAP model viewer. The label solver reserves this strip. */
+@media screen {
+  .s3d-host.s3d-on:not(.is-bare) {
+    background: radial-gradient(ellipse at 50% 54%, color-mix(in srgb, var(--ui-action) 8%, var(--ui-panel)), var(--ui-panel) 72%);
+  }
+  .s3d-labels .s3d-label[data-step]::before {
+    content: attr(data-step);
+    display: inline-grid;
+    place-items: center;
+    margin-inline-end: 5px;
+    padding: 1px 4px;
+    color: var(--ui-action);
+    background: var(--ui-on-action);
+    border-radius: 3px;
+    font-size: .85em;
+  }
+  .s3d-host.s3d-on .s3d-tools {
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-line);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px #0d253411;
+  }
+  .s3d-host.s3d-on .s3d-tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    white-space: nowrap;
+    flex: none;
+    color: var(--ui-ink);
+    font: 600 max(13px, .8125rem)/1.2 var(--ui-sans);
+    background: transparent;
+    touch-action: manipulation;
+  }
+  .s3d-host.s3d-on .s3d-tool[aria-keyshortcuts] {
+    width: auto;
+    padding: 0 10px;
+    overflow-wrap: normal;
+    color: var(--ui-link);
+    background: color-mix(in srgb, var(--ui-action) 9%, var(--ui-panel));
+  }
+  .s3d-host.s3d-on .s3d-tool:is(:hover,:focus-visible) {
+    color: var(--ui-on-action);
+    background: var(--ui-action);
+  }
+  .s3d-host.s3d-on .s3d-tool:focus-visible { outline: 2px solid var(--ui-link); outline-offset: 2px; }
+  .s3d-host.s3d-on .s3d-hint { max-width: calc(100% - 280px); bottom: 18px; }
+  .s3d-host.s3d-on .s3d-tool svg { flex: none; }
+  @container (max-width: 450px) {
+    .s3d-host.s3d-on .s3d-hint { display: none; }
+    .s3d-host.s3d-on .s3d-tools { bottom: 7px; right: 50%; transform: translateX(50%); }
+    .s3d-host.s3d-on .s3d-tool[aria-keyshortcuts] { font-size: 13px; }
+  }
+  @container (max-width: 222px) {
+    .s3d-host.s3d-on .s3d-tool[aria-keyshortcuts] { font-size: 0; gap: 0; width: 44px; }
+  }
+}

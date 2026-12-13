@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-fx-off>
+<html data-shell="portfolio" lang="en" data-fx-off>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,11 +23,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-<link rel="stylesheet" href="styles.css?v=22">
-<link rel="stylesheet" href="sapkit.css?v=1">
-<link rel="stylesheet" href="fx-depth.css?v=1">
-<script src="theme.js?v=20"></script>
-<script src="animation.js?v=8" defer></script>
+<link rel="stylesheet" href="styles.css?v=23">
+<link rel="stylesheet" href="sapkit.css?v=2">
+<link rel="stylesheet" href="fx-depth.css?v=2">
+<script src="theme.js?v=21"></script>
+<script src="animation.js?v=11" defer></script>
 <style>
 /* SAP EXPERT TRACK, index page. Page-scoped (prefix et-), theme tokens only. */
 .xt-main { font-family: 'Inter', 'IBM Plex Sans Thai', system-ui, sans-serif; }
@@ -133,11 +133,15 @@
 /* the selection screen holds two short blocks: keep it at the width of its content */
 #why .sg-fig { max-width: 54rem; }
 </style>
+<link rel="stylesheet" href="system.css?v=2" media="screen">
+<link rel="stylesheet" href="graph.css?v=1">
+<script src="graph.js?v=1" defer></script>
+<link rel="stylesheet" href="practice.css?v=1">
 </head>
 <body data-page="track">
 <a class="skip" href="#main-content">Skip to main content</a>
 <nav>
-  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span><span>CK<span class="brand-scope"> · SAP FI/CO</span></span></a>
   <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
   <ul class="nav-links" id="primary-nav">
     <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
@@ -208,7 +212,7 @@
     <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
   </ul>
 </nav>
-<canvas id="techCanvas"></canvas>
+<div id="techCanvas" hidden aria-hidden="true"></div>
 <main id="main-content" tabindex="-1" class="xt-main">
 <header class="xt-hero">
   <div class="xt-wrap">
@@ -220,6 +224,7 @@
     </div>
     <h1 class="xt-h1">Ten SAP finance and tax lessons you can operate, <em>from a study track that says exactly how far it has got.</em></h1>
     <p class="xt-lede">In December 2026, five months into my first SAP programme, I started a self-study track with one rule: <b>strong foundations, no rush</b>. It began with one screen: the custom withholding tax report I test carries the title of <code class="tk">RFIDYYWT</code>, a standard program I had never studied on its own. So standard comes before custom, and practice is display or simulate only.</p>
+    <a class="pr-jump" href="#practice-path" hidden>Try the invoice practice path <span aria-hidden="true">↓</span></a>
     <div class="et-nums" aria-label="The track in numbers">
       <div><b>10</b><span>lessons published here, with 190+ recreated screens</span></div>
       <div><b>8</b><span>modules in the curriculum, tax first</span></div>
@@ -234,6 +239,7 @@
 
 <div class="xt-wrap">
 
+  <div class="pr-work" id="practice-path" data-practice="path" tabindex="-1" hidden></div>
   <!-- ================= 1 · WHY ================= -->
   <article class="xt-sec" id="why" aria-labelledby="why-h">
     <span class="xt-tag">Why it exists</span>
@@ -476,6 +482,7 @@
 
     <h3 class="xt-h3">2 · Post it on the balance beam</h3>
     <p class="xt-p">The same document, one line at a time. The beam stays tilted until the vendor line goes in.</p>
+  <div class="pr-work" id="practice-post" data-practice="post" tabindex="-1" hidden></div>
     <div class="jx" id="sample-jx"><script type="application/json">
     {"title":"Vendor invoice with VAT and withholding tax at invoice","cur":"THB","dec":2,
      "lines":[
@@ -489,6 +496,7 @@
 
     <h3 class="xt-h3">3 · Review a copy that went wrong</h3>
     <p class="xt-p">The same invoice again, a week later on the test system. It balances in every currency and the VAT amount is right, so the totals will not help. Two values are wrong.</p>
+  <div class="pr-work" id="practice-review" data-practice="review" tabindex="-1" hidden></div>
     <div class="xt-box is-tip"><b>Scenario</b>Company code TH01. Consulting fees of 100,000.00 THB on cost centre 101010, which belongs to SEG-A. Tax code V7 is claimable input VAT 7% and posts to 1540100; 1540200 is the deferred input VAT account that D7 uses. Withholding code S3, 3%, deducted at invoice.</div>
     <figure class="sg-fig" id="sample-review">
       <script type="application/json">
@@ -561,10 +569,13 @@
   <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
 </footer>
 
-<script src="sap3d.js?v=1" defer></script>
-<script src="sap3d-figures.js?v=1" defer></script>
-<script src="sapkit.js?v=1" defer></script>
-<script src="search.js?v=14" defer></script>
-<script src="fx-depth.js?v=2" defer></script>
+<script src="sap-geometry.js?v=1" defer></script>
+<script src="sap3d.js?v=3" defer></script>
+<script src="sap3d-figures.js?v=3" defer></script>
+<script src="sapkit.js?v=2" defer></script>
+<script src="practice.js?v=1" defer></script>
+<script src="navigation.js?v=1" defer></script>
+<script src="search.js?v=15" defer></script>
+<script src="fx-depth.js?v=3" defer></script>
 </body>
 </html>

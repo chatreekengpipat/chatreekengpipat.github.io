@@ -37,7 +37,7 @@
       return '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td><td class="n pg-dr">' + (l[2] ? fmt(l[2]) : '') + '</td><td class="n pg-cr">' + (l[3] ? fmt(l[3]) : '') + '</td></tr>';
     }).join('');
     var ok = Math.abs(rnd(dr) - rnd(cr)) < 0.005;
-    return (caption ? '<h4>' + caption + '</h4>' : '') + '<div class="pg-scroll"><table class="pg-tbl"><thead><tr><th>Key</th><th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>' + rows +
+    return (caption ? '<h4>' + caption + '</h4>' : '') + '<div class="pg-scroll"><table role="table" class="pg-tbl"><thead><tr><th>Key</th><th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>' + rows +
       '<tr class="tot"><td colspan="2">Balanced ' + (ok ? '<span class="pg-ok">✓</span>' : '<span class="pg-bad">✗</span>') + '</td><td class="n pg-dr">' + fmt(dr) + '</td><td class="n pg-cr">' + fmt(cr) + '</td></tr></tbody></table></div>';
   }
 
@@ -96,7 +96,7 @@
       '<div class="pg-scroll"><div class="pg-track"><span class="pg-fill"></span><span class="pg-token" aria-hidden="true"></span></div></div>' +
       '<div class="pg-2col">' +
         '<div class="pg-box pg-step" aria-live="polite"></div>' +
-        '<div class="pg-box"><h4>T-account ledger · cumulative</h4><div class="pg-scroll"><table class="pg-tbl pg-led"></table></div><div class="pg-note pg-ledn"></div></div>' +
+        '<div class="pg-box"><h4>T-account ledger · cumulative</h4><div class="pg-scroll"><table role="table" class="pg-tbl pg-led"></table></div><div class="pg-note pg-ledn"></div></div>' +
       '</div>' +
       '<div class="pg-ctrl">' +
         '<button type="button" class="pg-btn ghost" data-a="first" aria-label="First step">⏮</button>' +
@@ -105,7 +105,7 @@
         '<button type="button" class="pg-btn ghost" data-a="next" aria-label="Next step">▶</button>' +
         '<span class="sp pg-l">Speed</span>' + seg('sp', [['0.5', '0.5×'], ['1', '1×'], ['2', '2×']], S.sp) +
       '</div>';
-    var track = el.querySelector('.pg-track'), fill = el.querySelector('.pg-fill'), token = el.querySelector('.pg-token');
+    var track = el.querySelector('.pg-track'), token = el.querySelector('.pg-token');
     var box = el.querySelector('.pg-step'), led = el.querySelector('.pg-led'), ledn = el.querySelector('.pg-ledn'), note = el.querySelector('.pg-fnote');
     var playBtn = el.querySelector('[data-a="play"]');
     var steps = [];
@@ -127,12 +127,19 @@
     function place() {
       var nodes = track.querySelectorAll('.pg-node');
       if (!nodes.length || !track.offsetWidth) return;
-      var tr = track.getBoundingClientRect();
-      var dot = function (k) { var r = nodes[k].querySelector('.dot').getBoundingClientRect(); return r.left + r.width / 2 - tr.left; };
-      var x0 = dot(0), x = dot(S.i), xN = dot(nodes.length - 1);
-      token.style.transform = 'translateX(' + x + 'px)';
-      fill.style.left = x0 + 'px'; fill.style.width = Math.max(0, x - x0) + 'px';
-      track.style.setProperty('--x0', x0 + 'px'); track.style.setProperty('--xn', xN + 'px');
+      // Measure the actual dot centers, including wrapped labels and changes
+      // between the narrow vertical list and the horizontal process line.
+      var dir = getComputedStyle(track).flexDirection === 'column' ? 'y' : 'x';
+      function dot(k) {
+        var node = nodes[k], mark = node.querySelector('.dot');
+        return dir === 'y' ? node.offsetTop + mark.offsetTop + mark.offsetHeight / 2 :
+          node.offsetLeft + mark.offsetLeft + mark.offsetWidth / 2;
+      }
+      var start = dot(0), current = dot(S.i), end = dot(nodes.length - 1);
+      track.style.setProperty('--first-dot', start + 'px');
+      track.style.setProperty('--last-dot', end + 'px');
+      track.style.setProperty('--current-dot', current + 'px');
+      token.style.transform = 'translate' + dir.toUpperCase() + '(' + current + 'px)';
     }
     function render(quiet) {
       var nodes = track.querySelectorAll('.pg-node');
@@ -190,7 +197,8 @@
     });
     wireSeg(el, S, function (g) { if (g === 'f') { stop(); S.i = 0; build(); } else if (S.playing) play(); });
     el.querySelector('#pgfA').addEventListener('input', function () { var v = num(this.value); if (v > 0) { S.A = v; steps = FLOWS[S.f].steps(S.A); render(true); } });
-    window.addEventListener('resize', place, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(place).observe(track);
+    else window.addEventListener('resize', place, { passive: true });
     el.closest('.pg-panel').addEventListener('pg:show', function () { requestAnimationFrame(place); });
     build();
   }
@@ -368,8 +376,8 @@
         '<div class="pg-f"><span class="pg-l">Report logic</span>' + seg('view', [['after', 'One row per WHT line'], ['before', 'One row · first line wins']], S.view) + '</div>' +
       '</div>' +
       '<div class="pg-2col"><div class="pg-box"><h4>Expense split by profit center (document splitting)</h4><div class="pg-pcs"></div>' +
-        '<button type="button" class="pg-btn ghost" data-a="add" style="margin-top:.5rem">+ Profit center</button><div class="pg-stack"></div></div>' +
-      '<div class="pg-box" aria-live="polite"><h4>Tax report rows</h4><div class="pg-scroll"><table class="pg-tbl pg-rep"></table></div><div class="pg-chk pg-note" style="font-size:.84rem"></div></div></div>' +
+        '<button type="button" class="pg-btn ghost" data-a="add" style="margin-top:.5rem">+ Profit center</button><div class="pg-stack" aria-hidden="true"></div></div>' +
+      '<div class="pg-box" aria-live="polite"><h4>Tax report rows</h4><div class="pg-scroll"><table role="table" class="pg-tbl pg-rep"></table></div><div class="pg-chk pg-note" style="font-size:.84rem"></div></div></div>' +
       '<div class="pg-note">Document splitting gives each profit center its own WHT line. A row per line keeps the tax report, the PND attachment and the text file in agreement per profit center; the base is prorated by each line’s share of the tax and the last row takes the rounding remainder so totals tie to what was filed. Lines with zero tax are skipped.</div>';
     var pcsBox = el.querySelector('.pg-pcs');
     function drawPcs() {
@@ -391,7 +399,11 @@
         if (p[1] > 0 && sum > 0) { w = k === nz[nz.length - 1] ? rnd(T - acc) : rnd(T * p[1] / sum); acc = rnd(acc + w); }
         lines.push({ pc: p[0], w: w, k: k });
       });
-      el.querySelector('.pg-stack').innerHTML = S.pcs.map(function (p, k) { return '<span class="pg-c' + k + '" style="flex-grow:' + (p[1] || 0.0001) + '">' + (sum && p[1] / sum > 0.12 ? esc(p[0]) : '') + '</span>'; }).join('');
+      // Names and percentages stay beside the controls. Long names must not
+      // influence the relative widths or get cut off inside narrow segments.
+      el.querySelector('.pg-stack').innerHTML = S.pcs.map(function (p, k) {
+        return '<span class="pg-c' + k + '" style="flex:' + p[1] + ' 1 0"></span>';
+      }).join('');
       Array.prototype.forEach.call(el.querySelectorAll('.pg-sh'), function (s) { var p = S.pcs[+s.getAttribute('data-k')]; s.textContent = sum ? Math.round(p[1] / sum * 100) + '%' : '0%'; });
       var rows = [], chk = [];
       if (S.view === 'after') {

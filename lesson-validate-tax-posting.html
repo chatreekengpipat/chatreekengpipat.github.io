@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-fx-off>
+<html data-shell="portfolio" lang="en" data-fx-off>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,11 +23,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-<link rel="stylesheet" href="styles.css?v=22">
-<link rel="stylesheet" href="sapkit.css?v=1">
-<link rel="stylesheet" href="fx-depth.css?v=1">
-<script src="theme.js?v=20"></script>
-<script src="animation.js?v=8" defer></script>
+<link rel="stylesheet" href="styles.css?v=23">
+<link rel="stylesheet" href="sapkit.css?v=2">
+<link rel="stylesheet" href="fx-depth.css?v=2">
+<script src="theme.js?v=21"></script>
+<script src="animation.js?v=11" defer></script>
 <style>
 /* lesson-validate-tax-posting: page-scoped layout touches (prefix vt-) */
 
@@ -77,11 +77,15 @@
   .xt-grid.vt-five > :nth-child(n+4) { grid-column: span 3; }
 }
 </style>
+<link rel="stylesheet" href="system.css?v=2" media="screen">
+<link rel="stylesheet" href="graph.css?v=1">
+<script src="graph.js?v=1" defer></script>
+<link rel="stylesheet" href="practice.css?v=1">
 </head>
 <body data-page="lesson">
 <a class="skip" href="#main-content">Skip to main content</a>
 <nav>
-  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span>CK · SAP FI/CO</a>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-mark"></span><span>CK<span class="brand-scope"> · SAP FI/CO</span></span></a>
   <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
   <ul class="nav-links" id="primary-nav">
     <li class="nav-drawer-head"><span class="nav-drawer-title">Menu</span><button type="button" class="nav-drawer-close" aria-label="Close navigation menu">✕</button></li>
@@ -152,7 +156,7 @@
     <li><button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"><span class="icon-sun">☀</span><span class="icon-moon">☾</span></button></li>
   </ul>
 </nav>
-<canvas id="techCanvas"></canvas>
+<div id="techCanvas" hidden aria-hidden="true"></div>
 <main id="main-content" tabindex="-1" class="xt-main">
 <header class="xt-hero">
   <div class="xt-wrap">
@@ -164,6 +168,7 @@
     </div>
     <h1 class="xt-h1">Check a posted FI document the way a tax reviewer does: <em>work out what it should say, then prove what it says.</em></h1>
     <p class="xt-lede">In integration testing on an energy-sector S/4HANA migration, other workstreams post the documents and I sign off the tax on them. This is the method: the six FB03 views I open, the sixteen fields I read, the numbers I compute first, how I tell a defect from a design decision and how I word the verdict. Then four posted documents for you to review.</p>
+    <a class="pr-jump" href="#practice-compare" hidden>Compare expected amounts <span aria-hidden="true">↓</span></a>
     <dl class="xt-meta">
       <div><dt>Module</dt><dd>FI · Tax · integration test</dd></div>
       <div><dt>Transactions</dt><dd>FB03 · SE16N · FTXP · BP</dd></div>
@@ -615,6 +620,7 @@
     <div class="xt-card"><span class="k">Rule 5</span><h3>Prorate split lines, last line takes the rest</h3><p>Split amounts follow the share of the base lines: 75% of 14,000.00 is 10,500.00, so the other line is 3,500.00. Compute the last part as the remainder, so the parts always add up.</p></div>
   </div>
 
+  <div class="pr-work" id="practice-compare" data-practice="compare" tabindex="-1" hidden></div>
   <div class="xc"><script type="application/json">
   {"title":"Expected values: what the reviewer writes down before opening FB03",
    "inputs":[
@@ -894,6 +900,7 @@
 <article class="xt-sec" id="check" aria-labelledby="check-h">
   <span class="xt-tag">Self-check</span>
   <h2 class="xt-h2" id="check-h">Eight judgement calls, <em>six to pass.</em></h2>
+  <div class="pr-work" id="practice-check" data-practice="check" tabindex="-1" hidden></div>
   <div class="kq" data-pass="6"><script type="application/json">
   [{"q":"An invoice shows withholding type W2, code S3, base 200,000.00 and amount 0.00. What do you write?","a":["Defect: the 3% withholding of 6,000.00 is missing from the invoice","Type and code correct; amount posts at payment. Then check the payment","Test-data problem: the vendor master offers the wrong withholding type"],"ok":1,"why":"An at-payment type always shows zero on the invoice. The amount is created by the payment, so that is where you check it. Calling the zero a defect is the most common false finding on invoices."},
    {"q":"The entry view shows one VAT line of 14,000.00; the ledger view shows two, 10,500.00 and 3,500.00. Which view do you sign off from?","a":["The ledger view in 0L: only the split lines show each segment","The entry view: it matches the vendor's tax invoice line for line","Either view: both show the same 14,000.00 of VAT in total"],"ok":0,"why":"Document splitting happens after entry. Only the ledger view shows each split line with its profit centre and segment, and only ledger 0L is accepted as evidence."},
@@ -927,10 +934,13 @@
   <p style="margin-top:0.5rem;"><a href="colophon.html" style="color:var(--text-subtle);font-size:0.78rem;text-decoration:none;border-bottom:1px solid transparent;">Colophon · how this site is built →</a></p>
 </footer>
 
-<script src="sap3d.js?v=1" defer></script>
-<script src="sap3d-figures.js?v=1" defer></script>
-<script src="sapkit.js?v=1" defer></script>
-<script src="search.js?v=14" defer></script>
-<script src="fx-depth.js?v=2" defer></script>
+<script src="sap-geometry.js?v=1" defer></script>
+<script src="sap3d.js?v=3" defer></script>
+<script src="sap3d-figures.js?v=3" defer></script>
+<script src="sapkit.js?v=2" defer></script>
+<script src="practice.js?v=1" defer></script>
+<script src="navigation.js?v=1" defer></script>
+<script src="search.js?v=15" defer></script>
+<script src="fx-depth.js?v=3" defer></script>
 </body>
 </html>
