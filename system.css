@@ -587,3 +587,117 @@ body .ck-dialog-head small { color: var(--ui-annotation); }
 @media (max-width: 378px) {
   .ck-header:has(#ck-top.show) .brand-scope { display:none; }
 }
+
+/* Button depth. Keep the stroke and hit area in the component's own layout.
+   translate composes with transforms used by the header and illustrations. */
+@media screen and (forced-colors: none) {
+  :root {
+    --key-edge: #a3b5cf;
+    --key-solid: #103981;
+    --key-glint: rgb(255 255 255 / 36%);
+    --key-shadow: rgb(23 47 84 / 16%);
+  }
+  :root[data-theme="dark"] {
+    --key-edge: #38505c;
+    --key-solid: #3987ad;
+    --key-glint: rgb(196 235 255 / 18%);
+    --key-shadow: rgb(0 0 0 / 48%);
+  }
+
+  /* Include controls created after load by the search, study and Lab scripts. */
+  html[data-shell] :is(
+    button, input[type="button"], input[type="submit"], input[type="reset"],
+    [role="button"], a.btn, a.cta, a.nav-cta, a[class$="-btn"], a[class*="-btn "],
+    .intro-links a, .nav-links > li > a, .sitemenu > a, .kb-port, a.impl-projlink, a.project-nav-link, .pg-chiprow a
+  ):not(:where(:disabled, [aria-disabled="true"], [inert] *, svg *)) {
+    --key-x: 1px;
+    --key-y: 2px;
+    --key-lift: 2px;
+    --key-depth: var(--key-y);
+    --key-side: var(--key-x);
+    --key-color: var(--key-edge);
+    --key-light: var(--key-glint);
+    --key-blur: 6px;
+    --key-halo: var(--key-shadow);
+
+    /* The primary actions have a deeper, more saturated lower edge. */
+    &:is(.work-link, .btn-primary, .nav-cta, .cta, .pg-btn, .hub-search, .cv-btn, .sapcta-btn) {
+      --key-x: 2px;
+      --key-y: 4px;
+      --key-color: var(--key-solid);
+      --key-light: rgb(255 255 255 / 46%);
+      --key-blur: 10px;
+    }
+
+    &:where(.ck-header *, .kb *, .mast *, .ck-actions *, .kb-port, td *, th *,
+      [role="tab"], .fi-motion, .fi-reset, .sg *, .fiori *, .controls *, .kb-mv) {
+      --key-x: 0px;
+      --key-y: 1px;
+      --key-lift: 1px;
+      --key-blur: 3px;
+    }
+
+    /* Keep unboxed tools and disclosure rows visually quiet until interaction. */
+    &:where(.ck-header button:not(.cks-btn), .kb-btn, .theme-toggle, .kb-menu, .kb-trail,
+      .nav-links > li > a:not(.nav-cta), .sitemenu > a:not(.cta),
+      .ck-tool, .ck-link-btn, .ck-dialog-close, .fi-reset, .fi-trace, .fi-layer,
+      .nav-dd-btn, .dd-btn, .kd-a, .pillar__btn, .f-col, .deck-dot, .deck-toggle,
+      .cks-esc, .sg-tb, .impl-zoom, .impl-node, .tf-node, .fimap__node) {
+      --key-depth: 0px;
+      --key-side: 0px;
+      --key-light: transparent;
+      --key-halo: transparent;
+    }
+
+    @media (max-width: 768px) {
+      &:where(.cks-btn, .kb-search) {
+        --key-depth: 0px;
+        --key-side: 0px;
+        --key-light: transparent;
+        --key-halo: transparent;
+      }
+    }
+
+    /* State indicators on selected items and connection points stay intact. */
+    &:not(:where(.fi-layer, .tf-node, .impl-node, .fimap__node, .deck-dot,
+      [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"])) {
+      box-shadow:
+        inset 0 1px var(--key-light),
+        var(--key-side) var(--key-depth) 0 var(--key-color),
+        var(--key-side) calc(var(--key-depth) + 2px) var(--key-blur) var(--key-halo);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        --key-depth: calc(var(--key-y) + var(--key-lift));
+        --key-side: var(--key-x);
+        --key-halo: rgba(var(--ui-link-rgb), .17);
+      }
+    }
+    &:focus-visible {
+      --key-depth: var(--key-y);
+      --key-side: var(--key-x);
+      --key-halo: rgba(var(--ui-link-rgb), .18);
+    }
+    &:active {
+      --key-depth: 0px;
+      --key-side: 0px;
+      --key-halo: transparent;
+      --key-light: rgb(0 0 0 / 22%);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition: translate 155ms ease-out, transform 155ms ease-out, box-shadow 155ms ease-out,
+        background-color var(--ui-speed), color var(--ui-speed), border-color var(--ui-speed);
+      /* Moving a graph node would detach it from its connector. */
+      &:not(:where(.tf-node, .impl-node, .fimap__node, .fi-layer, .deck-dot)) {
+        @media (hover: hover) and (pointer: fine) {
+          &:hover { translate: calc(-1 * var(--key-x)) calc(-1 * var(--key-lift)); }
+        }
+        &:active {
+          translate: 0 min(2px, var(--key-y));
+          transition-duration: 55ms;
+        }
+      }
+    }
+  }
+}
