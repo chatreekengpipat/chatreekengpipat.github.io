@@ -89,19 +89,43 @@
     clearTimeout(toastT);
     toastT = setTimeout(function () { toastEl.classList.remove("on"); }, 1900);
   }
+  // Build the shared URL without changing the address bar or the current section.
+  function urlFor(id) {
+    var url = new URL(location.href);
+    url.search = url.search.slice(1).split("&").filter(function (part) {
+      return !/^(?:utm_[^=]*|fbclid|gclid|dclid|igsh|igshid|msclkid|gbraid|wbraid)(?:=|$)/i.test(part);
+    }).join("&");
+    if (id) url.hash = encodeURIComponent(id);
+    return url.href;
+  }
   function copy(text, msg) {
-    var ok = function () { toast(msg || "คัดลอกแล้ว"); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { legacyCopy(text, ok); });
-    else legacyCopy(text, ok);
-  }
-  function legacyCopy(text, ok) {
+    function ok() { toast(msg); }
+    function fallback() {
+      var focus = d.activeElement, x = window.scrollX, y = window.scrollY;
+      var ta = d.createElement("textarea"), copied = false;
+      ta.value = text; ta.readOnly = true; ta.tabIndex = -1;
+      ta.style.cssText = "position:fixed;top:0;left:0;font-size:16px;opacity:0;pointer-events:none";
+      try {
+        d.body.appendChild(ta);
+        ta.focus({ preventScroll: true }); ta.select();
+        copied = d.execCommand("copy") === true;
+      } catch (e) {
+        // The browser may reject both clipboard APIs.
+      } finally {
+        ta.remove();
+        if (focus && focus.isConnected) focus.focus({ preventScroll: true });
+        if (window.scrollX !== x || window.scrollY !== y) window.scrollTo({ left: x, top: y, behavior: "instant" });
+      }
+      toast(copied ? msg : "คัดลอกไม่สำเร็จ");
+    }
     try {
-      var ta = d.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
-      ta.style.position = "fixed"; ta.style.left = "-9999px"; d.body.appendChild(ta); ta.select();
-      d.execCommand("copy"); d.body.removeChild(ta); ok();
-    } catch (e) { toast("คัดลอกไม่สำเร็จ"); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok, fallback);
+        return;
+      }
+    } catch (e) { /* Clipboard access can also throw synchronously. */ }
+    fallback();
   }
-  function urlFor(id) { return location.href.split("#")[0] + (id ? "#" + id : ""); }
 
   /* ---------- sections (current page or a parsed page) ---------- */
   function headText(h) {
@@ -374,7 +398,6 @@
       a.addEventListener("click", function (e) {
         e.preventDefault();
         copy(urlFor(s.id), "คัดลอกลิงก์หัวข้อ " + (s.n ? s.n + " " : "") + "แล้ว");
-        jumpTo(s.id);
       });
       head.appendChild(a);
     });

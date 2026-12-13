@@ -392,6 +392,7 @@
     return false;
   }
   function target(node) {
+    if (node?.closest?.('.ck-inspect, .ck-model-view')) return null;
     var el = node && node.nodeType === 1 ? node : node && node.parentElement, depth = 0;
     while (el && el !== d.body && depth++ < 14) {
       if (cardLike(el) && qualifies(el)) return el;
@@ -552,12 +553,12 @@
     if (!h || mqPlain.matches) return;
     const ledger = d.querySelector('.lab-assembly');
     const home = !!d.querySelector('#arm-study');
-    let shell, draw, camera, size = 0;
+    let shell, draw, camera, size = 0, inspecting = false;
     const intro = !location.hash && scrollY<=16 && !reduced() && !backgroundPaused;
     let requested = 0, shown = true, until = 0, last = 0, started = 0;
     let x = 0, y = 0, gx = 0, gy = 0, opening = false;
     let pending = intro && !home && !ledger;
-    const allow = () => !reduced() && !backgroundPaused && !d.hidden && shown;
+    const allow = () => !reduced() && !backgroundPaused && !d.hidden && shown && !inspecting;
 
     function paint(moving,turn=0,cycle=0) {
       if (!draw || !size || !shown || d.hidden || mqPlain.matches) return;
@@ -606,7 +607,7 @@
       if (x || y) wake();
     }
     function follow(e) {
-      if (!allow() || !e.isPrimary) return;
+      if (!allow() || !e.isPrimary || e.target.closest?.('.ck-inspect')) return;
       // A tap over the illustration replays its working stroke. The canvas
       // never captures the gesture, so vertical scrolling and links still work.
       if (draw && e.type === 'pointerdown') {
@@ -629,9 +630,9 @@
       const lab = location.pathname.includes('/fi-tax-lab/');
       shell = d.createElement('span');
       shell.className = 'ck-instrument';
-      shell.setAttribute('aria-hidden','true');
       camera = approach(slug);
       const canvas = d.createElement('canvas');
+      canvas.setAttribute('aria-hidden','true');
       shell.append(canvas);
       h.prepend(shell);
       shown = !hasIO;
@@ -651,6 +652,33 @@
           draw=engine.renderer(canvas,model);
           showTool();
           shell.dataset.tool=(lab ? 'lab/' : '')+slug;
+          if (!w.HTMLDialogElement?.prototype.showModal) return;
+          const inspect = d.createElement('button');
+          inspect.className = 'ck-inspect';
+          inspect.type = 'button';
+          inspect.setAttribute('aria-haspopup','dialog');
+          inspect.setAttribute('aria-label','View 3D model');
+          inspect.innerHTML = '<svg viewBox="0 0 20 20" width="15" height="15" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg>';
+          // Only the user who asks for the larger model needs its controls.
+          inspect.addEventListener('click', async () => {
+            if (inspecting) return;
+            inspecting = true;
+            clear();
+            inspect.setAttribute('aria-busy','true');
+            try {
+              const {openModel} = await import('./kit-inspect.js?v=1');
+              inspect.removeAttribute('aria-busy');
+              if (d.hidden || d.querySelector('dialog[open]')) return;
+              await openModel(engine.renderer,model,shell.dataset.tool);
+              inspect.focus({preventScroll:true});
+            } catch {
+              inspect.title = 'Unable to open the model. Try again.';
+            } finally {
+              inspect.removeAttribute('aria-busy');
+              inspecting = false;
+            }
+          });
+          shell.append(inspect);
         })
         .catch(()=>shell.remove());
     }

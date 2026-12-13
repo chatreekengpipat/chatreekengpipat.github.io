@@ -492,6 +492,214 @@
     margin: 0;
   }
 }
+/* The original preview still reacts to the pointer. The explicit button
+   below it owns the only click target and keeps the title's text unchanged. */
+@media screen {
+  h1 > .ck-instrument {
+    box-sizing: content-box;
+    padding-bottom: 32px;
+    container: instrument / inline-size;
+  }
+  .ck-instrument canvas, .ck-instrument::before { height: auto; aspect-ratio: 1; bottom: auto; }
+  html[data-shell] h1 .ck-instrument button.ck-inspect, h1 .ck-instrument button.ck-inspect {
+    position: absolute;
+    pointer-events: auto;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+    width: min(calc(100% - 4px), 6rem);
+    white-space: nowrap;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    color: var(--ui-link);
+    cursor: zoom-in;
+    font: 600 .75rem/1.2 var(--ui-mono);
+    letter-spacing: normal;
+    text-transform: none;
+    padding: 0 7px;
+    margin: 0;
+    translate: none;
+    border-radius: 10px;
+  }
+  h1 .ck-instrument button.ck-inspect::before {
+    position: absolute;
+    content: "";
+    inset: 5px 0;
+    z-index: -1;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-line);
+    border-radius: 8px;
+    box-shadow: 0 2px var(--ui-line);
+  }
+  h1 .ck-instrument .ck-inspect::after { content: "3D"; }
+  h1 .ck-instrument button.ck-inspect:is(:hover,:focus-visible)::before {
+    border-color: var(--ui-link);
+    box-shadow: 0 2px 0 var(--ui-link);
+  }
+  h1 .ck-instrument button.ck-inspect:active::before { inset: 7px 0 3px; box-shadow: none; }
+  h1 .ck-instrument .ck-inspect[aria-busy="true"] { cursor: progress; }
+  h1 .ck-instrument .ck-inspect:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -3px; }
+}
+@container instrument (min-width: 6.5rem) {
+  h1 .ck-instrument .ck-inspect::after { content: "View 3D"; }
+}
+
+html:has(.ck-model-view[open]) { overflow: hidden; }
+dialog.ck-model-view {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(570px, calc(100vw - 22px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid var(--ui-line);
+  border-radius: 18px;
+  box-shadow: 0 24px 84px rgb(0 0 0 / .36);
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  font: 500 .875rem/1.4 var(--ui-sans);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+}
+dialog.ck-model-view::backdrop { background: rgb(1 6 13 / .72); backdrop-filter: blur(5px); }
+dialog.ck-model-view :is(.ck-model-head,.ck-model-presets,.ck-model-playback) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+dialog.ck-model-view .ck-model-head { justify-content: space-between; }
+dialog.ck-model-view small {
+  font: 600 .75rem/1.5 var(--ui-mono);
+  color: var(--ui-link);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+dialog.ck-model-view strong {
+  display: block;
+  font: 650 clamp(1.125rem, 4vw, 1.5rem)/1.3 var(--ui-sans);
+  color: var(--ui-ink);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+dialog.ck-model-view button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  font: 600 .875rem/1.2 var(--ui-sans);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+dialog.ck-model-view button:hover { border-color: var(--ui-link); color: var(--ui-link); }
+dialog.ck-model-view button[aria-pressed="true"] { color: var(--ui-link); background: var(--ui-tint); border-color: var(--ui-link); }
+dialog.ck-model-view .ck-model-stage {
+  display: grid;
+  justify-items: center;
+  background:
+    radial-gradient(ellipse at center, var(--ui-tint),transparent 68%),
+    var(--ui-page);
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  margin: 15px 0;
+  position: relative;
+}
+dialog.ck-model-view .ck-model-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse,#000 15%,transparent 75%);
+  background:
+    linear-gradient(to right, var(--ui-line) 1px, transparent 1px) center / 28px 28px,
+    linear-gradient(var(--ui-line) 1px, transparent 1px) center / 28px 28px;
+  opacity: .48;
+}
+dialog.ck-model-view canvas {
+  display: block;
+  width: min(100%, 450px, max(190px, calc(100dvh - 340px)));
+  height: auto;
+  aspect-ratio: 1;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  filter: drop-shadow(0 9px 10px rgba(var(--ui-link-rgb),.15));
+}
+dialog.ck-model-view canvas:active { cursor: grabbing; }
+dialog.ck-model-view :focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+dialog.ck-model-view canvas:focus-visible { outline-offset: -3px; border-radius: 10px; }
+dialog.ck-model-view #ck-model-hint {
+  color: var(--ui-muted);
+  text-align: center;
+  padding: 6px 10px 10px;
+  font-size: .8125rem;
+}
+dialog.ck-model-view .ck-model-presets { flex-wrap: wrap; }
+dialog.ck-model-view .ck-model-presets button:not([data-reset]) { flex: 1 1 4.125rem; }
+dialog.ck-model-view .ck-model-playback {
+  flex-wrap: wrap;
+  margin-top: 17px;
+  border-top: 1px solid var(--ui-line);
+  padding-top: 14px;
+  gap: 14px;
+}
+dialog.ck-model-view button[data-play] {
+  background: var(--ui-action);
+  color: var(--ui-on-action);
+  border-color: var(--ui-action);
+  min-width: 84px;
+}
+dialog.ck-model-view .ck-model-playback label {
+  flex: 1 1 10rem;
+  font: 600 .8125rem/1.35 var(--ui-sans);
+  color: var(--ui-muted);
+  min-width: 0;
+}
+dialog.ck-model-view .ck-model-playback label span {
+  float: right;
+  color: var(--ui-link);
+  font-family: var(--ui-mono);
+}
+dialog.ck-model-view input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: -3px 0 -10px;
+  padding: 0;
+  height: 44px;
+  accent-color: var(--ui-link);
+  cursor: pointer;
+  border: none;
+}
+@media (max-height: 530px) and (min-width: 600px) {
+  dialog.ck-model-view[open] {
+    width: min(810px, calc(100vw - 22px));
+    display: grid;
+    grid-template-columns: 1fr minmax(260px, 45%);
+    column-gap: 16px;
+    padding: 12px;
+    align-items: center;
+  }
+  dialog.ck-model-view .ck-model-stage { grid-area: 1 / 1 / 4; margin: 0; }
+  dialog.ck-model-view canvas { width: min(100%, calc(100dvh - 110px)); }
+}
+
 @media print, (forced-colors: active), (prefers-contrast: more) {
   h1 > .ck-instrument { display:none; }
 }

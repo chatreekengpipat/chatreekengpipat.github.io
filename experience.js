@@ -148,14 +148,42 @@
     }
   }
 
-  function copyText(text, done) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () {}); return;
+  // Build the shared URL without changing the address bar or the current section.
+  function urlFor(id) {
+    var url = new URL(location.href);
+    url.search = url.search.slice(1).split('&').filter(function (part) {
+      return !/^(?:utm_[^=]*|fbclid|gclid|dclid|igsh|igshid|msclkid|gbraid|wbraid)(?:=|$)/i.test(part);
+    }).join('&');
+    if (id) url.hash = encodeURIComponent(id);
+    return url.href;
+  }
+  function copy(text, msg) {
+    function ok() { toast(msg); }
+    function fallback() {
+      var focus = d.activeElement, x = window.scrollX, y = window.scrollY;
+      var ta = d.createElement('textarea'), copied = false;
+      ta.value = text; ta.readOnly = true; ta.tabIndex = -1;
+      ta.style.cssText = 'position:fixed;top:0;left:0;font-size:16px;opacity:0;pointer-events:none';
+      try {
+        d.body.appendChild(ta);
+        ta.focus({ preventScroll: true }); ta.select();
+        copied = d.execCommand('copy') === true;
+      } catch (e) {
+        // The browser may reject both clipboard APIs.
+      } finally {
+        ta.remove();
+        if (focus && focus.isConnected) focus.focus({ preventScroll: true });
+        if (window.scrollX !== x || window.scrollY !== y) window.scrollTo({ left: x, top: y, behavior: 'instant' });
+      }
+      toast(copied ? msg : 'Could not copy section link');
     }
     try {
-      var ta = d.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
-      d.body.appendChild(ta); ta.select(); d.execCommand('copy'); ta.remove(); done();
-    } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok, fallback);
+        return;
+      }
+    } catch (e) { /* Clipboard access can also throw synchronously. */ }
+    fallback();
   }
 
   function mountSectionLinks() {
@@ -172,8 +200,7 @@
       b.title = 'Copy link to this section'; b.setAttribute('aria-label', 'Copy link to ' + (heading.textContent || 'section').trim());
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg>';
       b.addEventListener('click', function () {
-        var url = location.href.split('#')[0] + '#' + encodeURIComponent(section.id);
-        copyText(url, function () { toast('Section link copied'); });
+        copy(urlFor(section.id), 'Section link copied');
       });
       heading.appendChild(b);
     });

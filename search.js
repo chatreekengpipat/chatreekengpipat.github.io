@@ -21,17 +21,28 @@
   /* ---- Search index (curated: pages + key reference terms) ---- */
   var IDX = [
     // Primary pages
-    { t: 'Home', u: 'index.html', c: 'Page', k: 'portfolio overview start SAP FI/CO consultant fico' },
+    { t: 'Home', u: 'index.html', c: 'Page', k: 'portfolio overview start chatree kengpipat cee sap fi/co consultant fico' },
     { t: 'Background', u: 'index.html#start', c: 'Portfolio', k: 'about career education experience' },
-    { t: 'SAP FI/CO', u: 'index.html#sap-tax', c: 'Portfolio', k: 'fico finance controlling consultant accenture posting tax' },
+    { t: 'SAP FI/CO', alias: 'FI/CO', u: 'index.html#sap-tax', c: 'Portfolio', k: 'fico finance controlling consultant accenture posting tax' },
     { t: 'Cloud ERP', u: 'index.html#impact', c: 'Portfolio', k: 'projects implementation go-live' },
-    { t: 'Contact', u: 'index.html#contact', c: 'Portfolio', k: 'email hire available' },
+    { t: 'Contact', u: 'index.html#contact', c: 'Portfolio', k: 'email hire available phone linkedin ติดต่อ' },
     // >>> sap-new-top
     { t: 'The Tax Machine — SAP S/4HANA FI-Tax, end to end', u: 'sap-tax-machine.html', c: 'SAP FI/CO', k: 'sap fi tax sap fi-tax tax machine fi-tax story current role accenture wht vat pnd54 pp36 reconciliation report case files review game 3d engine fut sit kut findings' },
     { t: 'SAP Expert Track: lessons and labs', u: 'sap-expert-track.html', c: 'SAP FI/CO', k: 'expert track lessons labs curriculum self study sap fi tax recreated screens standard before custom' },
     // <<< sap-new-top
     { t: 'Résumé / CV', u: 'cv.html', c: 'Page', k: 'cv resume print pdf download' },
     { t: 'Colophon — how this site is built', u: 'colophon.html', c: 'Page', k: 'system design tokens stack' },
+    // Portfolio chapter titles and the names visitors use for them.
+    { t: 'Career timeline', u: 'index.html#career', c: 'Portfolio', k: 'experience work history ประสบการณ์' },
+    { t: 'About me', u: 'index.html#about', c: 'Portfolio', k: 'profile bio chatree cee' },
+    { t: 'Featured achievement · MMTh award', u: 'index.html#featured-award', c: 'Portfolio', k: 'mitsubishi internship fpdu รางวัล' },
+    { t: 'Engineering background', u: 'index.html#academic', c: 'Portfolio', k: 'robot robotics inspection arm 3d chula lidar ev engineering วิศวกรรม หุ่นยนต์' },
+    { t: 'Education & certifications', u: 'index.html#education', c: 'Portfolio', k: 'academic chulalongkorn university degree การศึกษา' },
+    { t: 'Tools & tech', u: 'index.html#tools', c: 'Portfolio', k: 'skills software stack' },
+    { t: 'Simulate a posting', u: 'index.html#playground', c: 'Portfolio', k: 'sap playground interactive simulator journal' },
+    { t: 'Selected Cloud ERP projects', u: 'index.html#projects', c: 'Portfolio', k: 'xeersoft case studies' },
+    { t: 'Delivery evidence', u: 'index.html#delivered', c: 'Portfolio', k: 'power bi dashboard erp' },
+    { t: 'How I work', u: 'index.html#methodology', c: 'Portfolio', k: 'method approach methodology' },
     // >>> sap-new-lessons
     { t: 'Lesson · The finance landscape in S/4HANA', u: 'lesson-fi-landscape.html', c: 'SAP Lesson', k: 'company code ledger universal journal acdoca org structure profit center segment business place p2p o2c r2r month end close jva' },
     { t: 'Lesson · Invoices and credit memos, both sides: FB60, FB65, FB70, FB75', u: 'lesson-ap-ar-invoices.html', c: 'SAP Lesson', k: 'fb60 fb65 fb70 fb75 bp business partner vendor customer invoice credit memo posting key calculate tax withholding enjoy' },
@@ -69,9 +80,37 @@
     // SAP FI/CO
     { t: 'Functional Module of Finance — SAP FI', u: 'finance-functional-module.html', c: 'SAP FI/CO', k: 'fi tax vat wht close journal gl acdoca bset ledger currency' },
     { t: 'FI Document Simulator — every table, every column', u: 'fi-document-simulator.html', c: 'SAP FI/CO', k: 'fi document simulator posting bkpf bseg acdoca bset with_item universal journal posting key transaction key ktosl bschl document splitting entry view general ledger view currency wsl hsl ksl field dictionary fiori ob40 ftxp obyc obcn withholding gross up reverse charge pp36 number range' },
-    { t: 'SAP FI/CO Consultant — Scope of Work', u: 'fi-tax-consultant-scope.html', c: 'SAP FI/CO', k: 'fi tax scope petroleum pita hypercare readiness' },
+    { t: 'SAP FI/CO Consultant — Scope of Work', u: 'fi-tax-consultant-scope.html', c: 'SAP FI/CO', k: 'fi tax scope petroleum pita hypercare readiness accenture energy key user training testing' },
     { t: 'Oman VAT Report — forensic FUT case', u: 'oman-vat-report-case-study.html', c: 'SAP FI/CO', k: 'oman vat report fut forensic testing jva cash call defect hypothesis matrix' },
-    { t: 'FI-Tax Knowledge Lab', u: 'fi-tax-lab/index.html', c: 'SAP FI/CO', k: 'knowledge lab tax wricef fut sit statutory glossary interactive' },
+    // Static destinations let the portfolio palette search the Lab without
+    // fetching all chapters or loading the separate Lab application shell.
+    { t: 'FI-Tax Lab', u: 'fi-tax-lab/index.html', c: 'SAP FI/CO', k: 'fi tax knowledge lab tax learning hub ภาษี' },
+    { t: 'FI-Tax design overview', u: 'fi-tax-lab/overview.html', c: 'FI-Tax Lab', k: 's4hana ledgers ภาพใหญ่' },
+    { t: 'Tax blueprint & systems', u: 'fi-tax-lab/blueprint.html', c: 'FI-Tax Lab', k: 'bpe integration d2.1 landscape' },
+    { t: 'WHT · Withholding tax', u: 'fi-tax-lab/wht.html', c: 'FI-Tax Lab', k: 'extended tax 301 gross up ภาษีหัก ณ ที่จ่าย' },
+    { t: 'VAT & VAT36 · Indirect tax', u: 'fi-tax-lab/indirect-tax.html', c: 'FI-Tax Lab', k: 'tax codes ftxp ob40 ภาษีมูลค่าเพิ่ม' },
+    { t: 'Statutory filing', u: 'fi-tax-lab/statutory.html', c: 'FI-Tax Lab', k: 'filing deadlines calendar pnd1 pnd2 pnd3 pnd53 pnd54 pp30 pp36 กำหนดยื่น' },
+    { t: 'WRICEF portfolio', u: 'fi-tax-lab/wricef-portfolio.html', c: 'FI-Tax Lab', k: 'objects dependencies custom development' },
+    { t: 'WHT engine X-ray', u: 'fi-tax-lab/wht-engine-xray.html', c: 'FI-Tax Lab', k: 'ztaxa_r01 wricef event routing' },
+    { t: 'SAP Model Lab', u: 'fi-tax-lab/model-lab.html', c: 'FI-Tax Lab', k: '3d interactive models payee split lines' },
+    { t: 'PND54 and VAT36 reconciliation · TAX-RPT-1', u: 'fi-tax-lab/rpt1-wht-vat-recon.html', c: 'FI-Tax Lab', k: 'recon wht report functional design' },
+    { t: 'Test evidence · FUT · TAX-RPT-1', u: 'fi-tax-lab/rpt1-fut-evidence.html', c: 'FI-Tax Lab', k: 'findings defect field notes หลักฐานการทดสอบ' },
+    { t: 'Oman VAT and cash calls · TAX-RPT-2', u: 'fi-tax-lab/rpt2-oman-vat.html', c: 'FI-Tax Lab', k: 'jva bset bseg' },
+    { t: 'PND attachment · TAX-FRM-1', u: 'fi-tax-lab/frm1-wht-attachment.html', c: 'FI-Tax Lab', k: 'pnd3 pnd53 pnd54 pdf ใบแนบ ภ.ง.ด.' },
+    { t: 'RD text files · TAX-ENH-1', u: 'fi-tax-lab/enh1-rd-text-files.html', c: 'FI-Tax Lab', k: 'pnd1 pnd1a pnd2 pnd2a pnd3 pnd53 e filing dmeex ภ.ง.ด.' },
+    { t: 'Myanmar WHT certificate · TAX-FRM-2', u: 'fi-tax-lab/frm2-mm-wht-certificate.html', c: 'FI-Tax Lab', k: 'withholding tax form mmk' },
+    { t: 'FI document verification', u: 'fi-tax-lab/doc-verification.html', c: 'FI-Tax Lab', k: 'lc1 lc2 lc3 segment posting validation ตรวจเอกสาร' },
+    { t: 'Key user training · KUT', u: 'fi-tax-lab/kut.html', c: 'FI-Tax Lab', k: 'preparation planning course ฝึกอบรม' },
+    { t: 'FUT · Functional unit testing', u: 'fi-tax-lab/delivery-fut.html', c: 'FI-Tax Lab', k: 'wricef delivery lifecycle ทดสอบ' },
+    { t: 'SIT · System integration testing', u: 'fi-tax-lab/sit.html', c: 'FI-Tax Lab', k: 'execution e2e scripts test evidence ทดสอบ' },
+    { t: 'Decisions & open points', u: 'fi-tax-lab/decisions.html', c: 'FI-Tax Lab', k: 'gaps confirmation' },
+    { t: 'Tables & Q&A', u: 'fi-tax-lab/tables-qa.html', c: 'FI-Tax Lab', k: 'acdoca bseg dictionary reference ตาราง' },
+    { t: 'SE16N · Data extraction', u: 'fi-tax-lab/se16n.html', c: 'FI-Tax Lab', k: 'fields export subtotals ดึงข้อมูล' },
+    { t: 'FI-Tax glossary', u: 'fi-tax-lab/glossary.html', c: 'FI-Tax Lab', k: 'vocabulary flashcards คำศัพท์' },
+    { t: 'FI-Tax quiz', u: 'fi-tax-lab/quiz.html', c: 'FI-Tax Lab', k: 'practice active recall แบบทดสอบ' },
+    { t: 'Current tax · Thailand · TAX-RPT-3', u: 'fi-tax-lab/rel-current-tax-th.html', c: 'FI-Tax Lab', k: 'th ภาษี ไทย' },
+    { t: 'Current tax · International · TAX-RPT-4', u: 'fi-tax-lab/rel-current-tax-intl.html', c: 'FI-Tax Lab', k: 'overseas ต่างประเทศ' },
+    { t: 'Loss carryforward · TAX-RPT-5', u: 'fi-tax-lab/rel-loss-carryforward.html', c: 'FI-Tax Lab', k: 'loss carried forward lcf ขาดทุน' },
     { t: 'SAP FI/CO & Business Architecture Quiz', u: 'quiz.html', c: 'Practice', k: 'quiz practice questions sap fi co business architecture' },
     // Projects
     { t: 'Inventory & Procurement (P2P)', u: 'project1.html', c: 'Project', k: 'procurement inventory p2p mm' },
@@ -175,18 +214,33 @@
     if (i < 0) return esc(text);
     return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
   }
+  // Allow FI/CO, FI-CO and FI CO, while retaining Thai combining marks.
+  function normalize(s) {
+    return s.toLowerCase().replace(/\b([a-z])\.(?=[a-z]\b)/g, '$1')
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  }
+  var searchable = IDX.map(function (it) {
+    var route = it.u.split('/').pop().replace(/\.html/g, '');
+    var title = normalize(it.t), alias = normalize(it.alias || '');
+    var terms = normalize(it.k + ' ' + route + ' ' + it.c);
+    return { item: it, title: title, alias: alias, terms: terms, all: ' ' + title + ' ' + terms + ' ' };
+  });
   function search(q) {
-    q = q.trim().toLowerCase();
+    q = normalize(q);
     if (!q) return IDX.slice(0, 8);
+    var words = q.split(' '), phrase = ' ' + q + ' ';
     var scored = [];
-    IDX.forEach(function (it) {
-      var route = it.u.split(/[?#]/)[0].replace(/\.html$/, '').replace(/[-_/]+/g, ' ');
-      var hay = (it.t + ' ' + it.k + ' ' + it.c + ' ' + route).toLowerCase();
-      var i = hay.indexOf(q);
-      if (i < 0) return;
-      // rank: title match beats keyword; earlier position beats later
-      var ti = it.t.toLowerCase().indexOf(q);
-      scored.push({ it: it, score: (ti >= 0 ? ti : 100 + i) });
+    searchable.forEach(function (row) {
+      var score;
+      if (row.title === q || row.alias === q) score = 0;
+      else if (row.title.startsWith(q + ' ')) score = 1;
+      else if ((' ' + row.title + ' ').includes(phrase)) score = 2;
+      else if ((' ' + row.terms + ' ').includes(phrase)) score = 3;
+      else if (row.title.startsWith(q)) score = 4;
+      else if (words.every(function (word) { return row.all.includes(' ' + word); })) score = 5;
+      else if (q.length > 3 && row.all.includes(q)) score = 6;
+      else return;
+      scored.push({ it: row.item, score: score });
     });
     scored.sort(function (a, b) { return a.score - b.score; });
     return scored.slice(0, 30).map(function (s) { return s.it; });
@@ -196,7 +250,7 @@
     results = search(q);
     sel = 0;
     list.scrollTop = 0;
-    ov.querySelector('.cks-status').textContent = results.length + ' search results';
+    ov.querySelector('.cks-status').textContent = results.length + (results.length === 1 ? ' search result' : ' search results');
     if (!results.length) { list.innerHTML = '<div class="cks-empty">No match for “' + esc(q.trim()) + '”.</div>'; return; }
     var html = '', lastCat = null;
     results.forEach(function (it, i) {
@@ -348,7 +402,7 @@
   if (window.CKExperienceRequested) return;
   window.CKExperienceRequested = true;
   var script = document.createElement('script');
-    script.src = 'experience.js?v=5';
+    script.src = 'experience.js?v=6';
   script.async = false;
   document.head.appendChild(script);
 })();

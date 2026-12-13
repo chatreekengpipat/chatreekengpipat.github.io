@@ -113,7 +113,7 @@
   function shellFail() { if (!window.KitShell) { root.classList.remove("kit-shell", "kit-rail"); updateToggle(currentTheme()); } }
   try {
     var sh = d.createElement("script");
-    sh.src = BASE + "shell.js?v=3"; sh.async = true; sh.onerror = shellFail;
+    sh.src = BASE + "shell.js?v=4"; sh.async = true; sh.onerror = shellFail;
     d.head.appendChild(sh);
     setTimeout(shellFail, 6000);
   } catch (e) { shellFail(); }
