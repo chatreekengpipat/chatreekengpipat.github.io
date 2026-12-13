@@ -21,13 +21,16 @@
   /* ---- Search index (curated: pages + key reference terms) ---- */
   var IDX = [
     // Primary pages
-    { t: 'Home', u: 'index.html', c: 'Page', k: 'portfolio overview start' },
+    { t: 'Home', u: 'index.html', c: 'Page', k: 'portfolio overview start SAP FI/CO consultant fico' },
+    { t: 'Background', u: 'index.html#start', c: 'Portfolio', k: 'about career education experience' },
+    { t: 'SAP FI/CO', u: 'index.html#sap-tax', c: 'Portfolio', k: 'fico finance controlling consultant accenture posting tax' },
+    { t: 'Cloud ERP', u: 'index.html#impact', c: 'Portfolio', k: 'projects implementation go-live' },
+    { t: 'Contact', u: 'index.html#contact', c: 'Portfolio', k: 'email hire available' },
     // >>> sap-new-top
-    { t: 'The Tax Machine — SAP S/4HANA FI-Tax, end to end', u: 'sap-tax-machine.html', c: 'SAP FI Tax', k: 'tax machine fi-tax story current role accenture wht vat pnd54 pp36 reconciliation report case files review game 3d engine fut sit kut findings' },
-    { t: 'SAP Expert Track: lessons and labs', u: 'sap-expert-track.html', c: 'SAP FI Tax', k: 'expert track lessons labs curriculum self study sap fi tax recreated screens standard before custom' },
+    { t: 'The Tax Machine — SAP S/4HANA FI-Tax, end to end', u: 'sap-tax-machine.html', c: 'SAP FI/CO', k: 'sap fi tax sap fi-tax tax machine fi-tax story current role accenture wht vat pnd54 pp36 reconciliation report case files review game 3d engine fut sit kut findings' },
+    { t: 'SAP Expert Track: lessons and labs', u: 'sap-expert-track.html', c: 'SAP FI/CO', k: 'expert track lessons labs curriculum self study sap fi tax recreated screens standard before custom' },
     // <<< sap-new-top
     { t: 'Résumé / CV', u: 'cv.html', c: 'Page', k: 'cv resume print pdf download' },
-    { t: 'Contact', u: 'index.html#contact', c: 'Page', k: 'email hire available' },
     { t: 'Colophon — how this site is built', u: 'colophon.html', c: 'Page', k: 'system design tokens stack' },
     // >>> sap-new-lessons
     { t: 'Lesson · The finance landscape in S/4HANA', u: 'lesson-fi-landscape.html', c: 'SAP Lesson', k: 'company code ledger universal journal acdoca org structure profit center segment business place p2p o2c r2r month end close jva' },
@@ -63,12 +66,12 @@
     { t: 'SAP Glossary & T-codes', u: 'glossary.html', c: 'SAP Reference', k: 'glossary tcode reference search' },
     { t: 'RICEFW Register', u: 'ricefw-register.html', c: 'SAP Reference', k: 'ricefw report interface conversion enhancement form workflow' },
     { t: 'Metrics, Audited', u: 'metrics.html', c: 'SAP Reference', k: 'metrics kpi reconcile transparency' },
-    // FI Tax
-    { t: 'Functional Module of Finance — SAP FI', u: 'finance-functional-module.html', c: 'SAP FI Tax', k: 'fi tax vat wht close journal gl acdoca bset ledger currency' },
-    { t: 'FI Document Simulator — every table, every column', u: 'fi-document-simulator.html', c: 'SAP FI Tax', k: 'fi document simulator posting bkpf bseg acdoca bset with_item universal journal posting key transaction key ktosl bschl document splitting entry view general ledger view currency wsl hsl ksl field dictionary fiori ob40 ftxp obyc obcn withholding gross up reverse charge pp36 number range' },
-    { t: 'FI Tax Consultant — Scope of Work', u: 'fi-tax-consultant-scope.html', c: 'SAP FI Tax', k: 'fi tax scope petroleum pita hypercare readiness' },
-    { t: 'Oman VAT Report — forensic FUT case', u: 'oman-vat-report-case-study.html', c: 'SAP FI Tax', k: 'oman vat report fut forensic testing jva cash call defect hypothesis matrix' },
-    { t: 'FI-Tax Knowledge Lab', u: 'fi-tax-lab/index.html', c: 'SAP FI Tax', k: 'knowledge lab tax wricef fut sit statutory glossary interactive' },
+    // SAP FI/CO
+    { t: 'Functional Module of Finance — SAP FI', u: 'finance-functional-module.html', c: 'SAP FI/CO', k: 'fi tax vat wht close journal gl acdoca bset ledger currency' },
+    { t: 'FI Document Simulator — every table, every column', u: 'fi-document-simulator.html', c: 'SAP FI/CO', k: 'fi document simulator posting bkpf bseg acdoca bset with_item universal journal posting key transaction key ktosl bschl document splitting entry view general ledger view currency wsl hsl ksl field dictionary fiori ob40 ftxp obyc obcn withholding gross up reverse charge pp36 number range' },
+    { t: 'SAP FI/CO Consultant — Scope of Work', u: 'fi-tax-consultant-scope.html', c: 'SAP FI/CO', k: 'fi tax scope petroleum pita hypercare readiness' },
+    { t: 'Oman VAT Report — forensic FUT case', u: 'oman-vat-report-case-study.html', c: 'SAP FI/CO', k: 'oman vat report fut forensic testing jva cash call defect hypothesis matrix' },
+    { t: 'FI-Tax Knowledge Lab', u: 'fi-tax-lab/index.html', c: 'SAP FI/CO', k: 'knowledge lab tax wricef fut sit statutory glossary interactive' },
     { t: 'SAP FI/CO & Business Architecture Quiz', u: 'quiz.html', c: 'Practice', k: 'quiz practice questions sap fi co business architecture' },
     // Projects
     { t: 'Inventory & Procurement (P2P)', u: 'project1.html', c: 'Project', k: 'procurement inventory p2p mm' },
@@ -219,7 +222,8 @@
   }
   function go() {
     var items = list.querySelectorAll('.cks-item');
-    if (items[sel]) window.location.href = items[sel].getAttribute('href');
+    // Use the same dialog dismissal and fragment navigation as a pointer click.
+    if (items[sel]) items[sel].click();
   }
   function open() {
     if (ov.open || document.querySelector('dialog[open]')) return;

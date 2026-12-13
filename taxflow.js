@@ -496,12 +496,33 @@
 
   /* the map sits below the fold: build it when it is about a screen away, or when the browser is idle after load —
      keeps the first paint on phones light; the static outline shows until then */
-  var started = false;
-  function start() { if (started) return; started = true; init(); }
-  if ('IntersectionObserver' in window) {
-    var near = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { near.disconnect(); start(); } }, { rootMargin: '900px 0px' });
-    near.observe(root);
-  } else start();
+  var started = false, near;
+  function start() {
+    if (started) return;
+    started = true;
+    if (near) near.disconnect();
+    d.removeEventListener('click', prepareJump, true);
+    init();
+  }
+  // The interactive map is taller than the outline. Build it before the browser
+  // measures a fragment below it, including a chapter clicked before idle.
+  function followsMap(hash) {
+    var target = hash && d.getElementById(hash.slice(1));
+    return target && (root.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }
+  function prepareJump(event) {
+    var link = event.target.closest('a[href^="#"], a[href^="index.html#"]');
+    if (link && followsMap(link.hash)) start();
+  }
+  if (followsMap(location.hash) || !('IntersectionObserver' in window)) {
+    start();
+    return;
+  }
+  d.addEventListener('click', prepareJump, true);
+  near = new IntersectionObserver(function (es) {
+    if (es.some(function (e) { return e.isIntersecting; })) start();
+  }, { rootMargin: '900px 0px' });
+  near.observe(root);
   var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1200); };
   if (d.readyState === 'complete') idle(start, { timeout: 3000 }); else window.addEventListener('load', function () { idle(start, { timeout: 3000 }); });
 })();

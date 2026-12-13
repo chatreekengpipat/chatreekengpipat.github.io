@@ -793,7 +793,7 @@
 
     var fair = [[R, 0], [R + 0.07, 0.16], [R + 0.07, 1.35], [R, 1.9], [0.40, 2.35], [0.22, 2.65], [0.06, 2.8], [0, 2.83]];
     for (i = 0; i < fair.length; i++) fair[i] = [fair[i][0], fair[i][1] + 9.45];
-    B.part({ name: 'fairL', label: 'PAYLOAD FAIRING · SAP FI-TAX · ACCENTURE', order: 0.82, explode: [-1.6, 1.9, 0] });
+    B.part({ name: 'fairL', label: 'PAYLOAD FAIRING · SAP FI/CO · ACCENTURE', order: 0.82, explode: [-1.6, 1.9, 0] });
     B.lathe(fair, 26, MAT.white, null, { a0: PI / 2, a1: PI * 1.5, gens: 2 });
     B.part({ name: 'fairR', order: 0.88, explode: [1.6, 1.9, 0] });
     B.lathe(fair, 26, MAT.white, null, { a0: -PI / 2, a1: PI / 2, gens: 2 });
@@ -808,7 +808,7 @@
     return {
       id: 'rocket', geo: finalize(B), lights: lights,
       title: 'CK-1 · LAUNCH VEHICLE', sub: 'THREE STAGES · ONE CAREER',
-      specs: ['HEIGHT 14.2 m · Ø 1.1 m', 'PROPELLANT · LOX / RP-1', 'PAYLOAD · SAP FI-TAX'],
+      specs: ['HEIGHT 14.2 m · Ø 1.1 m', 'PROPELLANT · LOX / RP-1', 'PAYLOAD · SAP FI/CO'],
       liftoff: { at: 0.9, h: 16 },
       view: { fov: 30, yaw0: -0.75, yaw1: 0.55, pitch: -0.10, fit: 1.0, ty: 0.05 }
     };
