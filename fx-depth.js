@@ -518,166 +518,164 @@
     if (!reduced()) each(d.querySelectorAll('.btn.btn-primary'), watch);
   }
 
-/* A compact exploded bearing in the available title margin. No GPU context,
-     no event interception, no per-frame queries and no idle animation loop. */
+  /* The two landing pages have their own scenes. On other routes, load only
+     the relevant library, with a separate namespace for the Lab's pages. */
+  function toolLibrary(slug,lab) {
+    if (lab) return import('./fi-tax-lab/kit-instruments.js?v=1');
+    if (/^(fi-tax-consultant-scope|muvmi|project[1-5]|senior-project)$/.test(slug)) {
+      return import('./kit-projects.js?v=1');
+    }
+    if (/^(lesson-|fi-document-simulator|fico-config-simulator|finance-functional-module|glossary|metrics|oman-vat-report-case-study|quiz|sap-expert-track|sap-tax-machine)/.test(slug)) {
+      return import('./kit-lessons.js?v=1');
+    }
+    return import('./kit-architecture.js?v=1');
+  }
+
+  // Camera approach in radians and duration in ms. Flat tools start above
+  // their work surface. Tall lifting equipment starts close to eye level.
+  function approach(slug) {
+    if (/^(project[145]|fi-tax-consultant-scope|business-architecture|organization-map|model-lab|frm2-mm-wht-certificate)$/.test(slug)) {
+      return {yaw:-.62,pitch:-.32,duration:2250};
+    }
+    if (/^(project2|colophon|lesson-essential-tables|lesson-fi-landscape|functional-specification|blueprint|se16n|doc-verification|fico-config-simulator)$/.test(slug)) {
+      return {yaw:.52,pitch:.55,duration:1650};
+    }
+    if (/^(muvmi|senior-project|lesson-vat-engine|sap-tax-machine|value-streams|operating-model|wht|rel-loss-carryforward)$/.test(slug)) {
+      return {yaw:-1.14,pitch:.12,duration:2350};
+    }
+    return {yaw:-.86,pitch:.28,duration:1800};
+  }
+
+  let backgroundPaused = false;
   function instrument() {
     const h = d.querySelector('h1');
     if (!h || mqPlain.matches) return;
     const ledger = d.querySelector('.lab-assembly');
     const home = !!d.querySelector('#arm-study');
-    let shell, dial = ledger, face, axle, playing = [];
-    if (!home && !ledger) {
-      shell = d.createElement('div');
-      shell.className = 'ck-bearing';
-      shell.setAttribute('aria-hidden','true');
-      const circle = (parent, name, n = 1) => {
-        let el;
-        for (let i = 0; i < n; i++) {
-          el = d.createElement('div');
-          el.className = 'ck-'+name;
-          if (n > 1) el.style.setProperty('--phase',i*360/n+'deg');
-          parent.append(el);
-        }
-        return el;
-      };
-      dial = circle(shell,'dial');
-      circle(dial,'scale');
-      circle(dial,'race');
-      face = circle(dial,'face');
-      circle(face,'bolt',8);
-      circle(face,'ball',14);
-      axle = circle(dial,'axis');
-      d.body.append(shell);
-    }
-    function place() {
-      if (!shell) return;
-      const lesson = h.closest('.xt-hero');
-      const r = h.getBoundingClientRect(), width = root.clientWidth;
-      const last = h.nextElementSibling;
-      const wide = lesson && width>=980;
-      const outer = h.parentElement.getBoundingClientRect();
-      const text = textRect(h) || r;
-      const bottom = wide && last?.matches('.xt-lede') ? last.getBoundingClientRect().bottom : r.bottom;
-      let right = wide ? outer.right-24 : r.right;
-      let gap = wide ? right-r.right : right-text.right;
-      let y = (r.top+bottom)/2;
-      let size = Math.min(wide ? 380 : 210, gap-6, bottom-r.top+(wide?8:16));
-      if (h.closest('.chapter') && width-r.right>180) {
-        size = Math.min(280,width-r.right-44);
-        right = width-22;
-        y = r.top+size/2;
-      }
-      // Tall badges on compact lessons leave room next to the metadata.
-      if (lesson && !wide && h.previousElementSibling) {
-        const meta = h.previousElementSibling;
-        const m = meta.getBoundingClientRect();
-        const edge = Math.max(...Array.from(meta.children,el=>el.getBoundingClientRect().right));
-        const diameter = Math.min(m.height+10,right-edge-6,150);
-        if (diameter>size) { size=diameter; y=m.top+m.height/2; }
-      }
-      const faint = size < 76;
-      if (faint) {
-        size = Math.min(275,width*.53,Math.max(148,r.height+60));
-        right = Math.min(width,r.right+20);
-        y = r.top+r.height/2;
-      }
-      shell.classList.toggle('ck-watermark',faint);
-      const s=shell.style;
-      s.width=s.height=Math.round(size)+'px';
-      s.left=Math.max(0,Math.floor(right-size))+'px';
-      s.top=Math.max(0,Math.round(scrollY+y-size/2))+'px';
-      s.setProperty('--z', Math.round(size*.032)+'px');
-    }
-    place();
-    if (shell && w.ResizeObserver) {
-      const measure = new ResizeObserver(place);
-      measure.observe(h);
-      measure.observe(h.parentElement);
-      measure.observe(d.body);
-    }
-    if (shell) {
-      w.addEventListener('resize',place,{passive:true});
-      // Evidence notices and heading links can arrive after the first layout.
-      d.fonts?.ready.then(place);
-      d.fonts?.addEventListener?.('loadingdone',place);
-      w.addEventListener('load',place,{once:true});
-      if (w.MutationObserver) new MutationObserver(place).observe(h,{childList:true,subtree:true});
-    }
-    let requested = 0, shown = true, until = 0, last = 0;
-    let x = 0, y = 0, gx = 0, gy = 0;
-    const allow = () => !reduced() && !mqPlain.matches && !d.hidden && shown;
-    function orient() {
-      if (!dial) return;
-      dial.style.transform = ledger ?
-        'perspective(920px) rotateX('+(-y*13)+'deg) rotateY('+(x*22)+'deg)' :
-        'rotateX('+(25-y*23)+'deg) rotateY('+(-30+x*32)+'deg) rotateZ('+(-18+38*x-18*y)+'deg)';
-      if (axle) axle.style.transform = 'translateZ(var(--z)) rotateZ('+(x*122-y*75)+'deg)';
+    let shell, draw, camera, size = 0;
+    const intro = !location.hash && scrollY<=16 && !reduced() && !backgroundPaused;
+    let requested = 0, shown = true, until = 0, last = 0, started = 0;
+    let x = 0, y = 0, gx = 0, gy = 0, opening = false;
+    let pending = intro && !home && !ledger;
+    const allow = () => !reduced() && !backgroundPaused && !d.hidden && shown;
+
+    function paint(moving,turn=0,cycle=0) {
+      if (!draw || !size || !shown || d.hidden || mqPlain.matches) return;
+      // Supersample the settled frame. Keep transient buffers small on touch.
+      const res = Math.min(moving ? 328 : 640,Math.ceil(size*(moving ? 1.35 : 2.2)));
+      draw(res,.39+.68*x+turn*camera.yaw,.44-.36*y+turn*camera.pitch,
+        cycle + (1-cycle)*Math.min(1,.82*Math.hypot(x,y)));
     }
     function clear() {
       if (requested) cancelAnimationFrame(requested);
-      requested = last = gx = gy = x = y = 0;
       clearTimeout(until);
-      for (const a of playing) a.cancel();
-      playing = [];
-      if (dial) dial.style.removeProperty('transform');
-      if (axle) axle.style.removeProperty('transform');
+      requested = last = started = gx = gy = x = y = 0;
+      opening = false;
+      if (ledger) ledger.style.removeProperty('transform');
+      paint(false);
     }
     function step(now) {
       requested = 0;
       if (!allow()) return clear();
+      if (opening && !started) started=now;
       const f = last ? 1-Math.exp(-Math.min(80,now-last)/115) : .15;
       last = now;
       x += (gx-x)*f;
       y += (gy-y)*f;
-      if (Math.abs(gx-x)+Math.abs(gy-y)>.008) requested = requestAnimationFrame(step);
+      const p = opening ? Math.min(1,(now-started)/camera.duration) : 1;
+      opening = p<1;
+      const moving = opening || Math.abs(gx-x)+Math.abs(gy-y)>.008;
+      if (moving) requested = requestAnimationFrame(step);
       else { last = 0; x = gx; y = gy; }
-      orient();
+      if (ledger) ledger.style.transform = 'perspective(920px) rotateX('+(-y*13)+'deg) rotateY('+(x*22)+'deg)';
+      else paint(moving,(1-p)**3,.5-.5*Math.cos(2*Math.PI*p));
+    }
+    function wake() {
+      if (allow() && !requested && (draw || ledger)) requested=requestAnimationFrame(step);
+    }
+    function showTool() {
+      if (!draw || !shown) return;
+      if (pending && allow()) {
+        pending = false;
+        opening = true;
+        wake();
+      } else paint(false);
     }
     function center() {
       gx = gy = 0;
-      if (allow() && !requested && (x || y)) requested = requestAnimationFrame(step);
+      if (x || y) wake();
     }
     function follow(e) {
       if (!allow() || !e.isPrimary) return;
+      // A tap over the illustration replays its working stroke. The canvas
+      // never captures the gesture, so vertical scrolling and links still work.
+      if (draw && e.type === 'pointerdown') {
+        const b = shell.getBoundingClientRect();
+        if (e.clientX>=b.left && e.clientX<b.right && e.clientY>=b.top && e.clientY<b.bottom) {
+          started = 0;
+          opening = true;
+        }
+      }
       gx = e.clientX/root.clientWidth*2-1;
       gy = e.clientY/w.innerHeight*2-1;
-      if (!requested) requested = requestAnimationFrame(step);
+      wake();
       if (e.pointerType !== 'mouse') {
         clearTimeout(until);
         until = setTimeout(center,950);
       }
     }
-    if (dial) {
+    if (!home && !ledger) {
+      const slug = location.pathname.split('/').pop().replace(/\.html$/,'');
+      const lab = location.pathname.includes('/fi-tax-lab/');
+      shell = d.createElement('span');
+      shell.className = 'ck-instrument';
+      shell.setAttribute('aria-hidden','true');
+      camera = approach(slug);
+      const canvas = d.createElement('canvas');
+      shell.append(canvas);
+      h.prepend(shell);
+      shown = !hasIO;
+      function measure() {
+        const width = shell.clientWidth;
+        if (size===width) return;
+        size = width;
+        paint(false);
+      }
+      measure();
+      if (w.ResizeObserver) new ResizeObserver(measure).observe(shell);
+      else w.addEventListener('resize',measure,{passive:true});
+      Promise.all([import('./kit-render.js?v=1'),toolLibrary(slug,lab)])
+        .then(([engine,library])=>{
+          const model=library.default[slug];
+          if (!model) { shell.remove(); return; }
+          draw=engine.renderer(canvas,model);
+          showTool();
+          shell.dataset.tool=(lab ? 'lab/' : '')+slug;
+        })
+        .catch(()=>shell.remove());
+    }
+    if (shell || ledger) {
       if (hasIO) new IntersectionObserver(([entry])=>{
         shown = entry.isIntersecting;
         if (!shown) clear();
+        else showTool();
       }).observe(shell || ledger);
       for (const type of ['pointerdown','pointermove']) d.addEventListener(type,follow,{passive:true});
-      // Touch releases dispatch pointerleave immediately. Keep that pose for
-      // the short dwell above, then settle without capturing the gesture.
       d.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse') center();},{passive:true});
       w.addEventListener('blur',center);
+      d.addEventListener('visibilitychange',clear);
+      d.addEventListener('ck:fieldchange',clear);
+      mqReduce.addEventListener?.('change',clear);
+      mqPlain.addEventListener?.('change',clear);
     }
-    d.addEventListener('visibilitychange',()=>{ if (d.hidden) clear(); });
-    mqReduce.addEventListener?.('change',clear);
-    mqPlain.addEventListener?.('change',clear);
-    if (!allow() || !h.animate || location.hash || scrollY>16) return;
+    if (!intro || d.hidden || !h.animate) return;
     const line = d.createElement('div');
     line.className='ck-index-line';
     line.setAttribute('aria-hidden','true');
     d.body.append(line);
     line.addEventListener('animationend',()=>line.remove(),{once:true});
-    const enter = (el,start,duration) => {
-      if (el) playing.push(el.animate([start,{}],{duration,easing:'cubic-bezier(.2,.73,.16,1)'}));
-    };
-    // Use independent rotation so existing reveal transforms and anchors survive.
-    enter(h,{rotate:'1 0 0 24deg',translate:'0 10px',opacity:.62},735);
-    if (shell) playing[0].addEventListener('finish',place,{once:true});
-    if (shell) {
-      enter(dial,{transform:'rotateX(58deg) rotateY(-68deg) rotateZ(-156deg)'},1520);
-      enter(face,{transform:'translateZ(20px) rotateZ(148deg)'},1440);
-      enter(axle,{transform:'translateZ(64px) rotateZ(-186deg)'},1680);
-    }
+    h.animate([{rotate:'1 0 0 24deg',translate:'0 10px',opacity:.62},{}],
+      {duration:735,easing:'cubic-bezier(.2,.73,.16,1)'});
   }
 
   /* Stacked portraits. Markup and the no-script state (first portrait only)
@@ -781,7 +779,7 @@
     const key = 'ck:field-paused';
     let paused = false;
     try {
-      if (localStorage.getItem('fx') === 'off') return;
+      if (localStorage.getItem('fx') === 'off') { backgroundPaused = true; return; }
       paused = localStorage.getItem(key) === '1';
     } catch {}
     let width = 0, height = 0, packets = [], last = -5000, toggle;
@@ -916,6 +914,10 @@
       if (toggle) {
         toggle.hidden = !allow;
         toggle.setAttribute('aria-pressed',String(paused));
+      }
+      if (backgroundPaused !== paused) {
+        backgroundPaused = paused;
+        d.dispatchEvent(new Event('ck:fieldchange'));
       }
       const enabled = allow && !paused;
       if (!enabled) {

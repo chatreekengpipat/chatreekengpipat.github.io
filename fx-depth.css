@@ -432,118 +432,68 @@
 @media screen and (min-width: 980px) {
   html:not([data-depth-off]) .xt-hero .xt-wrap :is(h1.xt-h1, .xt-lede) { max-width: 68%; }
 }
-.ck-bearing {
-  --steel: conic-gradient(from 14deg,#566e91,#d4e6fa 9%,#607897 17%,#d1e0f1 23%,#fff 25%,#849bb7 34%,#263f5e 44%,#b1c9e1 51%,#fff 55%,#8ba9c8 61%,#354e72 76%,#9eb3d1 88%,#e6f2ff 93%,#566e91);
-  --notches: repeating-conic-gradient(#09172e 0deg 1.4deg,transparent 1.5deg 10deg);
-  --accent: #205eff;
-  --line: #3973ca;
-  --z: 0px;
-  position: absolute;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  user-select: none;
-  z-index: 1;
-  contain: strict;
-  overflow: clip;
-  perspective: 950px;
-  isolation: isolate;
+/* Float the instrument beside the first lines of text on narrow layouts.
+   Lessons and the workbench have dedicated space at desktop widths. */
+@media screen {
+  h1:has(> .ck-instrument) {
+    position: relative;
+    overflow-wrap: anywhere;
+  }
+  h1 > .ck-instrument {
+    display: block;
+    float: right;
+    width: clamp(84px, 22%, 205px);
+    aspect-ratio: 1;
+    position: relative;
+    margin: 0 0 5px 12px;
+    pointer-events: none;
+    user-select: none;
+    contain: strict;
+    isolation: isolate;
+    --grid: rgba(var(--ui-link-rgb), .19);
+  }
+  .masthead:has(.ck-instrument) { display: flow-root; }
+  .cv-head h1 > .ck-instrument { width: clamp(84px, 18%, 144px); }
+  .ck-instrument::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right,var(--grid) 1px,transparent 1px) center / 10% 100%,
+                linear-gradient(var(--grid) 1px,transparent 1px) center / 100% 10%;
+    mask-image: radial-gradient(ellipse,#000 22%,transparent 72%);
+  }
+  .ck-instrument canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 5px 5px rgb(5 19 37 / .24));
+  }
+  [data-theme="dark"] .ck-instrument canvas {
+    filter: drop-shadow(0 3px 9px rgb(126 210 255 / .18));
+  }
 }
-[data-theme="dark"] .ck-bearing { --line:#caf0ff; --accent:#92dcff; }
-.ck-bearing *, .ck-bearing::after, .ck-bearing::before { position: absolute; border-radius: 50%; box-sizing: border-box; pointer-events:none; }
-.ck-bearing::before {
-  content:"";
-  inset: 0;
-  border-radius: 0;
-  background: linear-gradient(to right,var(--line) 1px,transparent 1px) center / 8.333% 100%,
-              linear-gradient(var(--line) 1px,transparent 1px) center / 100% 8.333%;
-  opacity:.19;
-  mask: radial-gradient(ellipse,#000 22%,transparent 72%);
+@media screen and (min-width: 980px) {
+  .xt-hero .xt-wrap h1 > .ck-instrument {
+    position: absolute;
+    left: 103%;
+    top: 0;
+    width: 43%;
+    margin: 0;
+  }
 }
-.ck-bearing::after {
-  content:"";
-  inset: 77% 13% 3%;
-  background: radial-gradient(ellipse,#25456e4d, transparent 68%);
+@media screen and (min-width: 1280px) {
+  .chapter h1 > .ck-instrument {
+    position: absolute;
+    left: calc(100% + 28px);
+    top: 0;
+    width: clamp(136px, 16vw, 280px);
+    margin: 0;
+  }
 }
-.ck-bearing .ck-dial {
-  inset: 12%;
-  transform-style:preserve-3d;
-  transform: rotateX(25deg) rotateY(-30deg) rotateZ(-18deg);
-}
-.ck-bearing .ck-scale {
-  inset: -11%;
-  border: 1px solid var(--line);
-  background: repeating-conic-gradient(var(--line) 0deg .65deg, transparent .7deg 5deg);
-  mask: radial-gradient(closest-side,transparent 91%,#000 92%);
-  opacity: .64;
-}
-.ck-bearing .ck-race {
-  inset: 4%;
-  background:radial-gradient(closest-side, transparent 0 78%, #071637 79% 80%,transparent 81% 83%,#3456a0 84% 89%,#081b36 90% 97%, #122c4a 98%),var(--steel);
-  transform: translateZ(calc(-1 * var(--z)));
-  box-shadow: 1px 2px 1px #162744, 3px 6px 3px #1739604a;
-}
-.ck-bearing .ck-race::before, .ck-bearing .ck-face::before, .ck-bearing .ck-axis::before {
-  content:"";
-  position: absolute;
-  inset: 2%;
-  border-radius: inherit;
-}
-.ck-bearing .ck-race::before {
-  background:var(--notches);
-  mask:radial-gradient(closest-side,transparent 91%,#000 92%);
-}
-.ck-bearing .ck-face {
-  inset: 5%;
-  background:
-    radial-gradient(closest-side, #071529 0 37%,transparent 38% 43%, #072559 44% 46%, #142c52 47% 58%, #050f22 59% 62%, transparent 63% 65%, #164be5 66% 70%, #12295d 71% 72%, transparent 73% 94%,#fff 95%,#758fab 96% 97%,#172d52 98%),
-    var(--steel);
-  box-shadow: 1px 2px 0 #263e5f, 3px 4px 2px #03162d94;
-}
-.ck-bearing .ck-face::before {
-  background: repeating-conic-gradient(transparent 0 13deg,#06204f 13deg 16deg,transparent 16deg 30deg);
-  mask:radial-gradient(closest-side, transparent 68%, #000 69% 73%, transparent 74%);
-}
-.ck-bearing .ck-bolt {
-  inset: 5.5% 46.5% 87.5%;
-  background:radial-gradient(closest-side,#0c1c34 36%,#304b70 42% 48%,#f5f9ff 52% 65%,#455774 70% 81%,#0e2240 90%);
-  transform-origin:50% 635.714%;
-  transform:rotate(var(--phase));
-  box-shadow: 0 1px 1px #fff;
-}
-.ck-bearing .ck-ball {
-  inset: 21% 45.5% 70%;
-  transform-origin:50% 322.222%;
-  transform:rotate(var(--phase));
-  background: radial-gradient(circle at 38% 28%,#fff 3%,#ddecfc 21%,#7087a4 43%,#102a4a 69%,#a2c4ef);
-  box-shadow: 0 1px 2px #051224;
-}
-.ck-bearing .ck-axis {
-  inset:32%;
-  background:radial-gradient(closest-side,#051225 25%,#3260a3 28%,#081839 30% 41%,transparent 42% 53%,#0c2c77 54% 59%,var(--accent) 60% 68%, #102b4f 70% 72%,transparent 74% 90%,#263d66 91% 95%,#85aaf0 98%),var(--steel);
-  transform: translateZ(var(--z));
-  box-shadow: 3px 4px 0 #1f3657,5px 6px 2px #02112399;
-}
-.ck-bearing .ck-axis::before {
-  background:repeating-conic-gradient(#0e2444 0 4deg,transparent 4deg 12deg);
-  mask: radial-gradient(closest-side,transparent 76%,#000 77% 91%,transparent 92%);
-}
-.ck-bearing .ck-axis::after {
-  content:"";
-  position:absolute;
-  inset:36%;
-  background:linear-gradient(120deg,#eefaff,#62ddff 45%,#187aff 48%,#104aa8);
-  clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%);
-}
-.ck-bearing.ck-watermark {
-  opacity: .09;
-  mask-image: linear-gradient(to left, #000, transparent 96%);
-}
-[data-theme="dark"] .ck-bearing.ck-watermark { opacity:.115; }
-.ck-bearing.ck-watermark::after { display:none }
-.ck-bearing.ck-watermark .ck-dial { inset:5% }
 @media print, (forced-colors: active), (prefers-contrast: more) {
-  .ck-bearing { display:none }
+  h1 > .ck-instrument { display:none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes ck-index-line {
