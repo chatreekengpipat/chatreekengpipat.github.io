@@ -1,9 +1,9 @@
 /* ============================================================
-   taxflow.js · SAP FI Tax, upstream to downstream (index.html#sap-tax)
-   An animated dependency map of the Thai / overseas tax chain:
+   taxflow.js · SAP FI/CO · tax flow (index.html#sap-tax)
+   A guided tour of the Thai / overseas tax chain:
    set-up → posting → adjustment programs → reporting engine →
    outputs → filing. Five threads can be played step by step;
-   any box can be clicked to see what feeds it, what it feeds and
+   select an object to see what feeds it, what it feeds and
    what breaks if it fails.
    Object codes are the neutral codes of the FI-Tax Knowledge Lab
    (anonymized); SAP standard objects keep their real names.
@@ -28,106 +28,106 @@
     check: ['lesson-validate-tax-posting.html', 'Validate Tax Posting, field by field']
   };
   var LANES = [
-    { n: '01', t: 'Set up', s: 'once, before go-live' },
-    { n: '02', t: 'Post', s: 'every day' },
-    { n: '03', t: 'Adjust', s: 'daily batches · after payment' },
-    { n: '04', t: 'Report', s: 'month-end' },
-    { n: '05', t: 'Output', s: 'forms · files · controls' },
-    { n: '06', t: 'File & hand over', s: 'by the 7th · 15th · 23rd' }
+    { n: '01', t: 'Set up' },
+    { n: '02', t: 'Post' },
+    { n: '03', t: 'Adjust' },
+    { n: '04', t: 'Report' },
+    { n: '05', t: 'Output' },
+    { n: '06', t: 'File & hand over' }
   ];
   /* kind: cfg = configuration / master data · std = standard SAP · wricef = custom object · tool = SAP tool · file = statutory deadline */
   var NODES = [
     /* 01 set up */
-    { id: 'cfg-bp', lane: 0, kind: 'cfg', code: 'MASTER DATA', t: 'Business partner: WHT, tax ID, payee', when: 'Set up once',
+    { id: 'cfg-bp', lane: 0, short: 'Partner', kind: 'cfg', code: 'MASTER DATA', t: 'Business partner: WHT, tax ID, payee', when: 'Set up once',
       does: 'The vendor carries its WHT types and codes and its tax ID. When someone else is paid, the payee travels on the document itself.',
       rw: 'BP · LFBW · DFKKBPTAXNUM · BSEC', risk: 'No WHT code on the vendor → no WHT at payment. Payee read from the wrong place → the certificate and the filed return name different people.', href: LAB + 'frm1-wht-attachment.html' },
-    { id: 'cfg-wht', lane: 0, kind: 'cfg', code: 'CONFIG', t: 'Extended WHT types & codes', when: 'Set up once',
+    { id: 'cfg-wht', lane: 0, short: 'WHT', kind: 'cfg', code: 'CONFIG', t: 'Extended WHT types & codes', when: 'Set up once',
       does: 'The WHT type decides when tax is taken (invoice or payment) and on what base; the WHT code carries the rate, the recipient type (PND3 / 53 / 54) and the income type.',
       rw: 'T059P (types) · T059Z (codes)', risk: 'A missing recipient type or a wrong rate flows into every WHT report, attachment, text file and certificate.', href: LAB + 'wht.html#codes', lesson: LESSON.codes },
-    { id: 'cfg-lc', lane: 0, kind: 'wricef', code: 'GL-ENH-1', t: 'Three local currencies LC1 · LC2 · LC3', when: 'Set up once · runs on every posting',
+    { id: 'cfg-lc', lane: 0, short: 'LC1–3', kind: 'wricef', code: 'GL-ENH-1', t: 'Three local currencies LC1 · LC2 · LC3', when: 'Set up once · runs on every posting',
       does: 'Every Thai document is valued in THB, USD and a third currency whose rate depends on the segment. The line type decides the rate type and the date (input VAT takes its own rate type, dated the day before).',
       rw: 'ACDOCA · HSL / KSL / OSL', risk: 'Rate rule wrong → the three currencies do not balance and realized-FX lines appear where they should not.', href: LAB + 'doc-verification.html#lc', lesson: LESSON.lc },
-    { id: 'cfg-seg', lane: 0, kind: 'wricef', code: 'TAX-ENH-4', t: 'Segment derivation (= tax regime)', when: 'Set up once · runs on every posting',
+    { id: 'cfg-seg', lane: 0, short: 'Segment', kind: 'wricef', code: 'TAX-ENH-4', t: 'Segment derivation (= tax regime)', when: 'Set up once · runs on every posting',
       does: 'A substitution derives the segment on every line from G/L, cost center and profit center. The segment is the tax regime and decides the LC3 rate.',
       rw: 'Substitution rules → ACDOCA-SEGMENT', risk: 'Wrong segment → wrong LC3 amount, and the line lands in the wrong regime’s tax report.', href: LAB + 'doc-verification.html#segment', lesson: LESSON.seg },
-    { id: 'cfg-proc', lane: 0, kind: 'cfg', code: 'CONFIG', t: 'Tax procedure, tax codes & accounts', when: 'Set up once',
+    { id: 'cfg-proc', lane: 0, short: 'Codes', mini: 'Tax codes', kind: 'cfg', code: 'CONFIG', t: 'Tax procedure, tax codes & accounts', when: 'Set up once',
       does: 'The country tax procedure holds the tax codes; each code has a rate and an account key, and the key points at a G/L account. A Thai purchase code can park VAT in a deferred (not yet claimable) account.',
       rw: 'FTXP · OB40 · T007A', risk: 'Wrong rate or account → every invoice posts the wrong VAT and the VAT report inherits it.', href: LAB + 'indirect-tax.html#codes', lesson: LESSON.codes },
     /* 02 post */
-    { id: 'tx-pay', lane: 1, kind: 'std', code: 'F110 · F-53', t: 'Payment with WHT', when: 'Payment day',
+    { id: 'tx-pay', lane: 1, short: 'Payment', mini: 'Pay', kind: 'std', code: 'F110 · F-53', t: 'Payment with WHT', when: 'Payment day',
       does: 'The payment clears the invoice and withholds tax: the bank pays the net, WHT payable is created and WITH_ITEM stores base, tax and recipient type.',
       rw: 'writes ACDOCA (WIT line) · WITH_ITEM · BSAK', risk: 'WITH_ITEM not updated with the G/L amount → every WHT output reads the wrong figure.', href: 'fi-document-simulator.html', lesson: LESSON.check },
-    { id: 'tx-inv', lane: 1, kind: 'std', code: 'FB60 · MIRO', t: 'Vendor invoice', when: 'Invoice day',
+    { id: 'tx-inv', lane: 1, short: 'Invoice', kind: 'std', code: 'FB60 · MIRO', t: 'Vendor invoice', when: 'Invoice day',
       does: 'Expense, VAT and the vendor line post as one document; business place, tax code and segment sit on every line.',
       rw: 'writes BKPF · ACDOCA · BSET', risk: 'Missing business place or tax code → the line never reaches the VAT report or PP36.', href: 'fi-document-simulator.html', lesson: LESSON.check },
-    { id: 'tx-ar', lane: 1, kind: 'std', code: 'VF01 · F-28', t: 'Customer billing & receipt', when: 'Billing / receipt day',
+    { id: 'tx-ar', lane: 1, short: 'Billing', kind: 'std', code: 'VF01 · F-28', t: 'Customer billing & receipt', when: 'Billing / receipt day',
       does: 'Billing posts revenue and output VAT. For services VAT is due when the customer pays, so it waits in a deferred output-VAT account.',
       rw: 'writes ACDOCA · BSET', risk: 'Receipt split wrong → deferred VAT released in the wrong month.', href: 'fi-document-simulator.html' },
-    { id: 'tx-jv', lane: 1, kind: 'wricef', code: 'JVA-ENH-1', t: 'Joint-venture cash call', when: 'Monthly',
+    { id: 'tx-jv', lane: 1, short: 'JV call', kind: 'wricef', code: 'JVA-ENH-1', t: 'Joint-venture cash call', when: 'Monthly',
       does: 'Partners are billed by an uploaded cash call. The document has partner lines but no tax line, so a substitution adds the tax code the Oman VAT report needs.',
       rw: 'writes BSEG · ACDOCA (no BSET)', risk: 'Tax code not substituted → the cash call is missing from the Oman return; the clearing document must NOT get it.', href: LAB + 'rpt2-oman-vat.html#jva' },
     /* 03 adjust */
-    { id: 'en-whtfx', lane: 2, kind: 'wricef', code: 'TAX-ENH-2', t: 'WHT FX adjustment', when: 'Next day · batch',
+    { id: 'en-whtfx', lane: 2, short: 'WHT FX', kind: 'wricef', code: 'TAX-ENH-2', t: 'WHT FX adjustment', when: 'Next day · batch',
       does: 'G/L books WHT at the posting-date rate; the return needs a Bank of Thailand rate tied to the payment: the previous business day for a paper certificate, while e-WHT follows its own rate date. The batch re-rates WHT on foreign-currency payments.',
       rw: 'reads WITH_ITEM · posts an adjustment document of its own', risk: 'Not run yet → the reconciliation’s FX-adjustment column is empty. Run order, not a bug.', href: LAB + 'wht.html#fx', lesson: LESSON.lc },
-    { id: 'en-defin', lane: 2, kind: 'wricef', code: 'TAX-ENH-8', t: 'Deferred input VAT → input VAT', when: 'Daily',
+    { id: 'en-defin', lane: 2, short: 'Input VAT', mini: 'VAT in', kind: 'wricef', code: 'TAX-ENH-8', t: 'Deferred input VAT → input VAT', when: 'Daily',
       does: 'Once the vendor is paid and the tax invoice is in, the deferred input VAT moves to claimable input VAT.',
       rw: 'posts a deferred-tax transfer document', risk: 'Transfer posted in the wrong period → input VAT claimed in the wrong PP30 month.', href: LAB + 'indirect-tax.html#deferred' },
-    { id: 'en-v36', lane: 2, kind: 'wricef', code: 'TAX-ENH-3', t: 'VAT36 liability (self-assessment)', when: 'After payment',
+    { id: 'en-v36', lane: 2, short: 'VAT36', kind: 'wricef', code: 'TAX-ENH-3', t: 'VAT36 liability (self-assessment)', when: 'After payment',
       does: 'Once a foreign service invoice is paid, self-assesses 7% VAT on it for PP36 and records the same amount as input VAT to claim in a later PP30.',
       rw: 'reads paid foreign invoices · posts its own liability document', risk: 'Not run yet → the VAT36 document number in the reconciliation is empty and PP36 has nothing to file.', href: LAB + 'indirect-tax.html#vat36' },
-    { id: 'en-defout', lane: 2, kind: 'wricef', code: 'AR-ENH-1', t: 'Deferred output VAT → output VAT', when: 'Batch, on receipt',
+    { id: 'en-defout', lane: 2, short: 'Output VAT', mini: 'VAT out', kind: 'wricef', code: 'AR-ENH-1', t: 'Deferred output VAT → output VAT', when: 'Batch, on receipt',
       does: 'When the customer pays, deferred output VAT becomes due.',
       rw: 'posts a deferred-tax transfer document', risk: 'Not run → output VAT is short in the month’s VAT report.', href: LAB + 'indirect-tax.html#deferred' },
     /* 04 report */
-    { id: 'rp-wht', lane: 3, kind: 'wricef', code: 'WHT ENGINE', t: 'One WHT reporting engine', when: 'Month-end',
+    { id: 'rp-wht', lane: 3, short: 'WHT', kind: 'wricef', code: 'WHT ENGINE', t: 'One WHT reporting engine', when: 'Month-end',
       does: 'An enhanced copy of the standard generic WHT report (RFIDYYWT). One selection screen serves every WHT output; the output group decides whether you get a certificate, an attachment, a text file or the reconciliation.',
       rw: 'reads WITH_ITEM · ACDOCA · BSAK · BKPF', risk: 'A selection or profit-center filter bug here shows up in every output to its right at once — test them together.', href: LAB + 'wht-engine-xray.html' },
-    { id: 'rp-mm', lane: 3, kind: 'wricef', code: 'TAX-RPT-8', t: 'Myanmar WHT report', when: 'Monthly',
+    { id: 'rp-mm', lane: 3, short: 'Myanmar', mini: 'MM WHT', kind: 'wricef', code: 'TAX-RPT-8', t: 'Myanmar WHT report', when: 'Monthly',
       does: 'The country WHT report the Myanmar certificate reads from (document, LC1 and LC2 amounts).',
       rw: 'reads WITH_ITEM', risk: 'A change here ripples straight into the certificate.', href: LAB + 'frm2-mm-wht-certificate.html' },
-    { id: 'rp-vat', lane: 3, kind: 'wricef', code: 'TAX-RPT-6', t: 'VAT report + net VAT clearing', when: 'Month-end',
+    { id: 'rp-vat', lane: 3, short: 'Net VAT', kind: 'wricef', code: 'TAX-RPT-6', t: 'VAT report + net VAT clearing', when: 'Month-end',
       does: 'Lists output and input VAT for PP30 (including the deferred-VAT transfer documents) and clears them against each other into net VAT payable.',
       rw: 'reads BSET · posts the clearing document', risk: 'Run before the deferred-VAT transfers are complete → PP30 is short.', href: LAB + 'indirect-tax.html#objects' },
-    { id: 'rp-oman', lane: 3, kind: 'wricef', own: 1, code: 'TAX-RPT-2', t: 'Oman VAT report incl. cash calls', when: 'Monthly',
+    { id: 'rp-oman', lane: 3, short: 'Oman', kind: 'wricef', own: 1, code: 'TAX-RPT-2', t: 'Oman VAT report incl. cash calls', when: 'Monthly',
       does: 'A custom copy of the standard VAT report (RFUMSV00) with two data paths: standard documents through BSET, JV cash calls through BSEG + ACDOCA. Profit-center and recovery-indicator filters on top.',
       rw: 'reads BKPF ⋈ BSET · BSEG ⋈ ACDOCA', risk: 'A fix on one data path misses the other; with a profit-center filter, the total must still equal the lines shown.', href: 'oman-vat-report-case-study.html' },
     /* 05 output */
-    { id: 'out-50', lane: 4, kind: 'wricef', code: 'TAX-FRM-3', t: '50 Tawi certificate + PND54 form', when: 'With payment / month-end',
+    { id: 'out-50', lane: 4, short: '50 Tawi', kind: 'wricef', code: 'TAX-FRM-3', t: '50 Tawi certificate + PND54 form', when: 'With payment / month-end',
       does: 'Its own output group of the engine: the certificate the payee receives, and the PND54 form.',
       rw: 'reads WITH_ITEM', risk: 'Base or payee different from the attachment → the payee’s certificate does not match the filed return.', href: LAB + 'wht.html#outputs' },
-    { id: 'out-att', lane: 4, kind: 'wricef', own: 1, code: 'TAX-FRM-1', t: 'PND3 / 53 / 54 attachment (PDF)', when: 'Month-end',
+    { id: 'out-att', lane: 4, short: 'PDF', kind: 'wricef', own: 1, code: 'TAX-FRM-1', t: 'PND3 / 53 / 54 attachment (PDF)', when: 'Month-end',
       does: 'Its own output group: one line per payee; one attachment per profit center when none is selected; payee tax ID from the business partner.',
       rw: 'reads ACDOCA (WIT) → WITH_ITEM', risk: 'Alternative payee printed from the BP instead of the document → name differs from the 50 Tawi.', href: LAB + 'frm1-wht-attachment.html' },
-    { id: 'out-txt', lane: 4, kind: 'wricef', own: 1, code: 'TAX-ENH-1', t: 'RD e-filing text files', when: 'Month-end',
+    { id: 'out-txt', lane: 4, short: 'RD file', kind: 'wricef', own: 1, code: 'TAX-ENH-1', t: 'RD e-filing text files', when: 'Month-end',
       does: 'One output group per file: DMEE format trees build the Revenue Department upload files for PND1 / 2 / 3 / 53, split by business place.',
       rw: 'reads WITH_ITEM · ADRC (address)', risk: 'Missing sub-district in the address → the RD rejects the file.', href: LAB + 'enh1-rd-text-files.html' },
-    { id: 'out-recon', lane: 4, kind: 'wricef', own: 1, code: 'TAX-RPT-1', t: 'PND54 ↔ VAT36 reconciliation', when: 'Month-end',
+    { id: 'out-recon', lane: 4, short: 'PND54 ↔ VAT36', mini: 'Match', kind: 'wricef', own: 1, code: 'TAX-RPT-1', t: 'PND54 ↔ VAT36 reconciliation', when: 'Month-end',
       does: 'One row per WHT line: the PND54 side next to the matching VAT36 side in THB, with profit center and recovery indicator, so Tax can reconcile both returns before filing.',
       rw: 'reads WITH_ITEM · BSAK · BSET · ENH-2 + ENH-3 documents', risk: 'Empty FX or VAT36 columns until ENH-2 and ENH-3 have run; split lines and one-payment-many-invoices need one row per line.', href: LAB + 'rpt1-wht-vat-recon.html' },
-    { id: 'out-pp36', lane: 4, kind: 'wricef', code: 'TAX-RPT-12', t: 'PP36 report', when: 'Month-end',
+    { id: 'out-pp36', lane: 4, short: 'PP36', kind: 'wricef', code: 'TAX-RPT-12', t: 'PP36 report', when: 'Month-end',
       does: 'Lists the month’s self-assessed VAT for the PP36 return.',
       rw: 'reads the ENH-3 documents', risk: 'Empty until ENH-3 has run.', href: LAB + 'indirect-tax.html#vat36' },
-    { id: 'out-mm', lane: 4, kind: 'wricef', own: 2, code: 'TAX-FRM-2', t: 'Myanmar WHT certificate', when: 'Monthly',
+    { id: 'out-mm', lane: 4, short: 'MM cert.', kind: 'wricef', own: 2, code: 'TAX-FRM-2', t: 'Myanmar WHT certificate', when: 'Monthly',
       does: 'Certificate in MMK, USD or document currency, with a tax-treaty remark.',
       rw: 'reads the Myanmar WHT report', risk: 'Currency column taken from the wrong amount field → certificate total differs from the report.', href: LAB + 'frm2-mm-wht-certificate.html' },
-    { id: 'out-drc', lane: 4, kind: 'tool', code: 'SAP DRC', t: 'PP30 e-filing text file', when: 'Month-end',
+    { id: 'out-drc', lane: 4, short: 'PP30 file', kind: 'tool', code: 'SAP DRC', t: 'PP30 e-filing text file', when: 'Month-end',
       does: 'Document & Reporting Compliance builds the PP30 upload file (used for this file only).',
       rw: 'reads the VAT return data', risk: 'VAT report not final → the file carries last week’s numbers.', href: LAB + 'statutory.html#drcmap' },
     /* 06 file */
-    { id: 'fl-payee', lane: 5, kind: 'file', code: 'HAND OVER', t: 'Certificates to the payee', when: 'With payment · monthly',
+    { id: 'fl-payee', lane: 5, short: 'Payee', kind: 'file', code: 'HAND OVER', t: 'Certificates to the payee', when: 'With payment · monthly',
       does: '50 Tawi (Thailand) and the Myanmar certificate go to the payee. Base and tax must equal the filed attachment.',
       rw: '—', risk: 'A mismatch is visible to the vendor and to the Revenue Department.', href: LAB + 'statutory.html' },
-    { id: 'fl-pnd', lane: 5, kind: 'file', code: 'BY THE 7TH', t: 'PND3 · PND53 · PND54', when: 'By the 7th · e-filing 15th',
+    { id: 'fl-pnd', lane: 5, short: 'PND', kind: 'file', code: 'BY THE 7TH', t: 'PND3 · PND53 · PND54', when: 'By the 7th · e-filing 15th',
       does: 'Monthly WHT returns with the attachment. Control before filing: return total = G/L = Σ certificates.',
       rw: '—', risk: 'Late or wrong → surcharge and a re-filed return.', href: LAB + 'statutory.html' },
-    { id: 'fl-pp36', lane: 5, kind: 'file', code: 'BY THE 7TH', t: 'PP36', when: 'By the 7th · e-filing 15th',
+    { id: 'fl-pp36', lane: 5, short: 'PP36', kind: 'file', code: 'BY THE 7TH', t: 'PP36', when: 'By the 7th · e-filing 15th',
       does: 'Self-assessed VAT on foreign services; it becomes input VAT in a later PP30.',
       rw: '—', risk: 'Not filed → the input VAT cannot be claimed.', href: LAB + 'statutory.html' },
-    { id: 'fl-pp30', lane: 5, kind: 'file', code: 'BY THE 15TH', t: 'PP30', when: 'By the 15th · e-filing 23rd',
+    { id: 'fl-pp30', lane: 5, short: 'PP30', kind: 'file', code: 'BY THE 15TH', t: 'PP30', when: 'By the 15th · e-filing 23rd',
       does: 'Monthly VAT return: output VAT minus input VAT.',
       rw: '—', risk: 'Short output or input VAT → additional tax or a lost claim.', href: LAB + 'statutory.html' },
-    { id: 'fl-om', lane: 5, kind: 'file', code: 'OMAN', t: 'Oman VAT return', when: 'Oman tax calendar',
+    { id: 'fl-om', lane: 5, short: 'Oman', kind: 'file', code: 'OMAN', t: 'Oman VAT return', when: 'Oman tax calendar',
       does: 'Prepared from the Oman VAT report, including the JV cash calls.',
       rw: '—', risk: 'Cash calls missing → under-declared VAT.', href: 'oman-vat-report-case-study.html' }
   ];
@@ -196,61 +196,82 @@
   function init() {
   if (!window.GraphUI || root.classList.contains('tf-on')) return;
   root.classList.add('tf-on');
-  var S = { th: 'A', i: -1, playing: false, t: 0, sp: 1, sel: null, fail: false, seen: false };
-  var app = d.createElement('div');
-  app.className = 'tf-app';
-  app.innerHTML =
-    '<div class="tf-bar">' +
-      '<div class="pg-seg tf-th" role="group" aria-label="Thread">' + THREADS.map(function (t) { return '<button type="button" data-th="' + t.id + '" aria-pressed="' + (t.id === S.th) + '">' + esc(t.label) + '</button>'; }).join('') + '</div>' +
-    '</div>' +
-    '<div class="tf-bar tf-bar2">' +
-      '<div class="tf-ctrl"><button type="button" class="pg-btn" data-a="play">▶ Play</button><button type="button" class="pg-btn ghost" data-a="prev" aria-label="Previous step">◀</button><button type="button" class="pg-btn ghost" data-a="next" aria-label="Next step">▶</button><button type="button" class="pg-btn ghost" data-a="reset" aria-label="Back to the start">↺</button></div>' +
-      '<div class="tf-dots" role="group" aria-label="Steps"></div>' +
-      '<span class="tf-clock" aria-live="polite"></span>' +
-      '<div class="pg-seg tf-sp" role="group" aria-label="Speed"><button type="button" data-sp="0.6" aria-pressed="false">0.5×</button><button type="button" data-sp="1" aria-pressed="true">1×</button><button type="button" data-sp="1.7" aria-pressed="false">2×</button></div>' +
-    '</div>' +
-    '<div class="tf-scroll"><div class="tf-map">' +
-      '<svg class="tf-edges" aria-hidden="true"></svg>' +
-      '<div class="tf-lanes">' + LANES.map(function (L, k) {
-        return '<div class="tf-lane"><div class="tf-lh"><span class="tf-ln">' + L.n + '</span><b>' + L.t + '</b><span>' + L.s + '</span></div><div class="tf-nodes">' +
-          NODES.filter(function (n) { return n.lane === k; }).map(function (n) {
-            return '<button type="button" class="tf-node k-' + n.kind + '" data-id="' + n.id + '" aria-label="' + esc(n.code + ' — ' + n.t) + '">' +
-              '<span class="tf-code">' + esc(n.code) + '</span><span class="tf-t">' + esc(n.t) + '</span>' + (n.own ? '<span class="tf-own" title="' + (n.own === 2 ? 'Object I own (scope to be confirmed)' : 'Object I own') + '">★</span>' : '') + '</button>';
-          }).join('') + '</div></div>';
-      }).join('') + '</div>' +
-      '<svg class="tf-pulses" aria-hidden="true"></svg>' +
-    '</div></div>' +
-    '<div class="tf-panel" aria-live="polite"></div>' +
-    '<div class="tf-legend"><span><i class="lg-cfg"></i>Set-up</span><span><i class="lg-std"></i>Standard SAP</span><span><i class="lg-wricef"></i>Custom WRICEF</span><span><i class="lg-file"></i>Deadline</span><span><b>★</b> objects I own</span><span class="tf-legend-hint">Click any box · its inputs light amber, its consumers blue</span></div>';
-  root.appendChild(app);
-  var $ = function (s) { return app.querySelector(s); };
-  var map = $('.tf-map'), svgE = $('.tf-edges'), svgP = $('.tf-pulses'), panel = $('.tf-panel'), clock = $('.tf-clock'), dots = $('.tf-dots'), playBtn = $('[data-a="play"]');
-  var nodeEl = {};
-  Array.prototype.forEach.call(app.querySelectorAll('.tf-node'), function (b) { nodeEl[b.getAttribute('data-id')] = b; });
-  var NS = 'http://www.w3.org/2000/svg';
-  var edgeEl = EDGES.map(function (e) {
-    var p = d.createElementNS(NS, 'path'); p.setAttribute('class', 'tf-edge'); svgE.appendChild(p);
-    return { f: e[0], t: e[1], el: p };
-  });
-  function edge(f, t) { for (var i = 0; i < edgeEl.length; i++) if (edgeEl[i].f === f && edgeEl[i].t === t) return edgeEl[i]; return null; }
-
-  /* Derive both views from the same object IDs. Layout never changes the
-     selected document, thread, failure simulation, or playback index. */
   const G = window.GraphUI;
-  const lanes = [...map.querySelectorAll('.tf-lane')];
+  const S = { th: 'A', i: 0, playing: false, t: 0, sp: 1, sel: null, fail: false };
+  const app = G.element('div', 'tf-app');
+  // Every arrow occupies a separate gap. Stages show process order.
+  // Only the detail panel and list describe actual object dependencies.
+  const arrow = '<svg class="tf-arrow" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h17m-6-6 6 6-6 6"/></svg>';
+  const icons = [
+    'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9M7 4h4v4H7zM13 10h4v4h-4zM8 16h4v4H8z',
+    'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4',
+    'M3 8h17l-4-4m5 12H4l4 4',
+    'M4 3v17h17M9 16v-5m5 5V6m5 10V9',
+    'M5 10V4h14v6M3 10h5l2 3h4l2-3h5v10H3zM9 7h6',
+    'M21 11v1a9 9 0 1 1-6-8.5M8 11l4 4 9-10'
+  ];
   const options = G.element('div', 'gr-bar tf-views');
   const list = G.element('div', 'tf-list');
-  const scroll = $('.tf-scroll');
-  let mode = null;
-  const views = ['Thread', 'All', 'List'];
-  const toggles = views.map((name, i) => G.button(name, () => {
+  const nodeEl = {};
+  let mode = 0;
+  const toggles = ['Guide', 'All ' + NODES.length, 'List'].map((name, i) => G.button(name, () => {
+    stop();
     mode = i;
     layout();
+    // On small screens a view change can leave the last stage below the fold.
+    const target = mode === 1 ? $('.tf-map') : mode === 0 ? $('.tf-guide') : null;
+    if (target && target.getBoundingClientRect().bottom > window.innerHeight) {
+      target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
   }));
-  toggles[1].textContent = 'All ' + NODES.length;
-  options.append(...toggles, G.expand(app, 'SAP FI tax flow', () => schedule()));
-  scroll.before(options, list);
-  panel.tabIndex = -1;
+  const expand = G.expand(app, 'SAP FI/CO · Tax flow');
+  expand.setAttribute('aria-label', 'Full screen');
+  expand.innerHTML = '<svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/></svg><span>Full screen</span>';
+  options.append(...toggles, expand);
+  app.innerHTML =
+    '<div class="tf-bar"><select class="tf-route" aria-label="Tax scenario">' +
+      THREADS.map(t => '<option value="' + t.id + '">' + esc(t.label) + '</option>').join('') +
+    '</select></div>' +
+    '<div class="tf-guide" role="group" aria-label="Stages from setup to filing">' +
+      LANES.map((lane, i) =>
+        '<div class="tf-stop">' +
+          '<button type="button" class="tf-stage" data-stage="' + i + '">' +
+            '<span class="tf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + icons[i] + '"/></svg></span>' +
+            '<span class="tf-caption"><b><span class="tf-ln">' + lane.n + '</span> ' + esc(lane.t) + '</b><span class="tf-summary"></span></span>' +
+            '<span class="tf-state" aria-hidden="true"></span>' +
+          '</button>' + (i < LANES.length - 1 ? arrow : '') +
+        '</div>').join('') +
+    '</div>' +
+    '<div class="tf-ctrl">' +
+      '<button type="button" class="pg-btn ghost" data-a="prev" aria-label="Previous step">←</button>' +
+      '<button type="button" class="pg-btn" data-a="next" aria-label="Next step">Next →</button>' +
+      '<select class="tf-position" aria-label="Go to scenario step"></select>' +
+      '<button type="button" class="pg-btn ghost" data-a="play" aria-label="Play">▶<span>Play</span></button>' +
+      '<select class="tf-speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>' +
+      '<button type="button" class="pg-btn ghost" data-a="reset" aria-label="Back to the start">↺</button>' +
+    '</div>' +
+    '<div class="tf-map"><div class="tf-lanes">' +
+      LANES.map((lane, k) =>
+        '<div class="tf-lane"><div class="tf-lh"><span class="tf-ln">' + lane.n + '</span><b>' + esc(lane.t) + '</b>' +
+          (k < LANES.length - 1 ? arrow : '') + '</div><div class="tf-nodes">' +
+          NODES.filter(n => n.lane === k).map(n =>
+            '<button type="button" class="tf-node k-' + n.kind + '" data-id="' + n.id + '" aria-label="' + esc(n.code + ' — ' + n.t) + '">' +
+              '<span class="tf-code">' + esc(n.code) + '</span><span class="tf-t">' + esc(n.t) + '</span>' +
+              '<span class="tf-short">' + esc(n.short) + '</span>' +
+              (n.mini ? '<span class="tf-mini">' + esc(n.mini) + '</span>' : '') +
+              (n.own ? '<span class="tf-own" title="' + (n.own === 2 ? 'Object I own (scope to be confirmed)' : 'Object I own') + '">★</span>' : '') +
+            '</button>').join('') +
+        '</div></div>').join('') +
+    '</div></div>' +
+    '<div class="tf-legend"><span><i class="lg-cfg"></i>Set-up</span><span><i class="lg-std"></i>Standard SAP</span><span><i class="lg-wricef"></i>Custom WRICEF</span><span><i class="lg-file"></i>Deadline</span><span><b>★</b> objects I own</span></div>' +
+    '<div class="tf-panel" tabindex="-1" aria-live="polite"></div>';
+  root.appendChild(app);
+  const $ = s => app.querySelector(s);
+  const stages = [...app.querySelectorAll('.tf-stage')];
+  const panel = $('.tf-panel'), playBtn = $('[data-a="play"]');
+  $('.tf-bar').append(options);
+  $('.tf-map').after(list);
+  app.querySelectorAll('.tf-node').forEach(b => { nodeEl[b.dataset.id] = b; });
   LANES.forEach((lane, index) => {
     const part = G.element('details', 'gr-branch');
     const members = NODES.filter(n => n.lane === index);
@@ -278,219 +299,205 @@
     });
     list.append(part);
   });
-  const arrow = G.svg('marker');
-  arrow.id = 'tf-direction';
-  arrow.setAttribute('viewBox', '0 0 8 8');
-  arrow.setAttribute('refX', 8);
-  arrow.setAttribute('refY', 4);
-  arrow.setAttribute('markerWidth', 7);
-  arrow.setAttribute('markerHeight', 7);
-  arrow.setAttribute('orient', 'auto');
-  const tip = G.svg('path');
-  tip.setAttribute('d', 'M0 0L8 4L0 8Z');
-  tip.setAttribute('fill', 'context-stroke');
-  arrow.append(tip);
-  svgE.prepend(arrow);
 
   function layout() {
-    if (!options.clientWidth) return;
-    const narrow = options.clientWidth < 6 * 143 + 5 * 28;
-    const current = mode == null ? (narrow ? 0 : 1) : mode;
-    app.classList.toggle('tf-compact', narrow);
-    scroll.hidden = current === 2;
-    list.hidden = current !== 2;
-    toggles.forEach((b,i) => b.setAttribute('aria-pressed', String(current === i)));
-    if (current === 2) {
+    $('.tf-route').hidden = mode !== 0;
+    $('.tf-guide').hidden = $('.tf-ctrl').hidden = mode !== 0;
+    $('.tf-map').hidden = $('.tf-legend').hidden = mode !== 1;
+    list.hidden = mode !== 2;
+    panel.hidden = mode !== 0 && !S.sel;
+    toggles.forEach((b,i) => b.setAttribute('aria-pressed', String(mode === i)));
+    if (mode === 2) {
       list.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === S.sel)));
-      return;
     }
-    const related = S.sel ? new Set([S.sel, ...byId[S.sel].up, ...byId[S.sel].dn]) : null;
-    NODES.forEach(n => {
-      const el = nodeEl[n.id];
-      el.hidden = current === 0 && (related ? !related.has(n.id) : !el.classList.contains('pick'));
-    });
-    lanes.forEach(lane => { lane.hidden = !lane.querySelector('.tf-node:not([hidden])'); });
-    const columns = lanes.filter(lane => !lane.hidden).length;
-    map.style.setProperty('--tf-count', String(columns));
-    const rects = G.boxes(map, map.querySelectorAll('.tf-node,.tf-lh'));
-    const width = map.clientWidth, height = map.clientHeight;
-    const paths = G.route(rects, edgeEl.map(e => [nodeEl[e.f],nodeEl[e.t]]), narrow ? width : height, !narrow);
-    [svgE, svgP].forEach(s => {
-      s.setAttribute('width', width);
-      s.setAttribute('height', height);
-      s.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-    });
-    edgeEl.forEach((e,i) => {
-      e.el.setAttribute('d', paths[i]);
-      e.el.style.display = paths[i] ? '' : 'none';
-      e.el.setAttribute('marker-end', 'url(#tf-direction)');
-    });
   }
 
   function readPanel() {
-    if (app.classList.contains('tf-compact') || mode === 2) {
-      panel.focus({ preventScroll: true });
-      panel.scrollIntoView({ block: 'start', behavior: 'instant' });
-    }
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
-  /* ---------- pulses (a glowing dot travels the active edges) ---------- */
-  function pulse(e, delay, dur) {
-    if (reduce()) return;
-    var c = d.createElementNS(NS, 'circle');
-    c.setAttribute('r', '4.5'); c.setAttribute('class', 'tf-dot'); c.style.opacity = '0';
-    svgP.appendChild(c);
-    var t0 = null;
-    setTimeout(function () {
-      function f(ts) {
-        if (!c.isConnected || !e.el.getAttribute('d') || scroll.hidden) { c.remove(); return; }
-        var len = e.el.getTotalLength();
-        if (t0 === null) t0 = ts;
-        var k = Math.min(1, (ts - t0) / dur), ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        var pt = e.el.getPointAtLength(len * ease);
-        c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.style.opacity = '1';
-        if (k < 1) requestAnimationFrame(f);
-        else { c.remove(); var n = nodeEl[e.t]; n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); }
-      }
-      requestAnimationFrame(f);
-    }, delay);
-  }
+  function thread() { return THREADS.find(t => t.id === S.th); }
 
-  /* ---------- scenario state → classes ---------- */
-  function thread() { for (var i = 0; i < THREADS.length; i++) if (THREADS[i].id === S.th) return THREADS[i]; return THREADS[0]; }
-  function clearMarks() {
-    NODES.forEach(function (n) { nodeEl[n.id].classList.remove('lit', 'cur', 'dim', 'sel', 'up', 'dn', 'fail', 'hit', 'pick'); nodeEl[n.id].removeAttribute('aria-pressed'); });
-    edgeEl.forEach(function (e) { e.el.setAttribute('class', 'tf-edge'); });
-    svgP.innerHTML = '';
-  }
-  function drawDots() {
-    var T = thread();
-    const focusedStep = dots.contains(d.activeElement) ? d.activeElement.dataset.k : null;
-    dots.innerHTML = T.steps.map(function (s, k) { return '<button type="button" data-k="' + k + '" aria-label="Step ' + (k + 1) + ': ' + esc(s.when) + '"' + (k === S.i ? ' aria-current="step"' : '') + ' class="' + (k < S.i ? 'done' : k === S.i ? 'cur' : '') + '">' + (k + 1) + '</button>'; }).join('');
-    if (focusedStep != null) dots.children[focusedStep]?.focus({preventScroll:true});
-  }
+  // A step can span several stages, and a stage can recur in a later step.
+  // Resolve jumps from the scenario, never from an assumed lane-to-lane edge.
   function renderStep(animate) {
-    S.sel = null; S.fail = false;
-    clearMarks();
-    var T = thread(), lit = {}, inThread = {};
-    T.steps.forEach(function (s) { s.n.forEach(function (id) { inThread[id] = 1; }); });
-    NODES.forEach(function (n) { if (!inThread[n.id]) nodeEl[n.id].classList.add('dim'); else nodeEl[n.id].classList.add('pick'); });
-    edgeEl.forEach(function (e) { if (!(inThread[e.f] && inThread[e.t])) e.el.classList.add('dim'); });
-    for (var k = 0; k <= S.i; k++) {
-      var step = T.steps[k];
-      var order = step.n.slice().sort(function (a, b) { return byId[a].lane - byId[b].lane; });
-      var lane0 = byId[order[0]].lane;
-      order.forEach(function (id) {
-        if (k === S.i) {
-          edgeEl.forEach(function (e) {
-            if (e.t === id && lit[e.f]) { e.el.classList.add('cur'); if (animate) pulse(e, (byId[id].lane - lane0) * 520 / S.sp, 900 / S.sp); }
-          });
-          nodeEl[id].classList.add('cur');
-        }
-        lit[id] = 1;
-        nodeEl[id].classList.add('lit');
+    S.sel = null;
+    S.fail = false;
+    const { steps, id } = thread();
+    const step = steps[S.i];
+    const position = $('.tf-position');
+    if (position.dataset.scenario !== id) {
+      position.dataset.scenario = id;
+      position.replaceChildren(...steps.map((s, i) =>
+        new Option((i + 1) + ' / ' + steps.length + ' · ' + s.when, i)
+      ));
+    }
+    position.value = S.i;
+    const last = S.i === steps.length - 1;
+    NODES.forEach(n => {
+      nodeEl[n.id].className = 'tf-node k-' + n.kind;
+      nodeEl[n.id].setAttribute('aria-pressed', 'false');
+    });
+    stages.forEach((b, lane) => {
+      const visits = [];
+      const revealed = [];
+      steps.forEach((s, i) => {
+        const members = s.n.map(key => byId[key]).filter(n => n.lane === lane);
+        if (!members.length) return;
+        visits.push(i);
+        if (i <= S.i) revealed.push(...members.map(n => n.short));
       });
-    }
-    edgeEl.forEach(function (e) { if (lit[e.f] && lit[e.t] && !e.el.classList.contains('cur')) e.el.classList.add('on'); });
-    drawDots();
-    if (S.i < 0) {
-      clock.textContent = '◷ ready';
-      panel.innerHTML = '<div class="tf-k">Thread ' + T.id + ' · ' + T.steps.length + ' steps</div><h3>' + esc(T.label.replace(/^[A-E] · /, '')) + '</h3><p>The highlighted boxes are the ones this thread touches. Press <b>▶ Play</b> to follow one document from set-up to filing, or click any box to see what feeds it and what it feeds.</p>';
-    } else {
-      var st = T.steps[S.i];
-      clock.textContent = '◷ ' + st.when;
-      panel.innerHTML = '<div class="tf-k">Thread ' + T.id + ' · step ' + (S.i + 1) + ' of ' + T.steps.length + ' · ' + esc(st.when) + '</div>' +
-        '<p class="tf-say">' + esc(st.say) + '</p><div class="tf-chips">' + st.n.map(function (id) { var n = byId[id]; return '<button type="button" class="tf-chip" data-pick="' + id + '">' + esc(n.code) + ' · ' + esc(n.t) + ' →</button>'; }).join('') + '</div>';
-    }
-    $('[data-a="prev"]').disabled = S.i < 0;
-    $('[data-a="next"]').disabled = S.i >= T.steps.length - 1;
+      const active = visits.includes(S.i);
+      const next = visits.includes(S.i + 1);
+      const skipped = !visits.length;
+      const advance = (active && !last) || next;
+      b.disabled = skipped;
+      b.dataset.jump = skipped ? '' : advance ? S.i + 1 : visits[0];
+      b.dataset.state = skipped ? 'skip' : active ? 'current' : next ? 'next' : revealed.length ? 'done' : 'future';
+      if (byId[step.n[0]].lane === lane) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+      const label = skipped ? 'Not used here' : revealed.length ? revealed.join(' · ') :
+        next ? 'Tap to reveal' : steps[visits[0]].when;
+      b.querySelector('.tf-summary').textContent = label;
+      b.querySelector('.tf-state').textContent = active && !last ? '●' : next ? '+' : revealed.length ? '✓' : '';
+      const action = skipped ? '' : advance ? 'Next step' : 'Go to step ' + (visits[0] + 1);
+      b.setAttribute('aria-label', [LANES[lane].n, LANES[lane].t, label, action].join(' '));
+      if (active && animate && !reduce() && b.animate) {
+        b.animate([{ opacity: .4, transform: 'scale(.96)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+      }
+    });
+    $('[data-a="prev"]').disabled = S.i === 0;
+    const forward = $('[data-a="next"]');
+    forward.textContent = last ? 'Restart' : 'Next →';
+    forward.setAttribute('aria-label', last ? 'Restart scenario' : 'Next step');
+    panel.innerHTML = '<div class="tf-k">Scenario ' + id + ' · Step ' + (S.i + 1) + ' of ' + steps.length + ' · ' + esc(step.when) + '</div>' +
+      '<div class="tf-chips">' + step.n.map(key => {
+        const n = byId[key];
+        return '<button type="button" class="tf-chip" data-pick="' + key + '">' + esc(n.code) + ' · ' + esc(n.t) + ' →</button>';
+      }).join('') + '</div><p class="tf-say">' + esc(step.say) + '</p>';
+    layout();
   }
-  function go(i, animate) { var T = thread(); S.i = Math.max(-1, Math.min(T.steps.length - 1, i)); renderStep(animate); layout(); }
-  function stop() { S.playing = false; clearTimeout(S.t); playBtn.textContent = '▶ Play'; }
-  function tick() {
-    var T = thread();
-    if (S.i >= T.steps.length - 1) { stop(); return; }
-    go(S.i + 1, true);
-    S.t = setTimeout(tick, (3600 + 300 * T.steps[S.i].n.length) / S.sp);
+
+  function go(i, animate) {
+    S.i = Math.max(0, Math.min(thread().steps.length - 1, i));
+    renderStep(animate);
+  }
+  function stop() {
+    if (!S.playing) return;
+    S.playing = false;
+    clearTimeout(S.t);
+    playBtn.setAttribute('aria-label', 'Play');
+    playBtn.innerHTML = '▶<span>Play</span>';
   }
   function play() {
-    var T = thread();
-    if (S.i >= T.steps.length - 1) go(-1, false);
-    S.playing = true; playBtn.textContent = '⏸ Pause';
-    clearTimeout(S.t); S.t = setTimeout(tick, S.i < 0 ? 250 : 400);
+    const steps = thread().steps;
+    if (S.i === steps.length - 1) go(0, false);
+    else if (S.sel) go(S.i, false);
+    S.playing = true;
+    playBtn.setAttribute('aria-label', 'Pause');
+    playBtn.innerHTML = 'Ⅱ<span>Pause</span>';
+    function tick() {
+      go(S.i + 1, true);
+      if (S.i === steps.length - 1) stop();
+      else S.t = setTimeout(tick, (3600 + 300 * steps[S.i].n.length) / S.sp);
+    }
+    S.t = setTimeout(tick, 400);
   }
 
-  /* ---------- explore a node ---------- */
+  /* Only draw direct links. The failure simulation still follows every descendant. */
   function select(id) {
     stop();
     S.sel = id;
-    clearMarks();
-    var up = closure(id, 'up'), dn = closure(id, 'dn'), n = byId[id];
-    NODES.forEach(function (x) {
-      var el = nodeEl[x.id];
-      if (x.id === id) { el.classList.add('sel'); el.setAttribute('aria-pressed', 'true'); }
-      else if (up[x.id]) el.classList.add('up');
-      else if (dn[x.id]) el.classList.add(S.fail ? 'hit' : 'dn');
-      else el.classList.add('dim');
+    const n = byId[id];
+    const dn = closure(id, 'dn');
+    NODES.forEach(x => {
+      const el = nodeEl[x.id];
+      let mark = 'dim';
+      if (x.id === id) mark = S.fail ? 'sel fail' : 'sel';
+      else if (n.up.includes(x.id)) mark = 'up';
+      else if (S.fail && dn[x.id]) mark = 'hit';
+      else if (n.dn.includes(x.id)) mark = 'dn';
+      el.className = 'tf-node k-' + x.kind + ' ' + mark;
+      el.setAttribute('aria-pressed', String(x.id === id));
     });
-    if (S.fail) nodeEl[id].classList.add('fail');
-    edgeEl.forEach(function (e) {
-      if ((up[e.f] || e.f === id) && (up[e.t] || e.t === id)) e.el.classList.add('up');
-      else if ((dn[e.f] || e.f === id) && dn[e.t]) e.el.classList.add(S.fail ? 'fx' : 'dn');
-      else e.el.classList.add('dim');
-    });
-    var chips = function (list, cls) { return list.length ? list.map(function (x) { return '<button type="button" class="tf-chip ' + cls + '" data-pick="' + x + '">' + esc(byId[x].code) + ' · ' + esc(byId[x].t) + '</button>'; }).join('') : '<span class="tf-none">— nothing; this is where the chain ' + (cls === 'u' ? 'starts' : 'ends') + '</span>'; };
-    var dnList = Object.keys(dn);
+    const related = (keys, cls, title) =>
+      '<div class="tf-side ' + cls + '"><b>' + title + '</b><div class="tf-chips">' +
+      keys.map(key => '<button type="button" class="tf-chip ' + cls + '" data-pick="' + key + '">' +
+        esc(byId[key].code) + ' · ' + esc(byId[key].t) + '</button>').join('') +
+      '</div></div>';
+    const dnList = Object.keys(dn);
     panel.innerHTML =
-      '<div class="tf-k">' + esc(KIND[n.kind]) + (n.own ? ' · <span class="tf-ownk">★ object I own' + (n.own === 2 ? ' (scope to be confirmed)' : '') + '</span>' : '') + ' · ' + esc(n.when) + '</div>' +
-      '<h3><span class="tf-code2">' + esc(n.code) + '</span> ' + esc(n.t) + '</h3>' +
+      '<div class="tf-selection"><div class="tf-k">' + esc(KIND[n.kind]) +
+        (n.own ? ' · <span class="tf-ownk">★ object I own' + (n.own === 2 ? ' (scope to be confirmed)' : '') + '</span>' : '') +
+        ' · ' + esc(n.when) + '</div><button type="button" class="pg-btn ghost" data-a="back">↑ Back to flow</button></div>' +
+      '<div class="tf-rel">' +
+        (n.up.length ? related(n.up, 'u', 'Fed by') + arrow : '') +
+        '<h3><span class="tf-code2">' + esc(n.code) + '</span> ' + esc(n.t) + '</h3>' +
+        (n.dn.length ? arrow + related(n.dn, 'dd', 'Feeds') : '') +
+      '</div>' +
       '<div class="tf-cols"><div><b>What it does</b><p>' + esc(n.does) + '</p></div><div><b>Reads / writes</b><p class="pg-mono">' + esc(n.rw) + '</p></div><div><b>If it is missing or wrong</b><p>' + esc(n.risk) + '</p></div></div>' +
-      '<div class="tf-rel"><div><b class="u">⬅ Fed by (upstream)</b><div class="tf-chips">' + chips(n.up, 'u') + '</div></div><div><b class="dd">Feeds (downstream) ➡</b><div class="tf-chips">' + chips(n.dn, 'dd') + '</div></div></div>' +
       (S.fail ? '<p class="tf-failnote">⚡ If <b>' + esc(n.code) + '</b> fails, <b>' + dnList.length + '</b> downstream object' + (dnList.length === 1 ? '' : 's') + ' inherit the error' + (dnList.length ? ': ' + dnList.map(function (x) { return esc(byId[x].kind === 'file' ? byId[x].t : byId[x].code); }).join(' · ') : '') + '.</p>' : '') +
       '<div class="tf-act"><button type="button" class="pg-btn' + (S.fail ? '' : ' ghost') + '" data-a="fail" aria-pressed="' + S.fail + '">⚡ What breaks if this fails?</button>' +
       (n.href ? '<a class="pg-btn ghost" href="' + esc(n.href) + '">Open the detail →</a>' : '') +
       (n.lesson ? '<a class="pg-btn ghost" href="' + esc(n.lesson[0]) + '">Lesson: ' + esc(n.lesson[1]) + ' →</a>' : '') +
-      '<button type="button" class="pg-btn ghost" data-a="back">↩ Back to thread ' + S.th + '</button></div>';
+      '</div>';
     layout();
   }
 
-  /* ---------- events ---------- */
-  app.addEventListener('click', function (e) {
-    var th = e.target.closest('[data-th]');
-    if (th) { stop(); S.th = th.getAttribute('data-th'); Array.prototype.forEach.call(app.querySelectorAll('[data-th]'), function (b) { b.setAttribute('aria-pressed', b === th ? 'true' : 'false'); }); go(-1, false); play(); return; }
-    var sp = e.target.closest('[data-sp]');
-    if (sp) { S.sp = parseFloat(sp.getAttribute('data-sp')); Array.prototype.forEach.call(app.querySelectorAll('[data-sp]'), function (b) { b.setAttribute('aria-pressed', b === sp ? 'true' : 'false'); }); return; }
-    var node = e.target.closest('.tf-node');
-    if (node) { var id = node.getAttribute('data-id'); if (S.sel === id) { S.fail = false; go(S.i, false); } else { S.fail = false; select(id); readPanel(); } return; }
-    var pick = e.target.closest('[data-pick]');
-    if (pick) { S.fail = false; select(pick.getAttribute('data-pick')); if (mode === 2 || app.classList.contains('tf-compact')) readPanel(); else nodeEl[S.sel].focus({ preventScroll: true }); return; }
-    var dot = e.target.closest('.tf-dots [data-k]');
-    if (dot) { stop(); go(+dot.getAttribute('data-k'), true); return; }
-    var a = e.target.closest('[data-a]'); if (!a) return;
-    var act = a.getAttribute('data-a');
-    if (act === 'play') { S.playing ? stop() : play(); }
+  function back() {
+    const origin = S.sel;
+    go(S.i, false);
+    const target = mode === 2 ? list.querySelector('[data-origin="' + origin + '"]') :
+      mode === 1 ? nodeEl[origin] : $('.tf-stage[aria-current]');
+    const focus = target?.getClientRects().length ? target : toggles[mode];
+    focus.focus({ preventScroll: true });
+    const overview = mode === 0 ? $('.tf-guide') : mode === 1 ? $('.tf-map') : null;
+    const fits = overview && overview.clientHeight <= window.innerHeight - 76;
+    (fits ? overview : focus).scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+
+  $('.tf-route').addEventListener('change', e => {
+    stop();
+    S.th = e.target.value;
+    go(0, false);
+  });
+  $('.tf-position').addEventListener('change', e => {
+    stop();
+    go(Number(e.target.value), true);
+  });
+  $('.tf-speed').addEventListener('change', e => { S.sp = Number(e.target.value); });
+  app.addEventListener('click', e => {
+    const stage = e.target.closest('.tf-stage');
+    if (stage) {
+      stop();
+      go(Number(stage.dataset.jump), true);
+      return;
+    }
+    const pick = e.target.closest('.tf-node, [data-pick]');
+    if (pick) {
+      S.fail = false;
+      select(pick.dataset.id || pick.dataset.pick);
+      readPanel();
+      return;
+    }
+    const act = e.target.closest('[data-a]')?.dataset.a;
+    if (act === 'play') S.playing ? stop() : play();
     else if (act === 'prev') { stop(); go(S.i - 1, true); }
-    else if (act === 'next') { stop(); go(S.i + 1, true); }
-    else if (act === 'reset') { stop(); go(-1, false); }
+    else if (act === 'next') { stop(); go(S.i === thread().steps.length - 1 ? 0 : S.i + 1, true); }
+    else if (act === 'reset') { stop(); go(0, false); }
     else if (act === 'fail') {
       S.fail = !S.fail;
       select(S.sel);
       panel.querySelector('[data-a="fail"]').focus();
     }
-    else if (act === 'back') { S.fail = false; go(S.i, false); panel.focus(); }
+    else if (act === 'back') back();
   });
-  app.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sel && !app.closest('dialog')) { S.fail = false; go(S.i, false); } });
+  app.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && S.sel && !app.closest('dialog')) back();
+  });
 
-  /* ---------- boot ---------- */
-  const schedule = G.observe(options, layout, [map, ...Object.values(nodeEl)]);
-  go(-1, false);
-  /* auto-play thread A once, the first time the map scrolls into view */
-  if ('IntersectionObserver' in window && !reduce()) {
-    var io = new IntersectionObserver(function (ents) {
-      if (ents.some(function (en) { return en.isIntersecting; }) && !S.seen) { S.seen = true; io.disconnect(); if (S.i < 0 && !S.sel) play(); }
-    }, { threshold: 0.35 });
-    io.observe(map);
-  }
+  go(0, false);
   window.KitTaxFlow = { nodes: NODES, edges: EDGES, threads: THREADS, go: go, select: select, state: S };
   }
 
