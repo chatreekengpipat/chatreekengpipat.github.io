@@ -9,7 +9,7 @@
   background: var(--ui-page);
   color: var(--ui-ink);
 }
-:root[data-theme="dark"] .portfolio-home { --signal: #71a2ff; }
+:root[data-theme="dark"] .portfolio-home { --signal: var(--ui-link); --home-overlay: #050506f2; }
 @media screen and (min-width: 769px) {
   .portfolio-home .ck-header .nav-logo { font-size: min(1rem, max(14px, 1.6vw), 23px); }
   .portfolio-home .ck-header :is(.nav-links > li > a,.nav-dd-btn) {
@@ -31,7 +31,7 @@
   color: var(--ui-ink);
 }
 .portfolio-hero :is(p, ol, h1, figure) { margin: 0; }
-.portfolio-hero svg {
+.portfolio-hero svg, #arm-study svg {
   display: block;
   width: 20px;
   height: 20px;
@@ -42,8 +42,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.portfolio-hero a { text-decoration: none; color: inherit; }
-.portfolio-hero a, #arm-study button {
+.portfolio-hero a, #arm-study a { text-decoration: none; color: inherit; }
+.portfolio-hero a, #arm-study :is(a,button) {
   transition: color var(--ui-speed), background-color var(--ui-speed), border-color var(--ui-speed);
 }
 .intro-layout {
@@ -129,12 +129,58 @@
 .intro-links .cv-link svg { width: 17px; }
 .intro-links :is(.lab-link,.cv-link):is(:hover, :focus-visible) { background: var(--ui-tint); color: var(--ui-link); }
 
-/* A single WebGL surface. Registration crosses and the datum grid never
-   intercept scrolling, selection or the page's theme and reading controls. */
+/* Engineering background. Keep the inspection arm with its kinematics notes. */
+.engineering-study {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 6vw, 90px);
+  align-items: center;
+  padding-bottom: clamp(28px, 4vw, 60px);
+  margin-bottom: clamp(32px, 4vw, 56px);
+  border-bottom: 1px solid var(--ui-line);
+  color: var(--ui-ink);
+  overflow-wrap: anywhere;
+}
+.engineering-notes { max-width: 32rem; }
+.engineering-notes :is(p,h3,dl,dd), #arm-study, #arm-study p { margin: 0; }
+.engineering-notes p {
+  font: 400 clamp(1rem, 1.23vw, 1.125rem)/1.65 var(--ui-sans);
+  color: var(--ui-muted);
+  text-wrap: pretty;
+}
+.engineering-notes .engineering-label {
+  font: 550 .75rem/1.5 var(--ui-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--ui-link);
+}
+.engineering-notes h3 {
+  margin-block: .9rem 1.2rem;
+  font: 700 clamp(2.1rem, 4vw, 3.75rem)/1.06 var(--ui-sans);
+  letter-spacing: -.05em;
+}
+.engineering-notes em { font-style: normal; color: var(--ui-link); display: block; }
+.engineering-notes dl {
+  margin-top: clamp(20px, 2.5vw, 36px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.engineering-notes dl div { flex: 1 1 5em; border-top: 1px solid var(--ui-edge); padding-top: 12px; }
+.engineering-notes dt { font: 500 .8125rem/1.4 var(--ui-mono); color: var(--ui-muted); }
+.engineering-notes dd { margin-top: 3px; font: 650 clamp(1.6rem, 2.6vw, 2rem)/1.2 var(--ui-sans); }
+.engineering-notes dd span { font: 500 .875rem/1.4 var(--ui-mono); color: var(--ui-link); }
+@media (max-width: 800px) {
+  .engineering-study { grid-template-columns: minmax(0, 1fr); }
+  .engineering-notes { justify-self: center; }
+  .engineering-notes h3 { margin-block: .6rem .9rem; font-size: clamp(1.6rem, 6.6vw, 2.1rem); }
+  .engineering-notes em { display: inline; }
+}
+
 #arm-study {
   --grid: #7399c2;
   position: relative;
-  width: min(100%, max(505px, 65svh));
+  width: min(100%, 580px);
   justify-self: center;
   container-type: inline-size;
   min-width: 0;
@@ -187,7 +233,7 @@
   mask-image: radial-gradient(ellipse, #000 16%, transparent 72%);
 }
 .drawing::before { background: #bbd6fa; opacity: .42; }
-[data-theme="dark"] .drawing::before { background: #1a427c; opacity: .62; }
+[data-theme="dark"] .drawing::before { background: #39728b; opacity: .38; }
 .drawing::after {
   background-image: linear-gradient(var(--grid) 1px,transparent 1px), linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size: 6cqi 6cqi;
@@ -362,10 +408,10 @@
   #time { appearance: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-hero :is(a,button) { transition: none; }
+  .portfolio-hero :is(a,button), #arm-study :is(a,button) { transition: none; }
 }
 @media print {
-  .portfolio-hero #arm-study, .portfolio-hero .work-index { display: none; }
+  .engineering-study, .portfolio-hero .work-index { display: none; }
   .portfolio-home .portfolio-hero { padding: 0; }
   .portfolio-hero .intro-layout { display: block; padding: 0; }
 }
@@ -675,7 +721,7 @@
     border: 0;
     margin: 0;
     padding: calc(68px + var(--ui-top)) 10px max(18px,env(safe-area-inset-bottom));
-    background: #06101ef2;
+    background: var(--home-overlay,#06101ef2);
     animation: none !important;
     transform: none !important;
   }

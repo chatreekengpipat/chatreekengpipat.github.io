@@ -263,6 +263,7 @@
    fanned out behind it and darker the further back they sit. --dk-fan (1 = full
    fan, 0 = closed) is written by fx-depth.js so the fan never reaches the edge
    of the window. */
+[data-theme="dark"] .portrait-deck { --deck-shade: #050506; }
 .portrait-deck.deck-ready { perspective: 1400px; }
 .portrait-deck.deck-ready .deck-card {
   --dk-x: -7.5%; --dk-y: -4%; --dk-z: -130px; --dk-ry: 9deg; --dk-rz: -4deg;
@@ -275,7 +276,7 @@
   content: "";
   position: absolute; inset: 0;
   z-index: 2;
-  background: #0b1525;
+  background: var(--deck-shade, #0b1525);
   opacity: .58;
   pointer-events: none;
   transition: opacity .7s ease;
@@ -448,7 +449,7 @@
   perspective: 950px;
   isolation: isolate;
 }
-[data-theme="dark"] .ck-bearing { --line:#6baeff; --accent:#377eff; }
+[data-theme="dark"] .ck-bearing { --line:#caf0ff; --accent:#92dcff; }
 .ck-bearing *, .ck-bearing::after, .ck-bearing::before { position: absolute; border-radius: 50%; box-sizing: border-box; pointer-events:none; }
 .ck-bearing::before {
   content:"";
@@ -556,4 +557,67 @@
     pointer-events:none;
     animation:ck-index-line .98s cubic-bezier(.22,.64,.24,1) both;
   }
+}
+
+/* A single static circuit board under the page. Only the small trails move. */
+.ck-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+  user-select: none;
+}
+.ck-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ck-field > span {
+  position: absolute;
+  height: 2px;
+  opacity: 0;
+  transform-origin: right center;
+  margin-top: -1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.ck-field > span::before, .ck-field > span::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 50% -50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ck-field > span::after {
+  width: 24px;
+  height: 24px;
+  background: radial-gradient(closest-side, currentColor, transparent);
+  opacity: .6;
+}
+:root[data-theme="dark"] .ck-field > span {
+  box-shadow: 0 0 7px -1px currentColor;
+}
+:root[data-theme="dark"] .ck-field > span::before { background: white; }
+.ck-field-toggle.kd-a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  appearance: none;
+  width: 100%;
+  background: none;
+  border: 0;
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ck-field-toggle.kd-a[aria-pressed=true]::after { content: '✓'; margin-left: auto; }
+.ck-field-toggle[hidden], .ck-focus-mode .ck-field { display: none !important; }
+@media print, (prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more) {
+  .ck-field, .ck-field-toggle { display: none !important; }
 }

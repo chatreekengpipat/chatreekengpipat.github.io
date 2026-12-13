@@ -87,11 +87,11 @@
     var cs = getComputedStyle(el);
     function v(name, fb) { return parseColor(cs.getPropertyValue(name), fb); }
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    var bg = v('--surface', dark ? [0.067,0.122,0.2] : [1,0.996,0.98]);
+    var bg = v('--surface', dark ? [0.063,0.067,0.075] : [1,0.996,0.98]);
     var pal = {
       dark: dark,
       bg: bg,
-      accent: v('--accent-fill', [0.09,0.24,0.41]),
+      accent: v('--accent-fill', dark ? [0.573,0.863,1] : [0.09,0.24,0.41]),
       accentSoft: v('--accent-soft', [0.2,0.36,0.53]),
       gold: v('--gold', [0.77,0.67,0.44]),
       ink: v('--text-strong', [0.04,0.08,0.15]),
@@ -103,12 +103,12 @@
     };
     /* material tones derived from tokens: steel = pale blue-grey metal,
        brass = the gold token, navy = the accent fill */
-    pal.steel = dark ? mix(pal.surface2, [0.75,0.82,0.9], 0.38) : mix(pal.surface2, [1,1,1], 0.25);
+    pal.steel = dark ? mix(pal.surface2, [0.78,0.84,0.87], 0.38) : mix(pal.surface2, [1,1,1], 0.25);
     pal.steelDark = dark ? mix(pal.surface2, [0,0,0], 0.1) : mix(pal.surface2, pal.accent, 0.22);
     pal.navy = dark ? mix(pal.accent, [1,1,1], 0.12) : pal.accent;
     pal.brass = dark ? mix(pal.gold, [0,0,0], 0.12) : mix(pal.gold, [1,1,1], 0.08);
     pal.paper = dark ? mix(bg, [1,1,1], 0.82) : [1,0.995,0.97];
-    pal.signal = dark ? [0.22, 0.85, 1] : [0.02, 0.37, 0.97];
+    pal.signal = dark ? mix(pal.accent, [1,1,1], 0.34) : [0.02, 0.37, 0.97];
     pal.edge = dark ? mix(pal.ink, bg, 0.42) : mix(pal.ink, bg, 0.18);
     pal.grid = dark ? mix(bg, pal.border, 0.55) : mix(bg, pal.border, 0.6);
     return pal;

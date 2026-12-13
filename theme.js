@@ -15,7 +15,7 @@
       meta.name = 'theme-color';
       document.head.appendChild(meta);
     }
-    if (meta) meta.content = theme === 'dark' ? '#080d14' : '#f3f6fa';
+    if (meta) meta.content = theme === 'dark' ? '#050506' : '#f3f6fa';
     if (button) {
       const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
       button.setAttribute('aria-label', label);

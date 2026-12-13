@@ -1,8 +1,8 @@
 /* ============================================================================
    ★ DEPTH THEME ★  fx-depth.js  (pairs with fx-depth.css)
 
-   The moving half of the depth layer. It only ever adds classes, attributes
-   and a few custom properties; all drawing is in fx-depth.css.
+   The moving half of the depth layer. The circuit backdrop uses a static
+   painting and composited light trails, with no persistent drawing loop.
 
      distribute()  finds prose blocks and marks them .tdist (Thai Distributed)
      stage()       tags blocks for the 3D scroll entrance ([data-d3])
@@ -766,10 +766,220 @@
     mqPlain.addEventListener?.('change',function(){if (reduced()) stop();});
   }
 
+  /* The tracks and distant lights are painted once at each size. Packets run
+     along the straight sections on the compositor, then leave no idle loop. */
+  function signalField() {
+    const field = d.createElement('div');
+    field.className = 'ck-field';
+    field.setAttribute('aria-hidden', 'true');
+    const sky = d.createElement('canvas');
+    const ctx = sky.getContext('2d');
+    if (!ctx) return;
+    field.append(sky);
+    const compact = media('(max-width: 720px)');
+    const subdued = media('print, (forced-colors: active), (prefers-contrast: more)');
+    const key = 'ck:field-paused';
+    let paused = false;
+    try {
+      if (localStorage.getItem('fx') === 'off') return;
+      paused = localStorage.getItem(key) === '1';
+    } catch {}
+    let width = 0, height = 0, packets = [], last = -5000, toggle;
+    function paint() {
+      width = field.clientWidth;
+      height = field.clientHeight;
+      if (!width || !height) return;
+      const ratio = Math.min(w.devicePixelRatio || 1, 1.5, Math.sqrt(3000000/(width*height)));
+      sky.width = Math.round(width*ratio);
+      sky.height = Math.round(height*ratio);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      field.replaceChildren(sky);
+      packets = [];
+      let seed = 55476;
+      const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const dark = root.dataset.theme === 'dark';
+      const blue = dark ? '#92dcff' : '#1752d0';
+      const cyan = dark ? '#d1f5ff' : '#0086c4';
+      const gold = dark ? '#f7fbff' : '#ad6c24';
+      const mobile = compact.matches;
+      const arc = (x,y,r) => {
+        ctx.beginPath();
+        ctx.arc(x,y,r,0,Math.PI*2);
+      };
+      const glow = (x,y,r,color,alpha) => {
+        const gradient = ctx.createRadialGradient(x,y,0,x,y,r);
+        gradient.addColorStop(0,color);
+        gradient.addColorStop(1,color+'00');
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = gradient;
+        ctx.fillRect(x-r,y-r,2*r,2*r);
+      };
+      // Offset pools of light create separation without covering the text.
+      const span = Math.min(width * .52, height * .84);
+      glow(width, height*.32, span, blue, dark ? .058 : .10);
+      glow(0, height*.88, span*.75, cyan, dark ? .034 : .07);
+      const count = Math.min(350, Math.round(width*height/5200));
+      for (let i=0;i<count;i++) {
+        const x = random()*width, y = random()*height;
+        const z = random()**3;
+        const color = i%19 === 0 ? gold : i%5 === 0 ? cyan : blue;
+        const edge = Math.abs(2*x/width-1);
+        const a = Math.min(1,(.15+z*.7) * (.2+edge**3*1.58)) * (mobile ? .64 : 1);
+        if (z>.5) glow(x,y,(6+edge*4)*z,color,a*.63);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = dark && edge>.85 && z>.65 ? '#d3eeff' : color;
+        arc(x,y,.58+z*1.15);
+        ctx.fill();
+      }
+      // A pair of staggered data buses. Fade each track into the reading
+      // area and aim the opposite banks at different vanishing points.
+      const reach = Math.min(width*.38,670);
+      const groups = mobile ? 2 : 3;
+      for (const side of [-1,1]) {
+        const origin = side < 0 ? 0 : width;
+        const zoom = Math.min(1,width/920);
+        for (let g=0;g<groups;g++) {
+          const top = side < 0 ? [.21,.85,.52][g] : [.36,.69,.9][g];
+          const slope = side < 0 ? [.44,-.56,-.25][g] : [-.46,-.38,-.63][g];
+          const gap = (mobile ? 9 : 13) * (g===2 ? .77:1);
+          const base = height*top;
+          const length = reach * (g===2 ? .6:1);
+          const n = mobile ? 3 : 5;
+          for (let i=0;i<n;i++) {
+            const color = i===1 ? cyan : blue;
+            const y = base + (i-n/2)*gap;
+            const run = length*.54 + (i-(n-1)/2)*Math.sign(slope)*gap*.7;
+            const bend = run+gap*1.25;
+            const term = Math.max(length*(.79+random()*.18),bend+gap+5);
+            const knot = y+run*slope;
+            const end = knot + slope*gap*1.25;
+            const x = u => origin - side*u;
+            const fading = ctx.createLinearGradient(origin,y,x(length),y);
+            fading.addColorStop(0,color);
+            // Faster falloff on the left keeps headings clear of the traces.
+            fading.addColorStop(.16,color+(side<0 ? '49' : '60'));
+            fading.addColorStop(.39,color+(side<0 ? '16' : '32'));
+            fading.addColorStop(.75,color+(side<0 ? '09' : '18'));
+            fading.addColorStop(1,color+'00');
+            ctx.strokeStyle = fading;
+            ctx.lineWidth = i===1 ? 1.2 : .85;
+            ctx.globalAlpha = (mobile ? .21:.34) * (dark?1:.84);
+            ctx.beginPath();
+            ctx.moveTo(x(0),y);
+            ctx.lineTo(x(run),knot);
+            ctx.lineTo(x(bend),knot);
+            ctx.lineTo(x(bend+gap),end);
+            ctx.lineTo(x(term),end);
+            ctx.stroke();
+            if (i%2===0) {
+              const pad = run*(.27+random()*.43);
+              arc(x(pad),y+slope*pad,2.5);
+              ctx.stroke();
+              arc(x(term),end,2);
+              ctx.stroke();
+            }
+            if (i!==1 && !(i===n-1 && g!==2)) continue;
+            const beam = d.createElement('span');
+            const trail = Math.max(24,Math.min(145,run*.62));
+            const angle = Math.atan2(-slope,side);
+            beam.style.cssText = 'left:'+(x(run)-trail)+'px;top:'+knot+'px;width:'+trail+
+              'px;color:'+color+';rotate:'+angle+'rad;';
+            field.append(beam);
+            packets.push({beam,side,run,slope,opacity:(dark ? .9:.74)*(.42+.58*zoom)});
+          }
+        }
+      }
+    }
+
+    function burst(side,initial) {
+      const now = performance.now();
+      if ((!initial && now-last < 2600) || !field.isConnected || d.hidden || paused || !field.animate ||
+          d.body.classList.contains('ck-focus-mode') || d.querySelector('dialog[open]')) return;
+      last = now;
+      let index = 0;
+      for (const p of packets) {
+        if (side && side !== p.side) continue;
+        if (p.beam.getAnimations().length) continue;
+        const travel = p.run*1.36;
+        p.beam.animate([
+          {translate:'0 0', transform:'scaleX(.12)', opacity:0},
+          {opacity:p.opacity*.13,offset:.34},
+          {opacity:p.opacity*.36,offset:.5},
+          {opacity:p.opacity,offset:.7},
+          {translate:p.side*travel+'px '+(-p.slope*travel)+'px',transform:'scaleX(1)',opacity:0}
+        ],{duration:1400 + index%3*240,delay:(index*433)%2200,easing:'cubic-bezier(.42,.06,.7,.52)'});
+        index++;
+      }
+    }
+    function sync() {
+      const allow = !subdued.matches && !mqReduce.matches;
+      if (toggle) {
+        toggle.hidden = !allow;
+        toggle.setAttribute('aria-pressed',String(paused));
+      }
+      const enabled = allow && !paused;
+      if (!enabled) {
+        field.remove();
+        packets = [];
+        sky.width = sky.height = 1;
+      } else if (!field.isConnected) {
+        d.body.append(field);
+        paint();
+        burst(0,true);
+      }
+    }
+    // The main page tools and Lab drawer may arrive from asynchronous scripts.
+    function controls() {
+      if (toggle) return;
+      const panel = d.querySelector('#ck-page-tools, .kd .kd-b');
+      if (!panel) return;
+      const lab = panel.classList.contains('kd-b');
+      toggle = d.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'ck-field-toggle '+(lab?'kd-a':'ck-tool');
+      toggle.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 8v8M15 8v8"/></svg>';
+      toggle.append(lab ? 'หยุดพื้นหลังเคลื่อนไหว' : 'Pause background');
+      toggle.addEventListener('click',()=>{
+        paused = !paused;
+        try { if (paused) localStorage.setItem(key,'1'); else localStorage.removeItem(key); } catch {}
+        sync();
+      });
+      if (lab) panel.prepend(toggle);
+      else panel.append(toggle);
+      sync();
+    }
+    sync();
+    controls();
+    if (!toggle && !d.body.hasAttribute('data-field-only')) w.addEventListener('load',controls,{once:true});
+    mqReduce.addEventListener?.('change',sync);
+    subdued.addEventListener?.('change',sync);
+    if (w.ResizeObserver) new ResizeObserver(()=>{
+      if (field.isConnected && (width!==field.clientWidth || height!==field.clientHeight)) paint();
+    }).observe(field);
+    if (w.MutationObserver) new MutationObserver(()=>{
+      if (field.isConnected) {
+        paint();
+        burst(0,true);
+      }
+    }).observe(root,{attributes:true,attributeFilter:['data-theme']});
+    d.addEventListener('visibilitychange',()=>{
+      if (d.hidden) for (const a of field.getAnimations?.({subtree:true}) || []) a.cancel();
+    });
+    const point = e => {
+      if (e.isPrimary && !e.buttons && e.pointerType==='mouse' &&
+          (e.clientX<width*.29 || e.clientX>width*.71)) burst(e.clientX<width*.5?-1:1);
+    };
+    w.addEventListener('pointermove',point,{passive:true});
+    w.addEventListener('pointerdown',e=>burst(e.clientX<width*.5?-1:1),{passive:true});
+    w.addEventListener('scroll',()=>burst(0),{passive:true});
+  }
+
   /* ==========================================================================
      boot
      ========================================================================== */
   function boot() {
+    try { signalField(); } catch (e) { /* Keep the structural enhancements available. */ }
+    if (d.body.hasAttribute('data-field-only')) return;
     root.classList.add('d3');
     try { distribute(); } catch (e) {}
     try { watchOpen(); } catch (e) {}

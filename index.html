@@ -58,18 +58,21 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-<link rel="stylesheet" href="styles.css?v=23">
-<script src="theme.js?v=21"></script>
+<link rel="stylesheet" href="styles.css?v=24">
+<script src="theme.js?v=22"></script>
 <script src="animation.js?v=11" defer></script>
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="fx-depth.css?v=2">
-<link rel="stylesheet" href="system.css?v=2" media="screen">
+<link rel="stylesheet" href="fx-depth.css?v=4">
+<link rel="stylesheet" href="system.css?v=3" media="screen">
 <link rel="stylesheet" href="graph.css?v=1">
-<link rel="stylesheet" href="portfolio.css?v=2">
-<link rel="stylesheet" href="prototypes/robotics/orbit.css?v=1">
+<link rel="stylesheet" href="portfolio.css?v=4">
+<link rel="stylesheet" href="finance.css?v=2">
+<link rel="stylesheet" href="prototypes/robotics/orbit.css?v=2">
 <script src="graph.js?v=1" defer></script>
+<script src="ledger-scene.js?v=2" defer></script>
+<script src="finance.js?v=1" defer></script>
 </head>
 <body class="portfolio-home">
 <a class="skip" href="#main-content">Skip to main content</a>
@@ -99,7 +102,7 @@
           <a href="#about">About me</a>
           <a href="#career">Career timeline</a>
           <a href="#featured-award">Award</a>
-          <a href="#academic">Engineering projects</a>
+          <a href="#academic">Engineering background</a>
           <a href="#sap-tax">SAP FI/CO work</a>
           <a href="#projects">Cloud ERP projects</a>
           <a href="#methodology">Implementation method</a>
@@ -200,43 +203,55 @@
         </a>
       </div>
     </div>
-
-    <figure id="arm-study" data-playback="orbit">
+    <figure class="fi-demo" aria-labelledby="fi-title">
       <figcaption>
-        <span class="drawing-name">Inspection arm</span>
-        <a href="prototypes/robotics/index.html" aria-label="Open the interactive four-axis arm study">
-          <span>Open study</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-        </a>
+        <span id="fi-title">SAP FI/CO · Currency logic</span>
+        <a href="lesson-three-currencies.html">Lesson 09 ↗</a>
       </figcaption>
-      <div class="drawing">
-        <div class="art" id="techCanvas" aria-hidden="true">
-          <img id="still" src="prototypes/robotics/rest.webp"
-            srcset="prototypes/robotics/rest-768.webp 768w, prototypes/robotics/rest.webp 1152w"
-            sizes="(max-width: 510px) min(90vw, max(268px, 37svh)), (max-width: 800px) min(90vw, 500px), min(650px, 45vw)"
-            width="1152" height="960" alt="" fetchpriority="high" decoding="async">
+      <div class="fi-stage">
+        <div class="fi-model" hidden>
+          <canvas aria-hidden="true"></canvas>
+          <div class="fi-rotate" role="slider" aria-label="Rotate the three currency layers" tabindex="0"
+            aria-valuemin="0" aria-valuemax="360" aria-valuenow="36" aria-valuetext="36 degrees"></div>
+          <div class="fi-hint" aria-hidden="true">↔ Drag to rotate</div>
+          <button type="button" class="fi-motion" aria-label="Pause data flow" title="Pause data flow" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg>
+          </button>
+        </div>
+        <div class="fi-ledger" role="group" aria-label="Choose a currency layer">
+          <button class="fi-layer" type="button" aria-pressed="false" disabled>
+            <span class="fi-key">LC1 · Company</span>
+            <strong><span>347,190.00</span> <small>THB</small></strong>
+            <span class="fi-field">ACDOCA-HSL</span>
+          </button>
+          <button class="fi-layer" type="button" aria-pressed="true" disabled>
+            <span class="fi-key">LC2 · Group</span>
+            <strong><span>9,506.98</span> <small>USD</small></strong>
+            <span class="fi-field">ACDOCA-KSL</span>
+          </button>
+          <button class="fi-layer" type="button" aria-pressed="false" disabled>
+            <span class="fi-key">LC3 · Tax</span>
+            <strong><span>9,511.05</span> <small>USD</small></strong>
+            <span class="fi-field">ACDOCA-OSL</span>
+          </button>
         </div>
       </div>
-      <div class="controls" hidden>
-        <button id="play" type="button">
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path class="start" d="M4 3Q4 2 5 2.4L17 9.4q1 .6 0 1.2L5 17.6Q4 18 4 17Z"/>
-            <path class="stop" d="M4 3h4v14H4zm8 0h4v14h-4z"/>
-          </svg>
-          <span>Run cycle</span>
-        </button>
-        <div class="timeline">
-          <input id="time" aria-label="Arm position in the eight-second inspection cycle" type="range" min="0" max="8" step="0.1" value="0" aria-valuetext="At rest, 0 seconds">
-          <span id="phase" class="arm-status"></span>
-          <span id="clock" aria-hidden="true">0.0 / 8.0 s</span>
+      <div class="fi-sample" hidden>
+        <div class="fi-toolbar">
+          <span>Sample rates · <b id="fi-type">LC2 / GRP</b></span>
+          <button class="fi-trace" type="button" aria-haspopup="dialog">Trace posting <span aria-hidden="true">→</span></button>
         </div>
-        <button id="reset" type="button" title="Reset inspection arm">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg>
-          <span>Reset</span>
-        </button>
-        <p role="status" id="feedback"></p>
+        <div class="fi-formula">
+          <label>Invoice EUR<input inputmode="decimal" value="8150.00" maxlength="10" autocomplete="off"></label>
+          <span aria-hidden="true">×</span>
+          <label>THB / EUR<input inputmode="decimal" value="42.4606" maxlength="8" autocomplete="off"></label>
+          <span aria-hidden="true">÷</span>
+          <label>THB / USD<input inputmode="decimal" value="36.40" maxlength="8" autocomplete="off"></label>
+          <button class="fi-reset" type="button" aria-label="Reset sample and view" title="Reset sample and view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8 8 0 1 1 .5 6"/></svg></button>
+        </div>
+        <p class="fi-message" role="status"></p>
       </div>
-      <p class="arm-status">An original study inspired by my mechanical engineering background. The four-axis arm lowers a level gripper to 8 mm above the mark, closes the jaws and returns.</p>
+      <noscript>Sample invoice · EUR 8,150.00</noscript>
     </figure>
   </div>
 
@@ -614,12 +629,62 @@
   </div>
 </section>
 
-<!-- 🎓 ACADEMIC FOUNDATION (Senior Project AI) -->
+<!-- ENGINEERING BACKGROUND -->
 <section id="academic" style="background: var(--surface-2);">
   <div class="section-header">
     <span class="section-num">01 · Background</span>
-    <h2 class="section-title">Academic <em>foundation</em></h2>
-    <span class="section-subtitle">★ Senior Project · Deep Learning · Python · 2022</span>
+    <h2 class="section-title">Engineering <em>background</em></h2>
+    <span class="section-subtitle">Mechanical engineering · Chulalongkorn University</span>
+  </div>
+
+  <div class="engineering-study">
+    <div class="engineering-notes">
+      <p class="engineering-label">Interactive study · Kinematics</p>
+      <h3>Four axes, <em>one level grip.</em></h3>
+      <p>The wrist offsets the combined rotation of the shoulder and elbow. Open the study to track all four joint angles.</p>
+      <dl>
+        <div><dt>Cycle</dt><dd>8 <span>s</span></dd></div>
+        <div><dt>Clearance</dt><dd>8 <span>mm</span></dd></div>
+        <div><dt>Min. gap</dt><dd>24 <span>mm</span></dd></div>
+      </dl>
+    </div>
+    <figure id="arm-study" data-playback="orbit">
+      <figcaption>
+        <span class="drawing-name">Inspection arm</span>
+        <a href="prototypes/robotics/index.html" aria-label="Open the interactive four-axis arm study">
+          <span>Open study</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      </figcaption>
+      <div class="drawing">
+        <div class="art" id="techCanvas" aria-hidden="true">
+          <img id="still" src="prototypes/robotics/rest.webp"
+            srcset="prototypes/robotics/rest-768.webp 768w, prototypes/robotics/rest.webp 1152w"
+            sizes="(max-width: 510px) min(90vw, max(268px, 37svh)), (max-width: 800px) min(90vw, 500px), min(580px, 45vw)"
+            width="1152" height="960" alt="" loading="lazy" decoding="async">
+        </div>
+      </div>
+      <div class="controls" hidden>
+        <button id="play" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path class="start" d="M4 3Q4 2 5 2.4L17 9.4q1 .6 0 1.2L5 17.6Q4 18 4 17Z"/>
+            <path class="stop" d="M4 3h4v14H4zm8 0h4v14h-4z"/>
+          </svg>
+          <span>Run cycle</span>
+        </button>
+        <div class="timeline">
+          <input id="time" aria-label="Arm position in the eight-second inspection cycle" type="range" min="0" max="8" step="0.1" value="0" aria-valuetext="At rest, 0 seconds">
+          <span id="phase" class="arm-status"></span>
+          <span id="clock" aria-hidden="true">0.0 / 8.0 s</span>
+        </div>
+        <button id="reset" type="button" title="Reset inspection arm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg>
+          <span>Reset</span>
+        </button>
+        <p role="status" id="feedback"></p>
+      </div>
+      <p class="arm-status">The four-axis arm lowers a level gripper to 8 mm above the mark, closes the jaws and returns.</p>
+    </figure>
   </div>
 
   <style id="acad-intro-style">
@@ -863,8 +928,8 @@
     --c-shadow:0 22px 50px -28px rgba(16,12,13,.28);--c-shadow2:0 12px 26px -10px rgba(16,12,13,.30);
   }
   [data-theme="dark"] .pg-band{
-    --c-amb:#e2ca8d;--c-grn:#67b7a2;--c-red:#ff8a80;--c-vio:#a89bc6;--c-sky:#76b2c7;--c-pink:#c98ea4;--c-slate:#a8b8ca;--c-on:#0b1525;--c-glow:#e2ca8d;--rgb-glow:226,202,141;
-    --rgb-acc:167,197,232;--rgb-grn:103,183,162;--rgb-amb:226,202,141;--rgb-red:255,138,128;--rgb-hi:242,241,232;
+    --c-amb:#e2ca8d;--c-grn:#67b7a2;--c-red:#ff8a80;--c-vio:#a89bc6;--c-sky:#76b2c7;--c-pink:#c98ea4;--c-slate:#a8b8ca;--c-on:var(--ui-on-action);--c-glow:var(--ui-link);--rgb-glow:var(--ui-link-rgb);
+    --rgb-acc:var(--ui-link-rgb);--rgb-grn:103,183,162;--rgb-amb:226,202,141;--rgb-red:255,138,128;--rgb-hi:242,241,232;
     --c-shadow:0 30px 70px -20px rgba(0,0,0,.45);--c-shadow2:0 14px 30px rgba(0,0,0,.6);
   }
   /* theme switches glide instead of snapping */
@@ -1967,6 +2032,39 @@
 
 </main>
 
+<dialog id="fi-posting" data-d3-off data-tdist="off" aria-labelledby="fi-heading">
+  <div class="fi-sheet">
+    <div class="fi-toolbar"><span>SAP FI/CO · Sample posting</span><button type="button" aria-label="Close posting trace" autofocus>×</button></div>
+    <h2 id="fi-heading">One invoice, three currencies</h2>
+    <h3>01 · Configure the rates</h3>
+    <p>In this example, company code TH01 uses THB for its books and USD for group and tax reporting. Each currency uses its own rate type. The lookup in <code>TCURR</code> uses the type, currency pair and effective date.</p>
+    <details class="fi-logic">
+      <summary>View conversion logic</summary>
+      <p>Illustrative pseudocode for this setup</p>
+      <pre><code>for layer in [LC1, LC2, LC3]:
+  rate(pair) = lookup(TCURR,
+    layer.type, pair, date)
+  thb = line.EUR × rate("EUR→THB")
+  if layer.currency == "USD":
+    value = thb ÷ rate("USD→THB")
+  else:
+    value = thb
+  ACDOCA[layer.field] = round(value, 2)</code></pre>
+    </details>
+    <h3>02 · Convert each line</h3>
+    <p>Start from the original EUR amount every time. The two USD amounts use separate cross rates through THB. Round once, after conversion.</p>
+    <div class="fi-rules"></div>
+    <h3>03 · Check the journal</h3>
+    <p>For this simplified invoice, the expense debit must equal the supplier credit in each currency. These are the sample field assignments in <code>ACDOCA</code>.</p>
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Debit</th><th scope="col">Credit</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <a href="lesson-three-currencies.html">Explore currency configuration in lesson 09 →</a>
+  </div>
+</dialog>
+
+
 <!-- FOOTER -->
 <footer>
   <p>© 2026 Chatree Kengpipat · SAP FI/CO &amp; ERP Implementation Consultant · Business Architecture Analyst</p>
@@ -1980,7 +2078,7 @@
 <script src="navigation.js?v=1" defer></script>
 <script src="search.js?v=16" defer></script>
 <script src="prototypes/robotics/kinematics.js" defer></script>
-<script src="prototypes/robotics/study.js?v=3" defer></script>
-<script src="fx-depth.js?v=3" defer></script>
+<script src="prototypes/robotics/study.js?v=4" defer></script>
+<script src="fx-depth.js?v=5" defer></script>
 </body>
 </html>

@@ -277,7 +277,7 @@
     const p = arm.pose(position);
     const orbiting = easeCamera(now);
     if (!running && !orbiting && quality) sizeCanvas();
-    renderer.draw(p,(!running && !orbiting) || quality === 0,bearing);
+    renderer.draw(p,(!running && !orbiting) || quality === 0,bearing,document.documentElement.dataset.theme === 'dark');
     draws++;
     if (!art.classList.contains('live')) art.classList.add('live');
     if (position !== displayedPosition) readings(p);
@@ -350,7 +350,7 @@
       modules ||= Promise.all([
         window.SAPGeometry || load('../../sap-geometry.js?v=1'),
         load('assembly.js'),
-        load('renderer.js?v=2')
+        load('renderer.js?v=3')
       ]);
       await modules;
       setup();
@@ -455,6 +455,7 @@
   listen(reduce,'change',policy);
   listen(plain,'change',policy);
   listen(compact,'change',resumeVisible);
+  listen(document,'ck:themechange',schedule);
   listen(document,'visibilitychange',resumeVisible);
   listen(window,'pagehide',e => {
     if (!e.persisted) dispose();

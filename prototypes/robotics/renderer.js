@@ -6,6 +6,7 @@
     attribute vec3 position, normal;
     attribute vec4 material;
     uniform mat4 vp, model;
+    uniform float dark;
     varying vec3 world, direction;
     varying vec4 finish;
     void main() {
@@ -13,6 +14,10 @@
       world = p.xyz;
       direction = mat3(model) * normal;
       finish = material;
+      // Tint only the saturated blue enamel, preserving metals and emissive LEDs.
+      if (material.b - material.r > .6 && material.a < 1.) {
+        finish.rgb = mix(material.rgb, vec3(.44,.815,1.), dark);
+      }
       gl_Position = vp * p;
     }`;
   const solidFragment = `
@@ -153,7 +158,7 @@
       floor=program(groundVertex,groundFragment,['position'],['fixture','wrist','detail']);
       const {yaw,radius}=arm.target;
       gl.uniform2f(floor.fixture,radius*Math.cos(yaw),-radius*Math.sin(yaw));
-      solid=program(solidVertex,solidFragment,['position','normal','material'],['eye','model','joint','tool']);
+      solid=program(solidVertex,solidFragment,['position','normal','material'],['eye','model','joint','tool','dark']);
       gl.uniform3fv(solid.eye,view.eye);
       const shape=arm.build(S,gl.drawingBufferWidth);
       ranges=Object.entries(shape.ranges);
@@ -172,7 +177,7 @@
       throw error;
     }
 
-    function draw(pose, detail = true, degrees = 0) {
+    function draw(pose, detail = true, degrees = 0, dark = false) {
       const moved = bearing !== degrees;
       if (moved) {
         bearing = degrees;
@@ -191,6 +196,7 @@
       gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
       gl.useProgram(solid.program);
+      gl.uniform1f(solid.dark, dark ? 1 : 0);
       if (moved) {
         gl.uniformMatrix4fv(solid.vp,false,view.vp);
         gl.uniform3fv(solid.eye,view.eye);
