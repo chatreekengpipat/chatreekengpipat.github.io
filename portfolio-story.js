@@ -24,10 +24,17 @@
       example.style.setProperty('--visible', 100 * visible / full + '%');
       example.style.setProperty('--reported', 100 * total / full + '%');
       example.classList.toggle('balanced', visible === total);
-      example.querySelector('.case-result').textContent = visible !== total
-        ? name + ' · The total is ' + format(total - visible) + ' OMR too high. It includes the hidden line.'
-        : name + ' · Both amounts are ' + format(visible) + ' OMR. ' +
-          (corrected ? 'The total follows the filter.' : 'Select one centre to expose the error.');
+      let result;
+      if (centre === 'all') {
+        result = 'Both centres are visible. Select a single centre to check whether the total follows the filter.';
+      } else if (corrected) {
+        result = name + ' is the only centre in the total. Both amounts match at ' + format(visible) + ' OMR.';
+      } else {
+        const hidden = centre === 'A' ? 'B' : 'A';
+        result = 'The report includes ' + format(total - visible) + ' OMR from Centre ' + hidden +
+          ' even though only ' + name + ' is visible.';
+      }
+      example.querySelector('.case-result').textContent = result;
       retest.textContent = corrected ? 'Show original' : 'Apply the fix';
     }
 
