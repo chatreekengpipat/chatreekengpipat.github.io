@@ -8,11 +8,15 @@
   --fi-blue: #1c57c8;
   --fi-green: #007367;
   --fi-gold: #8e5402;
+  --fi-error: #b42318;
+  --fi-on-error: #fff;
 }
 [data-theme="dark"] .fi-demo {
   --fi-blue: var(--ui-link);
   --fi-green: #52e4cb;
   --fi-gold: #ffca6b;
+  --fi-error: #ff9c8f;
+  --fi-on-error: #2a0b06;
 }
 .fi-demo [hidden], .fi-message:empty { display: none !important; }
 .fi-demo button, #fi-posting button {
@@ -179,9 +183,117 @@
   box-sizing: border-box;
 }
 .fi-formula input:hover { border-color: var(--ui-link); }
-.fi-formula input[aria-invalid="true"] { border-color: var(--fi-gold); }
+.fi-formula input:focus-visible { outline: 2px solid var(--ui-link); outline-offset: 1px; }
+.fi-formula input[aria-invalid="true"] {
+  border-color: var(--fi-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--fi-error) 16%,transparent);
+  animation: fi-nudge .3s ease-out;
+}
+.fi-formula input[aria-invalid="true"]:focus-visible { outline-color: var(--fi-error); }
+.fi-formula .fi-same { flex: 2; min-width: 0; font-style: normal; line-height: 1.3; padding-block: 13px; }
 .fi-formula > span { font-size: 1.1rem; line-height: 44px; }
 .fi-demo .fi-message { margin-top: 8px; font-size: .89rem; }
+/* An error names the problem, then the reason, so the fix is obvious. */
+.fi-demo .fi-message:not([data-valid]) {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  gap: 1px 10px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb,var(--fi-error) 38%,transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb,var(--fi-error) 8%,transparent);
+  line-height: 1.45;
+  animation: fi-rise .26s cubic-bezier(.2,.7,.2,1);
+}
+.fi-demo .fi-message:not([data-valid])::before {
+  content: "!";
+  content: "!" / "";
+  grid-row: span 2;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--fi-error);
+  color: var(--fi-on-error);
+  font: 700 .8rem/22px var(--ui-mono);
+  text-align: center;
+}
+.fi-message b { color: var(--fi-error); font-weight: 650; }
+.fi-message span { grid-column: 2; color: var(--ui-muted); }
+/* Document currency chips. */
+.fi-ccy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  color: var(--ui-muted);
+  font: 500 clamp(.66rem,2.4cqi,.79rem)/1.4 var(--ui-mono);
+}
+.fi-ccy > span { text-transform: uppercase; letter-spacing: .06em; }
+.fi-chips { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.fi-chips label { position: relative; display: grid; place-items: center; min-height: 44px; cursor: pointer; }
+.fi-chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fi-chips span {
+  padding: 5px 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  background: rgba(var(--ui-page-rgb),.72);
+  color: var(--ui-muted);
+  font-weight: 600;
+  letter-spacing: .02em;
+  transition: color .18s, background-color .18s, border-color .18s, transform .18s;
+}
+.fi-chips label:hover span { border-color: var(--ui-link); color: var(--ui-link); }
+.fi-chips label:active span { transform: scale(.95); }
+.fi-chips input:checked + span { background: var(--ui-link); border-color: var(--ui-link); color: var(--ui-page); }
+.fi-chips input:focus-visible + span { outline: 2px solid var(--ui-link); outline-offset: 2px; }
+/* The live formula for the selected layer. */
+.fi-demo .fi-equation {
+  margin: 8px 0 0;
+  color: var(--ui-muted);
+  font: 500 clamp(.68rem,2.5cqi,.8rem)/1.5 var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.fi-equation b { color: var(--tone, var(--ui-ink)); font-weight: 650; }
+/* Amounts count up; a fresh result also rises in and draws a line in the layer colour. */
+.fi-layer strong { position: relative; }
+.fi-layer strong span { display: inline-block; }
+.fi-layer strong::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -.1em 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg,var(--tone),transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+}
+.fi-layer strong.is-reveal span { animation: fi-reveal .7s cubic-bezier(.2,.7,.2,1) calc(var(--i,0) * 90ms) both; }
+.fi-layer strong.is-reveal::after { animation: fi-sweep 1.1s cubic-bezier(.2,.7,.2,1) calc(var(--i,0) * 90ms) both; }
+.fi-layer strong.is-tick span { animation: fi-tick .45s ease-out; }
+@keyframes fi-reveal {
+  from { opacity: 0; transform: translateY(.45em); filter: blur(6px); }
+  60% { color: var(--tone); text-shadow: 0 0 .7em color-mix(in srgb,var(--tone) 55%,transparent); }
+}
+@keyframes fi-sweep {
+  0% { transform: scaleX(0); opacity: .95; }
+  65% { transform: scaleX(1); opacity: .95; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes fi-tick {
+  from { color: var(--tone); text-shadow: 0 0 .6em color-mix(in srgb,var(--tone) 50%,transparent); }
+}
+@keyframes fi-rise { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes fi-nudge {
+  30% { transform: translateX(-3px); }
+  60% { transform: translateX(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fi-layer strong span, .fi-layer strong::after, .fi-formula input, .fi-demo .fi-message, .fi-chips span { animation: none !important; transition: none; }
+}
 #fi-posting {
   padding: 0;
   margin: auto;
@@ -217,10 +329,15 @@ html:has(#fi-posting[open]) { overflow: hidden; }
   .fi-model .fi-motion { left: -6px; bottom: -4px; }
   .fi-formula input { padding-inline: 1cqi; font-family: var(--ui-sans); }
   .fi-formula label:nth-of-type(3) { flex-grow: .84; }
+  .fi-chips { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0 6px; width: 100%; }
+  .fi-chips label { place-items: center stretch; min-height: 40px; }
+  .fi-chips span { padding: 6px 2px; text-align: center; }
+  .fi-ccy { padding-bottom: 6px; }
 }
 @container (max-width: 21rem) {
   .fi-demo figcaption span::before, .fi-hint { display: none; }
-  .fi-key, .fi-field, .fi-formula, .fi-sample .fi-toolbar { font-size: .625rem; }
+  .fi-key, .fi-field, .fi-formula, .fi-ccy, .fi-sample .fi-toolbar { font-size: .625rem; }
+  .fi-chips span { padding-inline: 7px; }
   .fi-stage { grid-template-columns: minmax(0,1.36fr) minmax(0,1fr); }
   .fi-formula, .fi-sample .fi-toolbar { column-gap: 3px; }
   .fi-formula input { padding-inline: 2px; letter-spacing: -.04em; }
@@ -263,6 +380,7 @@ html:has(#fi-posting[open]) { overflow: hidden; }
   .fi-formula { display: grid; grid-template-columns: 22px 1fr; }
   .fi-formula label { grid-column: 2; }
   .fi-formula button { grid-column: 2; justify-self: end; }
+  .fi-formula .fi-same { grid-column: 2; }
   .fi-formula input { font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more) {
