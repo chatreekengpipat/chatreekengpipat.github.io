@@ -294,3 +294,112 @@ html:has(.portfolio-home) { scroll-behavior: auto; }
 @media (forced-colors: active) {
   .case-filter button[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
+
+/* Show what each result measures alongside the case that explains it. */
+.tax-scope {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 44px);
+  margin: 0 0 clamp(32px, 4vw, 56px);
+  padding-bottom: clamp(24px, 3vw, 40px);
+  border-bottom: 1px solid var(--ui-line);
+}
+.tax-scope dt, .portfolio-home .impact-label {
+  font: 650 1.0625rem/1.35 var(--ui-sans);
+  letter-spacing: -.02em;
+  color: var(--ui-ink);
+  margin: 0;
+}
+.tax-scope dd, .proof-note, .portfolio-home .impact-cell {
+  font: 400 .96875rem/1.55 var(--ui-sans);
+  color: var(--ui-muted);
+  text-wrap: pretty;
+}
+.tax-scope dd { margin: 8px 0 0; }
+.tax-scope strong { color: var(--ui-ink); font-weight: 600; }
+.case-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  margin-bottom: 32px;
+}
+.case-links a:not(.pg-btn), .impl-foot a, .deliv-foot a {
+  color: var(--ui-link);
+  font-weight: 600;
+  text-underline-offset: .2em;
+}
+.case-links a:not(.pg-btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .9rem;
+}
+.portfolio-home .case-fold > .pg-lede { margin-top: 16px; }
+.portfolio-home .pg-band { padding-bottom: clamp(32px, 4vw, 60px); }
+.portfolio-home .pg-band #sap-tax { padding-bottom: 0; }
+.proof-note { margin: 24px 0 0; }
+.erp-intro {
+  color: var(--ui-muted);
+  font: 400 clamp(1rem,1.3vw,1.125rem)/1.6 var(--ui-sans);
+  max-width: 80ch;
+  margin: 0 0 28px;
+  text-wrap: pretty;
+}
+.portfolio-home .impact-cell {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  padding: clamp(18px, 2cqi, 26px);
+}
+.result-range {
+  font: 700 clamp(1.55rem, 2.65cqi, 2.25rem)/1.16 var(--ui-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-link);
+  letter-spacing: -.045em;
+}
+.result-link {
+  color: var(--ui-link);
+  font: 600 .9rem/1.5 var(--ui-sans);
+  padding-top: 6px;
+  margin-top: auto;
+}
+.impact-cell:is(:hover, :focus-visible) .result-link { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 820px) {
+  .tax-scope { grid-template-columns: 1fr; gap: 16px; }
+  .tax-scope dd { margin-top: 4px; }
+}
+@container record (max-width: 26rem) {
+  .portfolio-home .project-metrics-row { grid-template-columns: 1fr; gap: 12px; }
+  .portfolio-home .project-metric {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .portfolio-home .project-metric-val { font-size: 1rem; }
+  .portfolio-home .project-metric-label { margin: 0; letter-spacing: 0; }
+}
+.portfolio-home .contact-link-icon {
+  color: var(--ui-link);
+  text-align: center;
+  font: 750 1rem/1 var(--ui-sans);
+}
+.contact-link-icon svg {
+  width: 18px;
+  height: 18px;
+  margin: auto;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@container (31rem < width < 33rem) {
+  .intro-links :is(.work-link, .lab-link) { padding-inline: 14px; }
+}
