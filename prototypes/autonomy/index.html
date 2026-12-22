@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-shell="portfolio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6fa">
+  <meta name="robots" content="noindex">
+  <title>Autonomous racer · Chatree Kengpipat</title>
+  <script src="../../theme.js?v=22"></script>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="../../system.css?v=4" media="screen">
+  <link rel="stylesheet" href="car.css?v=1">
+  <style>
+    /* Page shell only. The component styles live in car.css. */
+    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+    :root { --paper: #f7f9fc; --gutter: clamp(16px, 5vw, 96px); --mast: 76px; }
+    :root[data-theme="dark"] { --paper: var(--ui-page); }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--ui-top) max(var(--gutter), env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+      color: var(--ui-ink);
+      background: var(--paper);
+      font: 400 1rem/1.56 var(--ui-sans);
+    }
+    .mast, main { width: min(100%, 1504px); margin-inline: auto; }
+    .mast { display: flex; align-items: center; gap: 22px; min-height: var(--mast); border-bottom: 1px solid var(--ui-line); }
+    .mast a { display: flex; align-items: center; min-height: var(--ui-hit); color: inherit; text-decoration: none; }
+    .mast a:hover { color: var(--ui-link); }
+    .signature { gap: 11px; margin-right: auto; font-size: 1.07rem; font-weight: 700; letter-spacing: -.036em; }
+    .signature svg { flex: none; width: 26px; height: 30px; color: var(--ui-action); }
+    .return { gap: 8px; font-size: .9rem; font-weight: 550; }
+    .return svg, #theme-toggle svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    #theme-toggle {
+      display: flex; align-items: center; justify-content: center;
+      width: var(--ui-hit); height: var(--ui-hit); padding: 0;
+      border: 1px solid var(--ui-line); border-radius: 50%; background: transparent; color: inherit; cursor: pointer;
+    }
+    #theme-toggle svg { width: 20px; height: 20px; }
+    #theme-toggle:hover { border-color: var(--ui-link); color: var(--ui-link); background: var(--ui-tint); }
+    #theme-toggle[hidden] { display: none; }
+    .sun, [data-theme="dark"] .moon { display: none; }
+    [data-theme="dark"] .sun { display: block; }
+    .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: end; gap: 12px 48px; padding-block: clamp(22px, 3.6vh, 44px) clamp(14px, 2.4vh, 28px); }
+    .eyebrow {
+      grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 0;
+      color: var(--ui-link); font: 500 .8125rem/1.5 var(--ui-mono); letter-spacing: .105em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 34px; height: 2px; background: var(--ui-link); }
+    .eyebrow span { color: var(--ui-edge); }
+    h1 { margin: 0 0 0 -.05em; font-size: clamp(2.3rem, 5.2vw, 4.6rem); font-weight: 700; line-height: 1; letter-spacing: -.058em; }
+    h1 span { color: var(--ui-link); }
+    .summary { margin: 0; color: var(--ui-muted); font-size: clamp(.96rem, 1.15vw, 1.1rem); line-height: 1.6; }
+    @media (max-width: 800px) {
+      :root { --mast: 66px; }
+      .mast { gap: 12px; }
+      .signature { font-size: min(.94rem, 4.45vw); gap: 7px; }
+      .signature svg { width: 21px; height: 24px; }
+      .return { font-size: min(.82rem, 4.15vw); gap: 4px; }
+      .intro { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media print { .mast { display: none; } }
+  </style>
+  <script src="car.js?v=1" defer></script>
+  <link rel="stylesheet" href="../../fx-depth.css?v=7">
+  <script src="../../fx-depth.js?v=8" defer></script>
+</head>
+<body data-field-only>
+  <header class="mast">
+    <a href="../../index.html" class="signature">
+      <svg viewBox="0 0 28 32" aria-hidden="true"><path fill="currentColor" d="M14 0 28 8v16l-14 8L0 24V8z"/>
+        <path fill="var(--ui-index)" d="M14 0 28 8l-14 8z"/>
+        <circle cx="14" cy="16" r="7" fill="var(--ui-page)"/><circle cx="14" cy="16" r="3" fill="currentColor"/>
+      </svg>
+      Chatree Kengpipat
+    </a>
+    <a class="return" href="../../index.html">Portfolio
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+    </a>
+    <button id="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7.5 7.5 0 0 0 10 10Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2M18 18l2 2M4 20l2-2M18 6l2-2"/></svg>
+    </button>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="study-title">
+      <p class="eyebrow">Autonomy study <span>/</span> 02</p>
+      <h1 id="study-title">Autonomous racer<span>.</span></h1>
+      <p class="summary">My senior project trained a driving agent with deep reinforcement learning. Open the car to read the code behind each part.</p>
+    </section>
+    <figure id="car-study" class="car-study" data-tdist="off">
+      <div class="car-layout">
+        <div class="car-view">
+          <p class="car-head">
+            <span class="car-name">Autonomous racer · concept model</span>
+          </p>
+          <div class="car-stage">
+            <div class="car-art">
+              <img class="car-poster car-poster-light" src="poster.webp" width="1200" height="1000" alt="" fetchpriority="high" decoding="async">
+              <img class="car-poster car-poster-dark" src="poster-dark.webp" width="1200" height="1000" alt="" decoding="async">
+            </div>
+          </div>
+        </div>
+        <div class="car-info">
+          <ol class="car-parts">
+            <li><b>1</b> <span>LiDAR unit</span> <i>Observe</i> <code>carla_steer_env.py</code></li>
+            <li><b>2</b> <span>Compute unit A</span> <i>Decide</i> <code>ddpg_agent.py · Actor</code></li>
+            <li><b>3</b> <span>Compute unit B</span> <i>Judge</i> <code>ddpg_agent.py · Critic</code></li>
+            <li><b>4</b> <span>Data logger</span> <i>Remember</i> <code>ddpg_agent.py · ReplayBuffer</code></li>
+            <li><b>5</b> <span>Front axle and steering</span> <i>Act · Task 1</i> <code>Smooth steering</code></li>
+            <li><b>6</b> <span>Rear power unit</span> <i>Act · Task 2</i> <code>carla_acc_env.py</code></li>
+            <li><b>7</b> <span>IMU and collision sensor</span> <i>Score</i> <code>Reward design</code></li>
+            <li><b>8</b> <span>Telemetry mast</span> <i>Train and test</i> <code>train.py and test.py</code></li>
+          </ol>
+          <p class="car-note">Concept model. The agent was trained on a sedan in the CARLA simulator.</p>
+          <p class="car-more">
+            <a href="../../senior-project.html" data-car-link="project">
+              <span>Read the senior project</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+          </p>
+        </div>
+      </div>
+      <figcaption class="car-sr">A white and graphite open-wheel autonomous race car. Opening it separates eight part groups, each mapped to one stage of a deep reinforcement learning loop: observe, decide, act, score, remember, then train.</figcaption>
+    </figure>
+  </main>
+</body>
+</html>

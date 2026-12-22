@@ -114,8 +114,15 @@ export async function openModel(renderer, model, key) {
   const views = [[0,0], [22,25], [0,90]];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let yaw = 22, pitch = 25, position = 0, drag, frame = 0;
-  let running = false, previous = 0, phase = 0;
+  let running = false, previous = 0, phase = 0, burst = false, settle = 0;
 
+  // Arrow keys and the slider arrive in bursts: draw those frames small,
+  // then the full frame once the input rests.
+  function nudge() {
+    burst = true;
+    clearTimeout(settle);
+    settle = setTimeout(() => { burst = false; schedule(); },170);
+  }
   function pose(x,y) {
     yaw = ((x % 360) + 360) % 360;
     pitch = clamp(y,-90,90);
@@ -151,8 +158,11 @@ export async function openModel(renderer, model, key) {
     if (+slider.value !== percent) slider.value = percent;
     value.textContent = percent+'%';
     slider.setAttribute('aria-valuetext',value.textContent);
-    const moving = running || drag;
-    const res = Math.min(moving ? 480 : 860,Math.ceil(canvas.clientWidth*(moving ? 1.25 : 2)));
+    const moving = running || drag || burst;
+    /* The renderer antialiases on its own, so the settled frame only has to
+       match the device pixels. A moving frame stays within one display frame. */
+    const width = canvas.clientWidth, ratio = Math.min(2,window.devicePixelRatio || 1);
+    const res = moving ? Math.min(360,Math.ceil(width*ratio)) : Math.min(720,Math.ceil(width*Math.max(1.5,ratio)));
     if (res) draw(res,yaw*degree,pitch*degree,position);
     if (running) schedule();
   }
@@ -168,6 +178,7 @@ export async function openModel(renderer, model, key) {
     if (running) playback(false);
     position = +slider.value/100;
     phase = Math.acos(1-2*position);
+    nudge();
     schedule();
   };
   canvas.onpointerdown = event => {
@@ -185,6 +196,7 @@ export async function openModel(renderer, model, key) {
     const delta = {ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[e.key];
     if (!delta) return;
     e.preventDefault();
+    if (e.repeat) nudge();
     pose(yaw+delta[0],pitch+delta[1]);
   };
   find('[data-close]').onclick = () => dialog.close();
@@ -212,6 +224,7 @@ export async function openModel(renderer, model, key) {
     await new Promise(resolve => dialog.addEventListener('close',resolve,{once:true}));
   } finally {
     cancelAnimationFrame(frame);
+    clearTimeout(settle);
     document.removeEventListener('visibilitychange',stop);
     reduce.removeEventListener?.('change',stop);
     resize?.disconnect();

@@ -836,3 +836,25 @@ a.xt-card:hover { border-color: var(--accent); transform: translateY(-3px); box-
     .s3d-host.s3d-on .s3d-tool[aria-keyshortcuts] { font-size: 0; gap: 0; width: 44px; }
   }
 }
+
+/* Balance. A lesson's reading blocks keep their measure but sit on the centre
+   line of the column, with the section label and headings on the same left
+   edge, instead of hugging the left with the right half empty. Tables, grids
+   and figures still take the full width. */
+@media screen and (min-width: 1000px) {
+  .xt-sec > :is(.xt-tag, .xt-h2, .xt-h3, .xt-p, .xt-box, .xt-ribbon, .tc-list) {
+    max-width: 46rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .xt-sec > :is(.xc, .sp-note) { margin-left: auto; margin-right: auto; }
+}
+
+/* On a phone a wide table scrolls inside its frame (the "is-over" hint says
+   so). Field names and short words stay whole instead of breaking one letter
+   to a line, which the page-level `overflow-wrap: anywhere` would otherwise do. */
+@media (max-width: 640px) {
+  .xt-table :is(th, td) { overflow-wrap: break-word; }
+  .xt-table:has(th:nth-child(4)) { min-width: 34rem; }
+  .xt-table:has(th:nth-child(6)) { min-width: 46rem; }
+}
