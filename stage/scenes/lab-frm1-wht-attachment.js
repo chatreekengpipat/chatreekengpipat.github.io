@@ -22,9 +22,9 @@ CKStage.define('lab-frm1-wht-attachment', {
     { id: 'gate', part: 'splitter', at: [4.8, -1.6], opt: { label: 'WITHT', lanes: 2, lane: 2 }, label: 'WITHT / QSREC', sub: '3 / 53 / 54',
       about: '3A–3F + 03 → ภ.ง.ด.3 · 4A–4F + 53 → ภ.ง.ด.53 · 5A, 5D + 54 → ภ.ง.ด.54' },
     { id: 'p54', part: 'printer', at: [4.8, 1.7], flip: true, opt: { label: 'PND54' }, label: 'ใบแนบ 54', sub: 'Adobe Form · A4',
-      about: 'Legacy FS · PND54 Attachment · ฟอร์มหน้าตาเดิม (No change)' },
+      about: 'Legacy FD · PND54 Attachment · ฟอร์มหน้าตาเดิม (No change)' },
     { id: 'p353', part: 'printer', at: [2.4, 1.7], flip: true, opt: { label: 'PND3/53' }, label: 'ใบแนบ 3 / 53', sub: 'ZTAXA_F03 · A4 ไทย',
-      about: 'Legacy FS · ZTAXA_F03 PND3-53 Attachment · 18 fields, มีแค่ [7] ที่เปลี่ยน' },
+      about: 'Legacy FD · ZTAXA_F03 PND3-53 Attachment · 18 fields, มีแค่ [7] ที่เปลี่ยน' },
     { id: 'fut', part: 'desk', at: [0, 1.7], flip: true, opt: { label: 'FUT' }, label: 'FUT', sub: 'TC-01 … TC-08',
       about: 'ตรวจครบทั้ง 18 ช่อง ไม่ใช่แค่ช่องที่เปลี่ยน · defect ต้อง raise พร้อม specimens' },
     { id: 'hub', part: 'controller', at: [-2.4, 1.75], opt: { name: 'S_P00_07000134', deck: .6 }, label: 'T-code', sub: 'Manual · on demand',
@@ -81,7 +81,7 @@ CKStage.define('lab-frm1-wht-attachment', {
         { at: 'acdoca', act: 'read1', level: 1, code: [2, 2], say: 'ขั้น 1–3 เหมือน A1: PRCTR + GJAHR → KTOSL WIT → BELNR' },
         { at: 'wit', act: 'read', level: 1, code: [3, 3], say: 'BELNR + GJAHR เข้า WITH_ITEM · WT_WITHCD ไม่ว่าง' },
         { at: 'gate', act: 'route2', level: 3, code: [4, 4], say: 'WITHT ∈ 5A, 5D และ QSREC = 54 → ภ.ง.ด.54' },
-        { at: 'p54', act: 'print', level: 4, code: [5, 6], set: { state: 'posted' }, say: 'พิมพ์ใบแนบ ภ.ง.ด.54 · Legacy FS · PND54 Attachment',
+        { at: 'p54', act: 'print', level: 4, code: [5, 6], set: { state: 'posted' }, say: 'พิมพ์ใบแนบ ภ.ง.ด.54 · Legacy FD · PND54 Attachment',
           emit: [{ token: 'form', to: 'fut', kind: 'air', label: 'ใบแนบ 54' }] }
       ],
       code: { lang: 'config', title: 'เส้นทาง A2 · ภ.ง.ด.54', lines: [
@@ -89,7 +89,7 @@ CKStage.define('lab-frm1-wht-attachment', {
         'steps 1-3  same as A1  (ACDOCA KTOSL WIT -> BELNR)',
         'WITH_ITEM  BELNR + GJAHR, WT_WITHCD not blank',
         'filter     WITHT 5A, 5D and QSREC = 54 -> PND54',
-        'print      Legacy FS · PND54 Attachment',
+        'print      Legacy FD · PND54 Attachment',
         'PND54      attachment (FRM-1) + recon (RPT-1), no text file'
       ] },
       result: { title: 'แบบยื่นกับ WHT Type', head: ['แบบ', 'WHT Type', 'QSREC'], rows: [
