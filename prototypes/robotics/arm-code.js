@@ -290,9 +290,21 @@ end`
      to the rear face of the same joint. [front, back] along each joint axis. */
   const FACE = { shoulder: [-1.06, .8], elbow: [-1.02, .78], wrist: [-.99, .37], grip: [-.29, .29] };
   const TIP = [0, -arm.tool, 0];
-  const PATH = [];
-  for (let i = 0; i <= 25; i++) PATH.push(M.pt(arm.frames(M, arm.pose(i / 50)).hand, TIP));
-  const CORNER = 10;             /* where the sweep hands over to the descent */
+  /* The tool path, and where the trajectory marker sits on it. Another program
+     from scenarios.js brings its own path. */
+  let PATH = [], CORNER = 10;
+  function retrace() {
+    const program = arm.scenario && arm.scenario();
+    if (program && program.id !== 'inspect') {
+      PATH = program.path;
+      CORNER = Math.round(PATH.length * .1);
+      return;
+    }
+    PATH = [];
+    for (let i = 0; i <= 25; i++) PATH.push(M.pt(arm.frames(M, arm.pose(i / 50)).hand, TIP));
+    CORNER = 10;                 /* where the sweep hands over to the descent */
+  }
+  retrace();
   const MARK_AT = [arm.target.radius * Math.cos(arm.target.yaw), arm.target.height, -arm.target.radius * Math.sin(arm.target.yaw)];
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   /* Normalised device coordinates of the eight anchors, the tip and the path. */
@@ -640,7 +652,9 @@ end`
       if (!view) return;
       shownAt = position;
       stale = false;
-      view.update(kin(pose));
+      const K = kin(pose), eased = arm.tracks && arm.tracks(position);
+      if (eased) K.s = eased;
+      view.update(K);
       writePhase(stills() ? (position === .5 ? 'Inspect' : 'At rest') : (phase && phase.textContent) || '');
       writeClock((position * arm.duration).toFixed(1) + ' s');
       showRun();
@@ -882,7 +896,24 @@ end`
     }
     on(window, 'pagehide', e => { if (!e.persisted) dispose(); });
 
+    /* Another program changes the path, the cycle and the two limits it reaches. */
+    function retune() {
+      retrace();
+      const program = arm.scenario && arm.scenario();
+      if (program) {
+        const values = [String(+arm.duration.toFixed(1)), String(program.clearance), String(program.gap)];
+        kpis.querySelectorAll('dd').forEach((dd, i) => {
+          if (dd.firstChild && values[i] != null) dd.firstChild.nodeValue = values[i] + ' ';
+        });
+      }
+      stale = true;
+      if (open) place();
+      readout();
+    }
+    on(document, 'ck:arm-scenario', retune);
+
     const api = {
+      codeBox,
       open() { setOpen(true); },
       close() { setOpen(false); },
       select(id) {
@@ -908,7 +939,7 @@ end`
     return api;
   }
 
-  window.CKArmCode = { mount, instances, parts: PARTS, flow: FLOW, maths: { kin, fk, jacobian, layout, tokens, lengths: { d1: D1, a2: A2, a3: A3, dt: DT }, mark: MARK } };
+  window.CKArmCode = { mount, instances, parts: PARTS, flow: FLOW, maths: { kin, fk, jacobian, layout, tokens, camera, space: SPACE, lengths: { d1: D1, a2: A2, a3: A3, dt: DT }, mark: MARK } };
   function auto() {
     const root = document.getElementById('arm-code'), figure = document.getElementById('arm-study');
     if (root && figure) mount(root, figure);

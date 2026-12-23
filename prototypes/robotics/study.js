@@ -130,7 +130,13 @@
       bearing += (clamp(target+offset)-bearing)*(1-Math.exp(-dt/(drag ? 32 : 86)));
       if (Math.abs(bearing-clamp(target+offset)) < .04) bearing = clamp(target+offset);
     }
-    const moving = opening > 0 || bearing !== clamp(target+offset);
+    // A program with props on the bench widens the frame. Ease towards it.
+    const wide = arm.zoomTarget || 0;
+    if ((arm.zoom || 0) !== wide) {
+      arm.zoom = (arm.zoom || 0) + (wide-(arm.zoom || 0))*(1-Math.exp(-dt/170));
+      if (Math.abs(arm.zoom-wide) < .004) arm.zoom = wide;
+    }
+    const moving = opening > 0 || bearing !== clamp(target+offset) || (arm.zoom || 0) !== wide;
     if (!moving) cameraTime = 0;
     return moving;
   }
@@ -184,7 +190,7 @@
     const sec = (position * arm.duration).toFixed(1);
     time.value = sec;
     time.style.setProperty('--progress', position*100+'%');
-    const step = stage(position);
+    const step = (arm.stage && arm.stage(position)) || stage(position);
     if (phase.textContent !== step) phase.textContent = step;
     const stamp = sec+' / '+arm.duration.toFixed(1)+' s';
     if (clock.textContent !== stamp) {
@@ -283,7 +289,7 @@
     const p = arm.pose(position);
     const orbiting = easeCamera(now);
     if (!running && !orbiting && quality) sizeCanvas();
-    renderer.draw(p,(!running && !orbiting) || quality === 0,bearing,document.documentElement.dataset.theme === 'dark');
+    renderer.draw(p,(!running && !orbiting) || quality === 0,bearing,document.documentElement.dataset.theme === 'dark',position);
     draws++;
     if (!art.classList.contains('live')) art.classList.add('live');
     if (position !== displayedPosition) readings(p);
@@ -356,8 +362,8 @@
     try {
       modules ||= Promise.all([
         window.SAPGeometry || load('../../sap-geometry.js?v=1'),
-        load('assembly.js'),
-        load('renderer.js?v=3')
+        load('assembly.js?v=2'),
+        load('renderer.js?v=4')
       ]);
       await modules;
       setup();
@@ -498,6 +504,25 @@
     still(0);
   }
   arm.dispose = dispose;
+  // scenarios.js loads another program, then asks for a clean start here.
+  arm.restart = function (autoplay) {
+    if (stopped) return;
+    cancel();
+    opening = offset = 0;
+    // Each program opens on the view that shows its bench best.
+    if (!reason) { target = clamp(arm.bearingTarget || 0); describe(); }
+    position = 0;
+    displayedPosition = undefined;
+    time.max = arm.duration;
+    time.setAttribute('aria-label','Arm position in the '+arm.duration.toFixed(1)+' second cycle');
+    touched = true;
+    if (reason) { still(0); return; }
+    running = !!autoplay;
+    readings(arm.pose(0));
+    showState();
+    if (renderer) { sizeCanvas(); schedule(); }
+    else ensureScene();
+  };
   arm.stats = () => ({
     running, visible, lost, stopped, bearing, opening, draws, position, quality, dpr,
     active: !!renderer, scheduled: !!frame || !!idle,

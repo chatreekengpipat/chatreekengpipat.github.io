@@ -313,6 +313,82 @@
         for(let i=0;i<4;i++) box(side*.051,-1.423-i*.045,0,.1,.016,.207,seal);
       });
     }
+    /* Bench props and workpieces for the scenario programs. Each is its own
+       range, drawn once per instance with a matrix from scenarios.js. Local x
+       runs along the reach, y across it, z up. Every deck is 51 mm high. */
+    const prop = (key, draw) => part(key, () => at(zero, upright, draw));
+    const deck = target.height;
+    prop('belt', () => {
+      const mid = .85, length = 2.6;
+      box(mid, 0, .355, length - .08, .5, .19, carbon);
+      box(mid, 0, deck - .012, length - .02, .5, .024, black);
+      for (const y of [-.285, .285]) {
+        box(mid, y, .43, length, .07, .2, alloy);
+        box(mid - .55, y * 1.13, .485, 1.2, .012, .03, blue);
+      }
+      for (const x of [-.2, .85, 1.9]) {
+        for (const y of [-.25, .25]) box(x, y, .13, .08, .08, .26, steel);
+        box(x, 0, .03, .12, .7, .06, alloy);
+      }
+      at([-.45, 0, .425], [HALF, 0, 0], () => drum(0, 0, 0, .085, .5, bright, .012));
+      // Part-present sensor beside the pick point.
+      box(0, .35, .6, .07, .05, .16, carbon);
+      box(0, .322, .64, .03, .012, .03, light);
+    });
+    prop('tray', () => {
+      shell(0, 0, .2, 1.62, .6, .4, .09, alloy);
+      shell(0, 0, .44, 1.56, .54, .08, .07, steel);
+      shell(0, 0, deck - .015, 1.5, .48, .03, .05, carbon);
+      for (const x of [-.56, 0, .56]) ring(x, 0, deck + .001, .19, .165, .004, bright, 32);
+      for (const y of [-.306, .306]) box(0, y, .36, .5, .012, .05, blue);
+      for (const x of [-.72, .72]) for (const y of [-.2, .2]) drum(x, y, .484, .03, .012, seal, .003, .03, 8);
+    });
+    prop('pallet', () => {
+      for (const y of [-.4, 0, .4]) {
+        box(0, y, .04, 1.16, .14, .08, carbon);
+        for (const x of [-.5, 0, .5]) box(x, y, .22, .16, .14, .3, carbon);
+      }
+      for (const x of [-.5, 0, .5]) box(x, 0, .4, .16, .96, .06, alloy);
+      for (let i = 0; i < 5; i++) box(-.48 + i * .24, 0, deck - .04, .2, .96, .08, blue);
+    });
+    prop('bin', () => {
+      box(0, 0, .03, .6, .6, .06, carbon);
+      for (const side of [-1, 1]) {
+        box(side * .285, 0, .27, .03, .6, .46, carbon);
+        box(0, side * .285, .27, .54, .03, .46, carbon);
+        box(side * .285, 0, .51, .045, .615, .025, gold);
+        box(0, side * .285, .51, .525, .045, .025, gold);
+      }
+    });
+    prop('post', () => {
+      shell(0, 0, .03, .4, .4, .06, .07, alloy);
+      for (const x of [-.14, .14]) for (const y of [-.14, .14]) drum(x, y, .066, .03, .012, seal, .003, .03, 8);
+      drum(0, 0, .3, .075, .5, bright, .012);
+      drum(0, 0, .58, .11, .08, alloy, .014);
+      drum(0, 0, .655, .05, .07, gold, .01);
+    });
+    // A cover that sits on the station: the bead follows its groove, the
+    // fastening program drives its four bolts.
+    prop('cover', () => {
+      shell(0, 0, .02, .9, .9, .04, .1, ivory, .9, .012);
+      ring(0, 0, .0405, .345, .295, .003, carbon, 48);
+      for (const x of [-.3, .3]) for (const y of [-.3, .3]) {
+        drum(x, y, .048, .055, .016, steel, .004, .055, 12);
+        at([x, y, .057], [HALF, 0, 0], () => stock('cyl', [.028, .004, 6], black));
+      }
+    });
+    for (const [key, cap] of [['puckB', blue], ['puckG', gold], ['puckS', bright]]) {
+      prop(key, () => {
+        drum(0, 0, .105, .15, .21, alloy, .02, .15, 32);
+        drum(0, 0, .225, .128, .03, cap, .008, .128, 32);
+        ring(0, 0, .2405, .07, .05, .003, seal, 16);
+      });
+    }
+    prop('carton', () => {
+      shell(0, 0, .15, .34, .34, .3, .025, ivory, .34, .012);
+      box(0, 0, .3005, .34, .06, .003, edge);
+      for (const side of [-1, 1]) box(side * .171, 0, .16, .003, .16, .1, blue);
+    });
     if (vertices.length / 10 > 65535) throw new RangeError('Arm exceeds the 16-bit vertex allocation');
     return { vertices: new Float32Array(vertices), indices: new Uint16Array(indices), ranges };
   };

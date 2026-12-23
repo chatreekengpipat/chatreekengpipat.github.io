@@ -1,0 +1,175 @@
+/* Industrial scenarios · the deck under the model, the card beside it and the
+   tool path over the render. Tokens come from arm-code.css (--ac-*). */
+
+/* ------------------------------------------------------------------- deck */
+#arm-study .sc-deck { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ac-line); text-align: start; }
+#arm-study .sc-deck-k {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0 0 8px;
+  max-width: none;
+  color: var(--ac-link);
+  font: 600 .6875rem/1.3 var(--ac-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+#arm-study .sc-deck-k span { white-space: nowrap; }
+#arm-study .sc-deck-k i { color: var(--ac-muted); font-style: normal; font-weight: 500; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
+#arm-study .sc-keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+#arm-study .sc-key {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--ac-line);
+  border-radius: var(--ui-radius, 8px);
+  background: var(--ac-panel);
+  color: var(--ac-ink);
+  font: 600 .75rem/1.15 var(--ac-sans);
+  letter-spacing: 0;
+  text-align: start;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .16s, background-color .16s, color .16s;
+  -webkit-tap-highlight-color: transparent;
+}
+#arm-study .sc-key b { flex: none; color: var(--ac-link); font: 600 .6875rem/1 var(--ac-mono); }
+#arm-study .sc-key span { overflow: hidden; text-overflow: ellipsis; }
+#arm-study .sc-key:is(:hover, :focus-visible) { border-color: var(--ac-link); background: var(--ac-panel); color: var(--ac-ink); }
+#arm-study .sc-key:focus-visible { outline: 2px solid var(--ui-focus, #1b54c5); outline-offset: 2px; }
+/* An id twice: portfolio.css colours every pressed control inside the figure. */
+#arm-study#arm-study .sc-key[aria-pressed="true"] { border-color: var(--ac-link); background: var(--ac-action); color: var(--ac-on-action); }
+#arm-study#arm-study .sc-key[aria-pressed="true"] b { color: var(--ac-on-action); opacity: .8; }
+
+/* The figure, with its deck, only stays in view where it fits under the header. */
+@media (min-width: 801px) and (max-height: 859px) {
+  #robotics > #arm-study { position: static; }
+}
+
+/* ---------------------------------------------------------- over the model */
+#arm-study .sc-trace { position: absolute; z-index: 1; pointer-events: none; }
+#arm-study .sc-trace svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
+.sc-trace :is(polyline, circle) { vector-effect: non-scaling-stroke; }
+.sc-plan { fill: none; stroke: var(--ac-link); stroke-width: 1.25; stroke-dasharray: 2 5; opacity: .42; }
+.sc-made { fill: none; stroke: var(--ac-link); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.sc-stops circle { fill: var(--ac-panel); stroke: var(--ac-link); stroke-width: 1.5; opacity: .9; }
+.sc-tip { fill: var(--ac-link); stroke: var(--ac-halo); stroke-width: 2; }
+/* This layer draws the path of the active program, so the code layer leaves it out. */
+#arm-study.sc-on .ac-path { display: none; }
+
+/* ------------------------------------------------------------------- card */
+.arm-code .sc-list { display: grid; gap: 0; margin-bottom: 12px; border-top: 1px solid var(--ac-line); counter-reset: scenario; }
+.arm-code .sc-list li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--ac-line); font-size: .875rem; counter-increment: scenario; }
+.arm-code .sc-list li::before { content: counter(scenario, decimal-leading-zero); color: var(--ac-link); font: 600 .75rem/1.6 var(--ac-mono); }
+.sc-card { margin-bottom: 12px; border: 1px solid var(--ac-line); border-radius: 12px; background: var(--ac-panel); overflow: hidden; }
+.sc-card > * { min-width: 0; }
+.sc-head { padding: 14px 16px 13px; }
+.sc-eyebrow { display: flex; align-items: center; gap: 8px; color: var(--ac-muted); font: 500 .6875rem/1 var(--ac-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.sc-eyebrow b { display: grid; place-items: center; min-width: 28px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--ac-action); color: var(--ac-on-action); font: 600 .6875rem/1 var(--ac-mono); letter-spacing: 0; }
+.sc-eyebrow i { margin-left: auto; padding: 5px 9px; border: 1px solid var(--ac-line); border-radius: 99px; font-style: normal; letter-spacing: .04em; }
+.arm-code .sc-name { margin-top: 11px; font: 650 1.3rem/1.2 var(--ac-sans); letter-spacing: -.02em; }
+.arm-code .sc-line { margin-top: 4px; color: var(--ac-muted); font-size: .9375rem; line-height: 1.45; overflow-wrap: break-word; text-align: start; }
+
+/* From the cell to the ledger: each step lights when the program reaches it. */
+.sc-thread { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--ac-line); }
+.sc-thread li { position: relative; display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 11px 10px 12px 12px; transition: background-color .25s; }
+.sc-thread li + li { border-left: 1px solid var(--ac-line); }
+.sc-thread li + li::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 12px;
+  width: 8px;
+  height: 8px;
+  border-top: 1px solid var(--ac-edge);
+  border-right: 1px solid var(--ac-edge);
+  background: var(--ac-panel);
+  transform: rotate(45deg);
+}
+.sc-thread span { color: var(--ac-muted); font: 600 .625rem/1 var(--ac-mono); letter-spacing: .1em; text-transform: uppercase; }
+.sc-thread b { color: var(--ac-ink); font: 600 .78rem/1.3 var(--ac-sans); overflow-wrap: break-word; }
+.sc-thread li.is-on { background: var(--ac-tint); }
+.sc-thread li.is-on span { color: var(--ac-link); }
+.sc-thread li.is-on + li::before { border-color: var(--ac-link); }
+.sc-thread li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ac-link); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+.sc-thread li.is-now::after { transform: scaleX(1); }
+
+.sc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ac-line); }
+.sc-kpis div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; min-width: 0; padding: 10px 16px; }
+.sc-kpis div + div { border-left: 1px solid var(--ac-line); }
+.sc-kpis dt { color: var(--ac-muted); font: 500 .6875rem/1.35 var(--ac-mono); }
+.sc-kpis dd { font: 650 1.3rem/1.2 var(--ac-sans); letter-spacing: -.03em; white-space: nowrap; }
+.sc-kpis dd span { color: var(--ac-link); font: 500 .75rem/1 var(--ac-mono); letter-spacing: 0; }
+
+.sc-prog { border-top: 1px solid var(--ac-line); }
+.sc-prog summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--ac-ink);
+  font: 600 .8125rem/1.2 var(--ac-sans);
+  list-style: none;
+  cursor: pointer;
+}
+.sc-prog summary::-webkit-details-marker { display: none; }
+.sc-prog summary::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 1.5px solid var(--ac-link); border-bottom: 1.5px solid var(--ac-link); transform: rotate(-45deg); transition: transform .2s; }
+.sc-prog[open] summary::before { transform: rotate(45deg); }
+.sc-prog summary code { margin-left: auto; color: var(--ac-muted); font: 500 .75rem/1 var(--ac-mono); white-space: nowrap; }
+.sc-prog summary:hover { color: var(--ac-link); }
+.sc-prog summary:focus-visible { outline: 2px solid var(--ui-focus, #1b54c5); outline-offset: -2px; }
+.sc-listing { padding: 0 16px 16px; }
+.arm-code :is(.sc-note, .sc-still) { padding: 10px 16px; border-top: 1px solid var(--ac-line); color: var(--ac-muted); font-size: .78rem; line-height: 1.45; overflow-wrap: break-word; text-align: start; }
+.arm-code .sc-still { display: none; color: var(--ac-ink); }
+.arm-code .sc-card.is-still .sc-still { display: block; }
+.arm-code .sc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Narrow: one scrolling row of scenarios, the thread as five short rows. */
+@container (max-width: 500px) {
+  #arm-study .sc-keys {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+  }
+  #arm-study .sc-key { flex: none; width: auto; padding-inline: 11px; scroll-snap-align: start; }
+  .sc-head { padding: 12px 12px 11px; }
+  .arm-code .sc-name { font-size: 1.15rem; }
+  .arm-code .sc-line { font-size: .875rem; }
+  .sc-thread { grid-template-columns: minmax(0, 1fr); }
+  .sc-thread li { flex-direction: row; align-items: baseline; gap: 10px; padding: 8px 12px; }
+  .sc-thread li + li { border-left: 0; border-top: 1px solid var(--ac-line); }
+  .sc-thread li + li::before { display: none; }
+  .sc-thread span { flex: none; width: 4.9em; }
+  .sc-thread li::after { top: 0; bottom: 0; right: auto; width: 2px; height: auto; transform: scaleY(0); transform-origin: top; }
+  .sc-thread li.is-now::after { transform: scaleY(1); }
+  .sc-kpis div { padding-inline: 10px; }
+  .sc-kpis dd { font-size: 1.1rem; white-space: normal; }
+  .sc-kpis dd span { display: block; margin-top: 3px; font-size: .6875rem; white-space: nowrap; }
+  .sc-prog summary, .arm-code :is(.sc-note, .sc-still) { padding-inline: 12px; }
+  .sc-listing { padding: 0 12px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #arm-study .sc-key, .sc-thread li, .sc-thread li::after, .sc-prog summary::before { transition: none !important; }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  #arm-study .sc-key { border-color: ButtonText; }
+  #arm-study#arm-study .sc-key[aria-pressed="true"], .sc-thread li.is-on { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+@media print {
+  #arm-study :is(.sc-deck, .sc-trace) { display: none !important; }
+  .sc-prog > .sc-listing { display: block; }
+}

@@ -74,6 +74,8 @@
     varying vec2 p, screen;
     uniform vec2 fixture, wrist;
     uniform float detail;
+    uniform vec4 pad[4];
+    uniform vec2 reach[4];
     float shade(vec2 q, vec2 scale) {
       vec2 v=q/scale;
       return exp(-dot(v,v));
@@ -88,16 +90,24 @@
       float broad=shade(p+vec2(.24,-.25),vec2(1.66,1.37))*.32+
                   shade(f+vec2(.15,-.12),vec2(1.2,.95))*.29;
       float occlusion=shade(p-wrist*.54+vec2(.6,-.8),vec2(2.55,1.38))*.13*detail;
-      gl_FragColor=vec4(.025,.06,.109,fade*min(.94,contact+broad+occlusion));
+      // Props of the active program: a soft contact shade around each footprint.
+      float props=0.;
+      for (int i=0;i<4;i++) {
+        vec2 g=mat2(pad[i].z,pad[i].w,-pad[i].w,pad[i].z)*(p-pad[i].xy);
+        float d=length(max(abs(g)-reach[i],0.));
+        props+=step(.001,reach[i].x)*(.66*(1.-smoothstep(.02,.24,d))+.2*exp(-d*d*2.2));
+      }
+      gl_FragColor=vec4(.025,.06,.109,fade*min(.94,contact+broad+occlusion+props));
     }`;
 
   // Orthographic framing stays identical in both stills and on every screen.
-  function camera({M,V}, degrees = 0) {
-    const center=[1.38,2.34,0];
+  // A program with props on the bench asks for a wider frame: zoom runs 0 to 1.
+  function camera({M,V}, degrees = 0, zoom = arm.zoom || 0) {
+    const center=[1.38+0.5*zoom,2.34-0.55*zoom,0];
     // Rotate around the work envelope. Allow extra room for the end-on view.
     const angle=degrees*Math.PI/180, c=Math.cos(angle), s=Math.sin(angle);
-    const eye=V.add(center,[9.8*c+24*s,8,9.8*s-24*c]);
-    const w=7.48+1.14*Math.abs(s), h=w*5/6;
+    const eye=V.add(center,[9.8*c+24*s,8+7*zoom,9.8*s-24*c]);
+    const w=(7.48+1.14*Math.abs(s))*(1+0.12*zoom), h=w*5/6;
     const ortho=[2/w,0,0,0, 0,2/h,0,0, 0,0,-.04,0, 0,0,-1,1];
     const vp=M.mul(ortho,M.look(eye,center,[0,1,0]));
     return { eye,vp };
@@ -116,7 +126,8 @@
   };
   arm.renderer = function (gl, S) {
     const { M } = S;
-    let view=camera(S), bearing=0;
+    let view=camera(S), bearing=0, zoomed=arm.zoom || 0;
+    const empty=new Float32Array(16), spread=new Float32Array(8);
     const programs=[], buffers=[];
     function dispose() {
       for (const b of buffers.splice(0)) gl.deleteBuffer(b);
@@ -153,15 +164,16 @@
       return b;
     }
 
-    let floor, solid, plane, body, triangles, ranges, bytes;
+    let floor, solid, plane, body, triangles, ranges, lookup, bytes;
     try {
-      floor=program(groundVertex,groundFragment,['position'],['fixture','wrist','detail']);
+      floor=program(groundVertex,groundFragment,['position'],['fixture','wrist','detail','pad','reach']);
       const {yaw,radius}=arm.target;
       gl.uniform2f(floor.fixture,radius*Math.cos(yaw),-radius*Math.sin(yaw));
       solid=program(solidVertex,solidFragment,['position','normal','material'],['eye','model','joint','tool','dark']);
       gl.uniform3fv(solid.eye,view.eye);
       const shape=arm.build(S,gl.drawingBufferWidth);
       ranges=Object.entries(shape.ranges);
+      lookup=shape.ranges;
       triangles=shape.indices.length/3;
       bytes=shape.vertices.byteLength+shape.indices.byteLength+32;
       plane=buffer(gl.ARRAY_BUFFER,new Float32Array([-1,-1,-1,1,1,-1,1,1]));
@@ -177,19 +189,30 @@
       throw error;
     }
 
-    function draw(pose, detail = true, degrees = 0, dark = false) {
-      const moved = bearing !== degrees;
+    function draw(pose, detail = true, degrees = 0, dark = false, position = 0) {
+      const zoom = arm.zoom || 0;
+      const moved = bearing !== degrees || zoomed !== zoom;
       if (moved) {
         bearing = degrees;
-        view = camera(S,bearing);
+        zoomed = zoom;
+        view = camera(S,bearing,zoom);
       }
       const frames=arm.frames(M,pose);
+      const scene=arm.scene ? arm.scene(position,M,frames) : null;
+      empty.fill(0);
+      spread.fill(0);
+      if (scene) scene.pads.slice(0,4).forEach((pad,i) => {
+        empty.set(pad.slice(0,4),i*4);
+        spread.set(pad.slice(4),i*2);
+      });
       gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.useProgram(floor.program);
       if (moved) gl.uniformMatrix4fv(floor.vp,false,view.vp);
       gl.uniform2f(floor.wrist,frames.hand[12],frames.hand[14]);
       gl.uniform1f(floor.detail,detail ? 1 : 0);
+      gl.uniform4fv(floor.pad,empty);
+      gl.uniform2fv(floor.reach,spread);
       gl.disableVertexAttribArray(1);
       gl.disableVertexAttribArray(2);
       gl.bindBuffer(gl.ARRAY_BUFFER,plane);
@@ -210,7 +233,14 @@
       gl.vertexAttribPointer(1,3,gl.FLOAT,false,40,12);
       gl.vertexAttribPointer(2,4,gl.FLOAT,false,40,24);
       for (const [key,range] of ranges) {
+        if (!frames[key]) continue;
         gl.uniformMatrix4fv(solid.model,false,frames[key]);
+        gl.drawElements(gl.TRIANGLES,range.count,gl.UNSIGNED_SHORT,range.offset);
+      }
+      if (scene) for (const [key,model] of scene.items) {
+        const range=lookup[key];
+        if (!range) continue;
+        gl.uniformMatrix4fv(solid.model,false,model);
         gl.drawElements(gl.TRIANGLES,range.count,gl.UNSIGNED_SHORT,range.offset);
       }
     }
