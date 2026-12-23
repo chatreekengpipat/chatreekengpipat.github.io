@@ -1,0 +1,739 @@
+/* ============================================================
+   Scenario Stage · the block and the figure. Host-agnostic: it reads the
+   page tokens (--ui-*) and falls back to its own, so the same file works in
+   the lesson, portfolio, workbench and FI-Tax Lab shells and on a bare page.
+   The layout follows the figure's own width (classes set by stage.js):
+   is-wide  = two columns (figure 860 px and wider)
+   is-vwide = the viewport column is 560 px and wider (thread sits over the
+              view, the roster has three columns)
+   is-many  = more than five scenarios (deck in two columns, result under
+              the roster)
+   ============================================================ */
+.stage-block, .ck-stage {
+  --stg-ink: var(--ui-ink, #101e32);
+  --stg-muted: var(--ui-muted, #506071);
+  --stg-link: var(--ui-link, #1b54c5);
+  --stg-action: var(--ui-action, #1b54c5);
+  --stg-on-action: var(--ui-on-action, #fff);
+  --stg-line: var(--ui-line, #d1dbe7);
+  --stg-edge: var(--ui-edge, #71829a);
+  --stg-panel: var(--ui-panel, #fff);
+  --stg-inset: var(--ui-inset, #e9eff7);
+  --stg-page: var(--ui-page, #f3f6fa);
+  --stg-tint: var(--ui-tint, rgb(27 84 197 / 9%));
+  --stg-focus: var(--ui-focus, #1b54c5);
+  --stg-index: var(--ui-index, #d4b47c);
+  --stg-sans: var(--ui-sans, Inter, "IBM Plex Sans Thai", system-ui, sans-serif);
+  --stg-mono: var(--ui-mono, "JetBrains Mono", ui-monospace, monospace);
+  --stg-wait: #7c8fb0;
+  --stg-gold: #a8730a;
+  --stg-key: rgb(23 47 84 / 13%);
+  --stg-glass: var(--stg-panel);
+}
+:root[data-theme="dark"] :is(.stage-block, .ck-stage) {
+  --stg-ink: var(--ui-ink, #f5f7f9);
+  --stg-muted: var(--ui-muted, #b9c2ca);
+  --stg-link: var(--ui-link, #92dcff);
+  --stg-action: var(--ui-action, #92dcff);
+  --stg-on-action: var(--ui-on-action, #050506);
+  --stg-line: var(--ui-line, #30363b);
+  --stg-edge: var(--ui-edge, #818e98);
+  --stg-panel: var(--ui-panel, #101113);
+  --stg-inset: var(--ui-inset, #191b1e);
+  --stg-page: var(--ui-page, #050506);
+  --stg-tint: var(--ui-tint, rgb(146 220 255 / 9%));
+  --stg-focus: var(--ui-focus, #abebff);
+  --stg-index: var(--ui-index, #d1efff);
+  --stg-wait: #7088b4;
+  --stg-gold: #f0c26a;
+  --stg-key: rgb(0 0 0 / 46%);
+}
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  .stage-block, .ck-stage { --stg-glass: color-mix(in srgb, var(--stg-panel) 88%, transparent); }
+}
+
+/* ------------------------------------------------------------------ block */
+.stage-block {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: clamp(28px, 5vw, 56px) 0;
+  padding: 0;
+  color: var(--stg-ink);
+  font-family: var(--stg-sans);
+  text-align: start;
+  overflow-wrap: break-word;
+  scroll-margin-top: calc(var(--ui-header, 60px) + 16px);
+}
+/* Placed between two full-width sections, the block brings its own gutters. */
+:is(body, main) > .stage-block { max-width: 1240px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
+.stage-block .stage-head { display: grid; gap: 6px; margin: 0 0 16px; padding: 0; }
+.stage-block .stage-kicker {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  color: var(--stg-link);
+  font: 600 .6875rem/1.4 var(--stg-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.stage-block .stage-head > h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  background: none;
+  color: var(--stg-ink);
+  font: 700 clamp(1.5rem, 1.05rem + 1.9vw, 2.3rem)/1.12 var(--stg-sans);
+  letter-spacing: -.025em;
+  text-transform: none;
+  text-wrap: balance;
+}
+.stage-block .stage-head > h2::before, .stage-block .stage-head > h2::after { content: none; }
+.stage-block .stage-head > h2 em { color: var(--stg-link); font-style: normal; font-weight: inherit; }
+.stage-block .stage-lede { margin: 0; padding: 0; max-width: 68ch; color: var(--stg-muted); font: 400 1rem/1.5 var(--stg-sans); }
+.stage-block:lang(th) :is(.stage-kicker, .stage-head > h2) { letter-spacing: 0; }
+.stage-block:lang(th) .stage-head > h2 { line-height: 1.3; }
+
+/* ----------------------------------------------------------------- figure */
+figure.ck-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "top" "main" "side" "result" "fb" "note";
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--stg-line);
+  border-radius: 12px;
+  background: var(--stg-panel);
+  box-shadow: none;
+  color: var(--stg-ink);
+  font: 400 .8125rem/1.4 var(--stg-sans);
+  letter-spacing: 0;
+  text-align: start;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+/* Room is held while the scene loads, so the page below does not jump. */
+figure.ck-stage:is([data-state="idle"], [data-state="loading"]):not(.is-ready, .is-off) { min-height: 620px; align-content: start; }
+.ck-stage *, .ck-stage *::before, .ck-stage *::after { box-sizing: border-box; }
+.ck-stage [hidden] { display: none !important; }
+figure.ck-stage :is(p, ol, li, table, thead, tbody, tr, th, td, figcaption, code, small) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  background: none;
+  box-shadow: none;
+  list-style: none;
+  text-indent: 0;
+  letter-spacing: 0;
+}
+figure.ck-stage :is(li, th, td, figcaption)::before, figure.ck-stage :is(li, th, td)::marker { content: none; }
+figure.ck-stage button {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  text-align: start;
+  text-transform: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* The page gives every button a raised key, a hover offset and a transition. */
+  box-shadow: none !important;
+  translate: none !important;
+  transition: background-color .16s, border-color .16s, color .16s !important;
+}
+.ck-stage :is(button, .stage-view, .stage-code):focus-visible { outline: 2px solid var(--stg-focus); outline-offset: -2px; }
+.ck-stage button svg { display: block; flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ck-stage :is(b, i) { font-style: normal; }
+
+/* Without JavaScript: the steps of the first scenario as a numbered list. */
+.ck-stage .stage-fallback { grid-area: fb; display: grid; gap: 0; padding: 4px 14px; counter-reset: stg; }
+.ck-stage .stage-fallback li { display: block; padding: 9px 0 9px 34px; position: relative; font-size: .875rem; line-height: 1.45; counter-increment: stg; }
+.ck-stage .stage-fallback li + li { border-top: 1px solid var(--stg-line); }
+.ck-stage .stage-fallback li::before { content: counter(stg, decimal-leading-zero); position: absolute; left: 0; top: 10px; color: var(--stg-link); font: 600 .6875rem/1.6 var(--stg-mono); }
+.ck-stage .stage-fallback b { margin-right: 6px; color: var(--stg-link); font: 600 .78rem/1.45 var(--stg-mono); }
+.ck-stage .stage-note {
+  grid-area: note;
+  display: block;
+  padding: 9px 14px;
+  border-top: 1px solid var(--stg-line);
+  background: var(--stg-panel);
+  color: var(--stg-muted);
+  font: 400 .75rem/1.45 var(--stg-sans);
+  text-align: start;
+}
+
+/* ------------------------------------------------------------------- deck
+   Up to ten scenario chips. One row that scrolls sideways on a narrow figure;
+   in the right column they wrap, and with more than five they stand in two
+   columns. */
+.ck-stage .stage-top { grid-area: top; min-width: 0; padding: 12px 12px 10px; border-bottom: 1px solid var(--stg-line); }
+.ck-stage .stage-deck {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  margin: -4px -12px -4px -4px;
+  padding: 4px 30px 4px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px 30px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
+}
+.ck-stage .stage-deck::-webkit-scrollbar { display: none; }
+.ck-stage .stage-chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--stg-line);
+  border-radius: 8px;
+  background: var(--stg-panel);
+  color: var(--stg-ink);
+  font: 600 .78rem/1.15 var(--stg-sans);
+  white-space: nowrap;
+  scroll-snap-align: start;
+  box-shadow: 0 2px 0 var(--stg-line), 0 3px 6px var(--stg-key) !important;
+}
+.ck-stage .stage-chip b { flex: none; color: var(--stg-link); font: 600 .6875rem/1 var(--stg-mono); }
+.ck-stage .stage-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ck-stage .stage-chip:hover { border-color: var(--stg-link); }
+.ck-stage .stage-chip:focus-visible { outline-offset: 2px; }
+.ck-stage .stage-chip[aria-selected="true"] { border-color: var(--stg-action); background: var(--stg-action); color: var(--stg-on-action); box-shadow: none !important; }
+.ck-stage .stage-chip[aria-selected="true"] b { color: inherit; opacity: .8; }
+.ck-stage .stage-blurb { min-height: 2.9em; margin-top: 9px; color: var(--stg-muted); font-size: .875rem; line-height: 1.45; }
+
+/* ------------------------------------------------------------------- view */
+.ck-stage .stage-main { grid-area: main; position: relative; display: flex; flex-direction: column; min-width: 0; }
+.ck-stage .stage-screen { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; scroll-margin-top: calc(var(--ui-header, 60px) + 10px); }
+.ck-stage .stage-view {
+  position: relative;
+  flex: 1 1 auto;
+  height: min(118vw, 520px);
+  min-height: 0;
+  background: radial-gradient(circle at 1px 1px, var(--stg-line) 1px, transparent 1.6px) 0 0 / 24px 24px var(--stg-page);
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ck-stage.is-flat .stage-view { display: none; }
+.ck-stage .stage-gl {
+  --surface: var(--stg-page);
+  --surface-3: var(--stg-line);
+  --accent-fill: var(--stg-action);
+  --accent-soft: #33608a;
+  --gold: var(--stg-index);
+  --text-strong: var(--stg-ink);
+  --text-muted: var(--stg-muted);
+  --border-strong: var(--stg-edge);
+  --success: #1f7a5c;
+  --danger: #c2332a;
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--stg-page);
+  opacity: 0;
+  transition: opacity .3s linear;
+}
+:root[data-theme="dark"] .ck-stage .stage-gl { --accent-soft: #5aa9d6; --success: #4fd1a5; --danger: #ff6b5e; }
+.ck-stage.is-live .stage-gl { opacity: 1; }
+.ck-stage .stage-gl.s3d-nogl { visibility: hidden; }
+.ck-stage .stage-gl > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline: none; cursor: grab; touch-action: pan-y pinch-zoom; }
+.ck-stage .stage-gl.is-drag > canvas { cursor: grabbing; }
+.ck-stage .stage-gl > .s3d-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ck-stage .stage-busy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: none;
+  padding: 3px 8px;
+  border: 1px solid var(--stg-line);
+  border-radius: 99px;
+  background: var(--stg-glass);
+  color: var(--stg-muted);
+  font: 500 .625rem/1.4 var(--stg-mono);
+  pointer-events: none;
+}
+.ck-stage.is-busy .stage-busy { display: block; animation: stg-wait 1s ease-in-out infinite alternate; }
+@keyframes stg-wait { to { opacity: .35; } }
+/* the status strip: which scenario runs, the step, the loop, and the honesty pill */
+.ck-stage .stage-strip {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 16px);
+  height: 24px;
+  padding: 0 5px 0 8px;
+  border: 1px solid var(--stg-line);
+  border-radius: 8px;
+  background: var(--stg-glass);
+  color: var(--stg-muted);
+  font: 500 .625rem/1 var(--stg-mono);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ck-stage .stage-strip span + span::before { content: "\203A"; margin: 0 6px; opacity: .7; }
+.ck-stage .stage-strip b { color: var(--stg-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ck-stage .stage-strip i { margin-left: 8px; padding: 3px 6px; border: 1px solid var(--stg-edge); border-radius: 99px; color: var(--stg-muted); font-size: .5625rem; letter-spacing: .08em; text-transform: uppercase; }
+.ck-stage:not(.is-ready) .stage-strip, .ck-stage.is-wait .stage-strip { display: none; }
+
+/* ------------------------------------------------------------------- tags
+   Each tag is a 44 px target on the projected top of its station. The mark is
+   a pill with the station's code (the label joins it on the active and on the
+   focused station), or a dot when Tags is off. Pills that would overlap step
+   up one row (--lv) and keep a leader down to the station. */
+.ck-stage .stage-tags { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.ck-stage .stage-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  pointer-events: auto;
+  will-change: transform;
+  transition: none !important;
+}
+.ck-stage .stage-tag.is-off { opacity: 0; pointer-events: none; }
+.ck-stage .stage-tag.is-off:focus-visible { opacity: 1; }
+.ck-stage .stage-tag:is(:hover, .is-on, .is-focus, :focus-visible) { z-index: 2; }
+.ck-stage .stage-tag::before { content: ""; position: absolute; left: 50%; bottom: 50%; width: 1px; height: calc(var(--lv, 0) * 22px); background: var(--stg-edge); opacity: .7; }
+.ck-stage:not(.st-pills) .stage-tag::before { display: none; }
+.ck-stage .stage-tag > span {
+  position: relative;
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--stg-wait);
+  box-shadow: 0 0 0 2px var(--stg-panel);
+  color: transparent;
+  font: 600 0/1 var(--stg-mono);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ck-stage .stage-tag:is(.is-on, .is-done) > span { background: var(--stg-link); }
+.ck-stage .stage-tag.is-focus > span { box-shadow: 0 0 0 2px var(--stg-panel), 0 0 0 4px var(--stg-link); }
+.ck-stage.st-pills .stage-tag > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  height: 20px;
+  padding: 0 7px 0 6px;
+  border: 1px solid var(--stg-line);
+  border-radius: 6px;
+  background: var(--stg-glass);
+  box-shadow: none;
+  color: var(--stg-ink);
+  font-size: .625rem;
+  line-height: 18px;
+  translate: 0 calc(var(--lv, 0) * -22px);
+}
+.ck-stage.st-pills .stage-tag > span::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--stg-wait); }
+.ck-stage.st-pills .stage-tag.is-done > span::before { background: var(--stg-link); }
+.ck-stage.st-pills .stage-tag:hover > span { border-color: var(--stg-link); }
+.ck-stage.st-pills .stage-tag.is-on > span { border-color: var(--stg-action); background: var(--stg-action); color: var(--stg-on-action); }
+.ck-stage.st-pills .stage-tag.is-on > span::before { background: currentColor; }
+.ck-stage.st-pills .stage-tag.is-focus > span { border-color: var(--stg-link); box-shadow: 0 0 0 2px var(--stg-panel), 0 0 0 4px var(--stg-link); }
+.ck-stage .stage-tag b { font-weight: 600; }
+.ck-stage .stage-tag span span, .ck-stage .stage-tag i { display: none; font-weight: 500; }
+.ck-stage.st-pills .stage-tag:is(.is-on, .is-focus) span span { display: inline; }
+.ck-stage.st-pills.is-vwide .stage-tag.is-focus i { display: inline; opacity: .8; }
+/* what the token carries, and what a step sends on */
+.ck-stage .stage-tok {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 6px;
+  border: 1px solid var(--stg-link);
+  border-radius: 99px;
+  background: var(--stg-panel);
+  color: var(--stg-link);
+  font: 600 .625rem/16px var(--stg-mono);
+  white-space: nowrap;
+  translate: -50% -100%;
+  will-change: transform;
+}
+.ck-stage .stage-tok.is-emit { border-style: dashed; }
+.ck-stage .stage-tok.is-off, .ck-stage:not(.st-pills) .stage-tok { visibility: hidden; }
+
+/* ------------------------------------------------------------------ sheet */
+.ck-stage .stage-sheet {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 3;
+  display: grid;
+  gap: 2px;
+  max-height: calc(100% - 16px);
+  padding: 9px 46px 10px 12px;
+  border: 1px solid var(--stg-line);
+  border-radius: 10px;
+  background: var(--stg-panel);
+  box-shadow: var(--ui-shadow, 0 12px 40px rgb(8 13 20 / 15%));
+  font-size: .8125rem;
+  line-height: 1.4;
+  overflow: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  animation: stg-rise .18s ease-out;
+}
+@keyframes stg-rise { from { opacity: 0; transform: translateY(10px); } }
+.ck-stage.is-vwide .stage-sheet { left: auto; width: min(420px, calc(100% - 16px)); }
+.ck-stage.is-flat .stage-sheet { position: relative; inset: auto; width: auto; max-height: none; margin: 10px 12px 0; box-shadow: none; }
+.ck-stage .stage-s-t { color: var(--stg-muted); font: 500 .6875rem/1.5 var(--stg-mono); }
+.ck-stage .stage-s-t b { margin-right: 8px; color: var(--stg-ink); font: 600 .8125rem/1.4 var(--stg-mono); }
+.ck-stage .stage-s-a { color: var(--stg-ink); }
+.ck-stage .stage-s-x { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: var(--stg-muted); }
+.ck-stage .stage-s-x:hover { color: var(--stg-link); }
+.ck-stage .stage-s-x svg { width: 16px; height: 16px; }
+.ck-stage .stage-start {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 99px;
+  background: var(--stg-action);
+  color: var(--stg-on-action);
+  font: 600 .875rem/1 var(--stg-sans);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.ck-stage .stage-start:focus-visible { outline-offset: 2px; }
+
+/* ----------------------------------------------------------------- thread */
+/* One row. When the levels do not fit it scrolls sideways, and stage.js keeps the lit level in sight. */
+.ck-stage .stage-thread { position: relative; display: flex; flex: none; flex-wrap: nowrap; align-items: center; padding: 8px 10px; border-top: 1px solid var(--stg-line); background: var(--stg-panel); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.ck-stage .stage-thread::-webkit-scrollbar { display: none; }
+.ck-stage .stage-thread li {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--stg-line);
+  border-radius: 6px;
+  background: var(--stg-glass);
+  color: var(--stg-muted);
+  font: 600 .625rem/1 var(--stg-mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color .12s, border-color .12s, background-color .12s;
+}
+.ck-stage .stage-thread li + li { margin-left: 13px; }
+.ck-stage:not(.is-vwide) .stage-thread li { padding: 0 5px; letter-spacing: .03em; }
+.ck-stage:not(.is-vwide) .stage-thread li + li { margin-left: 11px; }
+.ck-stage:not(.is-vwide) .stage-thread li + li::before { left: -9px; }
+.ck-stage .stage-thread li + li::before { content: "\203A"; position: absolute; left: -10px; top: 50%; transform: translateY(-54%); color: var(--stg-muted); font: 500 .75rem/1 var(--stg-mono); }
+/* lit left to right, like a signal that climbs */
+.ck-stage .stage-thread li:is(.is-past, .is-on) { transition-delay: calc(var(--i, 0) * 70ms); }
+.ck-stage .stage-thread li.is-past { border-color: var(--stg-link); color: var(--stg-link); }
+.ck-stage .stage-thread li.is-on { border-color: var(--stg-link); background: var(--stg-panel); color: var(--stg-link); box-shadow: inset 0 -2px 0 var(--stg-link); }
+.ck-stage.is-vwide .stage-thread {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  max-width: calc(100% - 16px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--stg-glass);
+  pointer-events: none;
+}
+.ck-stage.is-flat.is-vwide .stage-thread { position: static; padding: 8px 10px; border-top: 0; }
+
+/* ------------------------------------------------------- caption and dock */
+.ck-stage .stage-cap {
+  display: grid;
+  flex: none;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  min-height: calc(4.2em + 20px);
+  padding: 10px 12px;
+  border-top: 1px solid var(--stg-line);
+  color: var(--stg-ink);
+  font-size: .9375rem;
+  line-height: 1.4;
+}
+.ck-stage.is-vwide .stage-cap { min-height: calc(2.8em + 20px); }
+.ck-stage .stage-cap b { color: var(--stg-link); font: 600 .6875rem/1.9 var(--stg-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-stage .stage-dock { position: relative; display: flex; flex: none; align-items: center; gap: 2px; height: 48px; padding: 0 12px 0 2px; border-top: 1px solid var(--stg-line); background: var(--stg-panel); }
+.ck-stage .stage-bar { position: absolute; top: -1px; right: 0; left: 0; height: 2px; background: var(--stg-link); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+.ck-stage .stage-dock button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: var(--stg-link); }
+.ck-stage .stage-dock button:hover { background-color: var(--stg-tint); }
+.ck-stage .stage-dock button:active { transform: scale(.94); }
+.ck-stage .stage-dock button[aria-pressed="true"]:not(.stage-play) { background-color: var(--stg-tint); box-shadow: inset 0 -2px 0 var(--stg-link) !important; }
+.ck-stage .stage-dock .stage-play { background: radial-gradient(circle, var(--stg-action) 0 17px, transparent 17.6px); color: var(--stg-on-action); }
+.ck-stage .stage-dock .stage-play:hover { background-color: transparent; }
+.ck-stage .stage-play[aria-busy="true"] svg { animation: stg-wait 1s ease-in-out infinite alternate; }
+.ck-stage.is-flat .stage-tagsbtn { display: none; }
+.ck-stage:not(.is-vwide) .stage-which { visibility: hidden; }
+.ck-stage .stage-which { flex: 1 1 auto; min-width: 0; margin-left: 8px; color: var(--stg-muted); font: 500 .65625rem/1.3 var(--stg-mono); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ----------------------------------------------------------------- groups */
+.ck-stage .stage-side { grid-area: side; display: flex; flex-direction: column; min-width: 0; border-top: 1px solid var(--stg-line); }
+.ck-stage .stage-group { display: flex; flex: none; flex-direction: column; min-width: 0; min-height: 0; }
+.ck-stage .stage-group + .stage-group, .ck-stage .stage-g-roster { border-top: 1px solid var(--stg-line); }
+.ck-stage .stage-g-h {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--stg-link);
+  font: 600 .6875rem/1.3 var(--stg-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.ck-stage .stage-g-h::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 2px 0 1px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .2s; }
+.ck-stage .stage-group.is-open > .stage-g-h::before { transform: rotate(45deg); }
+.ck-stage .stage-g-h b { flex: none; font-weight: 600; }
+.ck-stage .stage-g-h i { min-width: 0; margin-left: auto; color: var(--stg-muted); font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck-stage .stage-g-h:hover { background-color: var(--stg-tint); }
+.ck-stage:lang(th) .stage-g-h { letter-spacing: .02em; }
+.ck-stage .stage-g-b { position: relative; min-width: 0; min-height: 0; }
+
+/* ----------------------------------------------------------------- roster
+   "Tap a machine": one chip per station. Tag, label, a code line, and one bar
+   per level of the thread, filled up to the highest level the station reaches
+   in the scenario on stage. A chip pings gold when its station gives a
+   product away (filled tag) and when it takes one (border only). */
+.ck-stage .stage-hint { padding: 0 12px 10px; color: var(--stg-muted); font-size: .8125rem; line-height: 1.45; }
+.ck-stage .stage-roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 12px 12px; }
+.ck-stage.is-vwide .stage-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ck-stage.is-slim .stage-roster { grid-template-columns: minmax(0, 1fr); }
+.ck-stage.is-slim .stage-mc { grid-template-areas: "tag name level" "tag code level"; gap: 1px 9px; }
+.ck-stage .stage-roster li { display: flex; min-width: 0; }
+.ck-stage .stage-mc {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "tag name level" "code code code";
+  align-items: center;
+  gap: 5px 8px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 9px;
+  border: 1px solid var(--stg-line);
+  border-radius: 12px;
+  background: var(--stg-panel);
+  color: var(--stg-ink);
+}
+.ck-stage.is-vwide .stage-mc { grid-template-areas: "tag name level" "tag code level"; gap: 1px 9px; padding: 7px 10px 7px 8px; }
+.ck-stage .stage-mc > b { grid-area: tag; display: grid; place-items: center; min-width: 38px; height: 30px; padding: 0 5px; border-radius: 8px; background: var(--stg-inset); color: var(--stg-link); font: 600 .6875rem/1 var(--stg-mono); transition: background-color .16s, color .16s; }
+.ck-stage .stage-mc > span { grid-area: name; min-width: 0; font: 600 .875rem/1.2 var(--stg-sans); overflow-wrap: break-word; }
+.ck-stage.is-vwide .stage-mc > span { align-self: end; }
+/* the code line may take a second row; nothing a scene says about a machine is cut short */
+.ck-stage .stage-mc > code { grid-area: code; display: -webkit-box; min-width: 0; color: var(--stg-muted); font: 500 .6875rem/1.35 var(--stg-mono); white-space: normal; overflow-wrap: anywhere; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.ck-stage.is-vwide .stage-mc > code { align-self: start; }
+.ck-stage .stage-mc > i { grid-area: level; display: flex; flex-direction: column-reverse; gap: 2px; }
+.ck-stage .stage-mc > i > span { display: block; width: 14px; height: 4px; border-radius: 2px; background: var(--stg-line); }
+.ck-stage .stage-mc > i > span.is-on { background: var(--stg-link); }
+.ck-stage .stage-mc > i > span.is-top { background: var(--stg-gold); }
+.ck-stage .stage-mc > small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ck-stage .stage-mc.is-idle > :is(b, span, code) { opacity: .5; }
+.ck-stage .stage-mc.is-hub > b { box-shadow: inset 0 0 0 1px var(--stg-link); }
+.ck-stage .stage-mc:is(:hover, .is-now, [aria-pressed="true"]) { border-color: var(--stg-link); }
+.ck-stage .stage-mc:is(:hover, [aria-pressed="true"]) { background-color: var(--stg-tint); }
+.ck-stage .stage-mc[aria-pressed="true"] > b { background: var(--stg-action); color: var(--stg-on-action); box-shadow: none; }
+.ck-stage .stage-mc[aria-pressed="true"] > :is(b, span, code) { opacity: 1; }
+.ck-stage .stage-mc:is(.is-give, .is-take) { border-color: var(--stg-gold); }
+.ck-stage .stage-mc.is-give > b { background: var(--stg-gold); color: var(--stg-panel); box-shadow: none; opacity: 1; }
+.ck-stage .stage-mc:focus-visible { outline-offset: 2px; }
+
+/* --------------------------------------------------------- steps and code */
+.ck-stage .stage-steps { display: grid; border-top: 1px solid var(--stg-line); }
+.ck-stage .stage-steps li + li { border-top: 1px solid var(--stg-line); }
+.ck-stage .stage-steps button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 1px 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 12px 8px;
+  color: var(--stg-ink);
+  font-size: .875rem;
+  line-height: 1.4;
+  white-space: normal;
+}
+.ck-stage .stage-steps b { grid-row: 1 / 3; color: var(--stg-muted); font: 600 .6875rem/1.75 var(--stg-mono); }
+.ck-stage .stage-steps i { color: var(--stg-muted); font: 600 .625rem/1.5 var(--stg-mono); letter-spacing: .06em; text-transform: uppercase; }
+.ck-stage .stage-steps span { color: var(--stg-muted); }
+.ck-stage .stage-steps button:hover { background-color: var(--stg-tint); }
+.ck-stage .stage-steps button::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--stg-link); transform: scaleY(0); transform-origin: 50% 0; transition: transform .2s; }
+.ck-stage .stage-steps li.is-on button { background-color: var(--stg-tint); }
+.ck-stage .stage-steps li.is-on button::after { transform: scaleY(1); }
+.ck-stage .stage-steps li.is-on :is(b, i) { color: var(--stg-link); }
+.ck-stage .stage-steps li:is(.is-on, .is-done) span { color: var(--stg-ink); }
+.ck-stage .stage-steps li.is-done b { color: var(--stg-ink); }
+
+.ck-stage .stage-code {
+  max-height: 15.3em;
+  border-top: 1px solid var(--stg-line);
+  background: var(--stg-inset);
+  color: var(--stg-ink);
+  font: 500 .75rem/1.7 var(--stg-mono);
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.ck-stage .stage-code ol { display: grid; min-width: max-content; padding: 6px 0; counter-reset: stgl; }
+.ck-stage .stage-code li {
+  display: block;
+  padding: 0 48px 0 0;
+  border-left: 2px solid transparent;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  counter-increment: stgl;
+  tab-size: 2;
+}
+.ck-stage .stage-code li::before { content: counter(stgl); display: inline-block; width: 2.4em; margin-right: 10px; color: var(--stg-muted); font-weight: 500; text-align: right; opacity: .75; -webkit-user-select: none; user-select: none; }
+.ck-stage .stage-code li.is-on { border-left-color: var(--stg-link); background: var(--stg-tint); }
+.ck-stage .stage-code li.is-on::before { color: var(--stg-link); opacity: 1; }
+.ck-stage .stage-copy {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--stg-line);
+  border-radius: 7px;
+  background: var(--stg-panel);
+  color: var(--stg-link);
+  font: 600 .6875rem/1 var(--stg-sans);
+}
+/* a 44 px target around the smaller key */
+.ck-stage .stage-copy::after { content: ""; position: absolute; inset: -6px -5px; }
+.ck-stage .stage-copy svg { width: 15px; height: 15px; }
+.ck-stage .stage-copy span { display: none; }
+.ck-stage .stage-copy.is-done span { display: inline; }
+.ck-stage .stage-copy:hover { border-color: var(--stg-link); }
+
+/* ----------------------------------------------------------------- result */
+.ck-stage .stage-result { grid-area: result; min-width: 0; padding: 10px 12px 12px; border-top: 1px solid var(--stg-line); }
+.ck-stage .stage-r-t { margin-bottom: 7px; color: var(--stg-link); font: 600 .6875rem/1.4 var(--stg-mono); letter-spacing: .12em; text-transform: uppercase; }
+.ck-stage:lang(th) .stage-r-t { letter-spacing: .02em; }
+.ck-stage .stage-scroll { border: 1px solid var(--stg-line); border-radius: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.ck-stage .stage-result table { display: table; width: 100%; min-width: max-content; border-collapse: collapse; border-spacing: 0; table-layout: auto; font: 500 .75rem/1.4 var(--stg-mono); overflow-wrap: normal; word-break: normal; }
+.ck-stage .stage-result :is(th, td) { padding: 6px 10px; text-align: left; vertical-align: top; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+.ck-stage .stage-result th { background: var(--stg-inset); color: var(--stg-muted); font: 600 .625rem/1.5 var(--stg-mono); letter-spacing: .06em; text-transform: uppercase; }
+.ck-stage .stage-result td { border-top: 1px solid var(--stg-line); color: var(--stg-ink); font-variant-numeric: tabular-nums; transition: color .35s; }
+.ck-stage .stage-result td.is-num { text-align: right; }
+.ck-stage .stage-result tbody tr { background: none; }
+/* the business outcome, in one line under the table */
+.ck-stage .stage-r-n { margin-top: 9px; padding-left: 10px; border-left: 2px solid var(--stg-gold); color: var(--stg-ink); font-size: .8125rem; line-height: 1.45; transition: color .35s; }
+/* Held back until the last step is done. The rows keep their room, so nothing jumps on the loop. */
+.ck-stage .stage-result.is-pending td { color: transparent; background: linear-gradient(var(--stg-inset), var(--stg-inset)) 10px 50% / calc(100% - 20px) 7px no-repeat; transition: none; -webkit-user-select: none; user-select: none; }
+.ck-stage .stage-result.is-pending .stage-r-t { color: var(--stg-muted); }
+.ck-stage .stage-result.is-pending .stage-r-n { border-left-color: var(--stg-line); color: transparent; background: linear-gradient(var(--stg-inset), var(--stg-inset)) 10px .45em / min(70%, 24em) 7px no-repeat; transition: none; -webkit-user-select: none; user-select: none; }
+
+/* -------------------------------------------------- two columns (is-wide)
+   Left: the view, the caption, the dock and the roster. Right: the deck, the
+   steps and the code. The result is a band under both: the table on the left,
+   the business outcome beside it. Whichever column is shorter stretches: the
+   view on the left; the step rows (a little) and the code panel on the right. */
+figure.ck-stage.is-wide {
+  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "main top" "main side" "result result" "note note";
+}
+.ck-stage.is-wide .stage-main { border-right: 1px solid var(--stg-line); }
+.ck-stage.is-wide .stage-side { border-top: 0; }
+.ck-stage.is-wide .stage-view { height: auto; min-height: clamp(420px, 44vw, 620px); }
+.ck-stage.is-wide .stage-deck { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: -4px; padding: 4px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.ck-stage.is-wide .stage-chip { min-height: 42px; padding-block: 5px; white-space: normal; }
+.ck-stage.is-wide .stage-chip span { overflow: visible; overflow-wrap: break-word; }
+.ck-stage.is-wide.is-many .stage-chip { min-height: 38px; }
+.ck-stage.is-wide .stage-top { padding: 14px 14px 10px; }
+.ck-stage.is-wide :is(.stage-g-h, .stage-steps button) { padding-inline: 14px; }
+.ck-stage.is-wide :is(.stage-cap, .stage-note, .stage-hint, .stage-roster) { padding-inline: 14px; }
+/* the step rows may grow a little; the code panel takes whatever height the column has left */
+.ck-stage.is-wide .stage-g-steps.is-open { flex: 1 1 auto; max-height: calc(44px + var(--stg-n, 6) * 6.9em); }
+.ck-stage.is-wide .stage-g-steps.is-open > .stage-g-b { display: flex; flex: 1 1 auto; flex-direction: column; }
+.ck-stage.is-wide .stage-steps { display: flex; flex: 1 1 auto; flex-direction: column; }
+.ck-stage.is-wide .stage-steps li { display: flex; flex: 1 1 auto; }
+.ck-stage.is-wide .stage-steps button { flex: 1 1 auto; align-content: center; }
+.ck-stage.is-wide .stage-g-code.is-open { flex: 1 1 auto; }
+.ck-stage.is-wide .stage-g-code.is-open > .stage-g-b { display: flex; flex: 1 1 auto; flex-direction: column; }
+.ck-stage.is-wide .stage-code { flex: 1 1 0; height: 0; min-height: 13.6em; max-height: none; }
+.ck-stage.is-wide .stage-result { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); align-items: center; padding: 12px 14px 14px; }
+.ck-stage.is-wide .stage-r-t { grid-column: 1 / -1; }
+.ck-stage.is-wide .stage-scroll:last-child { grid-column: 1 / -1; }
+.ck-stage.is-wide .stage-r-n { margin: 0 0 0 28px; padding: 4px 0 4px 14px; font-size: 1.0625rem; line-height: 1.4; text-wrap: balance; }
+.ck-stage.is-wide .stage-result.is-pending .stage-r-n { background-position: 14px .5em, 14px 1.9em; background-size: min(82%, 22em) 8px, min(56%, 15em) 8px; background-image: linear-gradient(var(--stg-inset), var(--stg-inset)), linear-gradient(var(--stg-inset), var(--stg-inset)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-stage *, .ck-stage *::before, .ck-stage *::after { animation: none !important; }
+  figure.ck-stage button, .ck-stage :is(.stage-gl, .stage-thread li, .stage-result td, .stage-r-n, .stage-mc > b), .ck-stage .stage-g-h::before, .ck-stage .stage-steps button::after { transition: none !important; }
+}
+@media (forced-colors: active) {
+  figure.ck-stage, .ck-stage .stage-chip, .ck-stage .stage-copy, .ck-stage .stage-mc { border-color: ButtonText; }
+  .ck-stage :is(.stage-chip[aria-selected="true"], .stage-thread li.is-on, .stage-steps li.is-on button, .stage-code li.is-on, .stage-mc[aria-pressed="true"]) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .ck-stage .stage-tag > span { background: ButtonText; forced-color-adjust: none; }
+  .ck-stage.st-pills .stage-tag > span { background: Canvas; color: CanvasText; }
+  .ck-stage .stage-bar, .ck-stage .stage-mc > i > span.is-on { background: Highlight; }
+  .ck-stage .stage-mc > i > span { background: GrayText; forced-color-adjust: none; }
+  .ck-stage .stage-result.is-pending :is(td, .stage-r-n) { color: CanvasText; background: none; }
+}
+@media print {
+  .ck-stage :is(.stage-view, .stage-dock, .stage-deck, .stage-copy, .stage-g-roster), .ck-stage .stage-g-h::before { display: none !important; }
+  .ck-stage .stage-g-b[hidden] { display: block !important; }
+  .ck-stage .stage-code { max-height: none !important; height: auto !important; overflow: visible; }
+  .ck-stage .stage-thread { position: static !important; }
+  .ck-stage .stage-result.is-pending :is(td, .stage-r-n) { color: inherit; background: none; }
+  figure.ck-stage { break-inside: avoid; }
+}

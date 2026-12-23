@@ -74,6 +74,7 @@
 </style>
 <link rel="stylesheet" href="system.css?v=4" media="screen">
 <link rel="stylesheet" href="graph.css?v=1">
+<link rel="stylesheet" href="stage/stage.css?v=1">
 <script src="graph.js?v=1" defer></script>
 </head>
 <body data-page="lesson">
@@ -176,6 +177,28 @@
 </header>
 
 <div class="xt-wrap">
+
+<!-- ================= SCENARIO STAGE ================= -->
+<div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+  <div class="stage-head">
+    <p class="stage-kicker">Scenario stage · Concept simulation</p>
+    <h2 id="stage-title">One expense line, <em>four tax codes.</em></h2>
+    <p class="stage-lede">One 1,000.00 expense line passes the four points that must agree, lands in the tax table and reaches month end. Change the tax code and see where it turns.</p>
+  </div>
+  <figure class="ck-stage" data-stage="lesson-vat-engine" role="group" aria-label="Scenario stage: the standard VAT engine, concept simulation">
+    <ol class="stage-fallback">
+      <li><b>Procedure</b> OBBG points TH to procedure TAXTH. Step 100 is the tax base: 1,000.00.</li>
+      <li><b>Tax code</b> V7 has a rate on step 110 only: 1,000.00 × 7% = 70.00.</li>
+      <li><b>Account key</b> Step 110 carries key VST. In chart INT that key points to 1540100.</li>
+      <li><b>G/L account</b> 6100100 has category -, only input tax allowed. The V7 line is accepted.</li>
+      <li><b>Tax table</b> The document posts. BSET keeps one row: V7, VST, 1,000.00 and 70.00.</li>
+      <li><b>Return</b> RFUMSV00 lists that row under Input Tax. June's return claims 70.00.</li>
+      <li><b>Forms</b> PP30, the monthly VAT return, reads the same row: output tax, input tax, the net.</li>
+      <li><b>Ledger</b> FBL3N on 1540100, same dates: the ledger balance must equal the report total.</li>
+    </ol>
+    <figcaption class="stage-note">Concept simulation in your browser. Standard SAP, sample data.</figcaption>
+  </figure>
+</div>
 
 <!-- ================= 1 · HOOK ================= -->
 <article class="xt-sec" id="hook" aria-labelledby="hook-h">
@@ -1194,11 +1217,12 @@
 </footer>
 
 <script src="sap-geometry.js?v=1" defer></script>
-<script src="sap3d.js?v=5" defer></script>
+<script src="sap3d.js?v=6" defer></script>
 <script src="sap3d-figures.js?v=3" defer></script>
 <script src="sapkit.js?v=2" defer></script>
 <script src="navigation.js?v=1" defer></script>
 <script src="search.js?v=18" defer></script>
+<script src="stage/stage.js?v=1" defer></script>
 <script src="fx-depth.js?v=8" defer></script>
 </body>
 </html>

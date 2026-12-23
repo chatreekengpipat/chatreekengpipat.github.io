@@ -987,6 +987,7 @@
         gl.vertexAttribPointer(p.a.aP, 3, gl.FLOAT, false, 24, 0);
         gl.drawArrays(gl.TRIANGLES, 0, n.gpu.n);
       }
+      arraysOff(p);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
 
@@ -1162,6 +1163,7 @@
         gl.vertexAttribPointer(d.a.aP, 3, gl.FLOAT, false, 24, 0);
         gl.drawArrays(gl.TRIANGLES, 0, n.gpu.n);
       }
+      arraysOff(d);
       // one blur pass of 36 reads: floor shadow, contact shadow and the blurred depth
       gl.bindFramebuffer(gl.FRAMEBUFFER, SH.blur.fb);
       gl.viewport(0, 0, size / 4, size / 4);
@@ -1175,6 +1177,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
       gl.enableVertexAttribArray(b.a.aQ); gl.vertexAttribPointer(b.a.aQ, 2, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
+      arraysOff(b);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
       // the mip chain of the blurred copy is the wide penumbra of the floor shadow
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -1208,11 +1211,16 @@
         gl.vertexAttribPointer(p.a.aP, 3, gl.FLOAT, false, 24, 0);
         gl.drawArrays(gl.TRIANGLES, 0, n.gpu.n);
       }
+      arraysOff(p);
       gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
       return true;
     }
 
     var vpM = new Float32Array(16), eye = new Float32Array(3), n3 = new Float32Array(9), cA = [0,0,0], cB = [0,0,0];
+    /* A pass switches its vertex arrays on, draws, and switches them off again. An array left on
+       with no buffer behind it (a pass that found nothing to draw) makes every later drawArrays
+       fail with INVALID_OPERATION, in every program, and the canvas stays empty. */
+    function arraysOff(p) { for (var k in p.a) if (p.a[k] >= 0) gl.disableVertexAttribArray(p.a[k]); }
     function bindSeg(p, buf, stride) {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.vertexAttribPointer(p.a.aA, 3, gl.FLOAT, false, stride, 0);
@@ -1267,6 +1275,7 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
         gl.enableVertexAttribArray(fl.a.aQ); gl.vertexAttribPointer(fl.a.aQ, 2, gl.FLOAT, false, 0, 0);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
+        arraysOff(fl);
         gl.depthMask(true);
       }
       if (view.grid) drawGrid();
@@ -1317,6 +1326,7 @@
           gl.drawArrays(gl.TRIANGLES, 0, n.gpu.n);
         }
       }
+      arraysOff(s);
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(false);
 
@@ -1348,6 +1358,7 @@
           gl.vertexAttribPointer(bv.a.aNb, 3, gl.FLOAT, false, 44, 32);
           gl.drawArrays(gl.TRIANGLES, 0, n.gpu.en);
         }
+        arraysOff(bv);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       }
 
@@ -1382,6 +1393,7 @@
         bindSeg(l, ls.buf, 32);
         gl.drawArrays(gl.TRIANGLES, 0, ls.n);
       }
+      arraysOff(l);
       gl.depthMask(true);
 
       // bloom: the blurred mask over everything. Additive on dark, a warm tint on a light page
@@ -1396,6 +1408,7 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
         gl.enableVertexAttribArray(bl.a.aQ); gl.vertexAttribPointer(bl.a.aQ, 2, gl.FLOAT, false, 0, 0);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
+        arraysOff(bl);
         gl.enable(gl.DEPTH_TEST);
       }
 
@@ -1428,6 +1441,7 @@
       gl.enableVertexAttribArray(l.a.aA); gl.enableVertexAttribArray(l.a.aB); gl.enableVertexAttribArray(l.a.aS);
       bindSeg(l, gridSet.buf, 32);
       gl.drawArrays(gl.TRIANGLES, 0, gridSet.n);
+      arraysOff(l);
       gl.depthMask(true);
     }
 

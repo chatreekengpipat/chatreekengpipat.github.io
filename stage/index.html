@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Scenario stage · study page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
+<link rel="stylesheet" href="../system.css?v=4">
+<link rel="stylesheet" href="stage.css?v=1">
+<script src="../theme.js?v=22"></script>
+<script>
+  /* ?theme=light|dark wins over the stored choice, for this page view only */
+  (function () {
+    var t = new URLSearchParams(location.search).get('theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+  html { background: var(--ui-page, #f3f6fa); color: var(--ui-ink, #101e32); }
+  body { margin: 0; font: 400 .9375rem/1.5 var(--ui-sans, system-ui, sans-serif); }
+  .study { box-sizing: border-box; max-width: 1320px; margin: 0 auto; padding: 20px clamp(12px, 3vw, 40px) 48px; }
+  .study-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-bottom: 14px; }
+  .study-top h1 { margin: 0; font: 700 1.15rem/1.3 var(--ui-sans, system-ui, sans-serif); letter-spacing: -.01em; }
+  .study-top p { margin: 0; color: var(--ui-muted, #506071); font: 500 .75rem/1.5 var(--ui-mono, monospace); overflow-wrap: anywhere; }
+  .study a { color: var(--ui-link, #1b54c5); }
+  .study .stage-block { margin: 0; }
+  .study-tools { display: grid; gap: 8px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--ui-line, #d1dbe7); border-radius: 10px; background: var(--ui-panel, #fff); }
+  .study-tools label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; color: var(--ui-muted, #506071); font: 600 .6875rem/1 var(--ui-mono, monospace); letter-spacing: .08em; text-transform: uppercase; }
+  .study-tools input[type="range"] { width: 100%; min-height: 28px; margin: 0; accent-color: var(--ui-link, #1b54c5); }
+  .study-tools output { font: 500 .75rem/1 var(--ui-mono, monospace); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .study-stats { margin: 0; color: var(--ui-ink, #101e32); font: 500 .75rem/1.6 var(--ui-mono, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .study-list { display: grid; gap: 8px; max-width: 76ch; padding: 0; list-style: none; }
+  .study-list code { font: 500 .8125rem/1.5 var(--ui-mono, monospace); }
+  /* gallery */
+  .gal { position: relative; height: min(78vh, 820px); min-height: 420px; border: 1px solid var(--ui-line, #d1dbe7); border-radius: 12px; background: var(--ui-page, #f3f6fa); overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .gal-gl { position: absolute; inset: 0; --surface: var(--ui-page, #f3f6fa); --surface-3: var(--ui-line, #d1dbe7); --accent-fill: var(--ui-action, #1b54c5); --accent-soft: #33608a; --gold: var(--ui-index, #d4b47c); --text-strong: var(--ui-ink, #101e32); --text-muted: var(--ui-muted, #506071); --border-strong: var(--ui-edge, #71829a); --success: #1f7a5c; --danger: #c2332a; }
+  :root[data-theme="dark"] .gal-gl { --accent-soft: #5aa9d6; --success: #4fd1a5; --danger: #ff6b5e; }
+  .gal-gl > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline: none; cursor: grab; }
+  .gal-gl.is-drag > canvas { cursor: grabbing; }
+  .gal-gl > .s3d-labels { display: none; }
+  .gal-tags { position: absolute; inset: 0; pointer-events: none; }
+  .gal-tag { position: absolute; top: 0; left: 0; padding: 2px 6px; border: 1px solid var(--ui-line, #d1dbe7); border-radius: 6px; background: var(--ui-panel, #fff); color: var(--ui-ink, #101e32); font: 600 .625rem/1.35 var(--ui-mono, monospace); white-space: nowrap; translate: -50% -100%; will-change: transform; }
+  .gal-tag i { display: block; color: var(--ui-muted, #506071); font-style: normal; font-weight: 500; }
+  .gal-tag.is-kind { border-color: var(--ui-link, #1b54c5); color: var(--ui-link, #1b54c5); }
+  .gal-pin { position: absolute; top: 0; left: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--ui-link, #1b54c5); box-shadow: 0 0 0 1.5px var(--ui-panel, #fff); will-change: transform; }
+  .gal-pin::after { content: attr(data-a); position: absolute; left: 9px; top: -4px; color: var(--ui-link, #1b54c5); font: 600 .5625rem/1 var(--ui-mono, monospace); }
+  .gal-pin[data-a="top"] { background: var(--ui-annotation, #80621f); }
+  .gal.no-pins .gal-pin { display: none; }
+  .gal-off { opacity: 0; }
+  .gal-table { width: 100%; margin-top: 12px; border-collapse: collapse; font: 500 .75rem/1.45 var(--ui-mono, monospace); }
+  .gal-table :is(th, td) { padding: 5px 8px; border-bottom: 1px solid var(--ui-line, #d1dbe7); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+  .gal-table th { color: var(--ui-muted, #506071); font-weight: 600; white-space: nowrap; }
+  .gal-table .bad { color: #c2332a; font-weight: 600; }
+  :root[data-theme="dark"] .gal-table .bad { color: #ff6b5e; }
+  .gal-scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main class="study" id="study">
+  <div class="study-top">
+    <h1 id="study-title">Scenario stage · study page</h1>
+    <p id="study-sub">?scene=&lt;key&gt; · ?world=&lt;world or kit&gt; · &amp;theme=light|dark · &amp;t=&lt;seconds&gt; · &amp;pause · &amp;scenario=&lt;id&gt; · &amp;pad=&lt;n&gt; · &amp;lite · &amp;nogl</p>
+  </div>
+  <div id="study-body"></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var Q = new URLSearchParams(location.search), body = document.getElementById('study-body');
+  var clean = function (v) { return /^[\w-]{1,80}$/.test(v || '') ? v : ''; };
+  var scene = clean(Q.get('scene')), world = clean(Q.get('world'));
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  window.STUDY = { scene: scene, world: world, Q: Q, el: el, body: body };
+
+  if (scene) {
+    document.getElementById('study-title').textContent = 'Scene · ' + scene;
+    var block = el('div', 'stage-block'), fig = el('figure', 'ck-stage'), note = el('figcaption', 'stage-note', 'Concept simulation in your browser. Standard SAP, sample data.');
+    block.id = 'scenario-stage'; block.setAttribute('role', 'region'); block.setAttribute('aria-label', 'Scenario stage, study view');
+    block.setAttribute('data-tdist', 'off'); block.setAttribute('data-kin-off', ''); block.setAttribute('data-d3-off', '');
+    fig.dataset.stage = scene; fig.setAttribute('role', 'group'); fig.setAttribute('aria-label', 'Scenario stage: ' + scene + ', concept simulation');
+    if (Q.has('t')) fig.dataset.t = Q.get('t');
+    if (Q.has('pause')) fig.dataset.pause = '';
+    if (Q.has('lite')) fig.dataset.lite = '';
+    if (Q.has('nogl')) fig.dataset.nogl = '';
+    if (+Q.get('pad') > 0) fig.dataset.pad = String(+Q.get('pad'));
+    if (clean(Q.get('scenario'))) fig.dataset.scenario = Q.get('scenario');
+    fig.appendChild(note); block.appendChild(fig); body.appendChild(block);
+    var tools = el('div', 'study-tools'), lab = el('label'), range = el('input'), out = el('output'), stats = el('pre', 'study-stats', 'waiting for the scene');
+    range.type = 'range'; range.min = 0; range.max = 1; range.step = .01; range.value = 0; range.setAttribute('aria-label', 'Scrub the timeline, in seconds');
+    lab.append(el('span', '', 'Scrub'), range, out); tools.append(lab, stats); body.appendChild(tools);
+    var held = false;
+    range.addEventListener('input', function () { var i = window.CKStage && CKStage.instances[0]; if (!i) return; held = true; i.pause(); i.seek(+range.value); });
+    range.addEventListener('change', function () { held = false; });
+    setInterval(function () {
+      var i = window.CKStage && CKStage.instances[0];
+      if (!i) return;
+      var s = i.stats();
+      if (s.total) range.max = s.total;
+      if (!held) range.value = s.t;
+      out.textContent = s.t.toFixed(2) + ' / ' + (s.total || 0).toFixed(2) + ' s';
+      stats.textContent = ['state ' + s.state, 'scenario ' + s.scenario, 'step ' + (s.step + 1) + ' ' + s.phase, 'end ' + s.end, 'loops ' + s.loops, 'products ' + s.products + ' (gap ' + s.gap + ' s)', 'frames ' + s.frames, 'frame ' + s.frameMs + ' ms', 'quality ' + s.quality,
+        'world ' + s.world, 'hub ' + s.hub, 'draws ' + s.draws, 'triangles ' + Math.round(s.triangles), 'fill ' + Math.round(s.fill * 100) + '%', 'focus ' + s.focus, 'visible ' + s.visible, 'running ' + s.running, 'loop ' + s.loop, 'lite ' + s.lite, 'calm ' + s.calm,
+        'failed ' + s.failed + (s.error ? ' (' + s.error + ')' : '')].join('  ·  ');
+    }, 200);
+  } else if (!world) {
+    var ul = el('ul', 'study-list');
+    [['?scene=lesson-vat-engine', 'The reference scene on the built-in world.'], ['?scene=lesson-vat-engine&pad=10', 'The same scene with its scenarios repeated up to ten chips, to check the deck.'],
+      ['?world=basic', 'Gallery of the built-in world: every part, act, token and track.'], ['?world=taxline', 'Gallery of a shared world (also ledger, systems).'], ['?world=movers', 'Gallery of the movers kit: arm, amr, gantry, controller.'],
+      ['?scene=lesson-vat-engine&theme=dark&t=6&pause', 'A still frame at six seconds, dark theme.'], ['?scene=lesson-vat-engine&scenario=o7', 'Start on one scenario.'],
+      ['?scene=lesson-vat-engine&lite', 'The lite path: nothing 3D until Run scenario.'], ['?scene=lesson-vat-engine&nogl', 'The path without WebGL.']].forEach(function (r) {
+      var li = el('li'), a = el('a'), c = el('code', '', r[0]);
+      a.href = r[0]; a.appendChild(c); li.append(a, document.createTextNode('  ' + r[1])); ul.appendChild(li);
+    });
+    body.appendChild(ul);
+  }
+})();
+</script>
+<script src="stage.js?v=1" defer></script>
+<script>
+/* ---------------------------------------------------------------- gallery
+   ?world=<name>: a world or a kit. Every part on a grid, each looping its acts
+   in turn with a token on its work anchor; every token; every track kind
+   between two stations with a token riding it (a mover kind runs its own
+   cycle). Pins mark the in / work / out / top anchors. &nopins hides them,
+   &yaw= &pitch= &zoom= move the camera. */
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var X = window.STUDY, name = X.world, el = X.el;
+  if (!name || X.scene || !window.CKStage) return;
+  var U = CKStage.util, Q = X.Q, frozen = Q.has('pause'), t0 = +Q.get('t') || 0;
+  var got = function () { return CKStage.worlds[name] || CKStage.kits[name]; };
+  document.getElementById('study-title').textContent = 'World · ' + name;
+  var box = el('div', 'gal'), host = el('div', 'gal-gl'), tagBox = el('div', 'gal-tags'), info = el('pre', 'study-stats', 'loading'), tools = el('div', 'study-tools'), wrap = el('div', 'gal-scroll');
+  box.append(host, tagBox); tools.appendChild(info); X.body.append(box, tools, wrap);
+  if (Q.has('nopins')) box.classList.add('no-pins');
+  var fail = function (e) { info.textContent = 'failed: ' + (e && e.message || e); if (window.console) console.error(e); };
+
+  U.deps().then(function () { return got() ? 0 : U.load('worlds/' + name + '.js', function () { return !!got(); }); }).then(function () {
+    var W = got(), isKit = !CKStage.worlds[name], B = CKStage.worlds.basic, S = window.SAP3D, M = S.M;
+    document.getElementById('study-title').textContent = (isKit ? 'Kit · ' : 'World · ') + name;
+    var view = S.create(host, { camera: { fov: .44, minDist: 2, maxDist: 220, minPitch: .1, maxPitch: 1.35 }, grid: { size: .02, step: 1, y: 0 }, autoRotate: 0, fog: [90, 260] });
+    if (!view) throw Error('WebGL unavailable');
+    var dark = function () { return document.documentElement.dataset.theme === 'dark'; };
+    var rand = function (seed) { var a = (seed | 0) % 2147483647 || 1; return function () { return ((a = a * 16807 % 2147483647) - 1) / 2147483646; }; };
+    var ctx = function (root) { return { view: view, S: S, geo: S.geo, root: root, phone: host.clientWidth < 560, rand: rand, get theme() { return dark() ? 'dark' : 'light'; } }; };
+    var problems = [], tags = [], pins = [], loops = [];
+    var guard = function (what, fn) { try { return fn() || {}; } catch (e) { if (problems.indexOf(what + ': ' + e.message) < 0) problems.push(what + ': ' + e.message); if (window.console) console.error(what, e); return {}; } };
+    /* bounds of the nodes from index n0 on, in world space */
+    var bounds = function (n0) {
+      var lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], mats = new Map(), tris = 0, draws = 0;
+      var wm = function (n) { var m = mats.get(n); if (!m) { m = M.trs(n.pos, n.rot, n.scale); if (n.parent) m = M.mul(wm(n.parent), m); mats.set(n, m); } return m; };
+      view.nodes.slice(n0).forEach(function (n) {
+        if (!n.geo) return;
+        var m = wm(n), g = n.gpu; draws++; tris += g.n / 3;
+        for (var k = 0; k < 8; k++) { var p = M.pt(m, [k & 1 ? g.hi[0] : g.lo[0], k & 2 ? g.hi[1] : g.lo[1], k & 4 ? g.hi[2] : g.lo[2]]); for (var a = 0; a < 3; a++) { if (p[a] < lo[a]) lo[a] = p[a]; if (p[a] > hi[a]) hi[a] = p[a]; } }
+      });
+      return { lo: lo, hi: hi, tris: Math.round(tris), draws: draws };
+    };
+    var tag = function (at, title, sub, kind) { var e = el('span', 'gal-tag' + (kind ? ' is-kind' : '')), i = el('i', '', sub || ''); e.append(document.createTextNode(title), i); tagBox.appendChild(e); var o = { e: e, i: i, at: at }; tags.push(o); return o; };
+    var pin = function (at, a) { var e = el('span', 'gal-pin'); e.dataset.a = a; tagBox.appendChild(e); pins.push({ e: e, at: at }); };
+    var add = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; };
+
+    var partNames = Object.keys(W.parts || {}), tokNames = Object.keys(W.tokens || {}), trackNames = Object.keys(W.tracks || {}), customs = Object.keys(W.customs || {});
+    var cols = Math.max(3, Math.min(6, Math.ceil(Math.sqrt(partNames.length * 1.8)))), GX = 2.9, GZ = 3.5, rows = Math.ceil(partNames.length / cols);
+    var x0 = -(cols - 1) * GX / 2, cell = function (i) { return [x0 + (i % cols) * GX, (Math.floor(i / cols)) * GZ]; };
+    /* the bed carries the first row; everything else stands on the floor under it */
+    var firstRow = partNames.slice(0, cols).map(function (n, i) { return { id: 'g' + i, part: n, at: cell(i), label: n }; });
+    var nBed = view.nodes.length, bed = W.bed ? guard('bed', function () { return W.bed(ctx(view.group({})), { world: name, stations: firstRow, tracks: [], scenarios: [], levels: [] }); }) : {};
+    var bb = bounds(nBed), y0 = bed.y || 0, floor = bb.tris ? bb.lo[1] : 0;
+    var Tk = W.tokens && W.tokens[tokNames[0]] || B.tokens.doc;
+    var mkToken = function (T, opt) { var root = view.group({}); return { root: root, h: guard('token', function () { return T.build(ctx(root), opt || {}); }) }; };
+    var table = [];
+
+    partNames.forEach(function (n, i) {
+      var P = W.parts[n], at = cell(i), y = i < cols ? y0 : floor, n0 = view.nodes.length, root = view.group({ pos: [at[0], y, at[1]] });
+      var h = guard('part ' + n, function () { return P.build(ctx(root), {}); }), b = bounds(n0), A = h.anchors || {}, z = P.size || [0, 0, 0], acts = h.acts || {};
+      var names = Object.keys(acts).filter(function (a) { return a !== 'rest'; }).concat(acts.rest ? ['rest'] : []);
+      var w = b.hi[0] - b.lo[0], hh = b.hi[1] - y, d = b.hi[2] - b.lo[2], flags = [];
+      ['in', 'work', 'out', 'top'].forEach(function (a) { if (!A[a]) flags.push('no anchor ' + a); else pin(add([at[0], y, at[1]], A[a]), a); });
+      if (!acts.rest) flags.push('no rest act');
+      if (!h.idle) flags.push('no idle()');
+      if (!P.size) flags.push('no size');
+      if (w > 1.61 || d > 1.61) flags.push('footprint ' + w.toFixed(2) + ' x ' + d.toFixed(2));
+      if (hh > 2.21) flags.push('height ' + hh.toFixed(2));
+      if (b.tris > 4000) flags.push('triangles ' + b.tris);
+      if (P.size && (w > z[0] + .02 || hh > z[1] + .02 || d > z[2] + .02)) flags.push('larger than size');
+      var top = add([at[0], y, at[1]], A.top || [0, (z[1] || 1.8) + .1, 0]), work = add([at[0], y, at[1]], A.work || [0, .62, 0]);
+      var lab = tag(add(top, [0, .25, 0]), n, ''), tok = mkToken(Tk), total = 0, seq = names.map(function (a) { var dur = +acts[a].dur || .6, o = { a: a, act: acts[a], t0: total, dur: dur }; total += dur + .9; return o; });
+      table.push([n, P.size ? P.size.join(' x ') : '', w.toFixed(2) + ' x ' + hh.toFixed(2) + ' x ' + d.toFixed(2), b.tris, b.draws, names.map(function (a) { return a + ' ' + (+acts[a].dur || 0); }).join(', '), ['in', 'work', 'out', 'top'].filter(function (a) { return A[a]; }).join(' '), flags.join('; ')]);
+      var last = null;
+      loops.push(function (t) {
+        var ride = null, cur = null, k = 0;
+        if (seq.length) { var lt = (t + i * .37) % total; cur = seq[0]; seq.forEach(function (s) { if (lt >= s.t0) cur = s; }); k = Math.min(1, (lt - cur.t0) / cur.dur); }
+        if (last && last !== cur) guard(n + '.' + last.a + ' run(0)', function () { last.act.run(0); });
+        if (cur) { guard(n + '.' + cur.a + ' run', function () { ride = cur.act.run(k); }); lab.i.textContent = cur.a + ' ' + k.toFixed(2); }
+        last = cur;
+        if (h.glow) guard(n + ' glow', function () { h.glow(cur && cur.a !== 'rest' && k < 1 ? 1 : 0); });
+        if (h.idle) guard(n + ' idle', function () { h.idle(t); });
+        tok.root.pos[0] = work[0]; tok.root.pos[1] = work[1] + (ride && ride.y || 0); tok.root.pos[2] = work[2];
+        tok.root.rot[1] = ride && ride.yaw || 0;
+        tok.root.scale[0] = tok.root.scale[1] = tok.root.scale[2] = Math.max(.001, ride && ride.scale != null ? ride.scale : 1);
+      });
+    });
+
+    /* tokens: one of each, turning. set() gets the step it is on, and each of the states the token declares, in turn */
+    var zTok = rows * GZ + .2, tx0 = -(tokNames.length - 1) * 1.6 / 2;
+    tokNames.forEach(function (n, i) {
+      var T = W.tokens[n], n0 = view.nodes.length, tk = mkToken(T), b = bounds(n0), p = [tx0 + i * 1.6, floor, zTok], states = Array.isArray(T.states) ? T.states : [];
+      tk.root.pos[0] = p[0]; tk.root.pos[1] = p[1]; tk.root.pos[2] = p[2];
+      var lab = tag(add(p, [0, (tk.h.top || .5) + .15, 0]), n, 'token', true), set = {}, was = -1;
+      if (!tk.h.set) problems.push('token ' + n + ': no set()');
+      table.push(['token ' + n, '', (b.hi[0] - b.lo[0]).toFixed(2) + ' x ' + (b.hi[1] - b.lo[1]).toFixed(2) + ' x ' + (b.hi[2] - b.lo[2]).toFixed(2), b.tris, b.draws, 'set()' + (tk.h.top ? ', top ' + tk.h.top : '') + (states.length ? ', states ' + states.join(' ') : ''), '', tk.h.set ? '' : 'no set()']);
+      loops.push(function (t) {
+        var lt = (t * .5 + i * .3) % 6, step = Math.min(4, Math.floor(lt)), tick = Math.floor(t * .5 + i * .3);
+        tk.root.rot[1] = t * .5;
+        if (tick === was) return;
+        was = tick;
+        set.step = step; set.steps = 5; set.done = lt >= 5;
+        if (states.length) set.state = states[tick % states.length];
+        if (tk.h.set) guard('token ' + n + ' set', function () { tk.h.set(set); });
+        lab.i.textContent = 'step ' + (step + 1) + '/5' + (set.state ? ' · ' + set.state : '') + (set.done ? ' · done' : '');
+      });
+    });
+
+    /* tracks: each kind between two stations, with a token riding it */
+    var P0 = !isKit && W.parts && W.parts[partNames[0]] || B.parts.plinth, zTr = zTok + 2.8, perRow = Math.max(1, Math.floor(cols / 2));
+    trackNames.forEach(function (n, i) {
+      var T = W.tracks[n], sp = T.span, dist = T.mover && sp ? Math.min(Math.max(3.8, sp[0] + .2), sp[1] - .2) : 3.8, cx = (i % perRow - (perRow - 1) / 2) * 7.2, z = zTr + Math.floor(i / perRow) * 3.6;
+      var mk = function (x) { var root = view.group({ pos: [x, floor, z] }), h = guard('part', function () { return P0.build(ctx(root), {}); }), A = h.anchors || {}, o = [x, floor, z]; return { h: h, in: add(o, A.in || [-.7, .62, 0]), out: add(o, A.out || [.7, .62, 0]), work: add(o, A.work || [0, .62, 0]) }; };
+      var a = mk(cx - dist / 2), b = mk(cx + dist / 2), n0 = view.nodes.length, pts = [a.out, b.in], tk = mkToken(Tk), flags = [];
+      if (T.mover) {
+        var mv = guard('mover ' + n, function () { return T.build(ctx(view.group({})), { from: a.out, to: b.in, via: [], index: i, count: 1, a: 'a', b: 'b' }, { floor: floor }); }), bm = bounds(n0), dur = +mv.dur || 2.6;
+        if (!sp) flags.push('no span');
+        if (!mv.move) flags.push('no move()');
+        if (!(mv.dur > 0)) flags.push('no dur');
+        if (!(mv.release > 0 && mv.release < 1)) flags.push('no release');
+        var labM = tag([cx, floor + 2.7, z], n, 'mover', true);
+        table.push(['track ' + n + ' (mover)', sp ? 'span ' + sp.join(' to ') : '', (bm.hi[0] - bm.lo[0]).toFixed(2) + ' x ' + (bm.hi[1] - bm.lo[1]).toFixed(2) + ' x ' + (bm.hi[2] - bm.lo[2]).toFixed(2), bm.tris, bm.draws, 'cycle ' + dur.toFixed(2) + ' s, release ' + (+mv.release || 0).toFixed(2), 'centres ' + dist.toFixed(1) + ' apart', flags.join('; ')]);
+        loops.push(function (t) {
+          var u = Math.min(1, ((t + i * .4) % (dur + .9)) / dur), p = mv.move ? guard('mover ' + n + ' move', function () { return mv.move(u); }) : a.out;
+          if (!(p.length > 2)) p = a.out;
+          tk.root.pos[0] = p[0]; tk.root.pos[1] = p[1]; tk.root.pos[2] = p[2];
+          if (mv.idle) guard('mover ' + n + ' idle', function () { mv.idle(t); });
+          labM.i.textContent = 'mover · u ' + u.toFixed(2) + (u >= (+mv.release || 1) ? ' · released' : '');
+        });
+        return;
+      }
+      var h = guard('track ' + n, function () { return T.build(ctx(view.group({})), pts, { from: 'a', to: 'b' }); }), bt = bounds(n0), lift = T.lift != null ? T.lift : n === 'air' ? .9 : 0;
+      var lab = tag([cx, floor + 1.5 + lift, z], n, 'track' + (lift ? ' · lift ' + lift : ''), true);
+      table.push(['track ' + n, '', (bt.hi[0] - bt.lo[0]).toFixed(2) + ' long', bt.tris, bt.draws, h.tick ? 'tick(t)' : '', '', h.tick ? '' : 'no tick()']);
+      loops.push(function (t) {
+        var lt = (t * .45 + i * .2) % 1.6, f = Math.min(1, lt / 1), e = U.ease(Math.min(1, Math.max(0, (f - .15) / .7)));
+        var p = f < .15 ? [a.work[0] + (a.out[0] - a.work[0]) * f / .15, a.out[1], a.work[2]] : f > .85 ? [b.in[0] + (b.work[0] - b.in[0]) * (f - .85) / .15, b.in[1], b.work[2]] : U.arcPt(a.out, b.in, lift, e);
+        tk.root.pos[0] = p[0]; tk.root.pos[1] = p[1]; tk.root.pos[2] = p[2];
+        if (h.tick) guard('track ' + n + ' tick', function () { h.tick(t); });
+        lab.i.textContent = 'track' + (lift ? ' · lift ' + lift : '') + ' · ' + f.toFixed(2);
+      });
+    });
+
+    var all = bounds(0), corners = [];
+    for (var ck = 0; ck < 8; ck++) corners.push([ck & 1 ? all.hi[0] : all.lo[0], ck & 2 ? all.hi[1] + .5 : all.lo[1], ck & 4 ? all.hi[2] : all.lo[2]]);
+    view.grid.y = all.tris ? all.lo[1] : 0;
+    var fit = function (instant) {
+      var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+      var c = U.fit(corners, w, h, +Q.get('yaw') || (w / h < 1 ? .95 : .62), +Q.get('pitch') || .6, [48, 24, 40]);
+      view.setCamera({ yaw: c.yaw, pitch: c.pitch, dist: c.dist / (+Q.get('zoom') || 1), target: c.target }, instant);
+    };
+    view.onResize = function () { fit(true); };
+    fit(true);
+
+    var place = function () {
+      queued = false;
+      var w = host.clientWidth, h = host.clientHeight;
+      tags.concat(pins).forEach(function (o) { var p = view.project(o.at), off = p.behind || p.x < -40 || p.y < -20 || p.x > w + 40 || p.y > h + 20; o.e.classList.toggle('gal-off', off); if (!off) o.e.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0)'; });
+    };
+    var queued = false, clock = t0, last = 0, frames = 0, ms = 0;
+    view.onFrame(function () {
+      var now = performance.now(), raw = last ? now - last : 0;
+      last = now; frames++;
+      if (!frozen) clock += Math.min(raw, 100) / 1000;
+      if (raw) ms += (raw - ms) * (ms ? .1 : 1);
+      loops.forEach(function (fn) { fn(clock); });
+      if (!queued) { queued = true; queueMicrotask(place); }
+      return !view.reduce && !frozen;
+    });
+    view.frame();
+    window.GALLERY = { view: view, world: W, problems: problems, table: table, stats: function () { return { frames: frames, frameMs: +ms.toFixed(2), draws: all.draws, triangles: all.tris, t: +clock.toFixed(2), parts: partNames.length, tokens: tokNames.length, tracks: trackNames.length, problems: problems.slice() }; } };
+
+    var tb = el('table', 'gal-table'), hd = tb.appendChild(el('thead')).appendChild(el('tr')), bd = tb.appendChild(el('tbody'));
+    ['name', 'size (declared)', 'measured w x h x d', 'triangles', 'draw calls', 'acts (dur s)', 'anchors', 'flags'].forEach(function (h) { hd.appendChild(el('th', '', h)); });
+    table.forEach(function (r) { var tr = bd.appendChild(el('tr')); r.forEach(function (v, j) { tr.appendChild(el('td', j === 7 && v ? 'bad' : '', String(v))); }); });
+    wrap.appendChild(tb);
+    var say = function () {
+      info.textContent = [(isKit ? 'kit ' : 'world ') + name, partNames.length + ' parts', tokNames.length + ' tokens', trackNames.length + ' tracks', (customs.length ? 'customs: ' + customs.join(', ') + ' (open them with ?scene=)' : 'no customs'),
+        'bed ' + (bed.size ? bed.size.join(' x ') : 'none'), 'deck ' + (W.deck != null ? W.deck : 'not declared'),
+        'whole gallery: ' + all.draws + ' draw calls, ' + all.tris + ' triangles', 'frame ' + ms.toFixed(1) + ' ms', 't ' + clock.toFixed(1) + ' s', problems.length ? 'PROBLEMS: ' + problems.slice(0, 6).join(' | ') : 'no build problems'].join('  ·  ');
+    };
+    say(); setInterval(say, 500);
+  }).catch(fail);
+});
+</script>
+</body>
+</html>
