@@ -174,6 +174,10 @@
     if (t < .615) return 'Open jaws';
     return t < .82 ? 'Lift' : 'Return';
   }
+  // A page script may follow each drawn pose: arm.onframe(pose, position, bearing).
+  function report(pose, degrees) {
+    if (arm.onframe) arm.onframe(pose, position, degrees);
+  }
   let displayedPosition;
   function readings(pose) {
     displayedPosition = position;
@@ -222,8 +226,10 @@
       poster.setAttribute('src',src);
     }
     art.classList.remove('live');
-    readings(arm.pose(position));
+    const pose = arm.pose(position);
+    readings(pose);
     showState();
+    report(pose, 0);
   }
 
   function sizeCanvas() {
@@ -281,6 +287,7 @@
     draws++;
     if (!art.classList.contains('live')) art.classList.add('live');
     if (position !== displayedPosition) readings(p);
+    report(p, bearing);
     last = running || orbiting ? now : 0;
     if (running || orbiting) schedule();
   }

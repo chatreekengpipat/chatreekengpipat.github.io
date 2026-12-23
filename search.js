@@ -37,6 +37,7 @@
     { t: 'Tech journey', alias: 'Career timeline', u: 'index.html#career', c: 'Portfolio', k: 'tech career experience work history timeline chula mitsubishi muvmi smart mobility learn balance accenture ประสบการณ์' },
     { t: 'Agentic enterprise finance', u: 'index.html#agentic', c: 'Portfolio', k: 'agentic system ai agents multi agent crew script executor evidence analyst reporter review testing automation agentic' },
     { t: 'Autonomous car · senior project in 3D', u: 'index.html#autonomy', c: 'Portfolio', k: 'formula autonomous vehicle machine learning reinforcement learning ddpg llm car senior project code architecture' },
+    { t: 'Inspection arm · MATLAB kinematics', u: 'index.html#robotics', c: 'Portfolio', k: 'matlab matrix convolution conv conv2 kinematics forward inverse jacobian quintic trajectory robot arm robotics code หุ่นยนต์ แขนกล' },
     { t: 'About me', u: 'index.html#about', c: 'Portfolio', k: 'profile bio chatree cee' },
     { t: 'Featured achievement · MMTh award', u: 'index.html#featured-award', c: 'Portfolio', k: 'mitsubishi internship fpdu รางวัล' },
     { t: 'Engineering background', u: 'index.html#academic', c: 'Portfolio', k: 'robot robotics inspection arm 3d chula lidar ev engineering วิศวกรรม หุ่นยนต์' },
