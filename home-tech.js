@@ -11,49 +11,172 @@
   const el = (tag, cls, text) => { const n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const icon = path => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
 
-  /* ── Tech journey ───────────────────────────────────────────────────── */
+  /* ── Tech journey ─────────────────────────────────────────────────────
+     Six stations on one route. Wide: the route is a curve drawn through the
+     logos, a light travels to the open station and its panel hangs below.
+     Narrow: the route runs downwards and each station opens in place.
+     The calendar under it is the same six stops at true scale. */
   function journey(host) {
-    const rail = host.querySelector('.tj-rail');
+    const route = host.querySelector('.tj-route');
+    const svg = host.querySelector('.tj-path');
     const stops = [...host.querySelectorAll('.tj-stop')];
     const panels = stops.map(s => d.getElementById(s.getAttribute('aria-controls')));
-    if (!rail || stops.length < 2 || panels.some(p => !p)) return;
+    if (!route || !svg || stops.length < 2 || panels.some(p => !p)) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const last = stops.length - 1;
+    const two = n => String(n).padStart(2, '0');
+    const listMode = () => getComputedStyle(route).getPropertyValue('--tj-mode').trim() === 'list';
     let current = -1, timer = 0, playing = false, touched = false;
 
-    rail.setAttribute('role', 'tablist');
-    stops.forEach((s, i) => { s.setAttribute('role', 'tab'); panels[i].setAttribute('role', 'tabpanel'); panels[i].tabIndex = 0; });
-    panels.forEach(p => {
-      p.querySelectorAll('.tj-flow li').forEach((li, i) => li.style.setProperty('--i', i));
-      p.querySelectorAll('.tj-facts div').forEach((f, i) => f.style.setProperty('--i', i));
+    /* months since year 0, so spans can be compared and measured */
+    const ym = s => { const p = s.split('-'); return p[0] * 12 + (p[1] - 1); };
+    const today = new Date(), nowM = today.getFullYear() * 12 + today.getMonth();
+    const spans = stops.map(s => {
+      const from = ym(s.dataset.from), open = !s.dataset.to;
+      return { from, to: open ? Math.max(nowM, from) : ym(s.dataset.to), open, lane: +s.dataset.lane || 0, name: s.dataset.short || '' };
     });
+    const length = n => { const y = Math.floor(n / 12), m = n % 12; return [y ? y + ' yr' : '', m ? m + ' mo' : ''].filter(Boolean).join(' '); };
+    const running = spans.find(s => s.open);
+    if (running) host.querySelectorAll('[data-tj-now]').forEach(n => { n.textContent = length(running.to - running.from + 1); });
 
+    stops.forEach((s, i) => { s.setAttribute('aria-expanded', 'false'); panels[i].setAttribute('role', 'region'); });
+    panels.forEach(p => ['.tj-flow li', '.tj-facts div', '.tj-did ul li', '.tj-miles li'].forEach(q =>
+      p.querySelectorAll(q).forEach((n, i) => n.style.setProperty('--i', i))));
+
+    /* the drawn route */
+    const mk = (tag, cls, attrs) => { const n = d.createElementNS(NS, tag); if (cls) n.setAttribute('class', cls); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+    const grad = mk('linearGradient', '', { id: 'tj-grad', gradientUnits: 'userSpaceOnUse', y1: 0, y2: 0 });
+    grad.append(mk('stop', 'tj-g0', { offset: 0 }), mk('stop', 'tj-g1', { offset: 1 }));
+    const defs = mk('defs'); defs.append(grad);
+    const pBase = mk('path', 'tj-p-base'), pNext = mk('path', 'tj-p-next'), pGlow = mk('path', 'tj-p-glow');
+    const pLit = mk('path', 'tj-p-lit', { stroke: 'url(#tj-grad)' });
+    const pGlint = mk('path', 'tj-p-glint');
+    const halo = mk('circle', 'tj-comet-halo', { r: 9 }), comet = mk('circle', 'tj-comet', { r: 5.5 });
+    svg.append(defs, pBase, pNext, pGlow, pLit, pGlint, halo, comet);
+    const legs = [...route.querySelectorAll('.tj-leg')].map(l => [l, stops.indexOf(l.nextElementSibling)]);
+    let geo = null, pos = 0, raf = 0;
+
+    function place(len) {
+      if (!geo) return;
+      pos = clamp(len, 0, geo.total);
+      const off = (geo.total - pos).toFixed(1);
+      pLit.style.strokeDashoffset = off; pGlow.style.strokeDashoffset = off;
+      const p = pBase.getPointAtLength(pos);
+      comet.setAttribute('cx', p.x.toFixed(1)); comet.setAttribute('cy', p.y.toFixed(1));
+      halo.setAttribute('cx', p.x.toFixed(1)); halo.setAttribute('cy', p.y.toFixed(1));
+      stops.forEach((s, k) => s.classList.toggle('is-past', k !== current && geo.lens[k] <= pos + 1));
+    }
+    function travel(i, ms) {
+      cancelAnimationFrame(raf);
+      if (!geo) return;
+      const from = pos, to = geo.lens[i];
+      if (calm() || Math.abs(to - from) < 1) return place(to);
+      const t0 = performance.now(), span = ms || clamp(Math.abs(to - from) * 2.1, 420, 1150);
+      const step = now => {
+        const u = clamp((now - t0) / span, 0, 1);
+        place(from + (to - from) * (1 - Math.pow(1 - u, 3)));
+        if (u < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    function layout() {
+      if (listMode()) {
+        geo = null; cancelAnimationFrame(raf);
+        stops.forEach((s, k) => s.classList.toggle('is-past', current >= 0 && k < current));
+        return;
+      }
+      if (current < 0) { current = last; paint(); }
+      const pts = stops.map(s => {
+        const l = s.querySelector('.tj-logo');
+        return [s.offsetLeft + l.offsetLeft + l.offsetWidth / 2, s.offsetTop + l.offsetTop + l.offsetHeight / 2];
+      });
+      const f = v => v.toFixed(1);
+      const lead = Math.min(pts[0][0], 70);
+      const lens = [];
+      let path = 'M' + f(pts[0][0] - lead) + ' ' + f(pts[0][1]) + 'L' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+      pBase.setAttribute('d', path); lens.push(pBase.getTotalLength());
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], k = (b[0] - a[0]) * .5;
+        path += 'C' + f(a[0] + k) + ' ' + f(a[1]) + ' ' + f(b[0] - k) + ' ' + f(b[1]) + ' ' + f(b[0]) + ' ' + f(b[1]);
+        pBase.setAttribute('d', path); lens.push(pBase.getTotalLength());
+      }
+      const end = pts[last], total = lens[last];
+      [pGlow, pLit].forEach(p => { p.setAttribute('d', path); p.style.strokeDasharray = f(total) + ' ' + f(total + 20); });
+      pGlint.setAttribute('d', path);
+      pNext.setAttribute('d', 'M' + f(end[0]) + ' ' + f(end[1]) + 'L' + f(route.clientWidth) + ' ' + f(end[1]));
+      grad.setAttribute('x1', f(pts[0][0] - lead)); grad.setAttribute('x2', f(end[0]));
+      geo = { pts, lens, total };
+      host.style.setProperty('--tj-x', f(pts[current][0]) + 'px');
+      svg.style.setProperty('--tj-pos', f(geo.lens[current]));
+      place(geo.lens[current]);
+    }
+
+    /* the calendar and the controls */
+    const start = Math.floor(Math.min(...spans.map(s => s.from)) / 12) * 12;
+    const finish = (Math.floor(Math.max(nowM, ...spans.map(s => s.to)) / 12) + 1) * 12;
+    const pct = n => (n / (finish - start) * 100).toFixed(3) + '%';
+    const foot = el('div', 'tj-foot'), cal = el('div', 'tj-cal'), grid = el('div', 'tj-cal-grid'), years = el('ol', 'tj-cal-years');
+    cal.setAttribute('aria-hidden', 'true');
+    for (let m = start; m < finish; m += 12) { const li = el('li', '', String(m / 12)); li.style.left = pct(m - start); li.style.width = pct(12); years.append(li); }
+    grid.append(years);
+    const bars = spans.map((s, i) => {
+      const b = el('span', 'tj-span');
+      b.dataset.lane = s.lane;
+      b.style.left = pct(s.from - start); b.style.width = pct(s.to - s.from + 1);
+      b.append(el('b', '', two(i + 1)), el('span', '', s.name));
+      b.addEventListener('click', () => {
+        touched = true; stop(); select(i);
+        if (listMode()) stops[i].scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+      });
+      grid.append(b);
+      return b;
+    });
+    const mark = el('i', 'tj-cal-now'); mark.style.left = pct(nowM - start + today.getDate() / 31); grid.append(mark);
+    cal.append(el('p', 'tj-cal-h', 'Calendar · true scale'), grid);
     const bar = el('div', 'tj-bar');
     const prev = el('button'); prev.type = 'button'; prev.innerHTML = icon('M15 5l-7 7 7 7'); prev.setAttribute('aria-label', 'Previous stop');
     const count = el('span', 'tj-count'); count.setAttribute('aria-hidden', 'true');
     const next = el('button'); next.type = 'button'; next.innerHTML = icon('M9 5l7 7-7 7'); next.setAttribute('aria-label', 'Next stop');
     const play = el('button'); play.type = 'button'; play.setAttribute('aria-pressed', 'false');
     bar.append(prev, count, next, play);
-    host.append(bar);
+    foot.append(cal, bar);
+    foot.setAttribute('data-kin', '');
+    host.append(foot);
+    function fit() {
+      bars.forEach((b, i) => {
+        const w = b.offsetWidth;
+        b.classList.toggle('is-slim', w < 17);
+        b.classList.toggle('is-tight', w < 36 + spans[i].name.length * 6.8);
+      });
+    }
 
     function label() {
       play.textContent = playing ? 'Pause' : 'Play the journey';
       play.setAttribute('aria-pressed', String(playing));
     }
+    function paint() {
+      stops.forEach((s, k) => {
+        const on = k === current;
+        s.classList.toggle('is-on', on);
+        s.setAttribute('aria-expanded', String(on));
+        panels[k].classList.toggle('is-active', on);
+        bars[k].classList.toggle('is-on', on);
+        if (!geo) s.classList.toggle('is-past', current >= 0 && k < current);
+      });
+      legs.forEach(([l, at]) => l.classList.toggle('is-past', current >= 0 && at <= current));
+      count.textContent = current < 0 ? '' : two(current + 1) + ' / ' + two(stops.length);
+    }
     function select(i, focus) {
       i = (i + stops.length) % stops.length;
       if (i === current) return;
+      /* opening one station closes another above it: keep the tapped one under the finger */
+      const anchor = listMode() ? stops[i].getBoundingClientRect().top : null;
       current = i;
-      stops.forEach((s, k) => {
-        const on = k === i;
-        s.setAttribute('aria-selected', String(on));
-        s.tabIndex = on ? 0 : -1;
-        panels[k].classList.toggle('is-active', on);
-      });
-      host.style.setProperty('--tj-progress', (i / (stops.length - 1) * 100).toFixed(2) + '%');
-      count.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(stops.length).padStart(2, '0');
-      /* keep the chosen stop in view on a scrolling rail, without moving the page */
-      if (rail.scrollWidth > rail.clientWidth + 4) {
-        const s = stops[i];
-        rail.scrollTo({ left: s.offsetLeft - (rail.clientWidth - s.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' });
+      paint();
+      if (geo) { host.style.setProperty('--tj-x', geo.pts[i][0].toFixed(1) + 'px'); svg.style.setProperty('--tj-pos', geo.lens[i].toFixed(1)); travel(i); }
+      if (anchor != null) {
+        const shift = stops[i].getBoundingClientRect().top - anchor;
+        if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
       }
       if (focus) stops[i].focus({ preventScroll: true });
     }
@@ -62,62 +185,76 @@
       clearTimeout(timer);
       timer = setTimeout(() => {
         if (!playing || d.hidden) return stop();
-        if (current === stops.length - 1 && !tick.loop) return stop();
-        tick.loop = false;
+        if (current === last) return stop();
         select(current + 1);
         tick(delay);
       }, delay);
     }
-    function start() {
+    function start_() {
       playing = true; label();
-      tick.loop = current === stops.length - 1;
-      if (tick.loop) { select(0); tick.loop = false; }
-      tick(2600);
+      if (current === last) select(0);
+      tick(3400);
     }
 
-    stops.forEach((s, i) => s.addEventListener('click', () => { touched = true; stop(); select(i); }));
-    rail.addEventListener('keydown', e => {
-      const map = { ArrowRight: current + 1, ArrowDown: current + 1, ArrowLeft: current - 1, ArrowUp: current - 1, Home: 0, End: stops.length - 1 };
+    stops.forEach((s, i) => s.addEventListener('click', () => {
+      touched = true; stop();
+      if (i === current && listMode()) { current = -1; paint(); return; }   /* tap again to fold it */
+      select(i);
+    }));
+    route.addEventListener('keydown', e => {
+      if (!e.target.classList || !e.target.classList.contains('tj-stop')) return;
+      const at = stops.indexOf(e.target);
+      const map = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: last };
       if (!(e.key in map)) return;
       e.preventDefault(); touched = true; stop(); select(map[e.key], true);
+      stops[(map[e.key] + stops.length) % stops.length].focus({ preventScroll: true });
     });
     prev.addEventListener('click', () => { touched = true; stop(); select(current - 1); });
     next.addEventListener('click', () => { touched = true; stop(); select(current + 1); });
-    play.addEventListener('click', () => { touched = true; playing ? stop() : start(); });
+    play.addEventListener('click', () => { touched = true; playing ? stop() : start_(); });
     d.addEventListener('visibilitychange', () => { if (d.hidden) stop(); });
 
-    /* a sideways swipe on the open panel moves along the rail */
-    const stage = host.querySelector('.tj-panels');
+    /* wide layout: a sideways swipe on the open panel moves along the route */
     let sx = 0, sy = 0, tracking = false;
-    stage.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; tracking = true; sx = e.clientX; sy = e.clientY; }, { passive: true });
-    stage.addEventListener('pointerup', e => {
+    route.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' || listMode() || !e.target.closest || !e.target.closest('.tj-panel')) return;
+      tracking = true; sx = e.clientX; sy = e.clientY;
+    }, { passive: true });
+    route.addEventListener('pointerup', e => {
       if (!tracking) return; tracking = false;
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) { touched = true; stop(); select(current + (dx < 0 ? 1 : -1)); }
     }, { passive: true });
-    stage.addEventListener('pointercancel', () => { tracking = false; }, { passive: true });
+    route.addEventListener('pointercancel', () => { tracking = false; }, { passive: true });
 
     host.classList.add('is-live');
-    select(stops.length - 1);
+    current = last;
+    paint();
     label();
+    layout();
+    fit();
+    if ('ResizeObserver' in window) {
+      /* a panel opening changes the height, not the route: redraw on width only */
+      let queued = 0, width = host.clientWidth;
+      new ResizeObserver(() => {
+        if (host.clientWidth === width) return;
+        width = host.clientWidth;
+        cancelAnimationFrame(queued); queued = requestAnimationFrame(() => { layout(); fit(); });
+      }).observe(host);
+    } else addEventListener('resize', () => { layout(); fit(); });
+    addEventListener('load', () => { layout(); fit(); });
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(() => { layout(); fit(); });
 
-    /* first sight: the light runs the rail once, from 2019 to now; the open
-       panel stays where it is */
+    /* first sight: the light leaves 2019 and runs the whole route to now */
     if ('IntersectionObserver' in window && !calm()) {
       const io = new IntersectionObserver(es => {
         if (!es[0].isIntersecting) return;
         io.disconnect();
-        if (touched) return;
-        let i = -1;
-        const end = () => { clearInterval(run); stops.forEach(s => s.classList.remove('is-lit')); host.style.setProperty('--tj-progress', (current / (stops.length - 1) * 100).toFixed(2) + '%'); };
-        host.style.setProperty('--tj-progress', '0%');
-        const run = setInterval(() => {
-          if (touched || d.hidden || ++i >= stops.length) return end();
-          stops.forEach((s, k) => s.classList.toggle('is-lit', k === i));
-          host.style.setProperty('--tj-progress', (i / (stops.length - 1) * 100).toFixed(2) + '%');
-        }, 300);
-      }, { threshold: .45 });
-      io.observe(rail);
+        if (touched || !geo) return;
+        place(0);
+        travel(current, 2400);
+      }, { threshold: .4 });
+      io.observe(route.querySelector('.tj-stop'));
     }
   }
 
@@ -214,6 +351,20 @@
     let px = 0, py = 0, tx = 0, ty = 0, raf = 0, seen = true, last = 0, born = performance.now();
     const boot = root.classList.contains('warp-boot');
 
+    const name = d.querySelector('#ckSignature.nm');
+    let nx = 0, ny = 0, tnx = 0, tny = 0, ox = 9, oy = 9, turned = false;
+    function volume(now) {
+      if (!name) return;
+      nx += (tnx - nx) * .08; ny += (tny - ny) * .08;
+      const t = now / 1000;
+      const ex = clamp(.74 - nx * 1.05 + Math.cos(t * .55) * .17, -1.2, 1.2);   /* walls lean away from the pointer */
+      const ey = clamp(.72 - ny * .42 + Math.sin(t * .55) * .12, .3, 1.15);
+      if (Math.abs(ex - ox) + Math.abs(ey - oy) < .006) return;
+      ox = ex; oy = ey;
+      name.style.setProperty('--ex', ex.toFixed(3)); name.style.setProperty('--ey', ey.toFixed(3));
+      if ((ex < 0) !== turned) { turned = ex < 0; name.classList.toggle('nm-rev', turned); }
+      name.style.transform = 'rotateY(' + (nx * 5).toFixed(2) + 'deg) rotateX(' + (-ny * 4).toFixed(2) + 'deg)';
+    }
     function lean() {
       if (cut) cut.style.transform = 'translate3d(' + (-px * 12).toFixed(2) + 'px,' + (-py * 7).toFixed(2) + 'px,0)';
       if (gate) gate.style.transform = 'translate3d(' + (px * 12).toFixed(2) + 'px,' + (py * 7).toFixed(2) + 'px,0)';
@@ -224,13 +375,18 @@
       const r = fig.getBoundingClientRect();
       tx = clamp(((e.clientX - r.left) / r.width - .5) * 2, -1.4, 1.4);
       ty = clamp(((e.clientY - r.top) / r.height - .5) * 2, -1.2, 1.2);
-      if (e.pointerType !== 'mouse') { clearTimeout(aim.t); aim.t = setTimeout(() => { tx = ty = 0; wake(); }, 900); }
+      if (name) {
+        const n = name.getBoundingClientRect();
+        tnx = clamp(((e.clientX - n.left) / n.width - .5) * 2, -1.5, 1.5);
+        tny = clamp(((e.clientY - n.top) / n.height - .5) * 2, -1.5, 1.5);
+      }
+      if (e.pointerType !== 'mouse') { clearTimeout(aim.t); aim.t = setTimeout(() => { tx = ty = tnx = tny = 0; wake(); }, 900); }
       wake();
     }
     const section = fig.closest('section') || fig;
     section.addEventListener('pointermove', aim, { passive: true });
     section.addEventListener('pointerdown', aim, { passive: true });
-    section.addEventListener('pointerleave', () => { tx = ty = 0; wake(); }, { passive: true });
+    section.addEventListener('pointerleave', () => { tx = ty = tnx = tny = 0; wake(); }, { passive: true });
 
     /* the halo's rays are painted once and turned by the compositor */
     const halo = fig.querySelector('.warp-halo');
@@ -279,7 +435,8 @@
       const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
       px += (tx - px) * .09; py += (ty - py) * .09;
       lean();
-      const settling = Math.abs(tx - px) + Math.abs(ty - py) > .002;
+      if (!calm()) volume(now);
+      const settling = Math.abs(tx - px) + Math.abs(ty - py) + Math.abs(tnx - nx) + Math.abs(tny - ny) > .002;
       if (ctx && w && !calm() && !root.classList.contains('ck-lite')) {
         const dark = root.dataset.theme === 'dark';
         const want = w < 380 ? 34 : 60, age = (now - born) / 1000;

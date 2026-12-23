@@ -35,7 +35,7 @@
     { t: 'Colophon — how this site is built', u: 'colophon.html', c: 'Page', k: 'system design tokens stack' },
     // Portfolio chapter titles and the names visitors use for them.
     { t: 'Tech journey', alias: 'Career timeline', u: 'index.html#career', c: 'Portfolio', k: 'tech career experience work history timeline chula mitsubishi muvmi smart mobility learn balance accenture ประสบการณ์' },
-    { t: 'Agentic enterprise finance', u: 'index.html#agentic', c: 'Portfolio', k: 'ai agents multi agent crew script executor evidence analyst reporter review testing automation agentic' },
+    { t: 'Agentic enterprise finance', u: 'index.html#agentic', c: 'Portfolio', k: 'agentic system ai agents multi agent crew script executor evidence analyst reporter review testing automation agentic' },
     { t: 'Autonomous car · senior project in 3D', u: 'index.html#autonomy', c: 'Portfolio', k: 'formula autonomous vehicle machine learning reinforcement learning ddpg llm car senior project code architecture' },
     { t: 'About me', u: 'index.html#about', c: 'Portfolio', k: 'profile bio chatree cee' },
     { t: 'Featured achievement · MMTh award', u: 'index.html#featured-award', c: 'Portfolio', k: 'mitsubishi internship fpdu รางวัล' },
