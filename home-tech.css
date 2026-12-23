@@ -896,8 +896,8 @@
   .tj-stop.is-on .tj-logo { translate: 0 -7px; scale: 1.1; }
   .tj-stop:active .tj-logo { scale: .96; }
   .tj.is-live .tj-panel.is-active { animation: tj-panel .6s cubic-bezier(.16, 1, .3, 1) backwards; }
-  .tj.is-live .tj-panel.is-active .tj-flow li { animation: ht-step .5s cubic-bezier(.2, .8, .2, 1) both, ht-lit 4.2s ease-in-out .7s infinite; animation-delay: calc(.2s + var(--i, 0) * .07s), calc(.9s + var(--i, 0) * .42s); }
-  .tj.is-live .tj-panel.is-active :is(.tj-facts div, .tj-did ul li, .tj-miles li) { animation: ht-step .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.14s + var(--i, 0) * .07s); }
+  .tj.is-live .tj-panel.is-active .tj-flow li { animation: tj-step .5s cubic-bezier(.2, .8, .2, 1) both, ht-lit 4.2s ease-in-out .7s infinite; animation-delay: calc(.2s + var(--i, 0) * .07s), calc(.9s + var(--i, 0) * .42s); }
+  .tj.is-live .tj-panel.is-active :is(.tj-facts div, .tj-did ul li, .tj-miles li) { animation: tj-step .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.14s + var(--i, 0) * .07s); }
   @container journey (max-width: 46rem) { .tj-stop.is-on .tj-logo { translate: none; scale: 1.06; } .tj-stop:is(:hover, :focus-visible) .tj-logo { translate: none; } }
   .tj-logo, .tj-name, .ag-agent, .tj-go, .story-side .work-index li a { transition: translate .28s cubic-bezier(.2, .8, .2, 1), scale .28s cubic-bezier(.2, .8, .2, 1), box-shadow .28s, border-color .2s, background-color .2s, color .2s; }
   .ag-agent:is(:hover, :focus-visible), .tj-go:is(:hover, :focus-visible), .story-side .work-index li a:is(:hover, :focus-visible) { translate: 0 -3px; }
@@ -954,6 +954,7 @@
 @keyframes ht-now { 0%, 100% { opacity: .9; scale: 1; } 50% { opacity: .25; scale: 1.12; } }
 @keyframes ht-panel { from { opacity: 0; clip-path: inset(0 0 100% 0 round 16px); translate: 0 18px; } to { opacity: 1; clip-path: inset(0 0 0 0 round 16px); translate: 0; } }
 @keyframes tj-flow { to { stroke-dashoffset: -10; } }
+@keyframes tj-step { from { opacity: 0; transform: translateY(10px); } }   /* rises: a sideways step would widen a narrow page for a moment */
 @keyframes tj-glint { 0% { stroke-dashoffset: 30; opacity: 0; } 8% { opacity: .95; } 78% { opacity: .95; } 92%, 100% { stroke-dashoffset: calc(var(--tj-pos, 0) * -1px); opacity: 0; } }
 @keyframes tj-halo { 0% { scale: .7; opacity: .9; } 100% { scale: 2.5; opacity: 0; } }
 @keyframes tj-panel { from { opacity: 0; clip-path: inset(0 0 100% 0 round 16px); transform: translateY(16px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 16px); transform: none; } }
