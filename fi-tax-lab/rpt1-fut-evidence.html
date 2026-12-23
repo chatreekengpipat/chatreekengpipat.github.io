@@ -126,9 +126,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-rpt1-fut">
 <div class="wrap">
@@ -189,6 +191,27 @@
       <li><b>ห้ามพูด “T-1” กับ GL team</b> — ใช้ประโยคเดียว: “bank line must use the payment document’s date”</li>
     </ul>
   </div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">สี่เอกสาร, <em>หนึ่งแถวใน R03.</em></h2>
+      <p class="stage-lede">invoice, payment, เอกสาร SW และ VAT36 ถูกเย็บด้วย clearing เป็นแถวเดียว แล้วเจอ defect ที่ FUT พิสูจน์ด้วยตัวเลขจริง</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-rpt1-fut-evidence" role="group" aria-label="Scenario stage: TAX-RPT-1 FUT evidence, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+      <li><b>Invoice</b> FB60 tax code V1 = 7% ClaimPP36 · base 1,000 · VAT36 70 · PC/RI จาก cost object</li>
+      <li><b>Payment</b> F-53: WHT 15% = 150 · บรรทัด KTOSL = WIT คือสมอของรายงาน</li>
+      <li><b>TAX-ENH-2</b> ZTAXA_R03 (TAX-ENH-2) สร้าง WHT FX adj doc type SW</li>
+      <li><b>TAX-ENH-3</b> ZTAXA_R02 (TAX-ENH-3) สร้าง VAT36 doc 9xxxxxxxxx</li>
+      <li><b>Clearing</b> clearing BSAK / BSEG-AUGBL เย็บ 4 ใบเป็น 1 แถว</li>
+      <li><b>ZTAXB_R01</b> ZTAXB_R01 output group R03 · read-only · run ได้เสมอ</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
+  </div>
+  <!-- =============== /SCENARIO STAGE ================= -->
 
   <!-- 1 · ARCHITECTURE -->
   <section id="arch">

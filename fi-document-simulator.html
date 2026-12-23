@@ -1224,6 +1224,7 @@
 </style>
 <link rel="stylesheet" href="fx-depth.css?v=7">
 <link rel="stylesheet" href="system.css?v=4" media="screen">
+<link rel="stylesheet" href="stage/stage.css?v=2">
 </head>
 <body data-page="fi-document-simulator">
 <a class="skip" href="#main">Skip to content</a>
@@ -1486,6 +1487,26 @@
       <b>72</b> typeface; this page substitutes IBM&nbsp;Plex, so treat the look as faithful rather
       than pixel-identical.</p>
   </section>
+
+  <!-- SCENARIO STAGE -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · Concept simulation</p>
+      <h2 id="stage-title">One posting spine, <em>three roads to ACDOCA.</em></h2>
+      <p class="stage-lede">Each business event passes the period check, the number range, BKPF and BSEG, then takes its own road: the tax lines, the withholding table, or straight to the ledger.</p>
+    </div>
+    <figure class="ck-stage" data-stage="fi-document-simulator" role="group" aria-label="Scenario stage: one FI document through five tables, concept simulation">
+      <ol class="stage-fallback">
+        <li><b>Period check</b> BUDAT 15.09.2026 sets period 9. OB52 has 9/2026 open: the document check passes.</li>
+        <li><b>Number range</b> Number range RF_BELEG, type KR: BELNR 1900000012 is assigned.</li>
+        <li><b>Header</b> BKPF writes one row: 1000 + 1900000012 + 2026, type KR, currency THB.</li>
+        <li><b>Entry view</b> BSEG writes three lines: 31 vendor 107,000.00, 40 expense, 40 tax on key VST.</li>
+        <li><b>Tax lines</b> Procedure TAXTH, code V7: one BSET row, base 100,000.00, tax 7,000.00.</li>
+        <li><b>Journal</b> ACDOCA writes ledger 0L with signed amounts. Sum HSL = 0: it balances.</li>
+      </ol>
+      <figcaption class="stage-note">Concept simulation in your browser. Standard SAP, sample data.</figcaption>
+    </figure>
+  </div>
 
   <!-- 02 FIVE TABLES -->
   <section class="chapter" id="tables">
@@ -3175,6 +3196,7 @@
 </script>
 <script src="navigation.js?v=1" defer></script>
 <script src="search.js?v=18" defer></script>
+<script src="stage/stage.js?v=2" defer></script>
 <script src="fx-depth.js?v=8" defer></script>
 </body>
 </html>

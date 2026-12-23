@@ -115,9 +115,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-rpt5">
 <div class="wrap">
@@ -188,6 +190,27 @@
       <li>มาเลเซียมี 2 ประเภทให้เลือก: <b>Loss carried forward</b> และ <b>Unabsorbed capital allowances</b></li>
     </ul>
   </div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">ขาดทุนปีนี้, <em>ยกไปหักกำไรปีหน้า.</em></h2>
+      <p class="stage-lede">สายพานไล่ลงเป็นขั้น: current tax report, ปุ่ม Update table for LCF, ZTAXB_T01, LC2 conversion ผ่าน ZTAXB_T03, ZTAXB_R03_LCF จนถึง SAC</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-rel-loss-carryforward" role="group" aria-label="Scenario stage: Loss Carried Forward, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+      <li><b>Current tax</b> User รัน current tax report ตาม selection screen (เช่น company code + segment)</li>
+      <li><b>Update LCF</b> กดปุ่ม · อ่าน ANNUAL (PROFIT) / LOSS AFTER LCF · ยอดเดบิต = ขาดทุน → เก็บ</li>
+      <li><b>LCF store</b> PC1 กำไร 100 · PC2 ขาดทุน 50 · PC3 ขาดทุน 200 → ขาดทุนสุทธิ 150 เก็บทั้ง 3 PC</li>
+      <li><b>LC2 Conversion</b> ยอด LC1 / LC2 / LC3 ถูกอัปเดตในตาราง custom (TC-006)</li>
+      <li><b>ZTAXB_R03_LCF</b> ZTAXB_R03_LCF · Summary = แสดงแค่ LC balance · default LC2 · Monthly</li>
+      <li><b>ZTAXB_R03_LCF</b> ปีถัดไปโปรแกรมรู้ยอดยกมา: Balance = movement + ITD ของปีก่อน</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
+  </div>
+  <!-- =============== /SCENARIO STAGE ================= -->
 
   <!-- 1 -->
   <section id="overview">

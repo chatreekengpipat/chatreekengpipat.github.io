@@ -125,9 +125,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-enh1">
 <div class="wrap">
@@ -197,6 +199,27 @@
       <li>ไม่ว่าจะเลือกอะไร <b>ไฟล์ยังแยกตาม Business Place (สาขา) เสมอ</b> — เพราะ RD ยื่นเป็นรายสาขา</li>
       <li><b>เอกสารกลับรายการ (reversal) ต้องไม่ออกไฟล์</b> — นี่คือ TC-007 และเป็นบั๊กคลาสสิกของงานตระกูลนี้</li>
     </ul>
+  </div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">หนึ่งการรัน, <em>แตกเป็นหลายไฟล์.</em></h2>
+      <p class="stage-lede">ZTAXB_R01 อ่าน ACDOCA (KTOSL WIT) กับ WITH_ITEM แล้วส่งข้ามไปเลือก DMEEX tree ตามแบบยื่น · EXIT คิดฐานและภาษี · ไฟล์แตกตามสาขา, PC, RECID ก่อนออกช่อง RD</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-enh1-rd-text-files" role="group" aria-label="Scenario stage: สายออกไฟล์ e-Filing ภ.ง.ด. 1 / 1ก / 2 / 2ก / 3 / 53, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+        <li><b>Selection</b> ZTAXB_R01 · Output group E04 = PND3/53 · ไม่เลือก PC และ RECID</li>
+        <li><b>ACDOCA</b> บรรทัดที่ KTOSL = WIT คือรายการ WHT</li>
+        <li><b>WITH_ITEM</b> WITHT 4A–4F · QSREC 53 · WT_WITHCD ไม่ว่าง → ภ.ง.ด.53</li>
+        <li><b>DMEEX</b> DMEEX tree ZWHTFILE_P53 · 14 fields · ไม่มี Page No และ Title</li>
+        <li><b>EXIT</b> ZDMEE_EXIT_WHT_BASE ให้ฐานภาษี · ZDMEE_EXIT_WHT_AMT ให้ภาษีหัก</li>
+        <li><b>Business Place</b> ไฟล์แยกตาม Business Place เสมอ เพราะ RD ยื่นรายสาขา</li>
+        <li><b>RD</b> .txt ต่อสาขา อัปโหลดเข้า RD · ไฟล์ = แบบยื่น × สาขา</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
   </div>
 
   <!-- 1 -->

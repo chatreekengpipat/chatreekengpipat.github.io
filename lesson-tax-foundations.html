@@ -80,6 +80,7 @@
 </style>
 <link rel="stylesheet" href="system.css?v=4" media="screen">
 <link rel="stylesheet" href="graph.css?v=1">
+<link rel="stylesheet" href="stage/stage.css?v=2">
 <script src="graph.js?v=1" defer></script>
 </head>
 <body data-page="lesson">
@@ -182,6 +183,28 @@
 </header>
 
 <div class="xt-wrap">
+
+<!-- ================= SCENARIO STAGE ================= -->
+<div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+  <div class="stage-head">
+    <p class="stage-kicker">Scenario stage · Concept simulation</p>
+    <h2 id="stage-title">Four lines and one XX, <em>decided before Post.</em></h2>
+    <p class="stage-lede">One vendor invoice runs the configuration chain, the vendor record and the posting, then six checks tie it out. Pick a scenario and watch which link moves.</p>
+  </div>
+  <figure class="ck-stage" data-stage="lesson-tax-foundations" role="group" aria-label="Scenario stage: tax codes, withholding codes and business places, concept simulation">
+    <ol class="stage-fallback">
+      <li><b>Procedure</b> TH01 points to country TH. TH uses calculation procedure TAXTH.</li>
+      <li><b>Tax code</b> FTXP, V7: condition MWVS, level 110 from 100, rate 7.000.</li>
+      <li><b>Account key</b> Account key VST. Tax Accounts send VST to 1540100 Input VAT.</li>
+      <li><b>Vendor</b> Vendor 1000234 in BP. The business place, 0001, comes from the company code.</li>
+      <li><b>Posting</b> FB60, simulate: 100,000.00 at V7 gives 7,000.00 of input VAT.</li>
+      <li><b>Read it back</b> FB03, Taxes: one row per tax code. V7, base 100,000.00, tax 7,000.00.</li>
+      <li><b>Tax table</b> SE16N on BSET, company code, document, year: the tax row holds 7,000.00.</li>
+      <li><b>Tie-out</b> Check A: tax table 7,000.00 = G/L input VAT line 7,000.00.</li>
+    </ol>
+    <figcaption class="stage-note">Concept simulation in your browser. Standard SAP, sample data.</figcaption>
+  </figure>
+</div>
 
 <!-- ================= 1 · HOOK ================= -->
 <article class="xt-sec" id="hook" aria-labelledby="hook-h">
@@ -1107,6 +1130,7 @@
 <script src="sapkit.js?v=2" defer></script>
 <script src="navigation.js?v=1" defer></script>
 <script src="search.js?v=18" defer></script>
+<script src="stage/stage.js?v=2" defer></script>
 <script src="fx-depth.js?v=8" defer></script>
 </body>
 </html>

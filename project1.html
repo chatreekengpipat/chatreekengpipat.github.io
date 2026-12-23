@@ -627,6 +627,7 @@ html.js .fx-in .p1-delta-row.after .p1-delta-bar{ transition-delay:.14s; }
 <link rel="stylesheet" href="fx-depth.css?v=7">
 <link rel="stylesheet" href="system.css?v=4" media="screen">
 <link rel="stylesheet" href="graph.css?v=1">
+<link rel="stylesheet" href="stage/stage.css?v=2">
 <script src="graph.js?v=1" defer></script>
 <script src="project-graphs.js?v=1" defer></script>
 </head>
@@ -809,6 +810,28 @@ html.js .fx-in .p1-delta-row.after .p1-delta-bar{ transition-delay:.14s; }
     </div>
   </div>
 </section>
+
+<!-- SCENARIO STAGE -->
+<div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+  <div class="stage-head">
+    <p class="stage-kicker">Scenario stage · Concept simulation</p>
+    <h2 id="stage-title">Ten stations, <em>one purchase order.</em></h2>
+    <p class="stage-lede">A requisition is approved, ordered, received, matched and paid across ten stations. Pick a case and watch where the controls stop it.</p>
+  </div>
+  <figure class="ck-stage" data-stage="project1" role="group" aria-label="Scenario stage: procure to pay, concept simulation">
+    <ol class="stage-fallback">
+      <li><b>Requisition</b> A requisition is created. Cost centre and account assignment are mandatory on save.</li>
+      <li><b>Approval</b> The total is under ฿50,000: rule FD-P1-01 lets the Dept Head release it.</li>
+      <li><b>Vendor</b> The approval route is complete, so the purchase order goes to the vendor.</li>
+      <li><b>Receiving dock</b> The truck docks. Warehouse opens the Goods Receipt screen against the open PO.</li>
+      <li><b>Goods receipt</b> The receipt posts: inventory GL debit, receipt/invoice clearing credit.</li>
+      <li><b>3-way match</b> PO price × receipt qty × invoice qty and price: within tolerance, auto-post.</li>
+      <li><b>Payment</b> Nothing pays out unless the three agree. This one pays.</li>
+      <li><b>Ledger</b> In the ledger, receipt/invoice clearing nets to zero. The AP liability was raised.</li>
+    </ol>
+    <figcaption class="stage-note">Browser replay of the project's logic. Not the ERP system. Sample data as shown on this page.</figcaption>
+  </figure>
+</div>
 
 <!-- POWER BI DASHBOARD -->
 <section style="padding: 0 2.5rem 2rem; max-width: 1400px; margin: 0 auto;">
@@ -2605,6 +2628,7 @@ html.js .fx-in .p1-delta-row.after .p1-delta-bar{ transition-delay:.14s; }
 </script>
 <script src="navigation.js?v=1" defer></script>
 <script src="search.js?v=18" defer></script>
+<script src="stage/stage.js?v=2" defer></script>
 <script src="fx-depth.js?v=8" defer></script>
 </body>
 </html>

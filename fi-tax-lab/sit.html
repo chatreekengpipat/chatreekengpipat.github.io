@@ -190,9 +190,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-sit">
 <div class="wrap">
@@ -228,6 +230,26 @@
     <a href="#selfcheck">Self-check</a>
   </nav>
 
+  <!-- SCENARIO STAGE -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">Posting event เดียว, <em>check block เดียวกัน.</em></h2>
+      <p class="stage-lede">กดเลือกสถานการณ์ แล้วดู JE เดินผ่าน Manage Journal Entries, JVA, Tax step และ GL review จนลง AQ และ AL ใน script</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-sit" role="group" aria-label="Scenario stage: SIT check block, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+        <li><b>Posting event</b> Posting event ใน QAS ได้ JE 4034321987 · CoCd MY01 · สกุล MYR</li>
+        <li><b>Manage JE</b> Open Manage Journal Entries → ใส่ input parameter ของ JE นี้</li>
+        <li><b>Manage JE</b> Stock A111X014 คู่ Op G&amp;L-Stock A519X039 · WBS อยู่ทุกบรรทัด</li>
+        <li><b>Validate JVA</b> Validate JVA: segment PSC_MY · PC O_PC49 · venture VEN_O4 · RI BR</li>
+        <li><b>Validate Tax</b> Validate Tax: Tx / WT / BP / LC3 ว่าง · BSET ว่าง ไม่มี WITH_ITEM</li>
+        <li><b>Validate Acctg</b> Validate Accounting: LC2 รวม = 0.00 · rate ต่างกันต่อบรรทัดคือ expected</li>
+        <li><b>Evidence → AL</b> Evidence 1 block ต่อ step # · AQ ลงเลข JE พร้อมผล → Pass</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
+  </div>
   <!-- BASICS -->
   <section id="basics">
     <div class="sec-head"><span class="sec-num">1</span><h2>Basics</h2></div>

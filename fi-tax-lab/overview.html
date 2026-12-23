@@ -219,9 +219,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-overview">
 <div class="wrap">
@@ -272,6 +274,26 @@
     <div class="evlegend">
       <span><span class="ev std">STD</span>standard SAP</span><span><span class="ev bp">BP</span>Blueprint</span><span><span class="ev fd">FD</span>FD</span><span><span class="ev sys">SYS</span>เห็นในระบบ</span><span><span class="ev infer">INFER</span>อนุมาน</span><span><span class="ev tbc">TBC</span>ยังเปิด</span>
     </div>
+  </div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">สองเลนเข้า ACDOCA, <em>สองตารางออกรายงาน</em></h2>
+      <p class="stage-lede">เอกสารเดินผ่าน splitting, segment และ LC1 / LC2 / LC3 ลง ACDOCA แล้วภาษีถูกอ่านจาก BSET กับ WITH_ITEM · กด thread หรือ run order แล้วดูว่าคอลัมน์ไหนมาจากไหน</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-overview" role="group" aria-label="Scenario stage: Client FI-Tax design ภาพใหญ่, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+        <li><b>Posting</b> KR tax code D1: Dr expense 100,000 · Dr deferred VAT 7,000 / Cr vendor 107,000</li>
+        <li><b>Segment</b> Checkpoint a: BUPLA · MWSKZ · WITH_ITEM · b: SEGMENT · OSL · H2BAS</li>
+        <li><b>ACDOCA</b> ทุกบรรทัดลง ACDOCA · ภาษีเขียน BSET · WHT เขียน WITH_ITEM</li>
+        <li><b>WITH_ITEM</b> F110: Dr vendor 107,000 / Cr bank 104,000 · Cr WHT PND53 3,000 (QSREC 53)</li>
+        <li><b>BSET</b> ENH-8 → ST: Dr input VAT 7,000 / Cr deferred 7,000 · d: BLART ST</li>
+        <li><b>Report / recon</b> e: ยอด PND53 = GL = Σ 50 ทวิ (FAGLB03) · f: input ใน PP30 = ST + VAT ปกติ</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
   </div>
 
   <!-- FI -->

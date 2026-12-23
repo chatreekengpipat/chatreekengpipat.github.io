@@ -185,9 +185,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-wht">
 <div class="wrap">
@@ -233,6 +235,28 @@
       <li>ยอดต้องผูกกัน: 50 ทวิ = ใบแนบ = text file = RPT-7 = WHT payable GL credit = ยอดนำส่ง</li>
     </ul>
   </div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">หนึ่ง invoice, <em>สองสายนำส่ง WHT.</em></h2>
+      <p class="stage-lede">เอกสารเดียววิ่งผ่าน type/code, invoice, payment, FX adjustment และ ZTAXB_R01 ไปจนยื่น RD หรือแยกไปให้ธนาคารนำส่งแบบ e-WHT</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-wht" role="group" aria-label="Scenario stage: Extended WHT engine, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+      <li><b>WHT type/code</b> Type หักตอนจ่าย · recipient type 53 อยู่ที่ LFBW · code PND53 (4A–4F)</li>
+      <li><b>Invoice</b> FB60: Dr Expense 100,000 + VAT 7,000 · WITH_ITEM มี base แต่ amount 0</li>
+      <li><b>Payment</b> F110: Dr Vendor 107,000 · Cr Bank 104,000 · WHT payable 3,000 (WIT)</li>
+      <li><b>ZTAXB_R01</b> ZTAXB_R01 หนึ่งจอเลือก · output group AP1 → 50 ทวิ (FRM-3)</li>
+      <li><b>50 ทวิ · ใบแนบ</b> FRM-3 พิมพ์ 50 ทวิ ให้ vendor · “วันที่จ่าย” = วันจ่าย / clearing</li>
+      <li><b>GL recon</b> 50 ทวิ = ใบแนบ = text file = RPT-7 = WHT payable GL credit</li>
+      <li><b>ยื่น RD</b> นำส่ง: Dr WHT payable 3,000 / Cr Bank 3,000 · ยื่นภายในวันที่ 7 (e-filing 15)</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
+  </div>
+  <!-- =============== /SCENARIO STAGE ================= -->
 
   <!-- ENGINE -->
   <section id="engine">

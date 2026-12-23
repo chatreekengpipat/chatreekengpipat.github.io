@@ -115,9 +115,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-rpt3">
 <div class="wrap">
@@ -190,6 +192,26 @@
       <li>IBC = <b>3% กับ intercompany · 20% กับ non-intercompany</b> — ตัดสินด้วย <b>trading partner (<code>VBUND</code>)</b></li>
     </ul>
   </div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">สอง node เข้า, <em>สูตรเดียวออก.</em></h2>
+      <p class="stage-lede">GL node จาก ACDOCA และ UP node จาก flat file มาบรรจบที่ CL node: สูตร AFTER LCF, อัตรา 3% / 20%, เพดาน BOI 2% และ Check difference</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-rel-current-tax-th" role="group" aria-label="Scenario stage: Current Tax Report ประเทศไทย, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+      <li><b>GL node</b> GL node: ACDOCA ตามสกุลที่เลือก (default LC2 = KSL / RKCUR)</li>
+      <li><b>GL mapping</b> ZTAXA_T01 หา RACCT ผ่าน item type · Valid From / To ให้รันย้อนหลังได้</li>
+      <li><b>CL node</b> CL node: ANNUAL (P/L) − ALLOWANCES − LCF − LCF adjustment</li>
+      <li><b>Rate 3% / 20%</b> กำไรทางภาษี × อัตรา (ZTAXA_T11) = ภาษีที่ต้องตั้งค้างจ่าย</li>
+      <li><b>LCF store</b> ปุ่ม “Update table for LCF” → ZTAXB_T01 · ยอดเดบิต = ขาดทุน ยกไปปีหน้า</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
+  </div>
+  <!-- =============== /SCENARIO STAGE ================= -->
 
   <!-- 1 -->
   <section id="overview">

@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="fx-depth.css?v=7">
 <link rel="stylesheet" href="system.css?v=4" media="screen">
 <link rel="stylesheet" href="graph.css?v=1">
+<link rel="stylesheet" href="stage/stage.css?v=2">
 <script src="graph.js?v=1" defer></script>
 <script src="project-graphs.js?v=1" defer></script>
 </head>
@@ -214,6 +215,27 @@
     </div>
   </div>
 </section>
+
+<div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+  <div class="stage-head">
+    <p class="stage-kicker">Scenario stage · Concept simulation</p>
+    <h2 id="stage-title">Eight machines, <em>one learning loop.</em></h2>
+    <p class="stage-lede">A DDPG agent learns to steer and to follow a car: a sensor reading in, one continuous action out, every transition stored and replayed to train critic and actor.</p>
+  </div>
+  <figure class="ck-stage" data-stage="senior-project" role="group" aria-label="Scenario stage: the DDPG learning loop, concept simulation">
+    <ol class="stage-fallback">
+      <li><b>Ego sedan</b> LiDAR ray_cast, range 20 m: one sweep, split into three angular zones.</li>
+      <li><b>State vector</b> carla_steer_env packs seven values. The seventh is last_action.</li>
+      <li><b>Actor π(s)</b> Dense 256, 256, 128, then tanh. One steering value in [-1, +1].</li>
+      <li><b>OU noise</b> Added for exploration: μ 0.0, θ 0.15, σ 0.2.</li>
+      <li><b>CARLA 0.9.9</b> Applies the action and returns the next state, the reward and done.</li>
+      <li><b>Reward</b> cos(φ) − 0.1 × dist_from_track while steering changes by less than 0.4.</li>
+      <li><b>Replay buffer</b> The transition (s, a, r, s', done) joins the deque, max 100,000.</li>
+      <li><b>Critic Q(s, a)</b> A batch of 64 trains the critic on y = r + γ·Q_target(s', π_target(s')).</li>
+    </ol>
+    <figcaption class="stage-note">Browser replay of the project's logic. Not CARLA, not the trained network.</figcaption>
+  </figure>
+</div>
 
 <!-- CONTENT -->
 <section style="padding-top: 2rem;">
@@ -964,6 +986,7 @@ python train.py --task steer --host localhost --port <span class="number">2000</
 
 <script src="navigation.js?v=1" defer></script>
 <script src="search.js?v=18" defer></script>
+<script src="stage/stage.js?v=2" defer></script>
 <script src="fx-depth.js?v=8" defer></script>
 </body>
 </html>

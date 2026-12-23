@@ -339,7 +339,7 @@
         li.appendChild(b); list2.appendChild(li);
         return b;
       });
-      gr.b.append(el('p', 'stage-hint', L.hint + (TH ? def.levels.join(', ') : def.levels.join(', ').toLowerCase()) + '.'), list2);
+      gr.b.append(el('p', 'stage-hint', L.hint + def.levels.join(', ') + '.'), list2);
       gr.i.textContent = String(chips.length);
       main.append(screen, thread, cap, dock, gr.d);
       const side = el('div', 'stage-side');

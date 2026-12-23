@@ -185,9 +185,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-engine">
 <div class="wrap">
@@ -219,6 +221,28 @@
     <a href="#lessons">สิ่งที่โค้ดสอน</a>
     <a href="#selfcheck">Self-check</a>
   </nav>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">โปรแกรมเดียว, <em>หลายทางแยก.</em></h2>
+      <p class="stage-lede">ทุก output group วิ่งผ่าน event block เดียวกันของ ZTAXA_R01 แล้วแยกที่ dispatch: custom dispatcher สำหรับ ALV และฟอร์ม, standard dispatcher สำหรับ text file</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-wht-engine-xray" role="group" aria-label="Scenario stage: ZTAXA_R01 execution path, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+      <li><b>Selection</b> AT SELECTION-SCREEN ตรวจ output group · period · CoCd · WT types / codes</li>
+      <li><b>check_pftctr</b> check_pftctr: PC และ RI จากจอ → GT_PRCTR_VAL / GT_RECID_VAL</li>
+      <li><b>i01_select</b> i01_select_wt_data: LDB + callback → QSTRMAIN · PC/RI filter (INFER)</li>
+      <li><b>Country BAdI</b> ตาราง IDWT: COMPCD · PARTNER · FIDOC → Country BAdI alldata_modify</li>
+      <li><b>check_witht</b> check_witht: whitelist WHT type จาก ZCAX_P01 (WHT_TYPE_PND54)</li>
+      <li><b>Custom path</b> EXPORT output group → MEMORY ID ZTAXA_R01_OUTPUTGROUP → custom dispatcher</li>
+      <li><b>ALV / forms</b> R03: RPT-1 ALV + ใบแนบ FRM-1 · radio สกุล LC1 หรือ LC3</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
+  </div>
+  <!-- =============== /SCENARIO STAGE ================= -->
 
   <!-- IDENTITY -->
   <section id="identity">

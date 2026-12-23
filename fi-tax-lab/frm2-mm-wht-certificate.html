@@ -141,9 +141,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-frm2">
 <div class="wrap">
@@ -209,6 +211,27 @@
       <li>Comment “TAX-FRM-2” ในโค้ด <code>ZTAXA_R01</code> อยู่ข้าง logic PC/RI ของไทย — น่าจะ label ผิด (ควรเป็น FRM-1) ต้องยืนยัน ownership</li>
       <li>Checkbox “Signature Not Required” + การ maintain <code>ZTAXA_T09</code> · MM company code และ specimens ยังไม่ได้ระบุ</li>
     </ul>
+  </div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">สามสกุลเงิน, <em>หนึ่งช่อง Remark.</em></h2>
+      <p class="stage-lede">ZTAXA_R01 อ่าน WITH_ITEM แล้วเลือกยอดตามสกุล MMK / USD / document · เติม Tax ID ทั้ง 2 ฝ่าย, อัตรา DTA + ชื่อประเทศ vendor ในช่อง Remark · ลงลายเซ็นแล้วพิมพ์ IRD(IT)-05-01</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-frm2-mm-wht-certificate" role="group" aria-label="Scenario stage: สายพิมพ์หนังสือรับรอง WHT IRD(IT)-05-01, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+        <li><b>Selection</b> ZTAXA_R01 · radio "LC1/LC2 Currency" · รันหลัง TAX-RPT-8 (MM WHT Report)</li>
+        <li><b>WITH_ITEM</b> BUKRS + GJAHR + WHT code ≠ blank</li>
+        <li><b>Currency</b> เช็ค BKPF-WAERS: จ่ายเป็น MMK → พิมพ์ใบรับรองเป็น MMK</li>
+        <li><b>Currency</b> [14] WT_QSSHH · [15] WT_QBSHH · [16] / [17] = SUM · [18] amount in words</li>
+        <li><b>Tax ID</b> [2]: WT_ACCO → DFKKBPTAXNUM · TAXTYPE MM3 / MM0 · TAXNUM หรือ TAXNUMXL</li>
+        <li><b>ลายเซ็น</b> [19] bitmap SE78 · ชื่อ / ตำแหน่ง [20][21] จาก ZTAXA_T09</li>
+        <li><b>Print</b> Smart Form ZTAXA_F01_MM3 · A4 English · 24 ช่อง · ไม่มี page break</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
   </div>
 
   <!-- OVERVIEW -->

@@ -192,9 +192,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-indirect">
 <div class="wrap">
@@ -228,6 +230,27 @@
     <a href="#objects">Related WRICEFs</a>
     <a href="#selfcheck">Self-check</a>
   </nav>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">สองสาย invoice, <em>หนึ่งแถวใน BSET.</em></h2>
+      <p class="stage-lede">ใบซื้อและใบขายมารวมกันที่ tax code และ account key ลง BSET แล้วแยกไปเป็น ภ.พ.30, deferred transfer หรือ VAT36</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-indirect-tax" role="group" aria-label="Scenario stage: tax code chain สู่ BSET, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+      <li><b>ซื้อ · Purchase</b> VAT คิดตอน invoice (MIRO / FB60) · ไม่เคยเกิดตอน GR หรือ SES</li>
+      <li><b>Tax code</b> CoCd → T001-LAND1 → TAXTH · FTXP I1 = Input VAT 7% เคลมได้</li>
+      <li><b>Account key</b> I1 → account key VST → OB40 → A149X017 Input tax</li>
+      <li><b>BSET</b> BSET หนึ่งแถวต่อ tax code ต่อเอกสาร: MWSKZ I1 · KTOSL VST</li>
+      <li><b>RPT-6 · ภ.พ.30</b> RPT-6 ZTAXB_R04 อ่าน BSET · VAT report + net VAT clearing (doc SO)</li>
+      <li><b>RPT-6 · ภ.พ.30</b> ภ.พ.30: Output VAT − Input VAT = ภาษีที่ต้องชำระ · ยอดในแบบ = ยอดใน GL</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
+  </div>
+  <!-- =============== /SCENARIO STAGE ================= -->
 
   <!-- CHAIN -->
   <section id="chain">

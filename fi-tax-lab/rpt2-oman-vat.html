@@ -218,9 +218,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-rpt2">
 <div class="wrap">
@@ -267,6 +269,26 @@
       <li>Report only ไม่ post · venture filter มีผลเมื่อติ๊ก “Activate JVA Splitting” เท่านั้น</li>
       <li>เปิดอยู่: Total/Balance ของเอกสาร multi-PC (root cause เดียวกับ <b>TAX-RPT-6</b>) · cash call ไม่เข้า “Balance of all company codes”</li>
     </ul>
+  </div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">โปรแกรมเดียว, <em>สองทางเดิน.</em></h2>
+      <p class="stage-lede">ZTAXA_R04 แยกเอกสารเป็นสองทาง: ทางปกติอ่าน BSET ทาง cash call อ่าน BSEG บรรทัด vendor แล้วทั้งคู่มาพบกันที่ ALV และยอด balance ของ OM01</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-rpt2-oman-vat" role="group" aria-label="Scenario stage: Oman VAT report สองทางเดิน, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+        <li><b>Posting</b> ธุรกรรมภาษีในงวด post แล้ว · เอกสาร series 2xxx / 3xxx · Trs VST / MWS</li>
+        <li><b>ZTAXA_R04</b> ZTAXA_R04 · OM01 + งวด · เอกสารมีบรรทัดภาษีใน BSET → path A</li>
+        <li><b>BSET</b> ค่าภาษีจาก BSET · LC2 = ค่าที่ post แล้ว ไม่คำนวณใหม่</li>
+        <li><b>ALV</b> JVA attribute จาก ACDOCA แถวเดียวกันที่ match: VEN_C1 · C_PC29 · RI CP</li>
+        <li><b>ALV</b> Output tax 482,428.571- · Input tax 3,311.619 (OMR)</li>
+        <li><b>GL ภาษี</b> Balance of all company codes 479,116.952- กระทบกับ GL ภาษี A149X017 / A212X020</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
   </div>
 
   <!-- OVERVIEW -->

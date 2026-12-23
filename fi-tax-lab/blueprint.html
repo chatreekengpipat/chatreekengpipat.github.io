@@ -125,9 +125,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-bpe">
 <div class="wrap">
@@ -176,6 +178,28 @@
       <li>Currency: <b>LC1</b>=COO · <b>LC2</b>=USD (group) · <b>LC3</b>=USDTH (tax, เฉพาะ 0L/T1 บริษัทไทย)</li>
       <li>DRC ใช้กับ <b>P.P.30 text file / e-Tax / MY e-invoice</b> (DRC statutory forms ไม่ใช้ — CR-A dropped, Jul-2026) — แต่แบบ / ใบแนบ / ไฟล์ WHT ไทยออกจาก <code>ZTAXB_R01</code> (TAX-FRM-5 ถูกยกเลิก แม้ BPE ยังเขียน DRC)</li>
     </ul>
+  </div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">สิบระบบ, <em>backbone เดียวทุกภาษี</em></h2>
+      <p class="stage-lede">Capture และ S/4HANA อยู่แถวหลัง หุ่นยนต์พาข้ามไป DRC, DoA, portal, bank และ xECM แถวหน้า · กด L4 แต่ละตัวแล้วดูว่าแบบยื่นออกจากระบบไหน</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-blueprint" role="group" aria-label="Scenario stage: Tax BPE และ system integration, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+        <li><b>OpenText VIM</b> 2 คัดกรอง: tax screening ใน VIM · review / update tax code</li>
+        <li><b>S/4HANA</b> 3 รัน WRICEF report / program บน S/4HANA (custom Z-report)</li>
+        <li><b>Verify + recon</b> 4 verify + reconcile: report ต้อง = GL</li>
+        <li><b>SAP DRC</b> 5 เตรียมแบบ: draft ใน SAP DRC หรือ manual (paper / online form)</li>
+        <li><b>Review · DoA</b> 6–7 review + approve ตาม DoA · Tax Manager / Finance Manager</li>
+        <li><b>Tax Portal</b> 8 ยื่น (submit): Online Portal / paper</li>
+        <li><b>Banks · e-WHT</b> 9 จ่ายเงิน: AP ผ่าน VIM / BN · e-WHT ผ่าน bank</li>
+        <li><b>xECM</b> 10 รับ receipt + archive: xECM / Document Center</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
   </div>
 
   <!-- OVERVIEW -->

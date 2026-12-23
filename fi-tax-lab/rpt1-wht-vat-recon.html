@@ -128,9 +128,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-rpt1">
 <div class="wrap">
@@ -189,6 +191,26 @@
   </div>
 
   <div class="callout"><b>🧪 ความรู้จากการทำ FUT จริง (31.07–02.08.2026):</b> ID ที่ยืนยันแล้ว — T-code <code>ZTAXB_R01</code> · main program <code>SAPLZTAXA_R01</code> · engine <code>RFIDYYWT</code> · output group ทางการ <b><code>R03</code></b> (FD ไม่ระบุ) · CoCd <code>TH01</code> · รายงาน <b>read-only run ได้เสมอ</b> · defect 3 ตัว + ระบบ unit test 9 TC + ทักษะ post/อ่าน document ทั้งหมดอยู่ที่ <a href="rpt1-fut-evidence.html" style="color:var(--petrol);font-weight:600">TAX-RPT-1 FUT Field Notes →</a></div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">PND54 กับ VAT36 สองสาย, <em>มาบรรจบที่ตาชั่งเดียว.</em></h2>
+      <p class="stage-lede">เอกสารจ่ายวิ่งสายบน invoice วิ่งสายล่าง BSAK จับคู่ TCURR แปลงค่า แล้วสองฝั่งมาวางบนตาชั่งก่อนออก ALV ของ ZTAXB_R01</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-rpt1-wht-vat-recon" role="group" aria-label="Scenario stage: รายงานกระทบยอด PND54 กับ VAT36, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+        <li><b>เอกสารจ่าย</b> เอกสารจ่าย THB ใช้ PND54 WHT code · WITH_ITEM เก็บ WT base และ WT amt</li>
+        <li><b>WHT Adj</b> ZTAXA_R03 ปรับ WHT ก่อน recon: column Doc WHT FX Adj จึงมีค่า</li>
+        <li><b>BSAK</b> BSAK: AUGBL = เลขเอกสารจ่าย → คืน BELNR ของ invoice ที่ BELNR ≠ AUGBL</li>
+        <li><b>TCURR</b> Invoice USD จ่าย THB: ใช้สกุล invoice · TCURR type M ที่ GDATU = BUDAT − 1</li>
+        <li><b>Recon</b> VAT36 base THB = BSET-FWBAS × UKURS · base amounts reconcile</li>
+        <li><b>ALV</b> ZTAXA_R01 ออก ALV ผ่าน output group R03 · 34 columns สองฝั่ง</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
+  </div>
 
   <!-- OVERVIEW -->
   <section id="overview">

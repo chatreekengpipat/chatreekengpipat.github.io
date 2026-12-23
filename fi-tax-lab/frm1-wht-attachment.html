@@ -116,9 +116,11 @@
 <script src="../theme.js?v=22"></script>
 <script src="theme.js?v=10"></script>
 <link rel="stylesheet" href="../fx-depth.css?v=7">
+<script src="../stage/stage.js?v=2" defer></script>
 <script src="../fx-depth.js?v=8" defer></script>
 <link rel="stylesheet" href="../system.css?v=4" media="screen">
 <link rel="stylesheet" href="lab.css?v=2" media="screen">
+<link rel="stylesheet" href="../stage/stage.css?v=2">
 </head>
 <body data-page="tax-frm1">
 <div class="wrap">
@@ -192,6 +194,27 @@
       <li>ใน 18 fields <b>มีแค่ field [7] Tax Identification of Vendor ที่เปลี่ยน</b> — ที่เหลือ “No change”</li>
       <li>Tax ID ผู้ขาย: <code>TAXTYPE = 'TH1'</code> ถ้าเป็นบุคคล, <code>'TH3'</code> ถ้าไม่ใช่ · แล้วหยิบ <code>TAXNUM</code> หรือ <code>TAXNUMXL</code> ตัวที่ <b>ไม่ว่าง</b></li>
     </ul>
+  </div>
+
+  <!-- ================= SCENARIO STAGE ================= -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · ภาพจำลองแนวคิด</p>
+      <h2 id="stage-title">ฟอร์มหน้าตาเดิม, <em>เส้นทางข้อมูลใหม่.</em></h2>
+      <p class="stage-lede">เอกสาร WHT วิ่งผ่าน ACDOCA, WITH_ITEM และ DFKKBPTAXNUM แล้วถูกคัดตาม WITHT / QSREC ไปเครื่องพิมพ์ใบแนบ 3 / 53 หรือ 54 · ไม่เลือก PC เมื่อไร ทิศ join กลับด้าน</p>
+    </div>
+    <figure class="ck-stage" data-stage="lab-frm1-wht-attachment" role="group" aria-label="Scenario stage: สายพิมพ์ใบแนบ ภ.ง.ด. 3 / 53 / 54, ภาพจำลองแนวคิด">
+      <ol class="stage-fallback">
+        <li><b>Selection</b> S_P00_07000134 · output group R03 · Further Selections: Profit Center</li>
+        <li><b>ACDOCA</b> ส่ง PRCTR + GJAHR เข้า ACDOCA · KTOSL = WIT · ดึง BELNR ออกมา</li>
+        <li><b>WITH_ITEM</b> ส่ง BELNR + GJAHR เข้า WITH_ITEM · WT_WITHCD ต้องไม่ว่าง</li>
+        <li><b>Tax ID</b> WT_ACCO → DFKKBPTAXNUM · ผู้ขายไม่ใช่บุคคล จึงใช้ TAXTYPE TH3</li>
+        <li><b>Tax ID</b> หยิบ TAXNUM หรือ TAXNUMXL ตัวที่ไม่ว่าง → field [7]</li>
+        <li><b>WITHT / QSREC</b> WITHT ∈ 4A…4F และ QSREC = 53 → ภ.ง.ด.53</li>
+        <li><b>ใบแนบ 3 / 53</b> Adobe Form พิมพ์ A4 ภาษาไทย ครบ 18 fields</li>
+      </ol>
+      <figcaption class="stage-note">ภาพจำลองแนวคิดในเบราว์เซอร์ · SAP มาตรฐาน · ข้อมูลตัวอย่าง</figcaption>
+    </figure>
   </div>
 
   <!-- 1 -->

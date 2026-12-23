@@ -1001,6 +1001,7 @@
 <link rel="stylesheet" href="system.css?v=4" media="screen">
 <link rel="stylesheet" href="graph.css?v=1">
 <script src="graph.js?v=1" defer></script>
+<link rel="stylesheet" href="stage/stage.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1152,6 +1153,26 @@
       </dl>
     </div>
   </section>
+
+  <!-- SCENARIO STAGE -->
+  <div class="stage-block" id="scenario-stage" role="region" aria-labelledby="stage-title" data-tdist="off" data-kin-off data-d3-off>
+    <div class="stage-head">
+      <p class="stage-kicker">Scenario stage · Concept simulation</p>
+      <h2 id="stage-title">One tax code, <em>one ledger, one close.</em></h2>
+      <p class="stage-lede">Build a Thai VAT code, post a sale, a vendor service and an export into the GL, then run the month-end close. Watch where the tax lands.</p>
+    </div>
+    <figure class="ck-stage" data-stage="finance-functional-module" role="group" aria-label="Scenario stage: from tax code to month-end close, concept simulation">
+      <ol class="stage-fallback">
+        <li><b>Tax code</b> FTXP, country TH, procedure TAXTH: code O7, tax type A (output), 7%, key MWS.</li>
+        <li><b>Account det.</b> OB40: transaction key MWS posts to the Output-VAT-payable GL.</li>
+        <li><b>Tax GL</b> FS00: that account carries tax category &gt; (output), so the engine may post to it.</li>
+        <li><b>Customer inv.</b> FB70, a ฿100 customer invoice with O7: SAP derives ฿7 and posts three lines.</li>
+        <li><b>General Ledger</b> Customer Dr 107, revenue Cr 100, output VAT payable Cr 7. No manual tax line.</li>
+        <li><b>Returns</b> PP30: output VAT less input VAT, filed monthly. WHT files on PND 3/53/54.</li>
+      </ol>
+      <figcaption class="stage-note">Concept simulation in your browser. Standard SAP, sample data.</figcaption>
+    </figure>
+  </div>
 
   <!-- 01 ESSENTIALS -->
   <section class="chapter" id="essentials">
@@ -2376,6 +2397,7 @@
 </script>
 <script src="navigation.js?v=1" defer></script>
 <script src="search.js?v=18" defer></script>
+<script src="stage/stage.js?v=2" defer></script>
 <script src="fx-depth.js?v=8" defer></script>
 </body>
 </html>
