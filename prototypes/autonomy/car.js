@@ -157,6 +157,66 @@
     }
   };
 
+  /* Two use cases, replayed in the browser. Titles, files, state names, reward
+     lines and results repeat the senior project. Every live number belongs to
+     the replay and is labelled as such on screen.
+     Code lines: [text, live value shown after it, branch it belongs to]. */
+  var CASES = {
+    acc: {
+      title: 'Adaptive cruise control', tag: 'Task 2', file: 'carla_acc_env.py', what: '4-value state', sub: 'Holds a 2.0 s gap',
+      result: ['1.914 s', 'average time gap against a 2.0 s target (4.3% error)'],
+      kpis: [['v', 'speed', 'm/s'], ['dist', 'distance', 'm'], ['rate', 'distance change', 'm/s'], ['gap', 'gap · target 2.0', 's']],
+      code: [
+        ['state = ['],
+        ['    dist_obstacle,    # ', 'dist'],
+        ['    dist_change,      # ', 'rate'],
+        ['    dist_in_seconds,  # ', 'gap'],
+        ['    car_velocity,     # ', 'v'],
+        [']'],
+        ['action = actor(state)  # ', 'act'],
+        ['T = dist_in_seconds'],
+        ['n = 1.0 if T >= 2 else 0.5   # ', 'n'],
+        ['reward = 1 - n * abs(2 - T)  # ', 'reward']
+      ],
+      charts: [
+        { id: 'gap', label: 'time gap (s) · last 15 s', lo: 0, hi: 4, ticks: [0, 4], ref: 2, refLabel: 'target 2.0 s', height: 84 },
+        { id: 'v', label: 'speed (m/s)', lo: 0, hi: 14, ticks: [0, 12], height: 50 }
+      ],
+      alt: 'Time gap and speed over the last 15 seconds of this replay. The gap is drawn against the 2.0 second target.',
+      orbit: 13, pitch: 17, fog: [36, 64]
+    },
+    steer: {
+      title: 'Smooth steering', tag: 'Task 1', file: 'carla_steer_env.py', what: '7-value state', sub: 'Chicane, hairpin, S-bends',
+      result: ['0.613 m', 'average path error on the training path, 0.693 m on an unseen path'],
+      kpis: [['act', 'steering −1…+1', ''], ['jerk', 'change < 0.4', ''], ['err', 'path error', 'm']],
+      code: [
+        ['state = ['],
+        ['    lidar_front,        # ', 'lf'],
+        ['    lidar_front_left,   # ', 'll'],
+        ['    lidar_front_right,  # ', 'lr'],
+        ['    angle_diff,         # ', 'phi'],
+        ['    dist_from_track,    # ', 'err'],
+        ['    position_factor,    # ', 'side'],
+        ['    last_action,        # ', 'last'],
+        [']'],
+        ['action = actor(state)   # ', 'act'],
+        ['if abs(action - last_action) >= 0.4:  # ', 'jerk'],
+        ['    reward = -1.0', '', 'jerky'],
+        ['else:'],
+        ['    reward = (cos(phi)  # ', 'reward', 'smooth'],
+        ['        - 0.1 * dist_from_track)', '', 'smooth']
+      ],
+      charts: [
+        { id: 'act', label: 'steering command · last 15 s', lo: -1, hi: 1, ticks: [-1, 0, 1], height: 70 },
+        { id: 'jerk', label: 'change between two commands', lo: 0, hi: .5, ticks: [0], ref: .4, refLabel: 'limit 0.4', bars: true, height: 50 }
+      ],
+      alt: 'Steering command over the last 15 seconds of this replay, and the change between two commands against the 0.4 limit.',
+      orbit: 0, pitch: 33, fog: [44, 74]
+    }
+  };
+  var NOTE = 'A hand-written controller stands in for the trained actor.';
+  var NOTE_2 = 'The project trained this task in CARLA 0.9.9.';
+
   /* --------------------------------------------------------------------- maths */
   var PI = Math.PI, TAU = PI * 2;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -918,19 +978,24 @@
       m.lathe(chamfer([[.098, aDisc - .014], [.172, aDisc - .014], [.172, aDisc + .014], [.098, aDisc + .014]], .003, true), 56, true, 1);
       m.use(MAT.anod);
       m.lathe([[.066, aHub - .05], [.074, aDisc - .03], [.074, -e + .03], [.05, -e + .02], [0, -e + .02]], 28);
-      var ca = front ? 2.55 : .6;
+      var turning = m.I.length, ca = front ? 2.55 : .6;
       m.push(mMul(mRotY(-ca), mTrans(.150, aDisc, 0)));
       m.use(MAT.accent);
       m.rbox(.07, .066, .12, .014, 2);
       m.pop();
       m.use(MAT.aluSatin);
       m.block(0, aDisc - .052, 0, .09, .05, .30, .016, 2);
+      return turning;
     }
+    /* Index spans of each corner, so a driving scene can roll and steer the wheels:
+       what turns with the axle, what only steers (caliper, upright), what stays. */
+    var wheels = {};
     function corner(name, x, side, w, front) {
       var zc = (front ? .80 : .78) * side;
       m.begin(name);
       m.push(mBasis([1, 0, 0], [0, 0, side], [0, 1, 0], [x, .36, zc]));
-      wheel(w, front);
+      var first = m.I.length, turning = wheel(w, front), upright = m.I.length;
+      wheels[name] = { centre: [x, .36, zc], front: front, roll: [first, turning - first], hub: [turning, upright - turning], rest: upright };
       m.pop();
       m.push(mScale(1, 1, side));
       var blade = function (a, b) { m.use(MAT.carbon); m.tube([a, vlerp(a, b, .5), b], .019, .0065, 10, [0, 1, 0]); };
@@ -1020,7 +1085,328 @@
 
     var built = m.finish();
     built.hullTop = yTop;
+    built.wheels = wheels;
     return built;
+  }
+
+  /* ------------------------------------------------------------------ driving
+     A browser replay of the two tasks. Neither CARLA nor the trained actor runs
+     here: a hand-written controller stands in for it, on a fixed 60 Hz step with
+     a new command every sixth step. Lengths are metres, +x ahead, +z to the right. */
+  var SIM_DT = 1 / 60, CTRL_EVERY = 6, HIST = 150;
+  var CAR = { front: 2.54, rear: 2.48, half: .96, base: 3.1, axle: 1.55, wheel: .36, lidar: 1.0 };
+  var ZONES = [[-15, 15], [-60, -15], [15, 60]], LIDAR_RANGE = 20, RAD = PI / 180;
+  function wrapPi(a) { while (a > PI) a -= TAU; while (a < -PI) a += TAU; return a; }
+  /* Distance along a ray to a segment, or -1. */
+  function raySeg(ox, oz, dx, dz, ax, az, bx, bz) {
+    var ex = bx - ax, ez = bz - az, den = dx * ez - dz * ex;
+    if (Math.abs(den) < 1e-9) return -1;
+    var t = ((ax - ox) * ez - (az - oz) * ex) / den, u = ((ax - ox) * dz - (az - oz) * dx) / den;
+    return t >= 0 && u >= 0 && u <= 1 ? t : -1;
+  }
+  /* Nearest return in each LiDAR zone. segs(fn) feeds every segment in reach. */
+  function sweep(ox, oz, heading, segs) {
+    var out = [LIDAR_RANGE, LIDAR_RANGE, LIDAR_RANGE], list = [], z, k;
+    segs(function (ax, az, bx, bz) { list.push(ax, az, bx, bz); });
+    for (z = 0; z < 3; z++) for (k = 0; k < 6; k++) {
+      var a = heading + lerp(ZONES[z][0], ZONES[z][1], (k + .5) / 6) * RAD, dx = Math.cos(a), dz = Math.sin(a), i;
+      for (i = 0; i < list.length; i += 4) {
+        var t = raySeg(ox, oz, dx, dz, list[i], list[i + 1], list[i + 2], list[i + 3]);
+        if (t >= 0 && t < out[z]) out[z] = t;
+      }
+    }
+    return out;
+  }
+  function History(keys) {
+    var h = { n: 0, keys: keys };
+    keys.forEach(function (k) { h[k] = new Float32Array(HIST); });
+    h.push = function (row) {
+      var i, j;
+      if (h.n === HIST) { for (j = 0; j < keys.length; j++) h[keys[j]].copyWithin(0, 1); h.n--; }
+      for (i = 0; i < keys.length; i++) h[keys[i]][h.n] = row[i];
+      h.n++;
+    };
+    h.clear = function () { h.n = 0; };
+    return h;
+  }
+
+  /* Task 2. The ego car keeps the middle lane of a straight road. A lead car
+     slows, a car from the next lane cuts in, then the lane clears. */
+  var ACC = { lane: 3.5, set: 12, gap: 2.0, range: 50, far: 58, start: 7.5, period: 43.5, slow: 15, go: 23, pass: 13.5, merge: 25, leave: 36, ahead: 14.5 };
+  var ACC_PHASES = [
+    { id: 'follow', label: 'Follow', at: ACC.start, mid: 12.5, say: 'Car ahead' },
+    { id: 'slow', label: 'Lead slows', at: ACC.slow, mid: 17.6, say: 'Lead car slows' },
+    { id: 'cutin', label: 'Cut-in', at: ACC.merge - 2.5, mid: 26.7, say: 'Car cuts in' },
+    { id: 'clear', label: 'Lane clear', at: ACC.leave, mid: 39.6, say: 'Lane clear' }
+  ];
+  function AccSim() {
+    var LEN = CAR.front + CAR.rear, s = { kind: 'acc', hist: History(['gap', 'v', 'act']) };
+    function ease(c, to, rate) {
+      var was = c.v;
+      c.v = c.v < to ? Math.min(to, c.v + rate * SIM_DT) : Math.max(to, c.v - rate * SIM_DT);
+      c.a = (c.v - was) / SIM_DT;
+      c.brake = c.a < -.3 ? 1 : 0;
+    }
+    function reset() {
+      s.t = 0; s.n = 0; s.u = ACC.start; s.shift = 0;
+      s.ego = { x: 0, z: 0, v: ACC.set, a: 0, act: 0, spin: 0 };
+      s.cars = [
+        { x: LEN + 28, z: 0, v: 8, a: 0, yaw: 0, spin: 0, brake: 0 },
+        { x: -90, z: ACC.lane, v: 6.5, a: 0, yaw: 0, spin: 0, brake: 0 }
+      ];
+      s.lead = -1; s.dist = ACC.range; s.rate = 0; s.gapT = -1; s.reward = 0; s.n05 = 1;
+      s.lidar = [LIDAR_RANGE, LIDAR_RANGE, LIDAR_RANGE];
+      s.sum = 0; s.count = 0; s.min = 9;
+      s.hist.clear();
+      sense(); act();
+    }
+    /* The other two cars follow a script on the loop clock u. */
+    function script() {
+      var a = s.cars[0], b = s.cars[1], u = s.u, e = s.ego;
+      ease(a, u < ACC.slow ? 8 : u < ACC.go ? 4.5 : 15, u < ACC.slow ? 1 : u < ACC.go ? 1.5 : 2.4);
+      if (u >= ACC.pass && u < ACC.merge) ease(b, clamp(e.v + .55 * (ACC.ahead - (b.x - e.x)), 5, e.v + 5.5), 2.6);
+      else ease(b, u >= ACC.merge && u < ACC.leave ? 8.5 : 6.5, 1.2);
+      var z0 = b.z;
+      b.z = ACC.lane * (1 - sstep(ACC.merge, ACC.merge + 2.8, u) + sstep(ACC.leave, ACC.leave + 2.6, u));
+      b.yaw = Math.atan2((b.z - z0) / SIM_DT, Math.max(b.v, 2));
+    }
+    function sense() {
+      var e = s.ego, best = 1e9, lead = -1, i;
+      for (i = 0; i < s.cars.length; i++) {
+        var c = s.cars[i], d = c.x - CAR.rear - (e.x + CAR.front);
+        if (Math.abs(c.z - e.z) < 2.5 && d > -LEN && d < best) { best = d; lead = i; }
+      }
+      s.lead = lead >= 0 && best < ACC.range ? lead : -1;
+      s.dist = s.lead < 0 ? ACC.range : Math.max(0, best);
+      s.rate = s.lead < 0 ? 0 : s.cars[s.lead].v - e.v;
+      s.gapT = s.lead < 0 || e.v < .5 ? -1 : s.dist / e.v;
+    }
+    /* The stand-in for actor(state): hold the set speed, or the time gap when that asks for less. */
+    function act() {
+      var e = s.ego, want = .6 * (ACC.set - e.v);
+      if (s.lead >= 0) want = Math.min(want, clamp(.8 * (s.dist - ACC.gap * e.v), -2.2, 2) + .7 * s.rate);
+      want = clamp(want, -4, 1.8);
+      e.act += clamp((want >= 0 ? want / 1.8 : want / 4) - e.act, -.2, .2);
+      var T = s.gapT;
+      s.n05 = T >= 2 ? 1 : .5;
+      s.reward = T < 0 ? 0 : 1 - s.n05 * Math.abs(2 - T);
+      s.lidar = sweep(e.x + CAR.lidar, e.z, 0, function (seg) {
+        for (var i = 0; i < s.cars.length; i++) {
+          var c = s.cars[i], x0 = c.x - CAR.rear, x1 = c.x + CAR.front, z0 = c.z - CAR.half, z1 = c.z + CAR.half;
+          if (x1 < e.x - 2 || x0 > e.x + 24) continue;
+          seg(x0, z0, x0, z1); seg(x0, z0, x1, z0); seg(x0, z1, x1, z1);
+        }
+      });
+      if (T >= 0) { s.sum += T; s.count++; if (T < s.min) s.min = T; }
+      s.hist.push([T, e.v, e.act]);
+    }
+    function step() {
+      var e = s.ego, i;
+      script();
+      if (s.n % CTRL_EVERY === 0 && s.n) { sense(); act(); }
+      e.a += ((e.act >= 0 ? e.act * 1.8 : e.act * 4) - e.a) * (1 - Math.exp(-SIM_DT / .18));
+      e.v = Math.max(0, e.v + e.a * SIM_DT);
+      e.x += e.v * SIM_DT;
+      e.spin += e.v * SIM_DT / CAR.wheel;
+      for (i = 0; i < s.cars.length; i++) { var c = s.cars[i]; c.x += c.v * SIM_DT; c.spin += c.v * SIM_DT / CAR.wheel; }
+      s.t += SIM_DT; s.n++;
+      var was = s.u;
+      s.u += SIM_DT;
+      /* Cars that are out of sight are put back where the next pass needs them. */
+      if (s.u >= ACC.period) { s.u -= ACC.period; s.cars[0].x = e.x + LEN + ACC.far; s.cars[0].v = 8; }
+      if (was < ACC.pass && s.u >= ACC.pass) { s.cars[1].x = e.x - 34; s.cars[1].v = e.v; }
+      /* The road repeats every 192 m, so the numbers stay small. */
+      if (e.x > 192) { e.x -= 192; for (i = 0; i < s.cars.length; i++) s.cars[i].x -= 192; s.shift++; }
+    }
+    function phase() {
+      var k = ACC_PHASES.length - 1, i;
+      for (i = 0; i < ACC_PHASES.length; i++) if (s.u >= ACC_PHASES[i].at - (i ? 0 : 3)) k = i;
+      return k;
+    }
+    /* Start again and run on to the beginning of a phase, or to a telling moment inside it. */
+    function seek(k, mid) {
+      reset();
+      var to = mid ? ACC_PHASES[k].mid : ACC_PHASES[k].at + .3, guard = 0;
+      while (s.u < to && guard++ < 4000) step();
+    }
+    reset();
+    return { s: s, reset: reset, step: step, phase: phase, seek: seek };
+  }
+
+  /* Task 1. One lap of a closed track: a chicane, a hairpin and S-bends. The
+     plan is a polygon whose corners are rounded to the radius given. */
+  var TRACK_PLAN = [[-48, 50, 10], [-17, 50, 9], [-7, 41, 9], [40, 41, 10], [40, 4, 9], [22, 4, 9], [22, 23, 9], [6, 29, 11], [-10, 17, 11], [-27, 27, 11], [-48, 13, 8]];
+  var TRACK = { half: 3.5, limit: 3.0, wall: 4.7, step: .5, speed: 8, start: 19 };
+  var STEER_PHASES = [
+    { id: 'chicane', label: 'Chicane', corner: 1, lead: 15, mid: 22, say: 'Chicane' },
+    { id: 'hairpin', label: 'Hairpin', corner: 3, lead: 10, mid: 50, say: 'Hairpin' },
+    { id: 'sbends', label: 'S-bends', corner: 6, lead: 4, mid: 26, say: 'S-bends' },
+    { id: 'last', label: 'Last turn', corner: 10, lead: 6, mid: 14, say: 'Last turn' }
+  ];
+  var trackCache = null;
+  function getTrack() {
+    if (trackCache) return trackCache;
+    var V = TRACK_PLAN, n = V.length, pts = [], marks = [], i, k;
+    for (i = 0; i < n; i++) {
+      var p = V[(i + n - 1) % n], c = V[i], q = V[(i + 1) % n];
+      var l1 = Math.hypot(c[0] - p[0], c[1] - p[1]), l2 = Math.hypot(q[0] - c[0], q[1] - c[1]);
+      var d1 = [(c[0] - p[0]) / l1, (c[1] - p[1]) / l1], d2 = [(q[0] - c[0]) / l2, (q[1] - c[1]) / l2];
+      var th = Math.atan2(d1[0] * d2[1] - d1[1] * d2[0], d1[0] * d2[0] + d1[1] * d2[1]), R = c[2], t = R * Math.tan(Math.abs(th) / 2), sg = th < 0 ? -1 : 1;
+      var ax = c[0] - d1[0] * t, az = c[1] - d1[1] * t, ox = ax - d1[1] * sg * R, oz = az + d1[0] * sg * R, a0 = Math.atan2(az - oz, ax - ox);
+      var steps = Math.max(2, Math.ceil(Math.abs(th) * R / .2));
+      marks.push(pts.length);
+      for (k = 0; k <= steps; k++) pts.push([ox + Math.cos(a0 + th * k / steps) * R, oz + Math.sin(a0 + th * k / steps) * R]);
+      marks.push(pts.length - 1);
+    }
+    var cum = [0], L = 0, m = pts.length;
+    for (i = 0; i < m; i++) { var a = pts[i], b = pts[(i + 1) % m]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); cum.push(L); }
+    var N = Math.round(L / TRACK.step), step = L / N, X = new Float32Array(N), Z = new Float32Array(N), H = new Float32Array(N), K = new Float32Array(N), j = 0;
+    for (i = 0; i < N; i++) {
+      var s = i * step;
+      while (cum[j + 1] < s) j++;
+      var f = (s - cum[j]) / ((cum[j + 1] - cum[j]) || 1), u = pts[j], w = pts[(j + 1) % m];
+      X[i] = u[0] + (w[0] - u[0]) * f; Z[i] = u[1] + (w[1] - u[1]) * f;
+    }
+    for (i = 0; i < N; i++) H[i] = Math.atan2(Z[(i + 1) % N] - Z[(i + N - 1) % N], X[(i + 1) % N] - X[(i + N - 1) % N]);
+    for (i = 0; i < N; i++) K[i] = wrapPi(H[(i + 2) % N] - H[(i + N - 2) % N]) / (4 * step);
+    /* Walls beyond the run-off on both sides, as segments 2 m long. */
+    var walls = [];
+    [-1, 1].forEach(function (side) {
+      for (i = 0; i < N; i += 4) {
+        var i2 = (i + 4) % N;
+        walls.push(X[i] - Math.sin(H[i]) * TRACK.wall * side, Z[i] + Math.cos(H[i]) * TRACK.wall * side,
+          X[i2] - Math.sin(H[i2]) * TRACK.wall * side, Z[i2] + Math.cos(H[i2]) * TRACK.wall * side);
+      }
+    });
+    var sAt = marks.map(function (q) { return cum[q]; });
+    /* Each section runs from a little before its first corner to the next section. */
+    var sections = STEER_PHASES.map(function (ph) { return { from: (sAt[ph.corner * 2] - ph.lead + L) % L }; });
+    sections.forEach(function (sec, q) { sec.to = sections[(q + 1) % sections.length].from; });
+    var lo = [1e9, 1e9], hi = [-1e9, -1e9];
+    for (i = 0; i < N; i++) { lo[0] = Math.min(lo[0], X[i]); hi[0] = Math.max(hi[0], X[i]); lo[1] = Math.min(lo[1], Z[i]); hi[1] = Math.max(hi[1], Z[i]); }
+    trackCache = { n: N, step: step, length: L, x: X, z: Z, h: H, k: K, walls: walls, sections: sections, lo: lo, hi: hi };
+    return trackCache;
+  }
+  function trackAt(tr, s) {
+    var f = ((s % tr.length) + tr.length) % tr.length / tr.step, i = Math.floor(f) % tr.n, j = (i + 1) % tr.n, t = f - Math.floor(f);
+    return { x: lerp(tr.x[i], tr.x[j], t), z: lerp(tr.z[i], tr.z[j], t), h: tr.h[i] + wrapPi(tr.h[j] - tr.h[i]) * t, k: lerp(tr.k[i], tr.k[j], t) };
+  }
+  /* Closest point of the centre line near a known sample: arc length and signed offset (+ right). */
+  function trackNear(tr, x, z, hint) {
+    var best = 1e9, at = hint, i, k;
+    for (k = -24; k <= 24; k++) {
+      i = ((hint + k) % tr.n + tr.n) % tr.n;
+      var d = (tr.x[i] - x) * (tr.x[i] - x) + (tr.z[i] - z) * (tr.z[i] - z);
+      if (d < best) { best = d; at = i; }
+    }
+    var h = tr.h[at], along = (x - tr.x[at]) * Math.cos(h) + (z - tr.z[at]) * Math.sin(h);
+    return { i: at, s: at * tr.step + along, e: -(x - tr.x[at]) * Math.sin(h) + (z - tr.z[at]) * Math.cos(h) };
+  }
+  function SteerSim() {
+    var tr = getTrack(), V = TRACK.speed, DMAX = .5, LOOK = 4.6, s = { kind: 'steer', hist: History(['act', 'jerk', 'err']) };
+    function reset(at) {
+      var s0 = at == null ? TRACK.start : at, p = trackAt(tr, s0);
+      s.t = 0; s.n = 0; s.h = p.h;
+      s.rx = p.x - Math.cos(p.h) * CAR.axle; s.rz = p.z - Math.sin(p.h) * CAR.axle;
+      s.act = 0; s.last = 0; s.jerk = 0; s.delta = 0; s.spin = 0; s.v = V;
+      s.idx = Math.round(s0 / tr.step) % tr.n; s.s = s0; s.err = 0; s.phi = 0; s.reward = 1;
+      s.lidar = [LIDAR_RANGE, LIDAR_RANGE, LIDAR_RANGE];
+      s.sum = 0; s.count = 0; s.max = 0; s.jerkMax = 0;
+      s.hist.clear();
+      control();
+    }
+    function centre() { return [s.rx + Math.cos(s.h) * CAR.axle, s.rz + Math.sin(s.h) * CAR.axle]; }
+    /* The stand-in for actor(state): aim at the path a little way ahead, then ease
+       towards that command so two steps never differ by much. */
+    function control() {
+      var c = centre(), q = trackNear(tr, c[0], c[1], s.idx), on = trackAt(tr, q.s);
+      s.idx = q.i; s.s = ((q.s % tr.length) + tr.length) % tr.length; s.err = q.e; s.phi = wrapPi(s.h - on.h);
+      var aim = trackAt(tr, q.s + LOOK), dx = aim.x - s.rx, dz = aim.z - s.rz;
+      var lx = dx * Math.cos(s.h) + dz * Math.sin(s.h), lz = -dx * Math.sin(s.h) + dz * Math.cos(s.h);
+      var want = clamp((Math.atan(2 * CAR.base * lz / (lx * lx + lz * lz)) - .08 * q.e) / DMAX, -1, 1);
+      var next = s.act + clamp((want - s.act) * .62, -.2, .2);
+      s.last = s.act; s.act = next; s.jerk = Math.abs(s.act - s.last);
+      s.reward = s.jerk >= .4 ? -1 : Math.cos(s.phi) - .1 * Math.abs(s.err);
+      s.lidar = sweep(c[0] + Math.cos(s.h) * CAR.lidar, c[1] + Math.sin(s.h) * CAR.lidar, s.h, function (seg) {
+        for (var i = 0; i < tr.walls.length; i += 4) {
+          if (Math.abs(tr.walls[i] - c[0]) > 26 || Math.abs(tr.walls[i + 1] - c[1]) > 26) continue;
+          seg(tr.walls[i], tr.walls[i + 1], tr.walls[i + 2], tr.walls[i + 3]);
+        }
+      });
+      var ae = Math.abs(s.err);
+      s.sum += ae; s.count++; if (ae > s.max) s.max = ae; if (s.jerk > s.jerkMax) s.jerkMax = s.jerk;
+      s.hist.push([s.act, s.jerk, ae]);
+    }
+    function step() {
+      if (s.n % CTRL_EVERY === 0 && s.n) control();
+      s.delta += (s.act * DMAX - s.delta) * (1 - Math.exp(-SIM_DT / .08));
+      s.h = wrapPi(s.h + V * Math.tan(s.delta) / CAR.base * SIM_DT);
+      s.rx += V * Math.cos(s.h) * SIM_DT; s.rz += V * Math.sin(s.h) * SIM_DT;
+      s.spin += V * SIM_DT / CAR.wheel;
+      s.t += SIM_DT; s.n++;
+    }
+    function phase() {
+      var k = STEER_PHASES.length - 1, i;
+      for (i = 0; i < tr.sections.length; i++) {
+        var a = tr.sections[i].from, b = tr.sections[i].to, x = s.s;
+        if (a <= b ? x >= a && x < b : x >= a || x < b) k = i;
+      }
+      return k;
+    }
+    /* Start at a section, or inside it, with the last few seconds already driven. */
+    function seek(k, mid) {
+      var to = tr.sections[k].from + (mid ? STEER_PHASES[k].mid : 1), guard = 0;
+      reset(to - 40);
+      while (guard++ < 600 && ((s.s - to + tr.length) % tr.length) > tr.length / 2) step();
+    }
+    reset();
+    return { s: s, reset: reset, step: step, phase: phase, seek: seek, centre: centre, track: tr };
+  }
+
+  /* Static geometry of a driving scene: ground, road and walls. Per vertex:
+     position, normal, (across, along) in metres, (surface, bend). */
+  function buildScene(kind) {
+    var F = [], I = [], parts = {};
+    function vert(x, y, z, nx, ny, nz, a, b, surf, bend) { F.push(x, y, z, nx, ny, nz, a, b, surf, bend || 0); return F.length / 10 - 1; }
+    function quad(a, b, c, d) { I.push(a, b, c, a, c, d); }
+    function part(name, fn) { var start = I.length; fn(); parts[name] = [start, I.length - start]; }
+    function flat(x0, x1, z0, z1, surf) {
+      quad(vert(x0, 0, z0, 0, 1, 0, z0, x0, surf), vert(x1, 0, z0, 0, 1, 0, z0, x1, surf), vert(x1, 0, z1, 0, 1, 0, z1, x1, surf), vert(x0, 0, z1, 0, 1, 0, z1, x0, surf));
+    }
+    if (kind === 'acc') {
+      part('ground', function () { flat(-260, 460, -220, 220, 0); });
+      part('road', function () { flat(-140, 400, -6.4, 6.4, 1); });
+      parts.walls = [I.length, 0];
+    } else {
+      var tr = getTrack(), n = tr.n, scale = 256 / tr.length, w = TRACK.wall + .35;
+      part('ground', function () { flat(tr.lo[0] - 200, tr.hi[0] + 200, tr.lo[1] - 200, tr.hi[1] + 200, 0); });
+      part('road', function () {
+        var first = F.length / 10, i;
+        for (i = 0; i <= n; i++) {
+          var j = i % n, sx = -Math.sin(tr.h[j]), sz = Math.cos(tr.h[j]), bend = clamp(tr.k[j] * 14, -1, 1), along = i * tr.step * scale;
+          vert(tr.x[j] - sx * w, 0, tr.z[j] - sz * w, 0, 1, 0, -w, along, 1, bend);
+          vert(tr.x[j] + sx * w, 0, tr.z[j] + sz * w, 0, 1, 0, w, along, 1, bend);
+          if (i) quad(first + i * 2 - 2, first + i * 2, first + i * 2 + 1, first + i * 2 - 1);
+        }
+      });
+      part('walls', function () {
+        [-1, 1].forEach(function (side) {
+          var first = F.length / 10, d0 = TRACK.wall * side, d1 = (TRACK.wall + .3) * side, top = .62, i, q;
+          for (i = 0; i <= n; i++) {
+            var j = i % n, sx = -Math.sin(tr.h[j]), sz = Math.cos(tr.h[j]), bend = clamp(tr.k[j] * 14, -1, 1), along = i * tr.step * scale;
+            var ax = tr.x[j] + sx * d0, az = tr.z[j] + sz * d0, bx = tr.x[j] + sx * d1, bz = tr.z[j] + sz * d1;
+            vert(ax, 0, az, -sx * side, 0, -sz * side, d0, along, 2, bend);
+            vert(ax, top, az, -sx * side, 0, -sz * side, d0, along, 2, bend);
+            vert(ax, top, az, 0, 1, 0, d0, along, 2, bend);
+            vert(bx, top, bz, 0, 1, 0, d1, along, 2, bend);
+            vert(bx, top, bz, sx * side, 0, sz * side, d1, along, 2, bend);
+            vert(bx, 0, bz, sx * side, 0, sz * side, d1, along, 2, bend);
+            if (i) for (q = 0; q < 6; q += 2) quad(first + i * 6 - 6 + q, first + i * 6 + q, first + i * 6 + q + 1, first + i * 6 - 5 + q);
+          }
+        });
+      });
+    }
+    return { floats: new Float32Array(F), indices: new Uint32Array(I), parts: parts };
   }
 
   /* ------------------------------------------------------------------ renderer
@@ -1032,21 +1418,16 @@
   var VS_MAIN = '#version 300 es\n' +
     'layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUV;\n' +
     'layout(location=3) in vec4 aCol; layout(location=4) in vec4 aMat;\n' +
-    'uniform mat4 uVP; uniform vec3 uOffset; uniform float uMirror;\n' +
+    'uniform mat4 uVP; uniform mat4 uPart; uniform vec3 uOffset; uniform float uMirror;\n' +
     'out vec3 vPos; out vec3 vObj; out vec3 vNrm; out vec2 vUV; out vec4 vCol; out vec4 vMat;\n' +
-    'void main(){ vObj=aPos; vNrm=aNrm; vUV=aUV; vCol=aCol; vMat=aMat; vPos=aPos+uOffset;\n' +
+    'void main(){ vObj=aPos; vNrm=mat3(uPart)*aNrm; vUV=aUV; vCol=aCol; vMat=aMat; vPos=(uPart*vec4(aPos,1.)).xyz+uOffset;\n' +
     '  vec3 p=vPos; p.y*=uMirror; gl_Position=uVP*vec4(p,1.); }';
 
-  var FS_MAIN = '#version 300 es\n' +
-    'precision highp float; precision highp sampler2D;\n' +
-    'in vec3 vPos; in vec3 vObj; in vec3 vNrm; in vec2 vUV; in vec4 vCol; in vec4 vMat;\n' +
-    'uniform vec3 uEye; uniform mat3 uStudio; uniform sampler2D uTop; uniform sampler2D uGround; uniform sampler2D uDecal;\n' +
-    'uniform vec4 uRect; uniform vec3 uAccent; uniform vec3 uPage;\n' +
-    'uniform float uDim, uSel, uMirror, uReflect, uExposure, uTopH; uniform vec2 uView;\n' +
-    'uniform vec3 uFloorC, uHorizon, uZenith, uKeyC, uBackC, uStripC, uAmbLo, uAmbHi, uKeyE, uBackE, uStripE;\n' +
-    'uniform vec4 uKeyBox;\n' +
-    'out vec4 frag;\n' +
-    'const vec2 TAPS[12]=vec2[12](vec2(.35,.1),vec2(-.2,.3),vec2(-.25,-.28),vec2(.18,-.33),vec2(1.,0.),vec2(.5,.87),vec2(-.5,.87),vec2(-1.,0.),vec2(-.5,-.87),vec2(.5,-.87),vec2(0.,.55),vec2(0.,-.55));\n' +
+  /* A driving scene has no frame: it fades out towards the edge of the canvas. */
+  var GL_MELT = 'float melt(vec2 v){ vec2 f=gl_FragCoord.xy/v;\n' +
+    '  return smoothstep(0.,.085,min(min(f.x,1.-f.x)*v.x,min(f.y,1.-f.y)*v.y)/min(v.x,v.y)); }\n';
+  /* The studio, shared by the car and the driving scene. */
+  var GL_STUDIO =
     'float box(vec2 q, vec2 c, vec2 h, float e){ vec2 d=abs(q-c)-h; return (1.-smoothstep(-e,e,d.x))*(1.-smoothstep(-e,e,d.y)); }\n' +
     /* What the studio looks like in direction d, blurred by roughness. */
     'vec3 studio(vec3 d, float rough, float sky, float gnd){\n' +
@@ -1071,6 +1452,24 @@
     '  float back=max(dot(n,vec3(-.149,.448,-.881)),0.);\n' +
     '  float strip=max(dot(n,vec3(-.855,.422,.302)),0.);\n' +
     '  return a+uKeyE*key*sky+uBackE*back*mix(.5,1.,sky)+uStripE*strip; }\n' +
+    'vec3 envBRDF(vec3 f0, float rough, float nv){\n' +
+    '  vec4 r=rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);\n' +
+    '  float a=min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y; vec2 ab=vec2(-1.04,1.04)*a+r.zw; return f0*ab.x+ab.y; }\n' +
+    'vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }\n' +
+    'float aa(float e, float x){ float w=fwidth(x)*.75+1e-5; return smoothstep(e-w,e+w,x); }\n';
+
+  var FS_MAIN = '#version 300 es\n' +
+    'precision highp float; precision highp sampler2D;\n' +
+    'in vec3 vPos; in vec3 vObj; in vec3 vNrm; in vec2 vUV; in vec4 vCol; in vec4 vMat;\n' +
+    'uniform vec3 uEye; uniform mat3 uStudio; uniform sampler2D uTop; uniform sampler2D uGround; uniform sampler2D uDecal;\n' +
+    'uniform vec4 uRect; uniform vec3 uAccent; uniform vec3 uPage;\n' +
+    'uniform float uDim, uSel, uMirror, uReflect, uExposure, uTopH; uniform vec2 uView;\n' +
+    'uniform vec3 uFloorC, uHorizon, uZenith, uKeyC, uBackC, uStripC, uAmbLo, uAmbHi, uKeyE, uBackE, uStripE;\n' +
+    'uniform vec4 uKeyBox; uniform vec3 uPaint; uniform float uPaintK, uBrake, uHaze, uMelt;\n' +
+    GL_MELT +
+    'out vec4 frag;\n' +
+    'const vec2 TAPS[12]=vec2[12](vec2(.35,.1),vec2(-.2,.3),vec2(-.25,-.28),vec2(.18,-.33),vec2(1.,0.),vec2(.5,.87),vec2(-.5,.87),vec2(-1.,0.),vec2(-.5,-.87),vec2(.5,-.87),vec2(0.,.55),vec2(0.,-.55));\n' +
+    GL_STUDIO +
     /* Share of the overhead light that reaches p, from the top-down height map. */
     'float skyVis(vec3 p, vec3 n){\n' +
     '  vec2 c=(p.xz+n.xz*(.04+.13*(1.-n.y*n.y))-uRect.xy)*uRect.zw; float occ=0.;\n' +
@@ -1078,11 +1477,6 @@
     '    float h=(1.-texture(uTop,c+TAPS[i]*rad*uRect.zw).r)*uTopH; float dh=h-p.y;\n' +
     '    occ+=smoothstep(.012,.06,dh)/(1.+dh*3.); }\n' +
     '  return 1.-clamp(occ/12.*1.3,0.,1.); }\n' +
-    'vec3 envBRDF(vec3 f0, float rough, float nv){\n' +
-    '  vec4 r=rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);\n' +
-    '  float a=min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y; vec2 ab=vec2(-1.04,1.04)*a+r.zw; return f0*ab.x+ab.y; }\n' +
-    'vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }\n' +
-    'float aa(float e, float x){ float w=fwidth(x)*.75+1e-5; return smoothstep(e-w,e+w,x); }\n' +
     'float mark(vec2 uv){ if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return 0.; return texture(uDecal,uv).r; }\n' +
     'void main(){\n' +
     '  int type=int(vMat.a*255.+.5);\n' +
@@ -1092,6 +1486,7 @@
     '  vec3 Nb=N; vec3 emit=vec3(0.); vec3 f0d=vec3(.04); vec3 p=vObj;\n' +
     '  vec3 graphite=vec3(.026,.03,.038);\n' +
     '  if(type==1){\n' +
+    '    albedo=mix(albedo,uPaint,uPaintK*step(.8,vCol.r));\n' +
     '    int zone=int(vUV.y+.5);\n' +
     '    float line=.205+.13*(1.-smoothstep(-1.9,.6,p.x));\n' +
     '    if(zone==1){\n' +
@@ -1143,7 +1538,7 @@
     '  } else if(type==4){\n' +
     '    rough+=.08*sin(vUV.x*1500.); albedo*=.8+.2*sin(vUV.x*700.);\n' +
     '  } else if(type==5){ f0d=vec3(.07,.08,.11); albedo=vec3(.003);\n' +
-    '  } else if(type==6){ emit=albedo*uExposure*7.+albedo*albedo*2.; albedo=vec3(.02);\n' +
+    '  } else if(type==6){ emit=(albedo*uExposure*7.+albedo*albedo*2.)*(vCol.r>.9&&vCol.g<.3?uBrake:1.); albedo=vec3(.02);\n' +
     '  } else if(type==7){ albedo=uAccent; }\n' +
     '  float nv=clamp(dot(N,V),.02,1.);\n' +
     '  float sky=uMirror<0.?1.:skyVis(vPos,N);\n' +
@@ -1164,7 +1559,7 @@
     '  col=mix(col,mix(vec3(l),uPage,.5),uDim*.5);\n' +
     '  if(uMirror<0.){ vec2 s=gl_FragCoord.xy/uView;\n' +
     '    float a=uReflect*exp(-vPos.y*4.6)*(1.-.5*uDim)*smoothstep(0.,.14,s.y)*smoothstep(0.,.1,min(s.x,1.-s.x)); frag=vec4(col*a,a); }\n' +
-    '  else frag=vec4(col,1.);\n' +
+    '  else frag=vec4(mix(col,uPage,uHaze*.55),1.)*(1.-uHaze)*mix(1.,melt(uView),uMelt);\n' +
     '}';
 
   var VS_FLOOR = '#version 300 es\n' +
@@ -1197,27 +1592,141 @@
     '  s+=(texture(uTex,vUV+uStep*1.3846)+texture(uTex,vUV-uStep*1.3846))*.316216;\n' +
     '  s+=(texture(uTex,vUV+uStep*3.2308)+texture(uTex,vUV-uStep*3.2308))*.070270; frag=s; }';
 
+  /* Driving scene: ground, road and walls in world space. The road carries its
+     own (across, along) coordinates, so one shader paints a straight road or a
+     track. The shadows are the car's own height maps, laid under every car. */
+  var VS_SCENE = '#version 300 es\n' +
+    'layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUV; layout(location=3) in vec2 aKind;\n' +
+    'uniform mat4 uVP; out vec3 vW; out vec3 vN; out vec2 vUV; out vec2 vKind;\n' +
+    'void main(){ vW=aPos; vN=aNrm; vUV=aUV; vKind=aKind; gl_Position=uVP*vec4(aPos,1.); }';
+  var FS_SCENE = '#version 300 es\n' +
+    'precision highp float; precision highp sampler2D;\n' +
+    'in vec3 vW; in vec3 vN; in vec2 vUV; in vec2 vKind;\n' +
+    'uniform vec3 uEye; uniform mat3 uStudio; uniform sampler2D uHi; uniform sampler2D uMid; uniform sampler2D uLo;\n' +
+    'uniform vec4 uRect; uniform vec4 uCar[3]; uniform int uCars;\n' +
+    'uniform vec3 uFloorC, uHorizon, uZenith, uKeyC, uBackC, uStripC, uAmbLo, uAmbHi, uKeyE, uBackE, uStripE; uniform vec4 uKeyBox;\n' +
+    'uniform vec3 uRoadC, uGroundC, uPaintC, uLineC, uPage; uniform vec4 uFog;\n' +
+    'uniform float uExposure, uShadowK, uFade, uTrack, uPeriod; uniform vec2 uView;\n' +
+    'out vec4 frag;\n' +
+    GL_MELT +
+    GL_STUDIO +
+    'float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\n' +
+    /* Value noise that repeats along the road, so the surface has no seam. */
+    'float vnoise(vec2 x, float wrap){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); float a=mod(i.x,wrap), b=mod(i.x+1.,wrap);\n' +
+    '  return mix(mix(hash(vec2(a,i.y)),hash(vec2(b,i.y)),f.x),mix(hash(vec2(a,i.y+1.)),hash(vec2(b,i.y+1.)),f.x),f.y); }\n' +
+    'float band(float x, float a, float b){ return aa(a,x)-aa(b,x); }\n' +
+    'void main(){\n' +
+    '  int surf=int(vKind.x+.5); vec2 p=vW.xz; float lat=vUV.x, s=vUV.y;\n' +
+    '  vec3 N=surf==2?normalize(vN):vec3(0.,1.,0.); vec3 V=normalize(uEye-vW);\n' +
+    '  float away=length(p-uFog.xy), far=smoothstep(uFog.z,uFog.w,away);\n' +
+    '  float sh=0.;\n' +
+    '  for(int i=0;i<3;i++){ if(i>=uCars) break;\n' +
+    '    vec2 d=p-uCar[i].xy; vec2 uv=(vec2(d.x*uCar[i].z+d.y*uCar[i].w,d.y*uCar[i].z-d.x*uCar[i].w)-uRect.xy)*uRect.zw;\n' +
+    '    vec2 m=step(vec2(0.),uv)*step(uv,vec2(1.));\n' +
+    '    float contact=texture(uHi,uv).r, mid=texture(uMid,uv).g, wide=texture(uLo,uv).g;\n' +
+    '    float one=1.-(1.-contact*.75)*(1.-smoothstep(0.,.7,mid)*.55)*(1.-smoothstep(0.,.5,wide)*.62);\n' +
+    '    sh=1.-(1.-sh)*(1.-one*m.x*m.y); }\n' +
+    '  vec3 alb; float rough=.84, alpha=1.;\n' +
+    '  if(surf==0){\n' +
+    '    alb=uGroundC*(.95+.1*vnoise(p*.11,4096.));\n' +
+    '    alpha=1.-smoothstep(uFog.z*.3,uFog.w*.86,away);\n' +
+    '  } else if(surf==1){\n' +
+    '    vec2 q=vec2(s,lat);\n' +
+    '    float g1=vnoise(q*18.,uPeriod*18.), g2=vnoise(q*2.+11.,uPeriod*2.), g3=vnoise(q*.125+5.,uPeriod*.125);\n' +
+    '    float fine=1.-smoothstep(.2,.8,fwidth(s)*18.);\n' +
+    '    alb=uRoadC*(.80+.26*g3+.14*g2)*(1.+fine*.36*(g1-.5));\n' +
+    '    float paint=0., kerb=0.;\n' +
+    '    if(uTrack<.5){\n' +
+    /* Three lanes: solid edges, broken lane lines, a little wear where tyres run. */
+    '      paint=max(band(abs(lat),5.17,5.33),band(abs(lat),1.69,1.81)*(1.-aa(1.5,abs(mod(s,12.)-6.))));\n' +
+    '      float lane=abs(fract(lat/3.5+.5)-.5)*3.5;\n' +
+    '      alb*=1.-.15*exp(-pow((lane-.82)/.34,2.))*(1.-aa(5.2,abs(lat)));\n' +
+    '      alpha=1.-aa(6.2,abs(lat));\n' +
+    '    } else {\n' +
+    /* Track: edge lines 3 m from the centre, the reference path, kerbs inside each bend. */
+    '      paint=band(abs(lat),2.93,3.07);\n' +
+    '      float path=(1.-aa(.055,abs(lat)))*(1.-aa(.5,abs(mod(s,2.)-1.)));\n' +
+    '      kerb=smoothstep(.35,.6,vKind.y*sign(lat))*band(abs(lat),3.07,3.95);\n' +
+    '      alb*=1.-.13*exp(-lat*lat/1.5);\n' +
+    '      alb=mix(alb,mix(uPaintC,uLineC,aa(.5,abs(mod(s,2.)-1.))),kerb*.95);\n' +
+    '      alb=mix(alb,uLineC,path*.92);\n' +
+    '      alpha=1.-aa(4.9,abs(lat));\n' +
+    '    }\n' +
+    '    alb=mix(alb,uPaintC*(.84+.16*g2),paint*(.74+.26*smoothstep(.15,.55,g1)));\n' +
+    '    rough=mix(.84,.62,max(paint,kerb));\n' +
+    '  } else {\n' +
+    '    float blk=aa(1.,abs(mod(s,4.)-2.));\n' +
+    '    alb=mix(uPaintC,mix(uPaintC*.62,uLineC,smoothstep(.35,.6,abs(vKind.y))),blk);\n' +
+    '    alb*=mix(.55,1.,smoothstep(0.,.32,vW.y));\n' +
+    '    rough=.6;\n' +
+    '  }\n' +
+    '  float nv=clamp(dot(N,V),.02,1.);\n' +
+    '  vec3 col=alb*irradiance(uStudio*N,1.,0.)*(1.-sh*uShadowK);\n' +
+    '  col+=studio(uStudio*reflect(-V,N),rough,1.,0.)*envBRDF(vec3(.04),rough,nv)*(1.-sh);\n' +
+    '  col=pow(aces(col*uExposure),vec3(1./2.2));\n' +
+    '  float a=alpha*(1.-far)*uFade*melt(uView);\n' +
+    '  frag=vec4(mix(col,uPage,far*.6)*a,a);\n' +
+    '}';
+  /* Marks on the road around the ego car, in its own frame: the three LiDAR
+     zones, the 2.0 s line and the measured gap. */
+  var VS_DECAL = '#version 300 es\n' +
+    'layout(location=0) in vec2 aPos; uniform mat4 uVP; uniform vec4 uArea; out vec2 vL;\n' +
+    'void main(){ vL=vec2(uArea.x+aPos.x*uArea.z,uArea.y+aPos.y*uArea.w); gl_Position=uVP*vec4(vL.x,.02,vL.y,1.); }';
+  var FS_DECAL = '#version 300 es\n' +
+    'precision highp float;\n' +
+    'in vec2 vL; uniform vec3 uTint, uWarn, uHit, uOn; uniform vec4 uGap; uniform float uTime, uFade, uRange; uniform vec2 uView;\n' +
+    'out vec4 frag;\n' +
+    GL_MELT +
+    'float aa(float e, float x){ float w=fwidth(x)*.75+1e-5; return smoothstep(e-w,e+w,x); }\n' +
+    'float band(float x, float a, float b){ return aa(a,x)-aa(b,x); }\n' +
+    'void main(){\n' +
+    '  vec2 q=vL-vec2(1.,0.); float r=length(q), th=degrees(atan(q.y,max(q.x,1e-4)));\n' +
+    '  vec3 lo=vec3(-15.,-60.,15.), hi=vec3(15.,-15.,60.);\n' +
+    '  float body=smoothstep(1.9,3.,r)*step(0.,q.x), ring=smoothstep(.8,1.,fract(r/3.4-uTime*.8)), zone=0.;\n' +
+    '  for(int i=0;i<3;i++){\n' +
+    '    float z=band(th,lo[i]+.8,hi[i]-.8)*body, hit=min(uHit[i],uRange), on=uOn[i];\n' +
+    '    zone+=z*(1.-aa(hit,r))*(.07+.17*on+.10*ring*(1.-.5*on));\n' +
+    '    zone+=z*band(r,hit-.2,hit+.02)*mix(.34,.95,on);\n' +
+    '  }\n' +
+    '  vec3 gc=mix(uTint,uWarn,uGap.w); float gap=0.;\n' +
+    '  if(uGap.z>0.) gap=band(vL.x,uGap.z-.13,uGap.z+.13)*(1.-aa(1.62,abs(vL.y)))*.9;\n' +
+    '  if(uGap.y>uGap.x){ float along=band(vL.x,uGap.x,uGap.y);\n' +
+    '    gap=max(gap,along*max(1.-aa(.05,abs(vL.y)),(1.-aa(.26,abs(vL.y)))*(1.-aa(.06,abs(mod(vL.x-uGap.x,2.)-1.))))*.95); }\n' +
+    '  float a=min(1.,zone*uRange/20.+gap);\n' +
+    '  frag=vec4(mix(uTint,gc,gap/max(a,1e-4))*a,a)*uFade*melt(uView);\n' +
+    '}';
+
   var THEMES = {
     light: {
       page: [.914, .937, .969], accent: [.012, .088, .56], exposure: 1.0,
       floorC: [.50, .52, .56], horizon: [.86, .88, .93], zenith: [.20, .22, .27],
       keyC: [4.0, 4.0, 4.0], backC: [1.7, 1.75, 1.9], stripC: [2.0, 2.1, 2.3], keyBox: [0, .12, 1.8, .46],
       ambLo: [.11, .12, .15], ambHi: [.35, .37, .41], keyE: [.94, .935, .91], backE: [.18, .19, .22], stripE: [.15, .165, .20],
-      shadowC: [.03, .05, .09], shadowK: .8, pool: [.030, .035, .043, .07], reflect: .10
+      shadowC: [.03, .05, .09], shadowK: .8, pool: [.030, .035, .043, .07], reflect: .10,
+      roadC: [.050, .054, .062], groundC: [.34, .36, .40], paintC: [.78, .79, .80], lineC: [.030, .15, .66],
+      tint: [.106, .329, .773], warn: [.84, .46, .06], roadShadow: .72
     },
     dark: {
       page: [.02, .02, .024], accent: [.10, .42, 1.0], exposure: 1.0,
       floorC: [.010, .012, .016], horizon: [.07, .085, .11], zenith: [.008, .010, .014],
       keyC: [4.2, 4.3, 4.5], backC: [3.3, 3.5, 3.9], stripC: [3.4, 3.7, 4.3], keyBox: [0, .2, 1.9, .42],
       ambLo: [.014, .016, .022], ambHi: [.085, .095, .115], keyE: [.92, .93, .97], backE: [.30, .33, .40], stripE: [.26, .29, .36],
-      shadowC: [0, 0, 0], shadowK: .85, pool: [.050, .064, .086, .03], reflect: .26
+      shadowC: [0, 0, 0], shadowK: .85, pool: [.050, .064, .086, .03], reflect: .26,
+      roadC: [.026, .029, .035], groundC: [.0075, .0085, .011], paintC: [.60, .62, .65], lineC: [.09, .40, .95],
+      tint: [.573, .863, 1.0], warn: [1.0, .74, .33], roadShadow: .82
     }
   };
+
+  /* Other cars on the road wear a different paint and accent (linear colours). */
+  var LIVERY = [
+    { paint: [.40, .022, .030], accent: [.74, .76, .80] },
+    { paint: [.74, .30, .028], accent: [.030, .034, .042] }
+  ];
 
   function Engine(canvas, built) {
     var gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, depth: true, stencil: false, powerPreference: 'default' });
     if (!gl) throw new Error('WebGL 2 unavailable');
-    var garbage = { programs: [], buffers: [], textures: [], fbos: [], rbos: [] };
+    var garbage = { programs: [], buffers: [], textures: [], fbos: [], rbos: [], vaos: [] };
 
     function program(vs, fs, names) {
       var p = gl.createProgram();
@@ -1265,9 +1774,9 @@
       return f;
     }
 
-    var main, floor, depth, blur, vao, quadVao, tex = {}, fbo = {}, nodes, nodeIndex = {};
+    var main, floor, depth, blur, vao, quadVao, tex = {}, fbo = {}, nodes, nodeIndex = {}, scene = null, decal = null, scenes = {};
     try {
-      main = program(VS_MAIN, FS_MAIN, ['uVP', 'uOffset', 'uMirror', 'uEye', 'uStudio', 'uTop', 'uGround', 'uDecal', 'uRect', 'uAccent', 'uPage',
+      main = program(VS_MAIN, FS_MAIN, ['uVP', 'uPart', 'uPaint', 'uPaintK', 'uBrake', 'uHaze', 'uMelt', 'uOffset', 'uMirror', 'uEye', 'uStudio', 'uTop', 'uGround', 'uDecal', 'uRect', 'uAccent', 'uPage',
         'uDim', 'uSel', 'uReflect', 'uExposure', 'uTopH', 'uFloorC', 'uHorizon', 'uZenith', 'uKeyC', 'uBackC', 'uStripC', 'uAmbLo', 'uAmbHi',
         'uKeyE', 'uBackE', 'uStripE', 'uKeyBox', 'uView']);
       floor = program(VS_FLOOR, FS_FLOOR, ['uVP', 'uArea', 'uHi', 'uLo', 'uMid', 'uRect', 'uShadowC', 'uPool', 'uShadowK', 'uView']);
@@ -1426,22 +1935,21 @@
       var eye = vadd(target, vmul(out, dist));
       var vp = mMul(mPersp(FOV, aspect, Math.max(.5, dist - 6), dist + 9), mLook(eye, target, [0, 1, 0]));
       return {
-        vp: vp, eye: eye, fwd: fwd, right: right, up: up, aspect: aspect, tan: th,
+        vp: vp, eye: eye, target: target, fwd: fwd, right: right, up: up, aspect: aspect, tan: th,
         studio: [h[2], 0, h[0], 0, 1, 0, -h[0], 0, h[2]], side: h[2]
       };
     }
-
-    function draw(state) {
-      var w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, T = THEMES[state.dark ? 'dark' : 'light'], i;
-      for (i = 0; i < nodes.length; i++) {
+    /* Where each part sits for the current explode progress. */
+    function pose(state) {
+      for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i], local = clamp((state.open - n.delay * .9) / (1 - .36 * .9), 0, 1);
         local = local < .5 ? 4 * local * local * local : 1 - Math.pow(-2 * local + 2, 3) / 2;
         n.offset[0] = n.travel[0] * local; n.offset[1] = n.travel[1] * local; n.offset[2] = n.travel[2] * local;
         n.dim = state.dim ? state.dim[n.group] || 0 : 0;
         n.sel = state.sel ? state.sel[n.group] || 0 : 0;
       }
-      occlusion();
-      view = camera(state, w / h);
+    }
+    function begin(w, h) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, w, h);
       gl.clearColor(0, 0, 0, 0);
@@ -1451,7 +1959,9 @@
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.disable(gl.CULL_FACE);
-
+    }
+    /* Everything the car shader needs that does not change from car to car. */
+    function carProgram(state, T, w, h) {
       gl.useProgram(main.program);
       gl.bindVertexArray(vao);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.top);
@@ -1459,10 +1969,12 @@
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex.decal);
       gl.uniform1i(main.uTop, 0); gl.uniform1i(main.uGround, 1); gl.uniform1i(main.uDecal, 2);
       gl.uniformMatrix4fv(main.uVP, false, view.vp);
+      gl.uniformMatrix4fv(main.uPart, false, IDENT);
       gl.uniformMatrix3fv(main.uStudio, false, view.studio);
       gl.uniform4f(main.uRect, OCC.x0, OCC.z0, 1 / OCC.w, 1 / OCC.d);
       gl.uniform1f(main.uTopH, OCC.top);
       gl.uniform3fv(main.uAccent, T.accent); gl.uniform3fv(main.uPage, state.page || T.page);
+      gl.uniform3fv(main.uPaint, ZERO); gl.uniform1f(main.uPaintK, 0); gl.uniform1f(main.uBrake, 1); gl.uniform1f(main.uHaze, 0); gl.uniform1f(main.uMelt, 0);
       gl.uniform1f(main.uExposure, T.exposure); gl.uniform1f(main.uReflect, T.reflect);
       gl.uniform3fv(main.uFloorC, T.floorC); gl.uniform3fv(main.uHorizon, T.horizon); gl.uniform3fv(main.uZenith, T.zenith);
       gl.uniform3fv(main.uKeyC, T.keyC); gl.uniform3fv(main.uBackC, T.backC); gl.uniform3fv(main.uStripC, T.stripC);
@@ -1470,25 +1982,41 @@
       gl.uniform3fv(main.uKeyE, T.keyE); gl.uniform3fv(main.uBackE, T.backE); gl.uniform3fv(main.uStripE, T.stripE);
       gl.uniform4fv(main.uKeyBox, T.keyBox);
       gl.uniform2f(main.uView, w, h);
-      var shade = function (n) { gl.uniform1f(main.uDim, n.dim); gl.uniform1f(main.uSel, n.sel); };
+    }
 
-      /* Ground: shadow and, in the dark studio, a pool of light. */
+    /* Studio ground under the car: its shadow and, in the dark studio, a pool of
+       light. k fades it out as a driving scene takes over. */
+    function ground(T, vp, w, h, k) {
       gl.useProgram(floor.program);
       gl.bindVertexArray(quadVao);
-      gl.disable(gl.DEPTH_TEST);
-      gl.depthMask(false);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.hi);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.lo);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex.mid);
       gl.uniform1i(floor.uHi, 0); gl.uniform1i(floor.uLo, 1); gl.uniform1i(floor.uMid, 2);
-      gl.uniformMatrix4fv(floor.uVP, false, view.vp);
+      gl.uniformMatrix4fv(floor.uVP, false, vp);
       gl.uniform4f(floor.uArea, 0, 0, 5.4, 5.4);
       gl.uniform2f(floor.uView, w, h);
       gl.uniform4f(floor.uRect, OCC.x0, OCC.z0, 1 / OCC.w, 1 / OCC.d);
-      gl.uniform3fv(floor.uShadowC, T.shadowC); gl.uniform4fv(floor.uPool, T.pool); gl.uniform1f(floor.uShadowK, T.shadowK);
+      gl.uniform3fv(floor.uShadowC, T.shadowC);
+      gl.uniform4f(floor.uPool, T.pool[0] * k, T.pool[1] * k, T.pool[2] * k, T.pool[3] * k);
+      gl.uniform1f(floor.uShadowK, T.shadowK * k);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    function draw(state) {
+      if (state.drive) { drawDrive(state); return; }
+      var w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, T = THEMES[state.dark ? 'dark' : 'light'];
+      pose(state);
+      occlusion();
+      view = camera(state, w / h);
+      begin(w, h);
+      carProgram(state, T, w, h);
+      var shade = function (n) { gl.uniform1f(main.uDim, n.dim); gl.uniform1f(main.uSel, n.sel); };
+
+      gl.disable(gl.DEPTH_TEST);
+      gl.depthMask(false);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      ground(T, view.vp, w, h, 1);
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
 
@@ -1508,6 +2036,169 @@
       gl.uniform3fv(main.uEye, view.eye);
       drawNodes(main, shade);
       gl.bindVertexArray(null);
+    }
+
+    /* ------------------------------------------------------------- driving */
+    var IDENT = mIdent(), ZERO = [0, 0, 0];
+    /* Shaders and geometry for a driving scene are made the first time one runs. */
+    function sceneFor(kind) {
+      if (!scene) {
+        scene = program(VS_SCENE, FS_SCENE, ['uVP', 'uEye', 'uStudio', 'uHi', 'uMid', 'uLo', 'uRect', 'uCar', 'uCars', 'uFloorC', 'uHorizon', 'uZenith',
+          'uKeyC', 'uBackC', 'uStripC', 'uAmbLo', 'uAmbHi', 'uKeyE', 'uBackE', 'uStripE', 'uKeyBox', 'uRoadC', 'uGroundC', 'uPaintC', 'uLineC', 'uPage',
+          'uFog', 'uExposure', 'uShadowK', 'uFade', 'uTrack', 'uPeriod', 'uView']);
+        decal = program(VS_DECAL, FS_DECAL, ['uVP', 'uArea', 'uTint', 'uWarn', 'uHit', 'uOn', 'uGap', 'uTime', 'uFade', 'uRange', 'uView']);
+      }
+      if (scenes[kind]) return scenes[kind];
+      var data = buildScene(kind), v = gl.createVertexArray(), vb = gl.createBuffer(), eb = gl.createBuffer();
+      garbage.vaos.push(v);
+      garbage.buffers.push(vb, eb);
+      gl.bindVertexArray(v);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.bufferData(gl.ARRAY_BUFFER, data.floats, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 40, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 40, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 40, 24);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 40, 32);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+      scenes[kind] = { vao: v, parts: data.parts };
+      return scenes[kind];
+    }
+    function carMatrix(c) {
+      return mMul(mTrans(c.x, 0, c.z), mMul(mRotY(-c.yaw), mMul(mRotZ(c.pitch || 0), mRotX(c.roll || 0))));
+    }
+    /* Chase camera in world space. While a use case starts or ends it blends
+       with the study camera, which lives in the car's own frame. */
+    function chase(state, aspect, egoM) {
+      var d = state.drive, c = d.cam, k = d.blend * d.blend * (3 - 2 * d.blend), th = Math.tan(FOV / 2);
+      var az = c.heading + c.orbit * PI / 180, p = c.pitch * PI / 180;
+      var target = [c.x + Math.cos(c.heading) * c.ahead, c.lift, c.z + Math.sin(c.heading) * c.ahead];
+      var eye = vadd(target, vmul([-Math.cos(az) * Math.cos(p), Math.sin(p), -Math.sin(az) * Math.cos(p)], c.dist * Math.max(1, 1.3 / aspect)));
+      if (k < 1) {
+        var study = camera(state, aspect);
+        eye = vlerp(mPt(egoM, study.eye), eye, k);
+        target = vlerp(mPt(egoM, study.target), target, k);
+      }
+      var fwd = vnorm(vsub(target, eye)), right = vnorm(vcross(fwd, [0, 1, 0])), up = vcross(right, fwd);
+      var hl = Math.hypot(fwd[0], fwd[2]) || 1, hx = -fwd[0] / hl, hz = -fwd[2] / hl;
+      return {
+        vp: mMul(mPersp(FOV, aspect, 1, 460), mLook(eye, target, [0, 1, 0])), eye: eye, target: target, fwd: fwd, right: right, up: up,
+        aspect: aspect, tan: th, studio: [hz, 0, hx, 0, 1, 0, -hx, 0, hz], side: hz
+      };
+    }
+    function drawCar(c, T, M, own) {
+      var e = vsub(view.eye, [M[12], M[13], M[14]]), S = view.studio, st = [], i, k;
+      for (k = 0; k < 3; k++) for (i = 0; i < 3; i++) st.push(S[i] * M[k * 4] + S[3 + i] * M[k * 4 + 1] + S[6 + i] * M[k * 4 + 2]);
+      gl.uniformMatrix4fv(main.uVP, false, mMul(view.vp, M));
+      gl.uniform3f(main.uEye, M[0] * e[0] + M[1] * e[1] + M[2] * e[2], M[4] * e[0] + M[5] * e[1] + M[6] * e[2], M[8] * e[0] + M[9] * e[1] + M[10] * e[2]);
+      gl.uniformMatrix3fv(main.uStudio, false, st);
+      gl.uniform3fv(main.uAccent, c.accent || T.accent);
+      gl.uniform3fv(main.uPaint, c.paint || ZERO);
+      gl.uniform1f(main.uPaintK, c.paint ? 1 : 0);
+      gl.uniform1f(main.uBrake, c.brake ? 2.6 : .28);
+      gl.uniform1f(main.uHaze, c.haze || 0);
+      for (i = 0; i < nodes.length; i++) {
+        var n = nodes[i], wh = built.wheels[n.name];
+        gl.uniform3fv(main.uOffset, own ? n.offset : ZERO);
+        if (!wh) {
+          gl.drawElements(gl.TRIANGLES, n.range.count, gl.UNSIGNED_INT, n.range.start * 4);
+          continue;
+        }
+        var to = mTrans(wh.centre[0], wh.centre[1], wh.centre[2]), from = mTrans(-wh.centre[0], -wh.centre[1], -wh.centre[2]);
+        var turn = wh.front ? mRotY(-c.steer) : IDENT;
+        gl.uniformMatrix4fv(main.uPart, false, mMul(to, mMul(turn, mMul(mRotZ(-c.spin), from))));
+        gl.drawElements(gl.TRIANGLES, wh.roll[1], gl.UNSIGNED_INT, wh.roll[0] * 4);
+        gl.uniformMatrix4fv(main.uPart, false, mMul(to, mMul(turn, from)));
+        gl.drawElements(gl.TRIANGLES, wh.hub[1], gl.UNSIGNED_INT, wh.hub[0] * 4);
+        gl.uniformMatrix4fv(main.uPart, false, IDENT);
+        gl.drawElements(gl.TRIANGLES, n.range.start + n.range.count - wh.rest, gl.UNSIGNED_INT, wh.rest * 4);
+      }
+    }
+    function drawDrive(state) {
+      var d = state.drive, w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, T = THEMES[state.dark ? 'dark' : 'light'];
+      var sc = sceneFor(d.kind), egoM = carMatrix(d.ego), page = state.page || T.page, fade = d.blend * d.blend * (3 - 2 * d.blend), i;
+      pose(state);
+      occlusion();
+      view = chase(state, w / h, egoM);
+      begin(w, h);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.disable(gl.DEPTH_TEST);
+      gl.depthMask(false);
+
+      gl.useProgram(scene.program);
+      gl.bindVertexArray(sc.vao);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.hi);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.mid);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex.lo);
+      gl.uniform1i(scene.uHi, 0); gl.uniform1i(scene.uMid, 1); gl.uniform1i(scene.uLo, 2);
+      gl.uniformMatrix4fv(scene.uVP, false, view.vp);
+      gl.uniform3fv(scene.uEye, view.eye);
+      gl.uniformMatrix3fv(scene.uStudio, false, view.studio);
+      gl.uniform4f(scene.uRect, OCC.x0, OCC.z0, 1 / OCC.w, 1 / OCC.d);
+      var cast = [d.ego.x, d.ego.z, Math.cos(d.ego.yaw), Math.sin(d.ego.yaw)], casting = 1;
+      for (i = 0; i < d.cars.length && casting < 3; i++) {
+        if (d.cars[i].haze >= 1) continue;
+        cast.push(d.cars[i].x, d.cars[i].z, Math.cos(d.cars[i].yaw), Math.sin(d.cars[i].yaw));
+        casting++;
+      }
+      while (cast.length < 12) cast.push(0, 0, 1, 0);
+      gl.uniform4fv(scene.uCar, cast);
+      gl.uniform1i(scene.uCars, casting);
+      gl.uniform3fv(scene.uFloorC, T.floorC); gl.uniform3fv(scene.uHorizon, T.horizon); gl.uniform3fv(scene.uZenith, T.zenith);
+      gl.uniform3fv(scene.uKeyC, T.keyC); gl.uniform3fv(scene.uBackC, T.backC); gl.uniform3fv(scene.uStripC, T.stripC);
+      gl.uniform3fv(scene.uAmbLo, T.ambLo); gl.uniform3fv(scene.uAmbHi, T.ambHi);
+      gl.uniform3fv(scene.uKeyE, T.keyE); gl.uniform3fv(scene.uBackE, T.backE); gl.uniform3fv(scene.uStripE, T.stripE);
+      gl.uniform4fv(scene.uKeyBox, T.keyBox);
+      gl.uniform3fv(scene.uRoadC, T.roadC); gl.uniform3fv(scene.uGroundC, T.groundC); gl.uniform3fv(scene.uPaintC, T.paintC); gl.uniform3fv(scene.uLineC, T.lineC);
+      gl.uniform3fv(scene.uPage, page);
+      gl.uniform4f(scene.uFog, view.target[0], view.target[2], d.fog[0], d.fog[1]);
+      gl.uniform1f(scene.uExposure, T.exposure); gl.uniform1f(scene.uShadowK, T.roadShadow);
+      gl.uniform1f(scene.uFade, fade);
+      gl.uniform1f(scene.uTrack, d.kind === 'steer' ? 1 : 0);
+      gl.uniform1f(scene.uPeriod, d.kind === 'steer' ? 256 : 192);
+      gl.uniform2f(scene.uView, w, h);
+      gl.drawElements(gl.TRIANGLES, sc.parts.ground[1], gl.UNSIGNED_INT, sc.parts.ground[0] * 4);
+      gl.drawElements(gl.TRIANGLES, sc.parts.road[1], gl.UNSIGNED_INT, sc.parts.road[0] * 4);
+      gl.enable(gl.DEPTH_TEST);
+      if (sc.parts.walls[1]) {
+        gl.depthMask(true);
+        gl.drawElements(gl.TRIANGLES, sc.parts.walls[1], gl.UNSIGNED_INT, sc.parts.walls[0] * 4);
+        gl.depthMask(false);
+      }
+
+      /* While a use case starts or ends, the studio shadow hands over to the road's. */
+      if (fade < 1) ground(T, mMul(view.vp, egoM), w, h, 1 - fade);
+
+      gl.useProgram(decal.program);
+      gl.bindVertexArray(quadVao);
+      gl.uniformMatrix4fv(decal.uVP, false, mMul(view.vp, mMul(mTrans(d.ego.x, 0, d.ego.z), mRotY(-d.ego.yaw))));
+      gl.uniform4f(decal.uArea, 27, 0, 31, 26);
+      gl.uniform3fv(decal.uTint, T.tint); gl.uniform3fv(decal.uWarn, T.warn);
+      gl.uniform3fv(decal.uHit, d.hit); gl.uniform3fv(decal.uOn, d.on);
+      gl.uniform4fv(decal.uGap, d.gap);
+      gl.uniform1f(decal.uTime, d.time); gl.uniform1f(decal.uFade, fade); gl.uniform1f(decal.uRange, d.range);
+      gl.uniform2f(decal.uView, w, h);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.depthMask(true);
+
+      carProgram(state, T, w, h);
+      gl.uniform1f(main.uMirror, 1);
+      gl.uniform1f(main.uDim, 0); gl.uniform1f(main.uSel, 0);
+      gl.uniform1f(main.uMelt, fade);
+      gl.enable(gl.BLEND);
+      drawCar(d.ego, T, egoM, true);
+      for (i = 0; i < d.cars.length; i++) if (d.cars[i].haze < 1) drawCar(d.cars[i], T, carMatrix(d.cars[i]), false);
+      gl.disable(gl.BLEND);
+      gl.bindVertexArray(null);
+    }
+    /* World point to canvas fractions, or null behind the camera. */
+    function spot(p) {
+      if (!view) return null;
+      var m = view.vp, w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+      if (w <= 0) return null;
+      return [.5 + .5 * (m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, .5 - .5 * (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w];
     }
 
     /* Assembled-space point on a node to canvas fractions (0 to 1). */
@@ -1544,11 +2235,12 @@
       garbage.textures.forEach(function (t) { gl.deleteTexture(t); });
       garbage.fbos.forEach(function (f) { gl.deleteFramebuffer(f); });
       garbage.rbos.forEach(function (r) { gl.deleteRenderbuffer(r); });
+      garbage.vaos.forEach(function (v) { gl.deleteVertexArray(v); });
       if (vao) gl.deleteVertexArray(vao);
       if (quadVao) gl.deleteVertexArray(quadVao);
     }
     return {
-      gl: gl, draw: draw, project: project, pick: pick, dispose: dispose,
+      gl: gl, draw: draw, project: project, pick: pick, spot: spot, dispose: dispose, prepare: sceneFor,
       side: function () { return view ? view.side : 0; },
       triangles: built.triangles, vertices: built.vertices, calls: nodes.length * 2 + 1
     };
@@ -1606,8 +2298,13 @@
     var mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
     var mqPlain = matchMedia('(forced-colors: active), (prefers-contrast: more)');
     function calm() { return mqReduce.matches || fxOff(); }
+    /* A replay starts as a still frame for anyone who asked for less motion,
+       and on a device the page has already found too slow for its effects. */
+    function lite() { return calm() || document.documentElement.classList.contains('ck-lite'); }
 
     var lens = 'rl', open = false, sel = 0, T = 0, yaw = HOME_YAW, yawTo = HOME_YAW;
+    var mode = 'study', sim = null, blend = 0, playing = false, carry = 0, clock = 0, played = 0, tick = -1, shown = -1;
+    var orbit = 0, orbitTo = 0, cam = { x: 0, z: 0, heading: 0, ahead: 8, lift: .6, dist: 34, pitch: 17 }, zoneOn = [0, 0, 0], rolled = [0, 0, 0], ui = null;
     var dims = [0, 0, 0, 0, 0, 0, 0, 0, 0], sels = [0, 0, 0, 0, 0, 0, 0, 0, 0];
     var engine = null, canvas = null, built = null, failed = false, lost = false, visible = false, booting = false, stopped = false;
     var lastTouch = -1e9, drag = null, raf = 0, last = 0, hover = -2, bootTimer = 0;
@@ -1635,6 +2332,52 @@
     var status = el('p', 'car-sr');
     status.setAttribute('role', 'status');
     root.appendChild(status);
+
+    /* Two use cases under the render, and what a replay lays over it. */
+    var SVG = 'http://www.w3.org/2000/svg', PLAY = 'M8 5.5v13l10.5-6.5Z', PAUSE = 'M9 5v14M15 5v14';
+    var cases = el('div', 'car-cases'), caseButtons = {};
+    cases.setAttribute('role', 'group');
+    cases.setAttribute('aria-label', 'Real use cases, replayed in the browser');
+    cases.appendChild(el('p', 'car-cases-label', 'Real use cases'));
+    ['acc', 'steer'].forEach(function (id) {
+      var c = CASES[id], b = el('button', 'car-case'), t = el('span', 'car-case-text');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.appendChild(icon(PLAY));
+      t.appendChild(el('b', '', c.title));
+      t.appendChild(el('i', '', c.tag + ' · ' + c.sub));
+      b.appendChild(t);
+      cases.appendChild(b);
+      caseButtons[id] = b;
+      on(b, 'click', function () { setMode(mode === id ? 'study' : id); });
+    });
+    bar.insertAdjacentElement('afterend', cases);
+    var hud = el('div', 'car-hud'), cap = el('div', 'car-cap'), capLine = el('p', 'car-cap-line'), capTag = el('span', 'car-cap-tag'), capText = el('strong');
+    hud.hidden = true;
+    capLine.appendChild(capTag);
+    capLine.appendChild(capText);
+    cap.appendChild(capLine);
+    cap.appendChild(el('p', 'car-replay', 'Browser replay · not CARLA'));
+    hud.appendChild(cap);
+    var mini = document.createElementNS(SVG, 'svg'), miniPath = document.createElementNS(SVG, 'path'), miniDot = document.createElementNS(SVG, 'circle');
+    mini.setAttribute('class', 'car-mini');
+    mini.setAttribute('aria-hidden', 'true');
+    miniPath.setAttribute('class', 'car-mini-path');
+    miniDot.setAttribute('class', 'car-mini-dot');
+    miniDot.setAttribute('r', '3.6');
+    mini.appendChild(miniPath);
+    mini.appendChild(miniDot);
+    hud.appendChild(mini);
+    var liveLine = el('p', 'car-live');
+    hud.appendChild(liveLine);
+    var playButton = el('button', 'car-play'), playIcon = icon(PAUSE);
+    playButton.type = 'button';
+    playButton.appendChild(playIcon);
+    hud.appendChild(playButton);
+    on(playButton, 'click', function () { setPlaying(!playing); });
+    var tags = [el('span', 'car-tag3d'), el('span', 'car-tag3d'), el('span', 'car-tag3d car-tag3d-line')];
+    tags.forEach(function (t) { t.hidden = true; t.setAttribute('aria-hidden', 'true'); hud.appendChild(t); });
+    stage.appendChild(hud);
 
     if (!list) { list = el('ol', 'car-parts'); info.insertBefore(list, info.firstChild); }
     list.textContent = '';
@@ -1717,6 +2460,10 @@
     panel.appendChild(loop); panel.appendChild(head); panel.appendChild(body); panel.appendChild(foot);
     list.insertAdjacentElement('afterend', lensBox);
     lensBox.insertAdjacentElement('afterend', panel);
+    var drivePanel = el('div', 'car-panel car-drive');
+    drivePanel.setAttribute('role', 'region');
+    drivePanel.hidden = true;
+    panel.insertAdjacentElement('afterend', drivePanel);
     on(prev, 'click', function () { select(sel > 1 ? sel - 1 : PARTS.length, true); });
     on(next, 'click', function () { select(sel < PARTS.length ? sel + 1 : 1, true); });
     on(all, 'click', function () { select(0, true); });
@@ -1819,10 +2566,20 @@
       count.textContent = sel + ' / ' + PARTS.length;
     }
     function renderState() {
+      var replay = mode !== 'study';
       root.classList.toggle('is-open', open);
+      root.classList.toggle('is-driving', replay);
+      root.classList.toggle('is-playing', replay && playing);
       root.dataset.lens = lens;
-      toggleText.textContent = open ? 'Close' : 'Open the code';
-      toggle.hidden = failed || mqPlain.matches || typeof WebGL2RenderingContext === 'undefined';
+      root.dataset.mode = mode;
+      toggleText.textContent = replay ? 'Back to the car' : open ? 'Close' : 'Open the code';
+      toggle.hidden = cases.hidden = failed || mqPlain.matches || typeof WebGL2RenderingContext === 'undefined';
+      for (var id in caseButtons) caseButtons[id].setAttribute('aria-pressed', String(mode === id));
+      list.hidden = lensBox.hidden = panel.hidden = replay;
+      drivePanel.hidden = hud.hidden = !replay;
+      playIcon.firstChild.setAttribute('d', playing ? PAUSE : PLAY);
+      playButton.setAttribute('aria-label', playing ? 'Pause the replay' : 'Play the replay');
+      playButton.title = playing ? 'Pause' : 'Play';
       chips.forEach(function (c, i) {
         c.setAttribute('aria-pressed', String(sel === i + 1));
         c.tabIndex = (sel ? sel === i + 1 : i === 0) ? 0 : -1;
@@ -1832,13 +2589,346 @@
         p.tabIndex = (sel ? sel === i + 1 : i === 0) ? 0 : -1;
       });
       hint.textContent = !engine ? (failed || mqPlain.matches ? 'Still image. Use the parts list.' : '') :
-        open ? 'Select a numbered part' : 'Drag to rotate';
+        replay ? 'Drag to look around' : open ? 'Select a numbered part' : 'Drag to rotate';
+    }
+
+    /* ------------------------------------------------------------ use cases */
+    function signed(v, digits) {
+      var r = Math.abs(v).toFixed(digits);
+      return (+r === 0 ? '' : v < 0 ? '−' : '+') + r;
+    }
+    function put(node, text) { if (node && node.textContent !== text) node.textContent = text; }
+    /* The panel of a use case is built once; the replay then only rewrites its numbers. */
+    function renderDrive() {
+      var c = CASES[mode], phases = mode === 'acc' ? ACC_PHASES : STEER_PHASES;
+      ui = { kpi: {}, live: {}, rows: [], pills: [], charts: [] };
+      drivePanel.textContent = '';
+      drivePanel.setAttribute('aria-label', c.title + ', browser replay');
+      var top = el('div', 'car-parthead car-drivehead');
+      top.appendChild(el('h3', 'car-title', c.title));
+      top.appendChild(el('span', 'car-stagetag', c.tag));
+      drivePanel.appendChild(top);
+      var steps = el('ol', 'car-phases');
+      steps.setAttribute('aria-label', 'Moments of the replay');
+      phases.forEach(function (ph, i) {
+        var li = el('li'), b = el('button', '', ph.label);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', 'false');
+        li.appendChild(b);
+        steps.appendChild(li);
+        ui.pills.push(b);
+        on(b, 'click', function () { seek(i); });
+      });
+      drivePanel.appendChild(steps);
+      var live = el('p', 'car-livehead');
+      live.appendChild(el('span', 'car-livedot'));
+      live.appendChild(document.createTextNode('Live · this browser replay'));
+      drivePanel.appendChild(live);
+      var dl = el('dl', 'car-kpis car-livekpis');
+      dl.dataset.n = String(c.kpis.length);
+      c.kpis.forEach(function (k) {
+        var d = el('div'), dd = el('dd'), value = el('b', '', '–');
+        dd.appendChild(value);
+        if (k[2]) dd.appendChild(el('span', '', ' ' + k[2]));
+        d.appendChild(el('dt', '', k[1]));
+        d.appendChild(dd);
+        dl.appendChild(d);
+        ui.kpi[k[0]] = value;
+      });
+      drivePanel.appendChild(dl);
+      var plots = el('div', 'car-charts');
+      plots.setAttribute('role', 'img');
+      plots.setAttribute('aria-label', c.alt);
+      c.charts.forEach(function (spec) {
+        var fig = el('div', 'car-chart'), plot = el('div', 'car-plot'), svg = document.createElementNS(SVG, 'svg');
+        var path = document.createElementNS(SVG, 'path'), dot = el('i', 'car-plot-dot');
+        var name = el('p', 'car-chart-label');
+        name.appendChild(el('span', '', spec.label));
+        if (spec.ref != null) name.appendChild(el('span', 'car-chart-key', spec.refLabel));
+        fig.appendChild(name);
+        plot.style.height = spec.height + 'px';
+        svg.setAttribute('viewBox', '0 0 ' + (HIST - 1) + ' 100');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        function y(v) { return 90 - (clamp(v, spec.lo, spec.hi) - spec.lo) / (spec.hi - spec.lo) * 80; }
+        function rule(t, cls) {
+          var g = document.createElementNS(SVG, 'path'), label = el('span', 'car-plot-tick', (t > 0 && spec.lo < 0 ? '+' : t < 0 ? '−' : '') + Math.abs(t));
+          g.setAttribute('class', cls);
+          g.setAttribute('d', 'M0 ' + y(t).toFixed(1) + 'H' + (HIST - 1));
+          svg.appendChild(g);
+          label.style.top = y(t).toFixed(1) + '%';
+          plot.appendChild(label);
+        }
+        spec.ticks.forEach(function (t) { rule(t, 'car-plot-grid'); });
+        if (spec.ref != null) rule(spec.ref, 'car-plot-refline');
+        path.setAttribute('class', spec.bars ? 'car-plot-bars' : 'car-plot-line');
+        svg.appendChild(path);
+        plot.insertBefore(svg, plot.firstChild);
+        if (!spec.bars) plot.appendChild(dot);
+        fig.appendChild(plot);
+        plots.appendChild(fig);
+        ui.charts.push({ spec: spec, path: path, dot: dot, y: y });
+      });
+      drivePanel.appendChild(plots);
+      var codeHead = el('p', 'car-codehead'), where = el('span', 'car-file');
+      where.appendChild(el('code', '', c.file));
+      where.appendChild(el('span', 'car-what', ' · ' + c.what));
+      codeHead.appendChild(where);
+      codeHead.appendChild(el('span', 'car-tag', 'Simulated code'));
+      drivePanel.appendChild(codeHead);
+      var pre = el('pre', 'car-code car-simcode'), code = el('code');
+      pre.tabIndex = 0;
+      pre.setAttribute('role', 'region');
+      pre.setAttribute('aria-label', 'Simulated Python, with live values from this replay');
+      pre.dataset.lang = 'python';
+      c.code.forEach(function (line) {
+        var row = el('span', 'car-codeline');
+        highlight(row, line[0]);
+        if (line[1]) {
+          var value = el('span', 'car-liveval', '–');
+          row.appendChild(value);
+          ui.live[line[1]] = value;
+        }
+        if (line[2]) ui.rows.push([row, line[2]]);
+        code.appendChild(row);
+      });
+      pre.appendChild(code);
+      drivePanel.appendChild(pre);
+      var honest = el('p', 'car-honest');
+      honest.appendChild(el('span', '', NOTE));
+      honest.appendChild(document.createTextNode(' '));
+      honest.appendChild(el('span', '', NOTE_2));
+      drivePanel.appendChild(honest);
+      var result = el('p', 'car-result');
+      result.appendChild(el('span', 'car-tag', 'Project result'));
+      result.appendChild(el('b', '', c.result[0]));
+      result.appendChild(el('span', 'car-result-text', c.result[1]));
+      drivePanel.appendChild(result);
+      capTag.textContent = c.tag;
+      mini.style.display = mode === 'steer' ? '' : 'none';
+      if (mode === 'steer') {
+        var tr = getTrack(), d = '', i;
+        for (i = 0; i < tr.n; i += 3) d += (i ? 'L' : 'M') + tr.x[i].toFixed(1) + ' ' + tr.z[i].toFixed(1);
+        miniPath.setAttribute('d', d + 'Z');
+        mini.setAttribute('viewBox', [tr.lo[0] - 8, tr.lo[1] - 8, tr.hi[0] - tr.lo[0] + 16, tr.hi[1] - tr.lo[1] + 16].join(' '));
+      }
+    }
+    /* Numbers, code values, charts and the lit moment, from the current step. */
+    function readout() {
+      if (!sim || !ui || mode === 'study') return;
+      var s = sim.s, v = {}, k, i;
+      if (s.kind === 'acc') {
+        var has = s.lead >= 0, a = s.ego.act;
+        v.v = s.ego.v.toFixed(1);
+        v.dist = has ? s.dist.toFixed(1) : '> 50';
+        v.rate = has ? signed(s.rate, 1) : '–';
+        v.gap = s.gapT >= 0 ? s.gapT.toFixed(2) : '–';
+        put(ui.live.dist, v.dist + ' m');
+        put(ui.live.rate, has ? v.rate + ' m/s' : '–');
+        put(ui.live.gap, s.gapT >= 0 ? v.gap + ' s' : '–');
+        put(ui.live.v, v.v + ' m/s');
+        put(ui.live.act, signed(a, 2) + (a > .02 ? ' throttle' : a < -.02 ? ' brake' : ' coast'));
+        put(ui.live.n, s.gapT >= 0 ? s.n05.toFixed(1) : '–');
+        put(ui.live.reward, s.gapT >= 0 ? signed(s.reward, 2) : '–');
+        put(liveLine, v.v + ' m/s · gap ' + (s.gapT >= 0 ? v.gap + ' s' : '–'));
+      } else {
+        v.act = signed(s.act, 2);
+        v.jerk = s.jerk.toFixed(2);
+        v.err = Math.abs(s.err).toFixed(2);
+        put(ui.live.lf, s.lidar[0].toFixed(1) + ' m');
+        put(ui.live.ll, s.lidar[1].toFixed(1) + ' m');
+        put(ui.live.lr, s.lidar[2].toFixed(1) + ' m');
+        put(ui.live.phi, signed(s.phi * 180 / PI, 1) + '°');
+        put(ui.live.err, v.err + ' m');
+        put(ui.live.side, s.err < 0 ? '−1' : '+1');
+        put(ui.live.last, signed(s.last, 2));
+        put(ui.live.act, v.act);
+        put(ui.live.jerk, v.jerk);
+        put(ui.live.reward, signed(s.reward, 2));
+        put(liveLine, 'steer ' + v.act + ' · error ' + v.err + ' m');
+        for (i = 0; i < ui.rows.length; i++) ui.rows[i][0].classList.toggle('is-on', (ui.rows[i][1] === 'jerky') === (s.jerk >= .4));
+        var c = sim.centre();
+        miniDot.setAttribute('cx', c[0].toFixed(1));
+        miniDot.setAttribute('cy', c[1].toFixed(1));
+      }
+      for (k in ui.kpi) put(ui.kpi[k], v[k]);
+      var h = s.hist, n = h.n, x0 = HIST - n;
+      ui.charts.forEach(function (ch) {
+        var data = h[ch.spec.id], d = '', pen = false, j;
+        if (ch.spec.bars) {
+          var base = ch.y(0).toFixed(1);
+          for (j = 0; j < n; j++) d += 'M' + (x0 + j - .5) + ' ' + base + 'V' + ch.y(data[j]).toFixed(1) + 'h1V' + base + 'Z';
+        } else {
+          for (j = 0; j < n; j++) {
+            if (ch.spec.id === 'gap' && data[j] < 0) { pen = false; continue; }
+            d += (pen ? 'L' : 'M') + (x0 + j) + ' ' + ch.y(data[j]).toFixed(1);
+            pen = true;
+          }
+          var lastV = n ? data[n - 1] : 0, hide = !n || (ch.spec.id === 'gap' && lastV < 0);
+          ch.dot.style.display = hide ? 'none' : '';
+          if (!hide) ch.dot.style.top = ch.y(lastV).toFixed(1) + '%';
+        }
+        ch.path.setAttribute('d', d);
+      });
+      var now = sim.phase(), phases = s.kind === 'acc' ? ACC_PHASES : STEER_PHASES;
+      if (now !== shown) {
+        /* A phase that arrives on its own is announced. A seek and the first frame announce themselves. */
+        if (shown >= 0 && playing) status.textContent = phases[now].say + '.';
+        shown = now;
+        ui.pills.forEach(function (b, q) { b.setAttribute('aria-pressed', String(q === now)); });
+        capText.textContent = phases[now].say;
+      }
+    }
+    function say() {
+      var s = sim.s, phases = s.kind === 'acc' ? ACC_PHASES : STEER_PHASES, text = phases[sim.phase()].say + '. ';
+      if (s.kind === 'acc') {
+        text += 'Speed ' + s.ego.v.toFixed(1) + ' metres per second' + (s.gapT >= 0 ? ', time gap ' + s.gapT.toFixed(2) + ' seconds.' : ', no car within 50 metres.');
+      } else text += 'Steering ' + s.act.toFixed(2) + ', change ' + s.jerk.toFixed(2) + ', path error ' + Math.abs(s.err).toFixed(2) + ' metres.';
+      return text;
+    }
+    /* Camera goals for the scene. The steering camera trails the heading, so the car is seen to turn. */
+    function aim(dt, snap) {
+      var s = sim.s, c = CASES[s.kind], k = snap ? 1 : 1 - Math.exp(-dt / 520), ahead, dist, moved = false;
+      cam.pitch = c.pitch;
+      if (s.kind === 'acc') {
+        var gap = s.lead >= 0 ? Math.min(s.dist, 26) : 20;
+        cam.x = s.ego.x + s.ego.v * carry; cam.z = 0; cam.heading = 0;
+        ahead = 3.5 + gap * .36; dist = 31 + gap * .42;
+      } else {
+        var p = sim.centre(), turn = wrapPi(s.h - cam.heading);
+        cam.x = p[0] + Math.cos(s.h) * s.v * carry; cam.z = p[1] + Math.sin(s.h) * s.v * carry;
+        cam.heading = snap ? s.h : wrapPi(cam.heading + turn * (1 - Math.exp(-dt / 620)));
+        if (Math.abs(turn) > .002) moved = true;
+        ahead = 2.4; dist = 31;
+      }
+      if (Math.abs(ahead - cam.ahead) > .01 || Math.abs(dist - cam.dist) > .01) moved = true;
+      cam.ahead += (ahead - cam.ahead) * k; cam.dist += (dist - cam.dist) * k;
+      return moved && !snap;
+    }
+    function advance(dt) {
+      var sec = dt / 1000, s = sim.s, n = 0, i;
+      carry += sec; clock += sec; played += sec;
+      while (carry >= SIM_DT && n++ < 8) { sim.step(); carry -= SIM_DT; }
+      if (carry > SIM_DT) carry = 0;
+      /* Wheels turn slower than true, and never far in one frame, so spokes do not strobe. */
+      var speeds = s.kind === 'acc' ? [s.ego.v, s.cars[0].v, s.cars[1].v] : [s.v];
+      for (i = 0; i < speeds.length; i++) rolled[i] = (rolled[i] + Math.min(speeds[i] * sec / CAR.wheel * .4, .2)) % TAU;
+      /* A replay nobody touches stops after a while and waits for Play. */
+      if (played > 150) setPlaying(false, true);
+    }
+    /* What the engine draws in a driving scene. */
+    function driveState() {
+      var s = sim.s, c = CASES[s.kind], cars = [], ego, gap = [0, 0, 0, 0], arrive = 1 - sstep(.3, 1, blend);
+      if (s.kind === 'acc') {
+        var e = s.ego, ex = e.x + e.v * carry;
+        ego = { x: ex, z: 0, yaw: 0, pitch: clamp(e.a * .0042, -.02, .012), roll: 0, steer: 0, spin: rolled[0], brake: e.act < -.05 };
+        s.cars.forEach(function (o, i) {
+          var ox = o.x + o.v * carry;
+          cars.push({
+            x: ox, z: o.z, yaw: o.yaw, pitch: clamp(o.a * .0042, -.02, .012), roll: 0, steer: o.yaw * 1.8, spin: rolled[i + 1], brake: !!o.brake,
+            paint: LIVERY[i].paint, accent: LIVERY[i].accent, haze: Math.max(arrive, sstep(40, 57, Math.abs(ox - ex)))
+          });
+        });
+        if (s.lead >= 0) gap = [CAR.front, CAR.front + s.dist + s.rate * carry, CAR.front + ACC.gap * e.v, s.gapT >= 0 ? 1 - sstep(1.1, 1.7, s.gapT) : 0];
+      } else {
+        var p = sim.centre();
+        ego = {
+          x: p[0] + Math.cos(s.h) * s.v * carry, z: p[1] + Math.sin(s.h) * s.v * carry, yaw: s.h, pitch: 0,
+          roll: -clamp(s.v * s.v * Math.tan(s.delta) / CAR.base * .0034, -.03, .03), steer: s.delta, spin: rolled[0], brake: false
+        };
+      }
+      /* Seen from the side, the camera steps back, rises a little and aims nearer the car. */
+      var side = Math.sin(orbit * PI / 180);
+      side *= side;
+      return {
+        kind: s.kind, blend: blend, ego: ego, cars: cars, hit: s.lidar, on: zoneOn, gap: gap, time: clock, range: LIDAR_RANGE, fog: c.fog,
+        cam: {
+          x: cam.x, z: cam.z, heading: cam.heading, ahead: cam.ahead * (1 - .45 * side), lift: cam.lift,
+          dist: cam.dist * (1 + .3 * side), pitch: cam.pitch + 7 * side, orbit: orbit
+        }
+      };
+    }
+    /* Labels that follow things in the scene: the cars, and the 2.0 s line. */
+    function placeTags() {
+      if (hud.hidden || !engine || !sim) return;
+      var s = sim.s, w = art.clientWidth, h = art.clientHeight, i;
+      function place(tag, text, point) {
+        var p = text ? engine.spot(point) : null;
+        if (!p || p[0] < .08 || p[0] > .92 || p[1] < .24 || p[1] > .9) { if (!tag.hidden) tag.hidden = true; return; }
+        put(tag, text);
+        if (tag.hidden) tag.hidden = false;
+        tag.style.transform = 'translate(' + (p[0] * w).toFixed(1) + 'px,' + (p[1] * h).toFixed(1) + 'px)';
+      }
+      if (s.kind !== 'acc' || blend < 1) { for (i = 0; i < tags.length; i++) if (!tags[i].hidden) tags[i].hidden = true; return; }
+      var ex = s.ego.x + s.ego.v * carry;
+      for (i = 0; i < 2; i++) {
+        var o = s.cars[i], ox = o.x + o.v * carry, rel = ox - ex, text = '';
+        if (rel < 44 && rel > -3) {
+          if (i === 1 && o.z > 2.4) text = 'Car beside';
+          else if (i === 1 && o.z > .25) text = 'Cuts in';
+          else if (s.lead === i) text = 'Lead car';
+        }
+        place(tags[i], text, [ox, 1.5, o.z]);
+      }
+      place(tags[2], s.lead >= 0 ? '2.0 s' : '', [ex + CAR.front + ACC.gap * s.ego.v, 0, -1.75]);
+    }
+    function seek(k) {
+      if (!sim || mode === 'study') return;
+      k = clamp(k | 0, 0, 3);
+      sim.seek(k, !playing);
+      carry = 0; played = 0; tick = -1;
+      touch();
+      aim(0, true);
+      readout();
+      status.textContent = say();
+      schedule();
+    }
+    function setPlaying(value, auto) {
+      if (playing === value || mode === 'study') return;
+      playing = value;
+      played = 0;
+      last = 0;
+      if (!auto) touch();
+      status.textContent = playing ? 'Replay running.' : auto ? 'Replay paused. Press play to run it again.' : 'Replay paused. ' + say();
+      renderState();
+      readout();
+      schedule();
+    }
+    function setMode(next, silent) {
+      if (next === mode || (next !== 'study' && !CASES[next])) return;
+      if (next !== 'study' && (failed || lost || mqPlain.matches || typeof WebGL2RenderingContext === 'undefined')) return;
+      var still = lite(), from = mode;
+      mode = next;
+      touch();
+      if (mode === 'study') {
+        playing = false;
+        if (still || !engine) { blend = 0; sim = null; }
+        if (!silent) status.textContent = 'Car study.';
+      } else {
+        if (open) { open = false; sel = 0; }
+        /* From one use case to the other: cut to the car, then pull back again. */
+        if (from !== 'study') blend = 0;
+        sim = mode === 'acc' ? AccSim() : SteerSim();
+        carry = 0; played = 0; tick = -1; shown = -1;
+        orbit = orbitTo = CASES[mode].orbit;
+        zoneOn[0] = zoneOn[1] = zoneOn[2] = 0;
+        playing = !still;
+        if (still) { sim.seek(1, true); blend = 1; T = 0; }
+        aim(0, true);
+        renderDrive();
+        status.textContent = CASES[mode].title + '. ' + (still ? 'Still frame of the browser replay. Press play to run it.' : 'Browser replay running.');
+      }
+      renderState();
+      renderBody();
+      readout();
+      described = -1;
+      if (engine) { slider(true); schedule(); } else wake();
     }
 
     /* ------------------------------------------------------------- actions */
     function touch() { lastTouch = performance.now(); }
     function setOpen(value, quiet) {
       if (open === value) return;
+      if (value && mode !== 'study') setMode('study', true);
       open = value;
       if (!open) sel = 0;
       touch();
@@ -1850,6 +2940,7 @@
       schedule();
     }
     function select(n, user) {
+      if (n && mode !== 'study') setMode('study', true);
       sel = n;
       if (user) touch();
       if (n && !open) setOpen(true, true);
@@ -1871,7 +2962,7 @@
       renderHead();
       renderBody();
     }
-    on(toggle, 'click', function () { setOpen(!open); });
+    on(toggle, 'click', function () { if (mode !== 'study') setMode('study'); else setOpen(!open); });
 
     /* ------------------------------------------------------------- engine */
     function dark() { return document.documentElement.dataset.theme === 'dark'; }
@@ -1926,6 +3017,7 @@
       } catch (error) {
         failed = true;
         engine = null;
+        mode = 'study'; sim = null; blend = 0; playing = false;
         if (canvas) { canvas.remove(); canvas = null; }
         if (window.console && console.info) console.info('Car study: 3D view unavailable, showing the still image.');
       }
@@ -1945,7 +3037,8 @@
       if (live) {
         art.setAttribute('role', 'slider');
         art.tabIndex = 0;
-        art.setAttribute('aria-label', 'Rotate the car. Drag sideways or use the arrow keys. Enter opens or closes the code view.');
+        art.setAttribute('aria-label', mode !== 'study' ? 'Look around the car. Drag sideways or use the arrow keys. Enter pauses or plays the replay.' :
+          'Rotate the car. Drag sideways or use the arrow keys. Enter opens or closes the code view.');
         art.setAttribute('aria-valuemin', '0');
         art.setAttribute('aria-valuemax', '359');
         describe();
@@ -1953,14 +3046,17 @@
     }
     var described = -1;
     function describe() {
-      var deg = ((Math.round(yawTo - HOME_YAW) % 360) + 360) % 360;
+      var deg = ((Math.round(mode !== 'study' ? orbitTo - CASES[mode].orbit : yawTo - HOME_YAW) % 360) + 360) % 360;
       if (deg === described) return;
       described = deg;
       art.setAttribute('aria-valuenow', String(deg));
       art.setAttribute('aria-valuetext', deg + ' degrees');
     }
     function state() {
-      return { yaw: yaw, pitch: lerp(16.5, 21, T * T * (3 - 2 * T)), open: T, dim: dims, sel: sels, dark: dark(), page: page, reflect: !(last && quality > 1) };
+      return {
+        yaw: yaw, pitch: lerp(16.5, 21, T * T * (3 - 2 * T)), open: T, dim: dims, sel: sels, dark: dark(), page: page, reflect: !(last && quality > 1),
+        drive: sim && (blend > 0 || mode !== 'study') ? driveState() : null
+      };
     }
     function placePins() {
       var show = open && T > .55;
@@ -2003,7 +3099,7 @@
         yaw = still && !drag ? yawTo : yaw + (yawTo - yaw) * (1 - Math.exp(-dt / (drag ? 34 : 90)));
         if (Math.abs(yaw - yawTo) < .03) yaw = yawTo;
         moving = moving || yaw !== yawTo;
-      } else if (!still && !open && !drag && T === 0) {
+      } else if (!still && !open && !drag && T === 0 && !sim) {
         /* Turntable: resumes after a quiet spell, never while the code is open. */
         var wait = IDLE_AFTER - (now - lastTouch);
         if (wait <= 0) { yawTo += IDLE_RATE * dt / 1000; yaw = yawTo; moving = true; }
@@ -2014,15 +3110,51 @@
         if (dims[i] !== dimTo) { dims[i] += (dimTo - dims[i]) * k; if (Math.abs(dims[i] - dimTo) < .01) dims[i] = dimTo; else moving = true; }
         if (sels[i] !== selTo) { sels[i] += (selTo - sels[i]) * k; if (Math.abs(sels[i] - selTo) < .01) sels[i] = selTo; else moving = true; }
       }
+      if (sim) {
+        /* A use case: fade the scene in or out, step the replay, ease the camera. */
+        var go = mode !== 'study', to = go ? 1 : 0;
+        if (blend !== to) {
+          blend = lite() ? to : clamp(blend + (go ? dt / 950 : -dt / 700), 0, 1);
+          moving = moving || blend !== to;
+        }
+        if (go && playing) { advance(dt); moving = true; }
+        if (orbit !== orbitTo) {
+          orbit += (orbitTo - orbit) * (1 - Math.exp(-dt / (drag ? 34 : 90)));
+          if (Math.abs(orbit - orbitTo) < .03) orbit = orbitTo;
+          moving = moving || orbit !== orbitTo;
+        }
+        if (aim(dt, false)) moving = true;
+        for (i = 0; i < 3; i++) {
+          var lit = sim.s.lidar[i] < LIDAR_RANGE - .05 ? 1 : 0;
+          if (zoneOn[i] !== lit) {
+            zoneOn[i] += (lit - zoneOn[i]) * (playing ? 1 - Math.exp(-dt / 130) : 1);
+            if (Math.abs(zoneOn[i] - lit) < .01) zoneOn[i] = lit; else moving = true;
+          }
+        }
+        var beat = Math.floor(sim.s.n / CTRL_EVERY);
+        if (beat !== tick) { tick = beat; readout(); }
+        if (!go && blend === 0) sim = null;
+      }
       last = moving ? now : 0;
       if (moving) raf = requestAnimationFrame(frame);
       size();
       var t0 = performance.now();
-      engine.draw(state());
+      try {
+        engine.draw(state());
+      } catch (error) {
+        /* A driving scene that cannot be built leaves the study as it was. */
+        if (!sim) throw error;
+        sim = null; blend = 0; mode = 'study'; playing = false;
+        cases.remove();
+        renderState();
+        if (window.console && console.info) console.info('Car study: the driving scene is unavailable.');
+        engine.draw(state());
+      }
       drawMs = performance.now() - t0;
       draws++;
       if (!art.classList.contains('is-live')) art.classList.add('is-live');
       placePins();
+      placeTags();
       describe();
     }
 
@@ -2039,7 +3171,7 @@
     on(art, 'pointerdown', function (e) {
       if (!engine) { wake(); return; }
       if (!e.isPrimary || e.button !== 0) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawTo, moved: false, width: art.clientWidth || 1 };
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawTo, orbit: orbitTo, moved: false, width: art.clientWidth || 1 };
       try { art.setPointerCapture(e.pointerId); } catch (_) {}
     });
     on(art, 'pointermove', function (e) {
@@ -2049,8 +3181,9 @@
         if (!drag.moved && Math.abs(dx) < 6) return;
         drag.moved = true;
         art.classList.add('is-dragging');
-        turn(drag.yaw + dx * 250 / drag.width);
-      } else if (e.pointerType === 'mouse' && !e.buttons) {
+        if (mode !== 'study') look(drag.orbit + dx * 250 / drag.width);
+        else turn(drag.yaw + dx * 250 / drag.width);
+      } else if (e.pointerType === 'mouse' && !e.buttons && mode === 'study') {
         var f = fractions(e), hit = engine.pick(f[0], f[1]), want = open ? (hit > 0 ? 1 : 0) : (hit >= 0 ? 1 : 0);
         if (want !== hover) { hover = want; art.classList.toggle('is-target', !!want); }
       }
@@ -2060,7 +3193,7 @@
       var d = drag;
       drag = null;
       art.classList.remove('is-dragging');
-      if (cancelled || d.moved || !engine || !e) { schedule(); return; }
+      if (cancelled || d.moved || !engine || !e || mode !== 'study') { schedule(); return; }
       var f = fractions(e), hit = engine.pick(f[0], f[1]);
       if (!open) { if (hit >= 0) setOpen(true); }
       else if (hit > 0) select(sel === hit ? 0 : hit, true);
@@ -2070,10 +3203,26 @@
     on(art, 'pointercancel', function (e) { release(e, true); });
     on(art, 'lostpointercapture', function (e) { release(e, true); });
     on(art, 'pointerleave', function () { if (hover) { hover = 0; art.classList.remove('is-target'); } });
-    on(art, 'dblclick', function () { turn(HOME_YAW + 360 * Math.round((yawTo - HOME_YAW) / 360)); });
+    function look(to) {
+      touch();
+      orbitTo = to;
+      schedule();
+    }
+    function lookHome() { look(CASES[mode].orbit + 360 * Math.round((orbitTo - CASES[mode].orbit) / 360)); }
+    on(art, 'dblclick', function () {
+      if (mode !== 'study') lookHome();
+      else turn(HOME_YAW + 360 * Math.round((yawTo - HOME_YAW) / 360));
+    });
     on(art, 'keydown', function (e) {
       if (!engine || e.altKey || e.ctrlKey || e.metaKey) return;
       var step = { ArrowRight: 15, ArrowUp: 15, ArrowLeft: -15, ArrowDown: -15, PageUp: 45, PageDown: -45 }[e.key];
+      if (mode !== 'study') {
+        if (step) { e.preventDefault(); look(orbitTo + step); }
+        else if (e.key === 'Home' || e.key === '0') { e.preventDefault(); lookHome(); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+        else if (e.key === 'Escape') { e.preventDefault(); setMode('study'); }
+        return;
+      }
       if (step) { e.preventDefault(); turn(yawTo + step); }
       else if (e.key === 'Home' || e.key === '0') { e.preventDefault(); turn(HOME_YAW + 360 * Math.round((yawTo - HOME_YAW) / 360)); }
       else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!open); }
@@ -2084,6 +3233,8 @@
     function policy() {
       if (mqPlain.matches && engine) { engine.dispose(); engine = null; art.classList.remove('is-live'); slider(false); if (canvas) { canvas.remove(); canvas = null; } }
       if (calm()) { T = open ? 1 : 0; }
+      if (mqPlain.matches && mode !== 'study') { mode = 'study'; sim = null; blend = 0; playing = false; }
+      if (mode !== 'study' && playing && lite()) { playing = false; blend = 1; }
       renderState();
       if (active()) wake(true);
     }
@@ -2126,6 +3277,15 @@
       slider(false);
       root.__ckCar = null;
     }
+    function replayStats() {
+      var s = sim.s, o = { kind: s.kind, time: +s.t.toFixed(2), moment: sim.phase(), lidar: [s.lidar[0], s.lidar[1], s.lidar[2]] };
+      if (s.kind === 'acc') {
+        o.speed = s.ego.v; o.distance = s.dist; o.change = s.rate; o.gap = s.gapT; o.action = s.ego.act; o.lead = s.lead; o.minGap = s.min; o.reward = s.reward;
+      } else {
+        o.action = s.act; o.jerk = s.jerk; o.jerkMax = s.jerkMax; o.error = Math.abs(s.err); o.errorMax = s.max; o.errorMean = s.count ? s.sum / s.count : 0; o.reward = s.reward;
+      }
+      return o;
+    }
     var api = {
       open: function () { setOpen(true); },
       close: function () { setOpen(false); },
@@ -2135,13 +3295,18 @@
       },
       lens: setLens,
       rotate: function (deg) { turn(HOME_YAW + deg); },
+      /* 'acc', 'steer' or 'study'. */
+      drive: function (id) { setMode(CASES[id] ? id : 'study'); },
+      play: function (value) { setPlaying(value !== false); },
+      moment: seek,
       dispose: dispose,
       stats: function () {
         return {
           live: !!engine, failed: failed, open: open, selected: sel ? PARTS[sel - 1].id : null, lens: lens, progress: T, yaw: yaw,
           quality: quality, draws: draws, scheduled: !!raf, buildMs: Math.round(buildMs), drawMs: +drawMs.toFixed(2),
           triangles: engine ? engine.triangles : 0, vertices: engine ? engine.vertices : 0, calls: engine ? engine.calls : 0,
-          buffer: canvas ? [canvas.width, canvas.height] : null
+          buffer: canvas ? [canvas.width, canvas.height] : null,
+          mode: mode, playing: playing, blend: blend, replay: sim ? replayStats() : null
         };
       },
       /* Still frame for the poster files. Draws and reads back in one task. */
@@ -2149,6 +3314,7 @@
         if (!engine) return null;
         opts = opts || {};
         var keep = [canvas.width, canvas.height], s = state();
+        if (!opts.drive) s.drive = null;
         canvas.width = width; canvas.height = height;
         s.yaw = opts.yaw == null ? HOME_YAW : opts.yaw;
         if (opts.open != null) { s.open = opts.open; s.pitch = lerp(16.5, 21, opts.open); }
