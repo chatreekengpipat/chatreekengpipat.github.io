@@ -1,0 +1,229 @@
+/* Cell to ledger · the diagram under the arm, and the left rail that holds it.
+   Tokens follow the arm panels (--ui-*). */
+
+/* ------------------------------------------------------------- block layout
+   Wide: the arm and the diagram share the left rail of #robotics. The diagram
+   takes whatever height the code beside it leaves, and stays in view under the
+   header while that code scrolls.
+   Narrow: the rail dissolves and the diagram follows the code. */
+.robotics-rail { display: contents; }
+.rail-fill {
+  position: relative;
+  min-width: 0;
+  width: min(100%, 500px);
+  justify-self: center;
+  order: 1;
+}
+#robotics > .course-chips { order: 2; }
+@media (min-width: 801px) {
+  #robotics > .robotics-rail {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 2vw, 28px);
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: stretch;
+    min-width: 0;
+  }
+  .robotics-rail > #arm-study { flex: none; align-self: center; }
+  .robotics-rail > .rail-fill {
+    flex: 1 1 0;
+    align-self: center;
+    width: min(100%, 580px);
+    min-height: 430px;
+    container: rail-fill / size;
+  }
+  /* As tall as the cell, the window or 640 px allow, whichever is least. */
+  .rail-fill > .ledger-flow {
+    position: sticky;
+    top: calc(var(--ui-header, 60px) + 14px);
+    height: min(100cqh, calc(100svh - var(--ui-header, 60px) - 28px), 640px);
+  }
+}
+
+/* ----------------------------------------------------------------- figure */
+.ledger-flow {
+  --lf-ink: var(--ui-ink, #101e32);
+  --lf-muted: var(--ui-muted, #506071);
+  --lf-link: var(--ui-link, #1b54c5);
+  --lf-action: var(--ui-action, #1b54c5);
+  --lf-on-action: var(--ui-on-action, #fff);
+  --lf-line: var(--ui-line, #d1dbe7);
+  --lf-edge: var(--ui-edge, #71829a);
+  --lf-panel: var(--ui-panel, #fff);
+  --lf-inset: var(--ui-inset, #e9eff7);
+  --lf-tint: var(--ui-tint, rgb(27 84 197 / 9%));
+  --lf-sans: var(--ui-sans, Inter, system-ui, sans-serif);
+  --lf-mono: var(--ui-mono, "JetBrains Mono", ui-monospace, monospace);
+  --lf-credit: #7a5a12;
+  --lf-rail: 40px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--lf-line);
+  border-radius: 12px;
+  background: var(--lf-panel);
+  color: var(--lf-ink);
+  font: 400 1rem/1.4 var(--lf-sans);
+  text-align: start;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+:root[data-theme="dark"] .ledger-flow { --lf-credit: #f0c98a; }
+.ledger-flow *, .ledger-flow *::before, .ledger-flow *::after { box-sizing: border-box; }
+.ledger-flow [hidden] { display: none !important; }
+.ledger-flow :where(p, ol, li, code, figcaption) { margin: 0; padding: 0; border: 0; background: none; max-width: none; list-style: none; }
+.ledger-flow svg { display: block; flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ledger-flow button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.ledger-flow button:focus-visible { outline: 2px solid var(--ui-focus, #1b54c5); outline-offset: 2px; border-radius: 6px; }
+
+/* ------------------------------------------------------------------- head */
+.ledger-flow .lf-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; min-height: 48px; padding: 4px 4px 4px 14px; border-bottom: 1px solid var(--lf-line); }
+.ledger-flow:not(.lf-ready) .lf-head { padding-right: 14px; }
+.lf-eyebrow { color: var(--lf-link); font: 600 .6875rem/1.3 var(--lf-mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.lf-nav { display: flex; align-items: center; min-width: 0; }
+.ledger-flow .lf-step { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border-radius: 8px; color: var(--lf-link); transition: background-color .16s, transform .16s; }
+.ledger-flow .lf-step:hover { background: var(--lf-tint); }
+.ledger-flow .lf-step:active { transform: scale(.92); }
+.lf-which { display: flex; align-items: center; gap: 8px; min-width: 0; font: 600 .8125rem/1.2 var(--lf-sans); }
+.lf-which b { display: grid; place-items: center; flex: none; min-width: 28px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--lf-action); color: var(--lf-on-action); font: 600 .6875rem/1 var(--lf-mono); }
+.lf-which span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ------------------------------------------------------------------ tiers */
+.ledger-flow .lf-tiers { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 2px 14px 2px 0; }
+.lf-tier {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--lf-rail) 5.4rem minmax(0, 1fr);
+  align-items: center;
+  flex: 1 1 0;
+  min-height: 46px;
+}
+.lf-tier + .lf-tier::after { content: ""; position: absolute; left: var(--lf-rail); right: 0; top: 0; border-top: 1px solid var(--lf-line); }
+.lf-dot {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--lf-edge);
+  border-radius: 50%;
+  background: var(--lf-panel);
+  transition: border-color .25s, background-color .25s, box-shadow .25s;
+}
+.lf-tier.is-on .lf-dot { border-color: var(--lf-link); background: var(--lf-link); }
+.lf-tier.is-now .lf-dot { box-shadow: 0 0 0 5px var(--lf-tint); }
+.ledger-flow .lf-who { display: grid; justify-items: start; gap: 2px; min-width: 0; min-height: 40px; align-content: center; padding: 4px 6px 4px 0; text-align: start; }
+.lf-who b { font: 650 .875rem/1.15 var(--lf-sans); letter-spacing: -.01em; }
+.lf-who i { color: var(--lf-muted); font: 500 .625rem/1.2 var(--lf-mono); font-style: normal; letter-spacing: .06em; }
+.lf-via { color: var(--lf-muted); font: 500 .625rem/1.2 var(--lf-mono); white-space: nowrap; transition: color .25s; }
+.lf-via::before { content: "↓ "; }
+.lf-via:empty { display: none; }
+.lf-tier.is-on .lf-via { color: var(--lf-link); }
+.lf-what { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 6px 0; }
+.ledger-flow .lf-code {
+  max-width: 100%;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--lf-inset);
+  color: var(--lf-ink);
+  font: 500 .78rem/1.3 var(--lf-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color .25s, color .25s, transform .25s;
+}
+.ledger-flow .lf-sub { padding-left: 9px; color: var(--lf-muted); font: 500 .6875rem/1.3 var(--lf-mono); white-space: nowrap; }
+.lf-sub:empty { display: none; }
+.lf-tier.is-on .lf-code { background: var(--lf-tint); color: var(--lf-link); }
+.lf-tier.is-now .lf-code { background: var(--lf-action); color: var(--lf-on-action); transform: translateX(4px); }
+.lf-tier:hover .lf-code { transform: translateX(4px); }
+
+/* The spine fills as the event moves down; the pulse is the event. */
+.lf-spine { position: absolute; left: calc(var(--lf-rail) / 2 - 1px); top: 0; width: 2px; height: 0; border-radius: 2px; background: var(--lf-line); overflow: hidden; pointer-events: none; }
+.lf-spine::before { content: ""; position: absolute; inset: 0; background: var(--lf-link); transform: scaleY(var(--lf-done, 0)); transform-origin: top; transition: transform .7s cubic-bezier(.5, 0, .2, 1); }
+.lf-pulse { position: absolute; left: calc(var(--lf-rail) / 2); top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; transition: transform .7s cubic-bezier(.5, 0, .2, 1), opacity .3s; }
+.lf-pulse::before { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, var(--lf-link) 0 3px, transparent 4px), radial-gradient(circle, var(--lf-tint) 0 8px, transparent 9px); }
+.ledger-flow.is-idle .lf-pulse { opacity: 0; transition: opacity .2s; }
+.ledger-flow.is-idle .lf-spine::before { transition: none; }
+
+/* ----------------------------------------------------------------- ledger */
+.lf-tier.lf-fi { flex: none; align-items: start; row-gap: 0; padding-block: 5px 10px; }
+.lf-fi .lf-dot { margin-top: 14px; }
+.ledger-flow .lf-fi .lf-who { display: flex; align-items: center; gap: 8px; grid-column: 2 / -1; padding-right: 0; }
+.lf-fi .lf-what { grid-column: 2 / -1; align-items: stretch; gap: 6px; padding: 0; }
+.lf-post { margin-left: auto; padding: 4px 8px; border: 1px solid var(--lf-line); border-radius: 99px; color: var(--lf-muted); font: 500 .625rem/1.2 var(--lf-mono); white-space: nowrap; transition: border-color .3s, color .3s; }
+.ledger-flow.is-posted .lf-post { border-color: var(--lf-link); color: var(--lf-link); }
+.lf-journal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 2px solid var(--lf-ink); }
+.lf-side { display: grid; justify-items: start; gap: 3px; min-width: 0; padding: 7px 10px 2px; opacity: .32; transform: translateY(5px); transition: opacity .35s, transform .35s; }
+.lf-side.lf-dr { padding-left: 0; }
+.lf-side.lf-cr { border-left: 2px solid var(--lf-ink); transition-delay: .16s; }
+.lf-side i { color: var(--lf-muted); font: 600 .625rem/1.2 var(--lf-mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; }
+.lf-side b { font: 650 .8125rem/1.25 var(--lf-sans); }
+.ledger-flow .lf-side code { padding: 2px 6px; border-radius: 5px; background: var(--lf-tint); color: var(--lf-link); font: 600 .6875rem/1.3 var(--lf-mono); }
+.ledger-flow .lf-cr code { background: color-mix(in srgb, var(--lf-credit) 13%, transparent); color: var(--lf-credit); }
+.ledger-flow.is-posted .lf-side { opacity: 1; transform: none; }
+.ledger-flow .lf-zero { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px dashed var(--lf-edge); border-radius: 8px; color: var(--lf-muted); font-size: .8125rem; opacity: .5; transition: opacity .35s, color .35s; }
+.lf-zero b { font-weight: 650; }
+.ledger-flow.is-posted .lf-zero { opacity: 1; color: var(--lf-ink); }
+.ledger-flow .lf-why { color: var(--lf-muted); font-size: .75rem; line-height: 1.4; }
+
+/* ------------------------------------------------------------------- foot */
+.ledger-flow .lf-foot { display: flex; align-items: center; gap: 9px; flex: none; padding: 8px 14px; border-top: 1px solid var(--lf-line); color: var(--lf-muted); font-size: .72rem; line-height: 1.3; }
+.lf-foot span { flex: none; padding: 4px 8px; border: 1px solid var(--lf-line); border-radius: 99px; font: 500 .625rem/1 var(--lf-mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+
+/* Before the script runs: the same diagram as a plain list. */
+.ledger-flow:not(.lf-ready) .lf-tiers { padding: 0 14px; }
+.ledger-flow:not(.lf-ready) .lf-tier { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; flex: none; min-height: 0; padding: 9px 0; }
+.ledger-flow:not(.lf-ready) .lf-tier + .lf-tier::after { left: 0; }
+.ledger-flow:not(.lf-ready) .lf-tier b { min-width: 3.6rem; font: 650 .875rem/1.2 var(--lf-sans); }
+.ledger-flow:not(.lf-ready) .lf-tier code { font: 500 .78rem/1.3 var(--lf-mono); color: var(--lf-link); }
+.ledger-flow:not(.lf-ready) .lf-tier span { color: var(--lf-muted); font-size: .78rem; }
+
+/* Room to breathe when the cell is tall. */
+@container rail-fill (min-height: 560px) {
+  .lf-tier { min-height: 58px; }
+  .ledger-flow .lf-code { padding: 7px 11px; font-size: .8125rem; }
+  .lf-who b { font-size: .9375rem; }
+  .lf-side { padding-block: 10px 4px; }
+  .lf-tier.lf-fi { padding-bottom: 14px; }
+}
+@media (max-width: 800px) {
+  .ledger-flow { --lf-rail: 34px; }
+  .lf-tier { grid-template-columns: var(--lf-rail) 4.7rem minmax(0, 1fr); flex: none; min-height: 54px; }
+  .ledger-flow .lf-tiers { padding-right: 12px; }
+  .ledger-flow .lf-code { white-space: normal; overflow-wrap: anywhere; }
+  .ledger-flow .lf-head { padding-left: 12px; }
+  .lf-eyebrow { letter-spacing: .08em; }
+}
+@media (max-width: 380px) {
+  .lf-eyebrow { display: none; }
+  .ledger-flow .lf-head { padding-left: 4px; }
+  .lf-nav { flex: 1 1 auto; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ledger-flow :is(.lf-dot, .lf-code, .lf-via, .lf-post, .lf-side, .lf-zero, .lf-step, .lf-pulse) { transition: none !important; }
+  .lf-spine::before { transition: none !important; }
+  .lf-pulse { display: none; }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  .lf-tier.is-now .lf-code { outline: 2px solid Highlight; outline-offset: -2px; }
+  .lf-dot { border-color: ButtonText; }
+}
+@media print {
+  .rail-fill > .ledger-flow { position: static; height: auto; }
+  .lf-step, .lf-pulse { display: none !important; }
+  .lf-side, .ledger-flow .lf-zero { opacity: 1 !important; transform: none !important; }
+}

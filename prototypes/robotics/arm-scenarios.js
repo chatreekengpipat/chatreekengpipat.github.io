@@ -239,6 +239,8 @@
     pose = arm.pose(0);
     render();
     if (user) status.textContent = 'Scenario ' + sc.index + ' of ' + list.length + '. ' + sc.name + '. ' + sc.line;
+    /* The engine event is silent while motion is off, so the choice has its own. */
+    document.dispatchEvent(new CustomEvent('ck:arm-scenario-select', { detail: { id: sc.id, index: sc.index } }));
     const b = buttons[i];
     if (keys.scrollWidth > keys.clientWidth) {
       keys.scrollTo({ left: b.offsetLeft - (keys.clientWidth - b.offsetWidth) / 2, behavior: reduce.matches ? 'auto' : 'smooth' });

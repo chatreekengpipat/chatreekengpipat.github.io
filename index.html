@@ -71,8 +71,9 @@
 <link rel="stylesheet" href="portfolio.css?v=4">
 <link rel="stylesheet" href="finance.css?v=3">
 <link rel="stylesheet" href="prototypes/robotics/orbit.css?v=2">
-<link rel="stylesheet" href="prototypes/robotics/arm-code.css?v=1">
-<link rel="stylesheet" href="prototypes/robotics/arm-scenarios.css?v=1">
+<link rel="stylesheet" href="prototypes/robotics/arm-code.css?v=2">
+<link rel="stylesheet" href="prototypes/robotics/arm-scenarios.css?v=2">
+<link rel="stylesheet" href="prototypes/robotics/arm-flow.css?v=1">
 <link rel="stylesheet" href="prototypes/autonomy/car.css?v=2">
 <link rel="stylesheet" href="portfolio-story.css?v=1" media="screen">
 <link rel="stylesheet" href="home-tech.css?v=3">
@@ -987,6 +988,7 @@ cee       reviewed 12 / 12 · signed off</code></pre>
   </div>
 
   <div class="engineering-study engineering-study--flip" id="robotics">
+    <div class="robotics-rail" data-d3-off data-kin-off>
     <figure id="arm-study" data-playback="orbit">
       <figcaption>
         <span class="drawing-name">Inspection arm</span>
@@ -1024,6 +1026,20 @@ cee       reviewed 12 / 12 · signed off</code></pre>
       </div>
       <p class="arm-status">The four-axis arm lowers a level gripper to 8 mm above the mark, closes the jaws and returns.</p>
     </figure>
+    <div class="rail-fill" data-tdist="off" data-kin-off data-d3-off>
+      <figure class="ledger-flow" id="ledger-flow" aria-label="Cell to ledger: how one event on the arm becomes an SAP posting">
+        <figcaption class="lf-head"><span class="lf-eyebrow">Cell to ledger</span><span class="lf-which"><b>03</b><span>Palletizing</span></span></figcaption>
+        <ol class="lf-tiers">
+          <li class="lf-tier"><b>Cell</b> <code>layer.cartons = 4</code> <span>I/O</span></li>
+          <li class="lf-tier"><b>PLC</b> <code>Layer_Done := TRUE</code> <span>OPC UA</span></li>
+          <li class="lf-tier"><b>MES</b> <code>HU_CLOSED · 4 cartons</code> <span>API · IDoc</span></li>
+          <li class="lf-tier"><b>ERP</b> <code>MIGO · mvt 101</code> <span>MATDOC → ACDOCA</span></li>
+          <li class="lf-tier"><b>Ledger</b> <code>Dr Finished goods stock (BSX)</code> <code>Cr Factory output (GBB-AUF)</code></li>
+        </ol>
+        <p class="lf-foot"><span>Concept flow</span>Standard SAP postings. No plant data.</p>
+      </figure>
+    </div>
+    </div>
     <div class="engineering-notes">
       <p class="engineering-label">Coursework · Industrial robotics and automation</p>
       <h3>Four axes, <em>one level grip.</em></h3>
@@ -2482,7 +2498,8 @@ cee       reviewed 12 / 12 · signed off</code></pre>
 <script src="prototypes/robotics/scenarios.js?v=1" defer></script>
 <script src="prototypes/robotics/study.js?v=6" defer></script>
 <script src="prototypes/robotics/arm-code.js?v=2" defer></script>
-<script src="prototypes/robotics/arm-scenarios.js?v=1" defer></script>
+<script src="prototypes/robotics/arm-scenarios.js?v=2" defer></script>
+<script src="prototypes/robotics/arm-flow.js?v=1" defer></script>
 <script src="prototypes/autonomy/car.js?v=2" defer></script>
 <script src="fx-depth.js?v=8" defer></script>
 </body>
