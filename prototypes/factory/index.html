@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Smart factory line · concept simulation</title>
+  <!-- Query: ?w=350&h=392 (canvas size in CSS px) &t=53.95 (start time) &theme=dark &pause &chart=0
+       Test switches: &nogl (no WebGL) &lite (low-data path) -->
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search), theme = q.get('theme');
+      document.documentElement.dataset.theme = theme === 'dark' || theme === 'light' ? theme :
+        matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      /* Test switches: ?lite is the low-data path, ?nogl a browser without WebGL. */
+      if (q.has('lite')) document.documentElement.classList.add('ck-lite');
+      if (q.has('nogl')) { var real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type) { return /webgl/.test(type) ? null : real.apply(this, arguments); }; }
+    })();
+  </script>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../system.css?v=4">
+  <link rel="stylesheet" href="factory.css?v=1">
+  <style>
+    html { background: var(--ui-page, #f3f6fa); color: var(--ui-ink, #101e32); -webkit-text-size-adjust: 100%; }
+    html[data-theme="dark"] { background: var(--ui-page, #050506); color: var(--ui-ink, #f5f7f9); color-scheme: dark; }
+    body { margin: 0; padding: 12px; font: 400 .9375rem/1.5 var(--ui-sans, Inter, system-ui, sans-serif); }
+    .fl-page { width: min(100%, 640px); margin: 0 auto; }
+    .fl-page > header { display: grid; gap: 2px; margin: 4px 0 12px; }
+    .fl-page h1 { margin: 0; font-size: 1.25rem; line-height: 1.25; letter-spacing: -.01em; }
+    .fl-page header p { margin: 0; color: var(--ui-muted, #506071); font-size: .8125rem; }
+    .fl-page header a { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; color: var(--ui-link, #1b54c5); font-size: .8125rem; }
+    .fl-frame { width: 100%; max-width: 100%; margin: 0 auto; }
+    .fl-frame.is-sized { width: var(--w); }
+    .fl-frame.is-sized .fl-sticky { height: var(--h); }
+    @media (min-width: 801px) { .fl-frame:not(.is-sized) .fl-sticky { height: 720px; } }
+    .fl-tools { display: grid; gap: 8px; margin: 12px auto 0; }
+    .fl-tools label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: .8125rem; }
+    .fl-tools input[type="range"] { flex: 1 1 auto; min-width: 0; height: 40px; margin: 0; accent-color: var(--ui-action, #1b54c5); }
+    .fl-tools output { flex: none; min-width: 3.2rem; font: 500 .75rem/1 var(--ui-mono, ui-monospace, monospace); text-align: right; }
+    .fl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .fl-row button, .fl-row .fl-check {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; margin: 0;
+      border: 1px solid var(--ui-line, #d1dbe7); border-radius: 8px; background: var(--ui-panel, #fff); color: inherit;
+      font: 500 .8125rem/1 var(--ui-sans, Inter, system-ui, sans-serif); cursor: pointer;
+    }
+    .fl-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--ui-action, #1b54c5); }
+    .fl-row :is(button, .fl-check):focus-visible, .fl-row .fl-check:focus-within, .fl-tools input:focus-visible { outline: 2px solid var(--ui-focus, #1b54c5); outline-offset: 2px; }
+    .fl-stats { margin: 0; color: var(--ui-muted, #506071); font: 500 .6875rem/1.5 var(--ui-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+  </style>
+  <script src="../robotics/kinematics.js" defer></script>
+  <script src="factory.js?v=1" defer></script>
+</head>
+<body>
+  <main class="fl-page">
+    <header>
+      <a href="../../index.html">Portfolio</a>
+      <h1>Smart factory line</h1>
+      <p>Concept simulation in your browser. Not a real plant. Counts are simulated.</p>
+    </header>
+    <div class="fl-frame" id="frame">
+      <figure class="factory-line" id="factory-line" data-chart></figure>
+    </div>
+    <div class="fl-tools" id="tools">
+      <label>Loop <input id="scrub" type="range" min="0" max="24" step="0.05" value="4" aria-label="Position in the 24 second loop"><output id="scrub-out" for="scrub">4.00 s</output></label>
+      <div class="fl-row">
+        <label class="fl-check"><input id="half" type="checkbox"> Half speed</label>
+        <button id="theme" type="button">Switch theme</button>
+        <button id="export" type="button">Export poster</button>
+      </div>
+      <p class="fl-stats" id="stats" aria-live="off">Loading…</p>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search), frame = document.getElementById('frame'), figure = document.getElementById('factory-line');
+      var w = +q.get('w'), h = +q.get('h'), chart = q.get('chart') !== '0';
+      if (!chart) figure.removeAttribute('data-chart');
+      if (q.get('t')) figure.dataset.t = q.get('t');
+      if (q.has('pause')) figure.dataset.pause = '';
+      if (w > 0 && h > 0) {                                /* the canvas is w x h: add the border, the dock and the chart */
+        frame.classList.add('is-sized');
+        frame.style.setProperty('--w', (w + 2) + 'px');
+        frame.style.setProperty('--h', (h + 2 + 44 + (chart ? 136 : 0)) + 'px');
+      }
+      document.addEventListener('DOMContentLoaded', function () {
+        var F = window.CKFactory, inst = F && F.instances[0];
+        var scrub = document.getElementById('scrub'), out = document.getElementById('scrub-out'), stats = document.getElementById('stats');
+        if (!inst) { stats.textContent = 'The simulation script did not load.'; return; }
+        var note = '', mod = function (a, n) { return a - n * Math.floor(a / n); };
+        scrub.addEventListener('input', function () { inst.pause(); inst.seek(48 + scrub.valueAsNumber); out.textContent = scrub.valueAsNumber.toFixed(2) + ' s'; });
+        document.getElementById('half').addEventListener('change', function (e) { inst.speed(e.target.checked ? .5 : 1); });
+        document.getElementById('theme').addEventListener('click', function () { var r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; });
+        document.getElementById('export').addEventListener('click', function () {
+          var url = inst.snapshot({ w: 350, h: 392, dpr: 2, t: F.plan.T_STILL, type: 'image/webp', quality: +(q.get('q') || .8) });
+          if (!url) { note = 'Export needs the running 3D scene.'; return; }
+          var a = document.createElement('a'), name = 'poster-' + (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light') + '.webp';
+          a.href = url; a.download = name;
+          document.body.appendChild(a); a.click(); a.remove();
+          note = name + ' · 700 x 784 · ' + Math.round((url.length - url.indexOf(',') - 1) * .75 / 1024) + ' KB';
+        });
+        function show() {
+          var s = inst.stats();
+          if (document.activeElement !== scrub) { scrub.value = mod(s.t - 48, 24); out.textContent = mod(s.t - 48, 24).toFixed(2) + ' s'; }
+          stats.textContent = 'state ' + s.state + ' · t ' + s.t.toFixed(2) + ' · canvas ' + s.width + ' x ' + s.height + ' · ' + s.scale.toFixed(1) + ' px/unit · bearing ' + s.bearing +
+            ' · quality ' + s.quality + ' · dpr ' + s.dpr + ' · ' + s.frameMs.toFixed(1) + ' ms · draws ' + s.draws + ' · triangles ' + s.triangles + ' · frames ' + s.frames + (s.error ? ' · ' + s.error : '') + (note ? ' · ' + note : '');
+        }
+        var first = inst.stats();
+        scrub.value = mod(first.t - 48, 24); out.textContent = mod(first.t - 48, 24).toFixed(2) + ' s';
+        show();
+        setInterval(show, 400);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+/* Smart factory line · the figure's own styles. Tokens follow the page (--ui-*),
+   with fallbacks so the figure also works on a bare page.
+
+   Layout contract with the host: give .fl-sticky any definite height and the
+   view fills it above the 44 px dock (and above the takt chart, when at least
+   72 px are left over). Leave it auto and the view is min(112vw, 460px) tall. */
+.factory-line {
+  --fl-ink: var(--ui-ink, #101e32);
+  --fl-muted: var(--ui-muted, #506071);
+  --fl-link: var(--ui-link, #1b54c5);
+  --fl-action: var(--ui-action, #1b54c5);
+  --fl-on-action: var(--ui-on-action, #fff);
+  --fl-line: var(--ui-line, #d1dbe7);
+  --fl-edge: var(--ui-edge, #71829a);
+  --fl-panel: var(--ui-panel, #fff);
+  --fl-inset: var(--ui-inset, #e9eff7);
+  --fl-stage: var(--ui-page, #f3f6fa);
+  --fl-tint: var(--ui-tint, rgb(27 84 197 / 9%));
+  --fl-focus: var(--ui-focus, #1b54c5);
+  --fl-sans: var(--ui-sans, Inter, system-ui, sans-serif);
+  --fl-mono: var(--ui-mono, "JetBrains Mono", ui-monospace, monospace);
+  --fl-run: #0b7f9c;
+  --fl-wait: #7c8fb0;
+  --fl-gold: #7a5a12;
+  --fl-glass: var(--fl-panel);
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  color: var(--fl-ink);
+  font: 400 .8125rem/1.35 var(--fl-sans);
+  text-align: start;
+}
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  .factory-line { --fl-glass: color-mix(in srgb, var(--fl-panel) 86%, transparent); }
+}
+:root[data-theme="dark"] .factory-line {
+  --fl-ink: var(--ui-ink, #f5f7f9);
+  --fl-muted: var(--ui-muted, #b9c2ca);
+  --fl-link: var(--ui-link, #92dcff);
+  --fl-action: var(--ui-action, #92dcff);
+  --fl-on-action: var(--ui-on-action, #050506);
+  --fl-line: var(--ui-line, #30363b);
+  --fl-edge: var(--ui-edge, #818e98);
+  --fl-panel: var(--ui-panel, #101113);
+  --fl-inset: var(--ui-inset, #191b1e);
+  --fl-stage: var(--ui-page, #050506);
+  --fl-tint: var(--ui-tint, rgb(146 220 255 / 9%));
+  --fl-focus: var(--ui-focus, #abebff);
+  --fl-run: #3fe0ff;
+  --fl-wait: #7088b4;
+  --fl-gold: #f0c98a;
+}
+.factory-line *, .factory-line *::before, .factory-line *::after { box-sizing: border-box; }
+.factory-line [hidden] { display: none !important; }
+.factory-line :where(p, ol, li) { margin: 0; padding: 0; border: 0; background: none; max-width: none; list-style: none; }
+.factory-line button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.factory-line button:disabled { cursor: not-allowed; opacity: .45; }
+.factory-line :is(button, a, .fl-stage):focus-visible { outline: 2px solid var(--fl-focus); outline-offset: -2px; }
+.factory-line button svg { display: block; flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ------------------------------------------------------------------ stage */
+.fl-sticky { position: relative; min-width: 0; }
+.fl-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  border: 1px solid var(--fl-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.fl-view {
+  position: relative;
+  flex: 1 1 auto;
+  height: min(112vw, 460px);
+  min-height: 0;
+  background: var(--fl-stage);
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fl-poster, .fl-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.fl-poster { object-fit: contain; transition: opacity .2s linear, visibility 0s linear 0s; }
+.fl-canvas { opacity: 0; touch-action: pan-y; }
+.factory-line.is-live .fl-canvas { opacity: 1; }
+.factory-line.is-live .fl-poster { opacity: 0; visibility: hidden; transition: opacity .2s linear, visibility 0s linear .2s; }
+.factory-line.fl-noposter .fl-poster { display: none; }
+.factory-line.is-live .fl-view { cursor: grab; }
+.factory-line.fl-drag .fl-view { cursor: grabbing; }
+
+/* ------------------------------------------- thread bar and the latest signal */
+/* One glass strip under the five chips, so the arrows between them read over any part of the scene. */
+.fl-thread { position: absolute; top: 4px; left: 8px; display: flex; align-items: center; height: 22px; border-radius: 6px; background: var(--fl-glass); pointer-events: none; }
+.fl-thread li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--fl-line);
+  border-radius: 6px;
+  background: var(--fl-glass);
+  color: var(--fl-muted);
+  font: 600 .625rem/1 var(--fl-mono);
+  letter-spacing: .05em;
+  transition: color .12s, border-color .12s, background-color .12s;
+}
+.fl-thread li + li { margin-left: 12px; }
+.fl-thread li + li::before { content: "›"; position: absolute; left: -10px; top: 50%; transform: translateY(-54%); color: var(--fl-muted); font-size: .75rem; }
+.fl-thread li.is-on { border-color: var(--fl-link); background: var(--fl-panel); color: var(--fl-link); box-shadow: inset 0 -2px 0 var(--fl-link); }
+.fl-thread li.is-post { border-color: var(--fl-gold); color: var(--fl-gold); box-shadow: inset 0 -2px 0 var(--fl-gold); }
+.fl-event {
+  position: absolute;
+  top: 26px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--fl-glass);
+  color: var(--fl-muted);
+  font: 500 .65625rem/14px var(--fl-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.fl-event b { color: var(--fl-ink); font-weight: 600; }
+.fl-event i { font-style: normal; }
+.fl-event[data-level="FINANCE"] b { color: var(--fl-gold); }
+.factory-line:not(.fl-wide) .fl-event i { display: none; }
+
+/* ----------------------------------------------------------------- ledger */
+.fl-ledger {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 16px);
+  height: 24px;
+  padding: 0 6px 0 8px;
+  border: 1px solid var(--fl-line);
+  border-radius: 8px;
+  background: var(--fl-glass);
+  color: var(--fl-muted);
+  font: 500 .625rem/1 var(--fl-mono);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fl-ledger b { color: var(--fl-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fl-ledger > span + span::before { content: "›"; margin: 0 6px; color: var(--fl-edge); }
+.fl-ledger > .fl-rate::before { content: "·"; }
+.fl-ledger em { margin-left: 8px; color: inherit; font-weight: 500; padding: 3px 5px; border: 1px solid var(--fl-line); border-radius: 99px; font-size: .5625rem; font-style: normal; letter-spacing: .05em; text-transform: uppercase; }
+.factory-line:not(.fl-wide) .fl-rate, .factory-line.fl-tight .fl-rate { display: none; }
+.factory-line.fl-onerow .fl-ledger { top: 3px; right: 8px; bottom: auto; left: auto; }
+
+/* ------------------------------------------------------------------- tags
+   Each tag is a 40 px target at the projected anchor of its machine. The mark is
+   an 8 px dot, or a pill with the tag (at 480 px and wider, or with Tags pressed). */
+.fl-tags { position: absolute; inset: 0; pointer-events: none; }
+.factory-line .fl-tag {
+  --fl-lamp: var(--fl-wait);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  pointer-events: auto;
+  will-change: transform;
+  /* Its transform is rewritten every frame: a page-wide button transition or hover offset must not reach it. */
+  transition: none !important;
+  translate: none !important;
+}
+.fl-tag[data-lamp="run"] { --fl-lamp: var(--fl-run); }
+.fl-tag[data-lamp="handoff"] { --fl-lamp: var(--fl-gold); }
+.fl-tag.is-off { opacity: 0; pointer-events: none; }
+.fl-tag.is-off:focus-visible { opacity: 1; }
+.fl-tag span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fl-lamp);
+  box-shadow: 0 0 0 2px var(--fl-panel);
+  color: transparent;
+  font: 600 0/1 var(--fl-mono);
+  overflow: hidden;
+  transition: background-color .15s, border-color .15s;
+}
+.fl-tag.is-focus span { box-shadow: 0 0 0 2px var(--fl-panel), 0 0 0 4px var(--fl-link); }
+.factory-line.fl-pills .fl-tag span {
+  width: auto;
+  height: 18px;
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--fl-line);
+  border-radius: 6px;
+  background: radial-gradient(circle at 7px 50%, var(--fl-lamp) 0 3px, transparent 3.6px) var(--fl-glass);
+  box-shadow: none;
+  color: var(--fl-ink);
+  font-size: .625rem;
+  line-height: 16px;
+}
+.factory-line.fl-pills .fl-tag.is-focus span { border-color: var(--fl-link); background-color: var(--fl-panel); color: var(--fl-link); box-shadow: none; }
+.factory-line.fl-pills .fl-tag:hover span { border-color: var(--fl-link); }
+
+/* -------------------------------------------------------- passport (follow) */
+.fl-pass {
+  position: absolute;
+  top: 46px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  border: 1px solid var(--fl-line);
+  border-radius: 8px;
+  background: var(--fl-glass);
+  font: 600 .625rem/1 var(--fl-mono);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fl-pass b { margin-right: 3px; font-weight: 600; }
+.fl-stamp { padding: 3px 5px; border: 1px dashed var(--fl-edge); border-radius: 5px; color: var(--fl-muted); transition: color .2s, border-color .2s, background-color .2s; }
+.fl-stamp.is-half { border-style: solid; border-color: var(--fl-link); color: var(--fl-link); }
+.fl-stamp.is-on { border-style: solid; border-color: var(--fl-link); background: var(--fl-tint); color: var(--fl-link); }
+.fl-stamp.is-on:first-of-type, .fl-stamp.is-on:last-of-type { border-color: var(--fl-gold); color: var(--fl-gold); }
+
+/* ---------------------------------------------------------- machine sheet */
+.fl-sheet {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  left: 8px;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  max-height: 96px;
+  padding: 8px 40px 8px 10px;
+  border: 1px solid var(--fl-line);
+  border-radius: 10px;
+  background: var(--fl-panel);
+  box-shadow: var(--ui-shadow, 0 12px 40px rgb(8 13 20 / 15%));
+  font-size: .75rem;
+  line-height: 1.35;
+  overflow: hidden;
+  -webkit-user-select: text;
+  user-select: text;
+  animation: fl-rise .18s ease-out;
+}
+@keyframes fl-rise { from { opacity: 0; transform: translateY(10px); } }
+.fl-s-title { color: var(--fl-muted); overflow-wrap: anywhere; }
+.fl-s-title b { color: var(--fl-ink); font: 600 .75rem/1.35 var(--fl-mono); }
+.fl-s-status { color: var(--fl-link); font-weight: 600; }
+.fl-s-type::before, .fl-s-status::before { content: " · "; color: var(--fl-muted); font-weight: 400; }
+.fl-s-chain { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0; color: var(--fl-muted); font: 500 .6875rem/1.35 var(--fl-mono); white-space: pre; }
+.fl-s-chain b { color: var(--fl-ink); font-weight: 600; }
+.fl-leds { display: inline-flex; gap: 10px; margin-left: 10px; }
+.fl-led { display: inline-flex; align-items: center; gap: 4px; font-size: .625rem; }
+.fl-led::before { content: ""; width: 7px; height: 7px; border: 1px solid var(--fl-edge); border-radius: 50%; }
+.fl-led.is-on { color: var(--fl-ink); }
+.fl-led.is-on::before { border-color: var(--fl-run); background: var(--fl-run); }
+.fl-s-sap { color: var(--fl-muted); font-size: .6875rem; overflow-wrap: anywhere; }
+.fl-s-sap a { margin-left: 8px; color: var(--fl-link); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.factory-line .fl-s-close { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--fl-muted); }
+.factory-line .fl-s-close:hover { color: var(--fl-link); }
+.factory-line .fl-s-close svg { width: 16px; height: 16px; }
+/* Narrow: the status leads, the two lamps take their own row, and five rows still fit in 96 px. */
+.factory-line:not(.fl-wide) .fl-sheet { padding: 6px 38px 6px 10px; font-size: .6875rem; line-height: 1.3; }
+.factory-line:not(.fl-wide) .fl-s-type { display: none; }
+.factory-line:not(.fl-wide) .fl-leds { flex-basis: 100%; margin-left: 0; }
+
+/* ----------------------------------------------------------- start button */
+.factory-line .fl-start {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 99px;
+  background: var(--fl-action);
+  color: var(--fl-on-action);
+  font: 600 .875rem/1 var(--fl-sans);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.factory-line .fl-start:focus-visible { outline-offset: 2px; }
+
+/* ------------------------------------------------------------- takt chart */
+.fl-takt { display: block; flex: none; width: 100%; border-top: 1px solid var(--fl-line); background: var(--fl-panel); }
+.fl-takt .fl-grid { stroke: var(--fl-line); stroke-width: 1; }
+.fl-takt :is(.fl-axis, .fl-row) { fill: var(--fl-muted); font-family: var(--fl-mono); font-weight: 500; }
+.fl-takt .fl-lane { fill: var(--fl-inset); }
+.fl-takt .fl-bar { fill: var(--fl-link); opacity: .8; }
+.fl-takt .fl-gold { fill: var(--fl-gold); opacity: 1; }
+.fl-takt .fl-head { stroke: var(--fl-ink); stroke-width: 1.5; }
+
+/* ------------------------------------------------------------------- dock */
+.fl-dock {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  height: 44px;
+  padding: 0 10px 0 2px;
+  border-top: 1px solid var(--fl-line);
+  background: var(--fl-panel);
+}
+.factory-line .fl-dock button { display: grid; place-items: center; flex: none; width: 44px; height: 40px; border-radius: 8px; color: var(--fl-link); transition: background-color .16s, transform .16s; }
+.factory-line .fl-dock button:hover:not(:disabled) { background: var(--fl-tint); }
+.factory-line .fl-dock button:active:not(:disabled) { transform: scale(.94); }
+.factory-line .fl-dock button[aria-pressed="true"] { background: var(--fl-tint); box-shadow: inset 0 -2px 0 var(--fl-link) !important; }
+.factory-line .fl-play[aria-busy="true"] svg { animation: fl-wait 1s ease-in-out infinite alternate; }
+@keyframes fl-wait { to { opacity: .3; } }
+.fl-label { flex: 1 1 auto; min-width: 0; margin-left: 6px; color: var(--fl-muted); font: 500 .65625rem/1.3 var(--fl-mono); text-align: right; }
+.fl-label > span { display: block; white-space: nowrap; }
+.fl-label > .fl-more { display: none; }
+.factory-line.fl-wide .fl-label > span { display: inline; }
+
+/* ------------------------------------------- text for assistive technology */
+.fl-alt, .fl-steps, .fl-live {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .factory-line :is(.fl-poster, .fl-thread li, .fl-tag span, .fl-stamp, .fl-dock button) { transition: none !important; }
+  .fl-sheet, .factory-line .fl-play[aria-busy="true"] svg { animation: none !important; }
+}
+@media (forced-colors: active) {
+  .fl-thread li.is-on { outline: 2px solid Highlight; outline-offset: -2px; }
+  .fl-tag span { background: ButtonText; forced-color-adjust: none; }
+  .fl-tag[data-lamp="run"] span { background: Highlight; }
+  .factory-line.fl-pills .fl-tag span { background: Canvas; color: CanvasText; }
+  .fl-led.is-on::before { background: Highlight; }
+  .fl-takt .fl-bar { fill: Highlight; }
+  .fl-takt .fl-gold { fill: CanvasText; }
+}
+@media print {
+  .fl-dock, .fl-tags, .fl-sheet, .fl-pass, .factory-line .fl-start, .fl-takt { display: none !important; }
+  .factory-line .fl-canvas { display: none; }
+  .factory-line .fl-poster { opacity: 1 !important; visibility: visible !important; }
+  .fl-sticky { height: auto !important; }
+}

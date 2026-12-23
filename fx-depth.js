@@ -830,7 +830,7 @@
     let ink = ['23,82,208', '0,134,196', '173,108,36'], dark = false, mobile = false, quality = 0;
     let raf = 0, prev = 0, clock = 0, cost = 0, frames = 0, odd = false, blocked = false, armed = false;
     let pointer = null, lastY = 0, speed = 0, due = 0, nextSignal = 0, opened = false;
-    let beat = 0, pace = 16, since = 0;
+    let beat = 0, pace = 16, since = 0, slow = 0;
     const rnd = Math.random;
 
     function path(pts, tone, side) {
@@ -1147,14 +1147,17 @@
       if (!field.isConnected || paused) return;
       raf = requestAnimationFrame(frame);
       if ((frames++ & 31) === 0) blocked = d.body.classList.contains('ck-focus-mode') || !!d.querySelector('dialog[open]');
-      if (d.hidden || blocked || !width) { prev = 0; beat = 0; return; }
+      if (d.hidden || blocked || !width) { prev = 0; beat = 0; slow = 0; return; }
       /* A client that cannot keep up (software rendering, a starved tab) keeps
          the painted board and loses the moving layer: under about eighteen
-         frames a second, measured over a few seconds. */
+         frames a second, frame after frame. A stall is not that: a 3D study
+         compiling its shaders stops the clock for a moment and then lets go,
+         so the pace has to stay slow for a run of frames before it counts. */
       if (beat) pace = pace*.92 + Math.min(250, now-beat)*.08;
       beat = now;
       if (!since) since = now;
-      if (now-since > 3600 && pace > 55) { lite(); return; }
+      slow = pace > 55 ? slow + 1 : 0;
+      if (now-since > 3600 && slow > 18) { lite(); return; }
       // touch screens and tired machines draw every other frame
       if ((coarse.matches || quality > 1) && (odd = !odd)) return;
       const dt = prev ? Math.min(.05, (now-prev)/1000) : .016;
@@ -1174,7 +1177,7 @@
     function run() { if (armed && !raf && field.isConnected && !paused) { prev = 0; lastY = w.scrollY; raf = requestAnimationFrame(frame); } }
     /* for the console and for tests: what the live layer is costing right now */
     api.field = () => ({ running: !!raf, lite: root.classList.contains('ck-lite'), pace: +pace.toFixed(1), cost: +cost.toFixed(2), quality, nodes: nodes.length, packets: packets.length, tracks: tracks.length, frames, size: [live.width, live.height] });
-    function halt() { if (raf) cancelAnimationFrame(raf); raf = 0; beat = 0; since = 0; pace = 16; }
+    function halt() { if (raf) cancelAnimationFrame(raf); raf = 0; beat = 0; since = 0; pace = 16; slow = 0; }
     function lite() {
       halt();
       armed = false;

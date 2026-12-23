@@ -814,7 +814,74 @@
 /* ── 6. Engineering: the car leads, the arm sits with the robotics courses ── */
 .portfolio-home .engineering-study { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .portfolio-home .engineering-notes { justify-self: center; width: min(100%, 32rem); }
-.portfolio-home .engineering-study--flip { border-bottom: 0; padding-bottom: 0; }
+.portfolio-home .engineering-study--flip { border-bottom: 1px solid var(--ui-line); padding-bottom: clamp(28px, 4vw, 60px); }
+
+/* ── 6b. Smart factory line: the stage on the right, title and a machine roster on the left ── */
+.portfolio-home #factory { border-bottom: 0; padding-bottom: 0; align-items: start; }
+#factory > .factory-line { min-width: 0; margin: 0; }
+#factory .fl-still { display: block; width: 100%; height: auto; border-radius: var(--ui-radius, 14px); }
+#factory .fl-still-dark, html[data-theme="dark"] #factory .fl-still-light { display: none; }
+html[data-theme="dark"] #factory .fl-still-dark { display: block; }
+#factory .fl-still-note { margin: 10px 0 0; font: 500 .8125rem/1.5 var(--ui-sans); color: var(--ui-muted); }
+.factory-roster { min-width: 0; }
+.factory-roster :is(p, ol) { margin: 0; padding: 0; }
+.fr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font: 500 .8125rem/1.45 var(--ui-sans); color: var(--ui-muted); }
+.fr-head b { font: 650 .75rem/1.45 var(--ui-mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ui-link); }
+.fr-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px !important; }
+.fr-list button {
+  box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tag name level" "tag code level";
+  align-items: center; column-gap: 10px; row-gap: 1px; width: 100%; min-height: 54px; margin: 0; padding: 8px 10px 8px 9px;
+  border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-panel); color: var(--ui-ink); text-align: left;
+  font: inherit; cursor: pointer; box-shadow: none !important; -webkit-tap-highlight-color: transparent;
+  transition: border-color .2s, background-color .2s, transform .2s cubic-bezier(.2, .8, .2, 1);
+}
+.fr-list button > b { grid-area: tag; display: grid; place-items: center; min-width: 38px; height: 30px; padding-inline: 5px; border-radius: 8px; background: var(--ui-inset); font: 650 .6875rem/1 var(--ui-mono); letter-spacing: .04em; color: var(--ui-link); transition: background-color .2s, color .2s; }
+.fr-list button > span { grid-area: name; font: 600 .875rem/1.25 var(--ui-sans); overflow-wrap: normal; }
+.fr-list button > code { grid-area: code; font: 500 .6875rem/1.35 var(--ui-mono); color: var(--ui-muted); background: none; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-list button > i { grid-area: level; display: flex; flex-direction: column-reverse; gap: 2px; }
+.fr-list button > i span { display: block; width: 14px; height: 4px; border-radius: 2px; background: var(--ui-line); transition: background-color .2s; }
+.fr-list button[data-level="2"] > i span:nth-child(-n+2),
+.fr-list button[data-level="3"] > i span:nth-child(-n+3),
+.fr-list button[data-level="4"] > i span:nth-child(-n+4),
+.fr-list button[data-level="5"] > i span:nth-child(-n+5) { background: var(--ui-link); }
+.fr-list button[data-level="5"] > i span:nth-child(5) { background: var(--fr-gold); }
+.fr-list button > em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fr-list li { position: relative; --fr-gold: #a8730a; }
+html[data-theme="dark"] .fr-list li { --fr-gold: #f0c26a; }
+.fr-list button:is(:hover, :focus-visible) { border-color: var(--ui-link); background: var(--ui-tint); }
+.fr-list button:focus-visible { outline: 2px solid var(--ui-focus, var(--ui-link)); outline-offset: 2px; }
+.fr-list button:active { transform: scale(.97); }
+.fr-list button[aria-pressed="true"] { border-color: var(--ui-link); background: var(--ui-tint); }
+.fr-list button[aria-pressed="true"] > b { background: var(--ui-action); color: var(--ui-on-action); }
+.fr-list button:is(.is-give, .is-take) { border-color: var(--fr-gold); }
+.fr-list button.is-give > b { background: var(--fr-gold); color: var(--ui-panel); }
+.fr-foot { margin-top: 12px !important; font: 500 .75rem/1.5 var(--ui-sans); color: var(--ui-muted); }
+.fr-foot span { margin-right: 8px; padding: 2px 8px; border: 1px solid var(--ui-edge); border-radius: 999px; font: 600 .6875rem/1.5 var(--ui-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ui-ink); }
+.fr-foot a { color: var(--ui-link); font-weight: 600; white-space: nowrap; }
+@media (min-width: 801px) {
+  .portfolio-home #factory {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr;
+    column-gap: clamp(24px, 4.4vw, 68px); row-gap: clamp(16px, 1.8vw, 26px);
+  }
+  #factory > .engineering-notes { grid-column: 1; grid-row: 1; justify-self: stretch; width: auto; max-width: none; }
+  #factory .engineering-notes h3 { margin-block: .5rem .6rem; font-size: clamp(1.75rem, 2.9vw, 2.6rem); }
+  #factory .engineering-notes em { display: inline; }
+  #factory > .factory-roster { grid-column: 1; grid-row: 2; }
+  #factory > .factory-line { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  /* the block gives the stage its height; the figure lays itself out inside */
+  #factory > .factory-line .fl-sticky { position: static; height: clamp(480px, 47vw, 640px); }
+}
+@media (max-width: 800px) {
+  .portfolio-home #factory { row-gap: 18px; }
+  #factory > :is(.factory-line, .factory-roster) { width: min(100%, 500px); justify-self: center; }
+}
+@media (max-width: 420px) {
+  .fr-list { gap: 6px; }
+  .fr-list button { grid-template-areas: "tag name level" "code code code"; column-gap: 7px; row-gap: 5px; padding-inline: 7px 8px; }
+  .fr-list button > b { min-width: 34px; height: 26px; }
+  .fr-list button > span { font-size: .8125rem; }
+}
+@media (prefers-reduced-motion: reduce) { .fr-list button, .fr-list button * { transition: none; } }
 /* the car takes the full width: a short title on the centre line, then the model beside its code */
 .portfolio-home .engineering-study--wide { grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 2.4vw, 34px); align-items: start; }
 .portfolio-home .engineering-study--wide .engineering-notes { width: min(100%, 44rem); max-width: none; text-align: center; }

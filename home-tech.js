@@ -494,7 +494,58 @@
     })(performance.now());
   }
 
+  /* ── Smart factory roster: a chip focuses its machine on the line, and
+        lights when that machine hands a product on ───────────────────── */
+  function roster(box) {
+    const fig = d.getElementById('factory-line');
+    if (!fig) return;
+    const keys = [...box.querySelectorAll('button[data-machine]')];
+    const byTag = Object.fromEntries(keys.map(k => [k.dataset.machine, k]));
+    const line = () => { const F = window.CKFactory; return F && (F.instances || []).find(i => i.figure === fig); };
+    let on = null, raf = 0, seen = false, last = -1;
+    const mark = tag => { on = tag; keys.forEach(k => k.setAttribute('aria-pressed', String(k.dataset.machine === tag))); };
+    box.addEventListener('click', e => {
+      const k = e.target.closest('button[data-machine]');
+      if (!k) return;
+      const next = on === k.dataset.machine ? null : k.dataset.machine, inst = line();
+      mark(next);
+      if (inst && inst.focus) inst.focus(next);
+      if (next && matchMedia('(max-width: 800px)').matches) fig.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+    });
+    fig.addEventListener('ck:factory-focus', e => mark((e.detail && e.detail.tag) || null));
+
+    /* Echo the takt: every hand-off in the schedule lights the chip of the machine that gives (filled) and the one that takes (ring). */
+    const ping = (tag, cls) => {
+      const k = byTag[String(tag).slice(0, 3)];
+      if (!k) return;
+      k.classList.remove('is-give', 'is-take');
+      k.classList.add(cls);
+      clearTimeout(k._ping);
+      k._ping = setTimeout(() => k.classList.remove('is-give', 'is-take'), 520);
+    };
+    function tick() {
+      raf = 0;
+      const F = window.CKFactory, inst = line();
+      const st = inst && inst.stats ? inst.stats() : null;
+      if (F && st && st.running && Array.isArray(F.schedule)) {
+        const takt = (F.plan && F.plan.T) || 6, ph = ((st.t % takt) + takt) % takt;
+        if (last >= 0 && ph !== last) {
+          for (const ev of F.schedule) {
+            const p = ev.phase, hit = ph >= last ? p > last && p <= ph : p > last || p <= ph;
+            if (hit) { ping(ev.from || ev.tag, 'is-give'); if (ev.to && ev.to !== ev.from) ping(ev.to, 'is-take'); }
+          }
+        }
+        last = ph;
+      } else last = -1;
+      if (seen && !d.hidden) raf = requestAnimationFrame(tick);
+    }
+    const wake = () => { if (!raf && seen && !d.hidden && !calm()) raf = requestAnimationFrame(tick); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; wake(); }).observe(box);
+    d.addEventListener('visibilitychange', wake);
+  }
+
   d.querySelectorAll('[data-tj]').forEach(journey);
+  d.querySelectorAll('.factory-roster').forEach(roster);
   d.querySelectorAll('[data-ag]').forEach(crew);
   const fig = d.querySelector('.hero-figure');
   if (fig) stage(fig);
